@@ -414,6 +414,29 @@ body.noscroll{overflow:hidden}
 .gcheck{font-size:14px;margin:0 0 6px}.gguess{margin:4px 0 8px;font-size:16px}
 .gearrule{background:#FFF8E1;border:3px solid var(--ink);border-radius:10px;padding:8px 10px;margin:6px 0 8px;text-align:left}
 .gnote{font-size:15px;margin:0 0 8px;text-align:left}
+/* ===== Word Detective ===== */
+.wordbtn{background:linear-gradient(135deg,#8E44AD,#2F80ED);color:#fff;text-shadow:1px 1px 0 var(--ink);margin-bottom:18px}
+.wordhead{background:linear-gradient(135deg,#F1E6FA,#E3EEFF)}
+.wcases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+@media (max-width:640px){.wcases{grid-template-columns:1fr 1fr}}
+.wcase{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:4px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:10px 6px;text-align:center;font:inherit;cursor:pointer}
+.wcase .bang{font-size:20px}.wcase.mix{background:var(--yellow)}
+.wcase:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.wpanel .qtext{font-size:24px}
+.wbig{font-family:Bangers,Impact,sans-serif;font-size:34px;letter-spacing:1px;color:var(--red);font-weight:400}
+.wsent{font-size:24px;line-height:1.5;margin:0;text-align:center}
+.blank{display:inline-block;min-width:80px;border-bottom:4px solid var(--ink);color:var(--blue);font-family:Bangers,Impact,sans-serif;text-align:center;margin:0 4px}
+.wset{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wset span,.wana span{background:#FFF8E1;border:3px solid var(--ink);border-radius:10px;padding:6px 12px;font-size:22px;font-weight:700}
+.wana{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.wana i{font-size:16px;color:#555}.wana .blank{border:3px dashed var(--blue);border-radius:10px;padding:4px 14px;font-size:24px;min-width:50px;margin:0}
+.opts.words .opt{font-size:22px;font-weight:700;min-height:64px;padding:10px 8px;line-height:1.2}
+@media (max-width:420px){.opts.words .opt{font-size:19px}.wsent{font-size:21px}.wbig{font-size:30px}}
+.cluecard{margin-top:8px;background:#FFF8E1;border:3px dashed var(--ink);border-radius:10px;padding:6px 10px;font-size:15px}
+.revtag{background:var(--yellow);border:2px solid var(--ink);border-radius:8px;padding:0 6px}
+.wbook{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wword{display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer}
+.wword b{font-size:17px}.wword.m{background:#E8FBE6}.wword.locked{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -1373,6 +1396,7 @@ function arcade(){
   ${toks>=gameCost()?'':`<button class="btn big" onclick="P.challenge=true;save();go('map')">⚡ GO EARN TOKENS!</button>`}
   <button class="btn big teambtn" style="margin:12px 0 0" onclick="go('team')">👫 TEAM UP: play with a teammate</button>
   <button class="btn big gearbtn" style="margin:12px 0 0;width:100%" onclick="go('gears')">⚙️ GEAR LAB: build machines · FREE</button>
+  <button class="btn big wordbtn" style="margin:12px 0 0;width:100%" onclick="go('words')">🔍 WORD DETECTIVE: earn tokens with word cases</button>
   <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">🏠 Home</button>`;
 }
 function pickHero(i){P.hero=P.stickers[i];save();arcade();}
@@ -2803,6 +2827,291 @@ function gearHub(){
 }
 
 /* =========================================================
+   🔍 WORD DETECTIVE: vocabulary and word-relationship puzzles
+   ========================================================= */
+// Word bank: kid-friendly definitions and example sentences.
+const WD={
+  enormous:['very, very big','An enormous whale swam past our boat.'],
+  ancient:['very, very old','The ancient castle was built a thousand years ago.'],
+  furious:['very, very angry','Dad was furious when the dog chewed his new shoes.'],
+  timid:['shy and easily scared','The timid kitten hid under the bed.'],
+  exhausted:['very, very tired','After the long hike, we were exhausted.'],
+  fragile:['easy to break','Eggs are fragile, so carry them carefully.'],
+  sturdy:['strong and hard to break','We built a sturdy fort out of logs.'],
+  swift:['very fast','The swift rabbit zipped across the field.'],
+  sluggish:['slow and low on energy','I feel sluggish when I stay up too late.'],
+  peculiar:['strange or unusual','What a peculiar hat, it has a fish on it!'],
+  ordinary:['normal, not special','It was an ordinary Tuesday until the robot showed up.'],
+  vanish:['to disappear suddenly','The magician made the coin vanish.'],
+  scatter:['to spread things all over','The wind will scatter the leaves.'],
+  gather:['to bring things together','Let’s gather sticks for the campfire.'],
+  generous:['happy to share and give','It was generous of Mia to share her crayons.'],
+  selfish:['only thinking about yourself','It’s selfish to eat all the cookies.'],
+  cautious:['careful to stay out of danger','Be cautious when you cross the street.'],
+  reckless:['not careful at all','Riding down the hill with no brakes was reckless.'],
+  famished:['very, very hungry','After soccer practice, I was famished.'],
+  drenched:['soaking wet','The rain left us drenched.'],
+  frigid:['freezing cold','The lake water was frigid in March.'],
+  scorching:['very, very hot','The sand was scorching on our bare feet.'],
+  cheerful:['happy and bright','Grandma always has a cheerful smile.'],
+  gloomy:['dark and sad-feeling','The sky was gloomy and gray all day.'],
+  nocturnal:['awake and active at night','Bats are nocturnal animals.'],
+  predator:['an animal that hunts other animals','The hawk is a predator that hunts mice.'],
+  observe:['to watch carefully','We observe the ants marching in a line.'],
+  investigate:['to look closely to find out the truth','The detective will investigate the missing cookies.'],
+  evidence:['clues that show what is true','Crumbs on his shirt were the evidence!'],
+  cooperate:['to work together','If we cooperate, we can finish faster.'],
+  persevere:['to keep trying even when it’s hard','I will persevere until I can ride my bike.'],
+  astonished:['very, very surprised','We were astonished to see snow in May.'],
+  ferocious:['fierce and scary','The ferocious dragon guarded the gold.'],
+  gentle:['soft and kind','Be gentle when you pet the baby bunny.'],
+  expand:['to get bigger','A balloon will expand when you blow into it.'],
+  shrink:['to get smaller','My wool sweater shrank in the wash.'],
+  clumsy:['often tripping or dropping things','I was clumsy and spilled my juice again.'],
+  graceful:['moving smoothly and beautifully','The swan glided across the pond, so graceful.'],
+  hilarious:['very, very funny','The clown’s jokes were hilarious.'],
+  transparent:['clear enough to see through','A window is transparent.'],
+  emerge:['to come out from somewhere','The butterfly will emerge from its cocoon.'],
+  devour:['to eat something fast and hungrily','The puppy will devour its dinner.'],
+  weary:['tired after a lot of work','The weary farmer sat down to rest.'],
+  gleeful:['full of happy excitement','The kids were gleeful on the first snow day.'],
+  rapid:['very fast','The river was rapid after the storm.'],
+  stubborn:['not willing to change your mind','The stubborn mule would not move.'],
+  anxious:['worried or nervous','I felt anxious before my first day of school.'],
+  fortunate:['lucky','We were fortunate to find a parking spot.'],
+  magnificent:['wonderfully grand and beautiful','The fireworks were magnificent.'],
+  bellow:['to shout in a loud, deep voice','The coach had to bellow over the crowd.'],
+  immense:['huge','The desert is immense.'],
+  gigantic:['very, very big','The dinosaur skeleton was gigantic.'],
+  scurry:['to run with quick little steps','Mice scurry across the floor.'],
+  roam:['to wander around with no special plan','Buffalo roam across the open plains.'],
+  gaze:['to look at something for a long time','We gaze at the stars on summer nights.'],
+  thrilled:['very excited and happy','I was thrilled to get a new puppy.'],
+  frosty:['very cold, covered with frost','The frosty grass crunched under our boots.'],
+  overjoyed:['extremely happy','Mom was overjoyed when she saw the surprise.'],
+  miserable:['very unhappy','I felt miserable when I had the flu.'],
+  trickle:['a small, slow flow of water','Only a trickle of water came out of the hose.'],
+};
+const WTY={
+  fits:{name:'Which Word Fits?',icon:'📝',blurb:'Read the sentence. Pick the word that makes sense in the blank.',
+    hint:'Read the sentence again with each word in the blank. Which one makes the most sense?',
+    items:[
+      ['The elephant was so ___ that it could barely squeeze through the barn door.','enormous',['timid','swift','fragile']],
+      ['After running the whole race, Maya was so ___ that she fell asleep on the bus.','exhausted',['curious','generous','transparent']],
+      ['Be careful with that glass vase. It is very ___.','fragile',['sturdy','ferocious','nocturnal']],
+      ['Owls are ___, so they hunt at night and sleep during the day.','nocturnal',['clumsy','generous','ancient']],
+      ['The detective looked for ___, like footprints and a dropped glove.','evidence',['dessert','weather','music']],
+      ['Nobody had ever seen a purple cat before. It was very ___.','peculiar',['ordinary','exhausted','delicious']],
+      ['The magician waved his wand, and the rabbit began to ___!','vanish',['devour','cooperate','persevere']],
+      ['The puzzle was hard, but Leo did not quit. He chose to ___.','persevere',['vanish','shrink','scatter']],
+      ['The pyramids are ___. They were built more than 4,000 years ago.','ancient',['transparent','gentle','rapid']],
+      ['The hungry dog began to ___ its dinner in five seconds.','devour',['observe','whisper','gather']],
+      ['We could see the fish clearly through the ___ water.','transparent',['clumsy','stubborn','ferocious']],
+      ['The mouse was ___ and hid whenever anyone came near.','timid',['ferocious','generous','magnificent']],
+      ['It was so ___ outside that the puddles froze solid.','frigid',['scorching','cheerful','hilarious']],
+      ['After playing in the rainstorm, Sam was ___ from head to toe.','drenched',['scorching','transparent','famished']],
+      ['Ava is so ___. She always shares her snacks with everyone.','generous',['selfish','stubborn','nocturnal']],
+      ['The joke was so ___ that milk came out of Dad’s nose!','hilarious',['ancient','fragile','gloomy']],
+      ['A cheetah is ___. It can run as fast as a car.','swift',['sluggish','timid','transparent']],
+      ['When you blow air into a balloon, it begins to ___.','expand',['shrink','whisper','vanish']],
+      ['The baby chick began to ___ from its egg.','emerge',['devour','bellow','observe']],
+      ['We had to ___ to carry the heavy couch up the stairs together.','cooperate',['scatter','vanish','shrink']],
+      ['The lion let out a ___ roar that shook the jungle.','ferocious',['delicious','transparent','fragile']],
+      ['Scientists ___ the stars through a giant telescope.','observe',['devour','scatter','shrink']],
+      ['The wind will ___ the leaves all over the yard.','scatter',['gather','devour','persevere']],
+      ['Mom was ___ when she saw we had cleaned the whole house without being asked.','astonished',['exhausted','nocturnal','transparent']],
+      ['Walk on the icy sidewalk in a ___ way so you don’t slip.','cautious',['reckless','gloomy','hilarious']],
+      ['The ___ ballerina twirled across the stage without a wobble.','graceful',['clumsy','famished','stubborn']],
+    ].map(([s,a,w])=>({s,a,w,word:a}))},
+  opp:{name:'Opposites',icon:'↔️',blurb:'Find the word that means the OPPOSITE.',
+    hint:'Opposite means as different as it can be. Watch out for a word that means the SAME thing. That’s a trap!',
+    items:[
+      ['enormous','tiny',['gigantic','loud','ancient']],['ancient','brand-new',['very old','broken','huge']],
+      ['timid','brave',['shy','sleepy','quiet']],['fragile','sturdy',['breakable','shiny','tiny']],
+      ['swift','sluggish',['rapid','loud','clever']],['generous','selfish',['kind','rich','happy']],
+      ['vanish','appear',['disappear','hide','run']],['gather','scatter',['collect','carry','build']],
+      ['cautious','reckless',['careful','worried','quiet']],['frigid','scorching',['freezing','windy','wet']],
+      ['drenched','dry',['soaked','muddy','cold']],['cheerful','gloomy',['happy','noisy','silly']],
+      ['expand','shrink',['grow','stretch','open']],['graceful','clumsy',['smooth','fast','pretty']],
+      ['ordinary','peculiar',['normal','boring','plain']],['bellow','whisper',['shout','sing','listen']],
+      ['ferocious','gentle',['fierce','fast','hungry']],['emerge','go in',['come out','jump','sleep']],
+      ['famished','full',['starving','tired','thirsty']],['anxious','calm',['worried','sleepy','angry']],
+    ].map(([w,a,x])=>({w,a,x,word:w}))},
+  same:{name:'Same Meaning',icon:'🟰',blurb:'Find the word or words that mean the SAME thing.',
+    hint:'Try putting each answer in a sentence in place of the word. Which one keeps the meaning the same?',
+    items:[
+      ['furious','very angry',['very happy','very tired','very hungry']],['enormous','huge',['tiny','heavy','fast']],
+      ['exhausted','very tired',['very excited','very dirty','very lost']],['famished','very hungry',['very sleepy','very cold','very full']],
+      ['astonished','very surprised',['very bored','very scared','very sick']],['rapid','fast',['slow','loud','wet']],
+      ['peculiar','strange',['normal','sharp','sleepy']],['observe','watch carefully',['forget','cook','shout']],
+      ['devour','eat hungrily',['throw away','cook slowly','share']],['vanish','disappear',['appear','shout','explode']],
+      ['gleeful','joyful',['grumpy','scared','sleepy']],['weary','tired',['awake','hungry','wet']],
+      ['cautious','careful',['reckless','lazy','loud']],['drenched','soaking wet',['bone dry','very muddy','very cold']],
+      ['fortunate','lucky',['unlucky','funny','rich']],['magnificent','wonderful',['terrible','tiny','ordinary']],
+      ['investigate','find out the truth',['ignore it','decorate it','forget it']],['cooperate','work together',['work alone','argue','give up']],
+      ['stubborn','won’t change their mind',['always shares','moves very fast','is very small']],['nocturnal','awake at night',['awake in the morning','asleep all winter','always hungry']],
+      ['immense','huge',['tiny','empty','heavy']],['scurry','run with quick little steps',['crawl very slowly','jump very high','swim underwater']],
+    ].map(([w,a,x])=>({w,a,x,word:w}))},
+  belong:{name:'Belongs Together',icon:'🧩',blurb:'Three words go together. Find the word that belongs with them.',
+    hint:'Ask yourself: what do these three words have in common?',
+    items:[
+      [['whisper','mumble','shout'],'bellow',['sprint','nibble','shiver'],'ways to use your voice','bellow'],
+      [['sprint','dash','scurry'],'zoom',['tiptoe','snore','whisper'],'ways to move FAST','scurry'],
+      [['gigantic','huge','enormous'],'immense',['tiny','heavy','round'],'words that mean very big','immense'],
+      [['nibble','munch','gobble'],'devour',['sniff','giggle','stomp'],'ways to eat','devour'],
+      [['giggle','chuckle','cackle'],'snicker',['sob','yawn','sneeze'],'ways to laugh',null],
+      [['gloomy','sad','unhappy'],'miserable',['cheerful','sleepy','hungry'],'words for feeling sad','miserable'],
+      [['freezing','frigid','icy'],'frosty',['scorching','soggy','windy'],'words for very cold','frosty'],
+      [['tiger','shark','eagle'],'wolf',['rabbit','butterfly','cow'],'predators, animals that hunt other animals','predator'],
+      [['stroll','wander','amble'],'roam',['sprint','leap','sit'],'ways to walk slowly with no hurry','roam'],
+      [['glance','stare','peek'],'gaze',['listen','taste','shout'],'ways to look','gaze'],
+      [['crumble','shatter','crack'],'smash',['fix','float','glue'],'ways things break',null],
+      [['delighted','gleeful','joyful'],'thrilled',['grumpy','weary','anxious'],'words for feeling very happy','thrilled'],
+      [['owl','bat','raccoon'],'firefly',['robin','butterfly','squirrel'],'nocturnal animals, awake at night','nocturnal'],
+      [['soaked','damp','drenched'],'soggy',['dusty','toasty','parched'],'words for wet','drenched'],
+    ].map(([set,a,x,cat,word])=>({set,a,x,cat,word}))},
+  ana:{name:'Word Analogies',icon:'🔗',blurb:'Figure out how the first two words go together. Then finish the second pair the same way.',
+    hint:'Make a sentence about the first pair, like “a puppy grows up into a dog.” Then use the same sentence for the second pair.',
+    items:[
+      ['hot','cold','up','down',['high','sky','warm'],'They are opposites.'],
+      ['puppy','dog','kitten','cat',['mouse','baby','milk'],'A baby animal grows up into a grown-up animal.'],
+      ['bird','nest','bee','hive',['honey','flower','wing'],'It’s where the animal lives.'],
+      ['glove','hand','sock','foot',['shoe','leg','warm'],'It’s what you wear it on.'],
+      ['tiny','enormous','timid','brave',['shy','small','scared'],'They are opposites.'],
+      ['swift','fast','furious','angry',['calm','happy','quick'],'They mean the same thing.'],
+      ['eat','ate','run','ran',['runs','running','walk'],'It’s the “already happened” word.'],
+      ['pen','write','scissors','cut',['paper','sharp','draw'],'It’s what the tool is used for.'],
+      ['fish','water','bird','sky',['nest','feather','worm'],'It’s where the animal moves around.'],
+      ['day','night','summer','winter',['hot','sun','spring'],'They are opposites.'],
+      ['cow','moo','dog','bark',['bone','puppy','tail'],'It’s the sound the animal makes.'],
+      ['wheel','car','wing','airplane',['feather','sky','pilot'],'It’s a part of that thing.'],
+      ['chef','kitchen','teacher','classroom',['book','student','lunch'],'It’s where that person works.'],
+      ['author','book','artist','painting',['brush','museum','color'],'It’s what that person makes.'],
+      ['sad','miserable','happy','overjoyed',['grumpy','calm','smile'],'The second word is a STRONGER way to say the first.'],
+      ['whisper','bellow','trickle','flood',['drip','puddle','splash'],'The second word is a much BIGGER version.'],
+    ].map(([a,b,c,d,x,why])=>({a,b,c,d,x,why,word:WD[b]?b:WD[d]?d:null}))},
+};
+const WKEYS=Object.keys(WTY);
+const wCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+// every word a puzzle teaches (shown in the Word Notebook)
+const wTeach=(t,it)=>(t==='opp'?[it.w,it.a]:t==='ana'?[it.a,it.b,it.c,it.d]:[it.word]).filter(w=>w&&WD[w]);
+const wId=(t,i)=>t+':'+i;
+function wData(){P.words=P.words||{};const w=P.words;w.cases=w.cases||{};w.miss=w.miss||[];w.seen=w.seen||{};w.right=w.right||{};w.done=w.done||0;return w;}
+// A word is "mastered" after 2 first-try correct answers on puzzles that teach it.
+function wWords(){
+  const g=wData(),out={};
+  WKEYS.forEach(t=>WTY[t].items.forEach((it,i)=>{const id=wId(t,i);
+    wTeach(t,it).forEach(w=>{out[w]=out[w]||{seen:0,right:0};out[w].seen+=g.seen[id]||0;out[w].right+=g.right[id]||0;});}));
+  return out;
+}
+const WRANKS=[[0,'Rookie Detective'],[5,'Junior Detective'],[15,'Detective'],[30,'Senior Detective'],[45,'Chief Detective'],[60,'Master Detective']];
+function wRank(n){let r=WRANKS[0][1];WRANKS.forEach(([k,v])=>{if(n>=k) r=v;});return r;}
+function wQ(t,i){
+  const it=WTY[t].items[i],T=WTY[t];let text,prompt='',sp,why;
+  if(t==='fits'){const parts=it.s.split('___');
+    text='Which word fits in the blank?';prompt=`<p class="wsent">${parts[0]}<span class="blank">?</span>${parts[1]}</p>`;
+    sp=`Which word fits? ${it.s.replace('___','blank')}`;why=`“${it.s.replace('___',it.a.toUpperCase())}”`;}
+  else if(t==='opp'){text=`What is the <u>opposite</u> of <b class="wbig">${it.w}</b>?`;sp=`What is the opposite of ${it.w}?`;why=`${wCap(it.w)} and ${it.a} are opposites.`;}
+  else if(t==='same'){text=`What does <b class="wbig">${it.w}</b> mean?`;sp=`What does ${it.w} mean?`;why=`${wCap(it.w)} means ${it.a}.`;}
+  else if(t==='belong'){text='Which word <u>belongs</u> with these three?';prompt=`<div class="wset">${it.set.map(x=>`<span>${x}</span>`).join('')}</div>`;
+    sp=`Which word belongs with ${it.set.join(', ')}?`;why=`They are all ${it.cat}.`;}
+  else{text='Finish the second pair the same way.';prompt=`<div class="wana"><span>${it.a}</span><i>is to</i><span>${it.b}</span><i>as</i><span>${it.c}</span><i>is to</i><span class="blank">?</span></div>`;
+    sp=`${it.a} is to ${it.b}, as ${it.c} is to blank.`;why=`${it.why} ${wCap(it.a)} → ${it.b}, so ${it.c} → ${it.d}.`;}
+  const ans=t==='ana'?it.d:it.a,wr=t==='fits'?it.w:it.x;
+  const opts=shuffle([{t:ans,correct:true},...wr.map(x=>({t:x,correct:false}))]);
+  return {t,i,id:wId(t,i),text,prompt,speak:sp,why,hint:T.hint,options:opts,word:wTeach(t,it)[0]||null,label:`${T.icon} ${T.name}`};
+}
+function wPick(type){
+  const g=wData(),N=8,pool=[];
+  const types=type==='mix'?WKEYS:[type];
+  // up to 3 puzzles you missed before come back first
+  const review=shuffle(g.miss.filter(id=>types.includes(id.split(':')[0]))).slice(0,3);
+  review.forEach(id=>pool.push(id));
+  // prefer puzzles not seen yet; a Mystery Mix takes turns between the puzzle types
+  const lists=shuffle(types).map(t=>shuffle(WTY[t].items.map((_,i)=>wId(t,i))).filter(id=>!pool.includes(id)).sort((a,b)=>(g.seen[a]||0)-(g.seen[b]||0)));
+  for(let k=0;pool.length<N&&lists.some(l=>l.length);k++){const l=lists[k%lists.length];if(l.length) pool.push(l.shift());}
+  return shuffle(pool).map(id=>{const [t,i]=id.split(':');return wQ(t,+i);});
+}
+let WC=null;
+function wCase(type){WC={type,qs:wPick(type),i:0,first:0,review:0};wShow();}
+function wShow(){
+  clearPows();window.scrollTo(0,0);const q=WC.qs[WC.i];WC.tries=0;WC.done=false;
+  const isRev=wData().miss.includes(q.id);
+  app.innerHTML=`
+  <div class="qtop"><button class="mini" onclick="go('words')">✖ Exit</button><div class="dots">${WC.qs.map((_,j)=>`<span class="dot ${j<WC.i?'done':j===WC.i?'now':''}"></span>`).join('')}</div><button class="mini" onclick="speak(WC.qs[WC.i].speak)">🔊 Read</button></div>
+  <section class="panel wpanel">
+    <div class="qtype">${q.label} · Clue ${WC.i+1} of ${WC.qs.length}${isRev?' · <span class="revtag">🔁 Second look</span>':''}</div>
+    <div class="qtext">${q.text}</div>${q.prompt?`<div class="qvis">${q.prompt}</div>`:''}
+  </section>
+  <div class="helper"><div class="av">${GIZMO}</div><div class="bubble left" id="say">${pick(['🔍 Detective time. Read every choice!','🔍 Look for clues in the words.','🔍 Take your time, detective.','🔍 Hmm… which word cracks the case?'])}</div>
+    <button class="mini" onclick="say('💡 '+WC.qs[WC.i].hint)">💡 Hint</button></div>
+  <div class="opts words">${q.options.map((o,j)=>`<button class="opt" data-j="${j}" onclick="wAnswer(${j})">${o.t}</button>`).join('')}</div>
+  <div class="nextwrap" id="nextwrap"></div>`;
+  if(P.autoread) speak(q.speak);
+}
+function wAnswer(j){
+  if(WC.done) return;
+  const q=WC.qs[WC.i],g=wData(),btn=document.querySelector(`.opt[data-j="${j}"]`);
+  if(q.options[j].correct){
+    WC.done=true;const first=WC.tries===0;
+    g.seen[q.id]=(g.seen[q.id]||0)+1;
+    if(first){WC.first++;g.right[q.id]=(g.right[q.id]||0)+1;if(g.miss.includes(q.id)){g.miss=g.miss.filter(x=>x!==q.id);WC.review++;}}
+    else if(!g.miss.includes(q.id)) g.miss.push(q.id);
+    save();btn.classList.add('right');pow(btn);sfx('yay');
+    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+    const wd=q.word&&WD[q.word];
+    say(`<b>${pick(WINS)}</b> ${q.why}${wd?`<div class="cluecard"><b>🔍 CLUE CARD: ${q.word.toUpperCase()}</b><br>${wCap(wd[0])}.<br><i>“${wd[1]}”</i></div>`:''}`);
+    if(P.autoread) speak(`${q.why.replace(/<[^>]+>/g,'')} ${wd?`${q.word} means ${wd[0]}.`:''}`);
+    const last=WC.i===WC.qs.length-1;
+    document.getElementById('nextwrap').innerHTML=`<button class="btn big ${last?'red':'blue'}" onclick="${last?'wFinish()':'WC.i++;wShow()'}">${last?'CASE CLOSED! 🔍':'NEXT CLUE ➜'}</button>`;
+    setTimeout(()=>{const n=document.getElementById('nextwrap');if(n&&n.scrollIntoView) n.scrollIntoView({behavior:'smooth',block:'nearest'});},300);
+  }else{
+    WC.tries++;btn.classList.add('wrong');btn.disabled=true;sfx('boop');
+    say(WC.tries===1?pick(TRY):`${pick(TRY)}<br>💡 ${q.hint}`);
+  }
+}
+function wFinish(){
+  clearPows();window.scrollTo(0,0);const g=wData();
+  g.cases[WC.type]=(g.cases[WC.type]||0)+1;g.done++;
+  const tok=P.arcadeOn?1:0;P.tokens=(P.tokens||0)+tok;
+  const ww=wWords(),mastered=Object.values(ww).filter(v=>v.right>=2).length;save();sfx('yay');
+  const n=WC.qs.length,f=WC.first;
+  app.innerHTML=`<section class="panel center">
+    <div class="burstbig">CASE CLOSED!</div>
+    <div class="emo" style="font-size:72px">🕵️</div>
+    <p style="font-size:22px;margin:6px 0">First-try clues: <b>${f} / ${n}</b></p>
+    <p class="zaps">${'🔍'.repeat(f)}</p>
+    ${WC.review?`<p>🔁 You cracked <b>${WC.review}</b> clue${WC.review>1?'s':''} you missed before!</p>`:''}
+    <p>Words mastered: <b>${mastered}</b> · Rank: <b>${wRank(mastered)}</b></p>
+    ${tok?`<p class="note">🎟️ +1 Arcade token for closing the case!</p>`:''}
+  </section>
+  <section class="panel brk"><h3>🧃 BRAIN BREAK!</h3><p>${pick(BREAKS)}</p></section>
+  <div class="stack"><button class="btn big red" onclick="wCase('${WC.type}')">🔁 ANOTHER CASE!</button>
+    <button class="btn blue" onclick="go('words')">🔍 Word Detective HQ</button></div>`;
+  speak(`Case closed! You got ${f} out of ${n} on the first try.`);
+}
+function wordHub(){
+  const g=wData(),ww=wWords(),words=Object.keys(ww).sort(),mastered=words.filter(w=>ww[w].right>=2).length,found=words.filter(w=>ww[w].seen).length;
+  app.innerHTML=`
+  <section class="panel center wordhead">
+    <h2 style="font-size:38px">🔍 WORD DETECTIVE <span class="freepill">FREE!</span></h2>
+    <p style="margin:4px 0 0">Crack word cases! Each case has 8 clues. Every word you solve goes into your <b>Word Notebook</b>.</p>
+    <p class="note" style="margin:6px 0 0">Rank: <b>${wRank(mastered)}</b> · Words mastered: <b>${mastered}</b> / ${words.length} · Cases closed: <b>${g.done}</b>${g.miss.length?` · 🔁 Clues to look at again: <b>${g.miss.length}</b>`:''}</p>
+  </section>
+  <div class="wcases">
+    <button class="wcase mix" onclick="wCase('mix')"><span class="gicon">🕵️</span><b class="bang">MYSTERY MIX</b><span class="note">A little of everything</span></button>
+    ${WKEYS.map(t=>`<button class="wcase" onclick="wCase('${t}')"><span class="gicon">${WTY[t].icon}</span><b class="bang">${WTY[t].name.toUpperCase()}</b><span class="note">${WTY[t].blurb}</span><span class="note">Cases closed: <b>${g.cases[t]||0}</b></span></button>`).join('')}
+  </div>
+  <section class="panel"><h3 class="bang" style="font-size:24px">📓 WORD NOTEBOOK <span class="note">${found}/${words.length} found</span></h3>
+    <p class="note" style="margin:0 0 8px">⭐ = mastered (2 first-try answers) · Tap a word to hear it.</p>
+    <div class="wbook">${words.map(w=>{const v=ww[w];return v.seen?`<button class="wword ${v.right>=2?'m':''}" onclick="wSay('${w}')"><b>${v.right>=2?'⭐ ':''}${w}</b><span>${WD[w][0]}</span></button>`
+      :`<div class="wword locked"><b>? ? ?</b><span>Not found yet</span></div>`;}).join('')}</div>
+  </section>
+  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
+}
+function wSay(w){const d=WD[w];if(d) speak(`${w}. ${w} means ${d[0]}. ${d[1]}`);}
+
+/* =========================================================
    SCREENS
    ========================================================= */
 function go(screen){
@@ -2815,6 +3124,7 @@ function go(screen){
   else if(screen==='arcade') (P.arcadeOn?arcade():home());
   else if(screen==='team') teamHub();
   else if(screen==='gears') gearHub();
+  else if(screen==='words') wordHub();
   else if(screen==='maker') pmHub();
 }
 function setMode(h){P.challenge=h;save();map();}
@@ -2850,6 +3160,7 @@ function home(){
     ${P.arcadeOn?`<button class="btn big arcbtn" style="flex:1;min-width:130px;font-size:24px;padding:10px 6px" onclick="go('arcade')">🕹️ ARCADE<br><small>🎟️ × ${toks}</small></button>`:''}
   </div>
   ${P.catchOn?`<button class="btn big green catchbtn" onclick="playGame('catch','home')">🧺 NUMBER CATCHER <span class="freepill">FREE GAME!</span><br><small>Catch two numbers that make 10!</small></button>`:''}
+  <button class="btn big wordbtn catchbtn" onclick="go('words')">🔍 WORD DETECTIVE <span class="freepill">FREE!</span><br><small>Crack word cases and fill your Word Notebook</small></button>
   <button class="btn big gearbtn catchbtn" onclick="go('gears')">⚙️ GEAR LAB <span class="freepill">FREE!</span><br><small>Build machines with gears and make them move!</small></button>
   <button class="btn big teambtn" onclick="go('team')">👫 TEAM UP! <span class="freepill">2 PLAYERS</span><br><small>Puzzles and games to play with a little teammate</small></button>
   ${checklist()}
@@ -3026,6 +3337,13 @@ function grown(){
       <li><b>🧺 Number Catcher</b> is free and never costs a token, so it’s always worth playing. He catches two falling numbers that add up to a target, starting with “make 10,” then moving to 8, 9, 12 and eventually up to 20 after every 5 correct pairs. On the first two targets the matching partner glows to help him learn. A wrong pair counts as a strike, and 3 strikes ends the game. It has a button on the home screen and on Number Mountain, and it stays available even when the Arcade is off.</li>
       <li>You can turn the Arcade off and set how many tokens a game costs (2 by default) in Settings below. The games are <b>Sticker Pong</b> (ends after 3 misses against the computer, or first to 5 in a 2-player match: W/S vs ↑/↓) <b>Sticker Invaders</b> (ends when the invaders reach him), <b>Sticker Dash</b>, an endless runner like the offline dino game (ends at the first crash), <b>Sticker Smash</b>, a brick breaker (ends after 3 missed balls), or <b>Sticker Match</b>, a memory card game (ends when all 8 pairs are found; fewer flips scores higher). Games usually last a few minutes, so the puzzles stay the main event.</li>
     </ul>
+    <h3>🔍 Word Detective</h3>
+    <ul>
+      <li>Word Detective is free and builds vocabulary through word relationships rather than flashcards. It has five kinds of puzzles: <b>Which Word Fits?</b> (a sentence with a blank, like the CogAT’s Sentence Completion), <b>Opposites</b>, <b>Same Meaning</b>, <b>Belongs Together</b> (like Verbal Classification) and <b>Word Analogies</b> (“puppy is to dog as kitten is to…”). There are 98 puzzles in all.</li>
+      <li>Each case is 8 clues of one type, or a Mystery Mix. After each answer, a Clue Card gives a kid-friendly definition and an example sentence. Opposites and Same Meaning include “trap” answers that mean the opposite of what’s asked, to train careful reading.</li>
+      <li>Any clue he misses comes back in a later case (marked “Second look”) until he gets it right on the first try. A word counts as mastered after 2 first-try answers, and mastered words get a star in his Word Notebook, where he can tap a word to hear it with its definition.</li>
+      <li>Questions are read aloud when Auto-read is on, and there’s always a 🔊 button.${P.arcadeOn?' Each closed case earns 1 Arcade token.':''}</li>
+    </ul>
     <h3>⚙️ Gear Lab</h3>
     <ul>
       <li>Gear Lab is a free bonus game about mechanical reasoning: how gears pass motion along, which way each gear turns, and how gear size changes speed and strength. These ideas aren’t on the CogAT, but the game uses the same skills: picturing how one part moves another and following a chain of cause and effect step by step.</li>
@@ -3059,6 +3377,7 @@ function grown(){
     <div class="toggle"><span>🔔 Sound effects</span><button class="sw ${P.sound?'on':''}" aria-label="Sound" onclick="toggleSound();grown()"></button></div>
     <h3>Progress <span class="note">(saved on this device only)</span></h3>
     <p>Missions finished: <b>${P.total}</b> · Stickers: <b>${P.stickers.length}</b> · Arcade tokens: <b>${P.tokens||0}</b> · Best Pong: <b>${(P.best&&P.best.pong)||0}</b> · Best Invaders: <b>${(P.best&&P.best.inv)||0}</b> · Best Dash: <b>${(P.best&&P.best.run)||0}</b> · Best Smash: <b>${(P.best&&P.best.brick)||0}</b> · Best Match: <b>${(P.best&&P.best.mem)||0}</b></p>
+    <p>🔍 Word Detective: <b>${wData().done}</b> cases closed · <b>${Object.values(wWords()).filter(v=>v.right>=2).length}</b> of ${Object.keys(wWords()).length} words mastered · <b>${wData().miss.length}</b> clues waiting for a second look${(()=>{const g=wData(),r=WKEYS.map(t=>{let s=0,f=0;WTY[t].items.forEach((_,i)=>{s+=g.seen[wId(t,i)]||0;f+=g.right[wId(t,i)]||0;});return s?`${WTY[t].name} ${Math.round(100*f/s)}%`:null;}).filter(Boolean);return r.length?` · First-try rate: ${r.join(', ')}`:'';})()}</p>
     <p>⚙️ Gear Lab: <b>${GEARLV.reduce((s,_,i)=>s+(gearData().stars[i]||0),0)}</b> of ${GEARLV.length*3} stars · <b>${GEARLV.filter((_,i)=>gearData().stars[i]).length}</b> of ${GEARLV.length} machines built · Predictions right: <b>${gearData().guessRight}</b> of ${gearData().guess}</p>
     <p>👫 Team Up: <b>${team().runs}</b> Team Puzzles rounds · <b>${team().made.length}</b> puzzles in the Puzzle Book · <b>${team().solved}</b> made-up puzzles solved · Best team scores: Catcher <b>${(P.best&&P.best.catchT)||0}</b>, Match <b>${(P.best&&P.best.memT)||0}</b>, Invaders <b>${(P.best&&P.best.invT)||0}</b></p>
     <p>🧺 Number Catcher: <b>${(P.cstat&&P.cstat.made)||0}</b> correct number pairs, <b>${(P.cstat&&P.cstat.miss)||0}</b> wrong pairs · Best score: <b>${(P.best&&P.best.catch)||0}</b></p>
@@ -3074,7 +3393,7 @@ function askReset(){
   <div class="row" style="justify-content:center"><button class="btn small red" id="yesR">Yes, reset</button><button class="btn small" style="background:#fff" id="noR">Cancel</button></div></div>`;
   document.body.appendChild(m);
   m.querySelector('#noR').onclick=()=>m.remove();
-  m.querySelector('#yesR').onclick=()=>{Object.assign(P,{missions:{},first:{},stickers:[],total:0,aced:{},missionsH:{},firstH:{},gold:{},tokens:0,best:{},hero:null,hero2:null,challenge:false,cstat:{made:0,miss:0}});Object.assign(team(),{book:[],made:[],runs:0,solved:0});P.gears={};save();m.remove();grown();};
+  m.querySelector('#yesR').onclick=()=>{Object.assign(P,{missions:{},first:{},stickers:[],total:0,aced:{},missionsH:{},firstH:{},gold:{},tokens:0,best:{},hero:null,hero2:null,challenge:false,cstat:{made:0,miss:0}});Object.assign(team(),{book:[],made:[],runs:0,solved:0});P.gears={};P.words={};save();m.remove();grown();};
 }
 
 updSnd();home();

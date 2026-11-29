@@ -8,6 +8,7 @@ The site is a single self-contained HTML file. It needs no account, no server an
 
 ## Recent updates
 
+- **Word Detective.** A free vocabulary game built on word relationships: sentence completion, opposites, same meaning, belongs together and word analogies, with a Word Notebook and automatic review of missed words. See [Word Detective](#word-detective-free-vocabulary-game) below.
 - **Gear Lab.** A free bonus game about mechanical reasoning: 10 gear machines that teach direction, speed and strength, with a prediction step before each run. See [Gear Lab](#gear-lab-free-bonus-game) below.
 - **Team Up for siblings.** A new two-player co-op area lets an older child play alongside a younger sibling (around kindergarten age): turn-taking Team Puzzles, a Puzzle Maker where the older child builds puzzles for the younger one, and co-op versions of Number Catcher, Match and Invaders. See [Team Up](#team-up-two-player-co-op) below.
 - **Works offline, with a Linux app installer.** The fonts are now built into the page, so it runs with no internet connection and makes no outside requests. A small script adds it to the Linux app menu (see below).
@@ -110,6 +111,26 @@ Each game costs 2 tokens by default. Parents can set this to 1, 2 or 3. Every ga
 All games work with a mouse, keyboard or touchscreen.
 
 **Two-player Pong.** On the Pong start screen, players choose one player (against the computer) or two players. In a two-player match, the left player uses W and S and the right player uses the up and down arrow keys. On a touchscreen, each player drags on their own half of the screen. The second player picks their own sticker, both paddles are the same size, and the first to 5 points wins. Two-player results don't affect the one-player best score.
+
+## Word Detective (free vocabulary game)
+
+Word Detective builds vocabulary through word relationships instead of flashcards, which is closer to how the CogAT's verbal questions work. It is free, never costs a token, and is reached from the "Word Detective" button on the home screen or the arcade.
+
+| Case type | What it asks | Related CogAT question type |
+|---|---|---|
+| Which Word Fits? | Pick the word that makes sense in a sentence with a blank | Sentence Completion |
+| Opposites | Pick the word that means the opposite (with a same-meaning "trap" answer) | |
+| Same Meaning | Pick the word or phrase that means the same thing | |
+| Belongs Together | Three words go together; pick the one that belongs with them | Verbal Classification |
+| Word Analogies | "Puppy is to dog as kitten is to ..." | Verbal Analogies |
+
+There are 98 hand-written puzzles built around about 60 grade-appropriate words (such as enormous, fragile, nocturnal, persevere and astonished). Each case is 8 clues of one type, or a Mystery Mix that rotates through all five types. After each answer, a Clue Card gives a kid-friendly definition and an example sentence.
+
+- **Review.** Any clue answered wrong comes back in a later case, marked "Second look," until it is answered right on the first try.
+- **Word Notebook.** Words appear in the notebook once he meets them, and earn a star (mastered) after 2 first-try correct answers. Tapping a word reads it aloud with its definition.
+- **Ranks** go from Rookie Detective to Master Detective based on words mastered.
+- Questions are read aloud when Auto-read is on, and every question has a Read button. If the arcade is on, each closed case earns 1 arcade token.
+- The Grown-Up Corner shows cases closed, words mastered, clues waiting for review, and the first-try rate for each puzzle type.
 
 ## Gear Lab (free bonus game)
 
