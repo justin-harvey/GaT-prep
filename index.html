@@ -442,6 +442,7 @@ body.noscroll{overflow:hidden}
 .clevels{grid-template-columns:repeat(4,1fr)}
 @media (max-width:640px){.clevels{grid-template-columns:repeat(2,1fr)}}
 .cpart{font-size:11px;color:#5B6573;font-weight:700;line-height:1.1}
+.freebuild{background:linear-gradient(135deg,#F0EBFF,#E3F6FF)}
 .cguide{margin:0;padding-left:20px}.cguide li{margin:5px 0}
 .btpanel{display:flex;gap:14px;align-items:center}
 .btbox{flex:0 0 120px}.btbox>.btsvg{width:120px;height:auto;display:block}.btbox .btscene{height:200px;margin:0}
@@ -1463,7 +1464,7 @@ function playGame(kind,back,opt={}){
   const fit=()=>{const st=ov.querySelector('#arcStage');if(!st)return;const r=st.getBoundingClientRect();const sc=Math.min(r.width/cv.width,r.height/cv.height);
     cv.style.width=Math.floor(cv.width*sc)+'px';cv.style.height=Math.floor(cv.height*sc)+'px';};
   if(kind==='gear'){const Lv=GEARLV[api.level];ov.querySelector('.arctitle').textContent=`⚙️ GEAR LAB · ${api.level+1}. ${Lv.name}`;ov.querySelector('.archelp').textContent=`🎯 ${Lv.goal}`;ov.classList.add('gearov');}
-  if(kind==='circ'){const Lv=CIRLV[api.level];ov.querySelector('.arctitle').textContent=`⚡ CIRCUIT LAB · ${api.level+1}. ${Lv.name}`;ov.querySelector('.archelp').textContent=`🎯 ${Lv.goal}`;ov.classList.add('gearov');}
+  if(kind==='circ'){const fb=api.level==='free',Lv=CIRLV[api.level];ov.querySelector('.arctitle').textContent=fb?'⚡ CIRCUIT LAB · FREE BUILD':`⚡ CIRCUIT LAB · ${api.level+1}. ${Lv.name}`;ov.querySelector('.archelp').textContent=fb?'🧪 Pick a part, then tap a line to put it there. Tap a battery or LED again to flip it, and tap a switch to turn it on or off.':`🎯 ${Lv.goal}`;ov.classList.add('gearov');}
   api.fit=fit;fit();window.addEventListener('resize',fit);
   const map=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};};
   api.kd=e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();api.keys.add(k);if(k===' '&&api.waiting) api.start();};
@@ -3032,13 +3033,24 @@ function botDraw(ctx,i,cx,cy,size){
 }
 
 /* ---------- Circuit Lab game ---------- */
+// Free Build: a 6 x 4 grid where any line can hold any part.
+const CIRFREE=(()=>{const edges=[];for(let y=0;y<4;y++)for(let x=0;x<5;x++) edges.push({e:[x,y,x+1,y],k:'',opts:['wire']});
+  for(let x=0;x<6;x++)for(let y=0;y<3;y++) edges.push({e:[x,y,x,y+1],k:'',opts:['wire']});return {name:'Free Build',edges};})();
+const CFTOOLS=[{k:'wire',e:'〰️',nm:'WIRE'},{k:'bat',e:'🔋',nm:'BATTERY'},{k:'bulb',e:'💡',nm:'LIGHT'},{k:'motor',e:'⚙️',nm:'MOTOR'},
+  {k:'buzz',e:'🔔',nm:'BUZZER'},{k:'swOff',e:'🔘',nm:'SWITCH'},{k:'led',e:'❤️',nm:'LED'},{k:'erase',e:'🧽',nm:'ERASE'}];
+function circFreeLoad(){const f=circData().free,n=CIRFREE.edges.length;
+  if(Array.isArray(f)&&f.length===n&&f.every(k=>k===''||CK[k])) return [...f];
+  const ks=new Array(n).fill(''),at=(x1,y1,x2,y2)=>CIRFREE.edges.findIndex(e=>e.e.join()===[x1,y1,x2,y2].join());
+  ks[at(0,1,0,2)]='batR';ks[at(2,0,3,0)]='bulb';return ks;}   // starter: a battery (+ on top) and a light
+function circFreeSave(ks){circData().free=[...ks];save();}
 const CPRED={bulb:[['bright','💡','bright'],['dim','🔅','dim'],['off','⚫','off']],led:[['on','💡','lights up'],['off','⚫','stays dark']],
   buzz:[['on','🔔','beeps'],['off','🤫','silent']],motor:[['cw','↻','this way'],['ccw','↺','that way'],['off','✋','won’t spin']]};
 const CWANT={on:'ON',off:'OFF ✋',bright:'BRIGHT 💡',fast:'FAST ⚡',cw:'↻ THIS WAY',ccw:'↺ THAT WAY'};
 function circGame(cv,ctx,api){
   const W=640,H=440;cv.width=W;cv.height=H;
-  const li=api.level||0,L=CIRLV[li],team=!!api.gTeam,SP=120;
-  let ks=circStart(L),sim=circSim(L,ks),phase='build',t=0,runT=0,guess=null,out=null,beepT=0,flow=0;
+  const SB=api.level==='free',li=SB?0:(api.level||0),L=SB?CIRFREE:CIRLV[li],team=!!api.gTeam,SP=SB?100:120;
+  let ks=SB?circFreeLoad():circStart(L),sim=circSim(L,ks),phase=SB?'free':'build',t=0,runT=0,guess=null,out=null,beepT=0,flow=0;
+  let tool=0,power=true,clearArm=0;   // Free Build: chosen tool, power switch, "tap again to clear" timer
   const P2=(x,y)=>({x:x*SP,y:y*SP});
   const ed=L.edges.map(e=>{const a=P2(e.e[0],e.e[1]),b=P2(e.e[2],e.e[3]);return {a,b,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},ang:Math.atan2(b.y-a.y,b.x-a.x)};});
   const pts=[];L.edges.forEach(e=>[[e.e[0],e.e[1]],[e.e[2],e.e[3]]].forEach(([x,y])=>{if(!pts.some(p=>p[0]===x&&p[1]===y)) pts.push([x,y]);}));
@@ -3048,14 +3060,41 @@ function circGame(cv,ctx,api){
     let n=e.t.side||(hz?[0,d.m.y<=cy0?-1:1]:[d.m.x>=cx0?1:-1,0]);return {x:d.m.x+n[0]*(hz?SP:96),y:d.m.y+n[1]*(hz?50:SP)};});
   const VB=(()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const add=(x,y,mx,my)=>{x0=Math.min(x0,x-mx);x1=Math.max(x1,x+mx);y0=Math.min(y0,y-my);y1=Math.max(y1,y+my);};
     pts.forEach(([x,y])=>add(x*SP,y*SP,36,34));badgePos.forEach(b=>{if(b) add(b.x,b.y,66,16);});
-    const ax0=8,ax1=W-8,ay0=62,ay1=H-62,z=Math.min(1.5,(ax1-ax0)/(x1-x0),(ay1-ay0)/(y1-y0));
+    const ax0=8,ax1=W-8,ay0=SB?66:62,ay1=SB?H-92:H-62,z=Math.min(1.5,(ax1-ax0)/(x1-x0),(ay1-ay0)/(y1-y0));
     return {z,cx:(x0+x1)/2,cy:(y0+y1)/2,sx:(ax0+ax1)/2,sy:(ay0+ay1)/2};})();
   const toWorld=p=>({x:(p.x-VB.sx)/VB.z+VB.cx,y:(p.y-VB.sy)/VB.z+VB.cy});
   const GO={x:W-84,y:H-32,w:136,h:48},RS={x:74,y:H-32,w:116,h:44};
   const inBtn=(p,b)=>Math.abs(p.x-b.x)<b.w/2&&Math.abs(p.y-b.y)<b.h/2;
   const first=L.edges.findIndex(e=>e.t),fk=k=>CK[k]&&CK[k].led?'led':k;
-  const kind0=fk(L.edges[first].k||L.edges[first].opts[0]);
+  const kind0=SB?'':fk(L.edges[first].k||L.edges[first].opts[0]);
+  // ---- Free Build: toolbar, power and clear buttons ----
+  const PW={x:W-178,y:26,w:142,h:38},CL={x:W-56,y:26,w:88,h:38};
+  const toolBtn=i=>({x:W/2+(i-(CFTOOLS.length-1)/2)*78,y:H-44,w:72,h:72});
+  function freeTap(p){
+    const ti=CFTOOLS.findIndex((_,i)=>inBtn(p,toolBtn(i)));
+    if(ti>=0){tool=ti;beepA(600+ti*40,0.05,'triangle',0.04);return;}
+    if(inBtn(p,PW)){power=!power;beepA(power?700:300,0.08,'triangle',0.05);return;}
+    if(inBtn(p,CL)){if(clearArm>0){ks=ks.map(()=>'');clearArm=0;sim=circSim(L,ks);circFreeSave(ks);beepA(200,0.12,'triangle',0.05);}else clearArm=2.5;return;}
+    const wp=toWorld(p);let best=-1,bd=1e9;
+    L.edges.forEach((e,i)=>{const d=Math.hypot(wp.x-ed[i].m.x,wp.y-ed[i].m.y);if(d<36&&d<bd){bd=d;best=i;}});
+    if(best<0) return;
+    const k=ks[best],T=CFTOOLS[tool].k;
+    if(k==='swOn'||k==='swOff') ks[best]=T==='erase'?'':k==='swOn'?'swOff':'swOn';   // any tool flips a switch
+    else if(T==='erase') ks[best]='';
+    else if(T==='bat'||T==='led') ks[best]=k===T?T+'R':k===T+'R'?'':T;              // place, flip, remove
+    else ks[best]=k===T?'':T;
+    sim=circSim(L,ks);circFreeSave(ks);beepA(ks[best]?520:240,0.05,'square',0.04);
+  }
+  function freeStatus(){
+    if(!power) return 'Power is OFF. Tap ⚡ POWER to turn it on.';
+    if(sim.short) return '⚠️ SHORT CIRCUIT! A shortcut skips the parts and the battery is HOT!';
+    const n=k=>ks.filter((x,i)=>(x===k||x===k+'R')&&sim.out[i].on).length,c=[[n('bulb'),'💡','light'],[n('motor'),'⚙️','motor'],[n('buzz'),'🔔','buzzer'],[n('led'),'❤️','LED']].filter(x=>x[0]);
+    if(c.length) return c.map(([m,e,w])=>`${e} ${m} ${w}${m>1?'s':''}`).join(' · ')+' working!';
+    if(!ks.some(k=>k==='bat'||k==='batR')) return 'Pick 🔋 BATTERY, then tap a line to add one.';
+    return 'Nothing is working yet. Make a loop from + all the way around to −!';
+  }
   function tapAt(p){
+    if(SB){freeTap(p);return;}
     if(phase!=='build') return;
     if(inBtn(p,GO)){go();return;}
     if(inBtn(p,RS)){ks=circStart(L);sim=circSim(L,ks);beepA(300,0.06,'triangle',0.05);return;}
@@ -3092,7 +3131,8 @@ function circGame(cv,ctx,api){
       if(st>prev) g.stars[li]=st;save();sfx('yay');
       const built=botBuilt(),nb=built.filter(Boolean).length,pn=BOT.parts[li].name,wake=!nxt&&nb===BOT.parts.length,pl=/s$/.test(pn);
       const bt=wake?`<p class="bang" style="font-size:24px;margin:4px 0">🏆 YOU BUILT THE WHOLE ROBOT!</p>${botScene('btWin',built)}
-          <button class="btn blue" style="width:100%;margin-bottom:8px" onclick="botWake('btWin',true)">🤖 Power up again</button>`:
+          <button class="btn blue" style="width:100%;margin-bottom:8px" onclick="botWake('btWin',true)">🤖 Power up again</button>
+          <p class="gnote" style="text-align:center">🧪 <b>Free Build is unlocked!</b> Find it on the Circuit Lab screen.</p>`:
         `<div class="btnew"><div class="btmini">${botSVG(built,{hi:prev?null:li})}</div><div><b class="bang" style="font-size:22px">🤖 ${prev?'ROBOT PART':'NEW PART!'}</b><br>
           ${prev?`Your robot already has its <b>${pn.toUpperCase()}</b>.`:`The <b>${pn.toUpperCase()}</b> ${pl?'are':'is'} on your robot!`} <b>${nb}</b> of ${BOT.parts.length} parts built.</div></div>`;
       api.msg(`<div class="panel center arcover"><div class="burstbig" style="font-size:30px">IT WORKS!</div>
@@ -3124,12 +3164,14 @@ function circGame(cv,ctx,api){
     t+=dt;
     while(api.taps.length) tapAt(api.taps.shift());
     if(phase==='build'&&api.keys.has('enter')){api.keys.delete('enter');go();}
+    if(SB){if(clearArm>0) clearArm-=dt;if(power) flow+=dt;
+      if(power&&!sim.short&&ks.some((k,i)=>k==='buzz'&&sim.out[i].on)){beepT-=dt;if(beepT<=0){beepT=0.45;beepA(880,0.1,'square',0.03);}}}
     if(phase==='run'){runT+=dt;flow+=dt;
       if(!sim.short&&L.edges.some((e,i)=>ks[i]==='buzz'&&sim.out[i].on)){beepT-=dt;if(beepT<=0){beepT=0.32;beepA(880,0.12,'square',0.035);}}
       if(runT>(sim.short?2:2.8)) finish();}
   }
   // ---- drawing ----
-  const lit=()=>phase==='run'||phase==='done';
+  const lit=()=>SB?power:phase==='run'||phase==='done';
   function wire(a,b){ctx.lineCap='round';ctx.strokeStyle='#111';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     ctx.strokeStyle='#E8A33D';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
   function leads(d,hw){const ux=Math.cos(d.ang),uy=Math.sin(d.ang);wire(d.a,{x:d.m.x-ux*hw,y:d.m.y-uy*hw});wire({x:d.m.x+ux*hw,y:d.m.y+uy*hw},d.b);}
@@ -3137,6 +3179,7 @@ function circGame(cv,ctx,api){
   function rrect(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
   function piece(i){
     const k=ks[i],d=ed[i],o=sim.out[i]||{},e=L.edges[i],on=lit()&&o.on;
+    if(!k&&SB){ctx.setLineDash([3,9]);ctx.strokeStyle='#C5CCD6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(d.a.x,d.a.y);ctx.lineTo(d.b.x,d.b.y);ctx.stroke();ctx.setLineDash([]);return;}
     if(!k){ // empty slot
       ctx.setLineDash([8,7]);ctx.strokeStyle=e.t?'#2BB673':'#7A8899';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(d.a.x,d.a.y);ctx.lineTo(d.b.x,d.b.y);ctx.stroke();ctx.setLineDash([]);
       ctx.fillStyle='rgba(255,255,255,0.85)';ctx.strokeStyle=e.t?'#2BB673':'#7A8899';ctx.lineWidth=3;ctx.beginPath();ctx.arc(d.m.x,d.m.y,18,0,7);ctx.fill();ctx.stroke();
@@ -3207,6 +3250,7 @@ function circGame(cv,ctx,api){
     L.edges.forEach((e,i)=>{if(ks[i]!=='wire') piece(i);});
     L.edges.forEach((e,i)=>{if(e.t) badge(i);});
     ctx.restore();
+    if(SB){freeUI();return;}
     if(phase==='run'&&sim.short) comicText(ctx,'TOO HOT!',W/2,74,48,'#E63946');
     ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='22px Bangers, Impact, sans-serif';ctx.fillStyle='#111';ctx.fillText(`${li+1}. ${L.name.toUpperCase()}`,14,24);
     ctx.font='16px "Comic Neue", sans-serif';ctx.fillText(`Parts used: ${L.edges.reduce((s,e,i)=>s+(e.opts&&ks[i]&&ks[i]!=='swOff'?1:0),0)}  ·  ⭐ for ${L.par} or fewer`,14,48);
@@ -3215,7 +3259,17 @@ function circGame(cv,ctx,api){
     button(RS,'↺ RESET','#9AA5B1',phase==='build');button(GO,'GO! ▶','#E63946',phase==='build');
     if(phase==='build'&&t<6){ctx.globalAlpha=Math.min(1,6-t);ctx.textAlign='center';ctx.font='bold 16px "Comic Neue", sans-serif';ctx.fillStyle='#7C5CFF';ctx.fillText(L.tip,W/2,H-74);ctx.globalAlpha=1;}
   }
-  return {update,render,predict,fix,go,state:()=>({ks,sim,phase,out,guess,L,VB,ed})};
+  function freeUI(){
+    if(power&&sim.short) comicText(ctx,'TOO HOT!',W/2,H-118,40,'#E63946');
+    ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='22px Bangers, Impact, sans-serif';ctx.fillStyle='#111';ctx.fillText('🧪 FREE BUILD',14,22);
+    ctx.font='bold 15px "Comic Neue", sans-serif';ctx.fillStyle=power&&sim.short?'#E63946':'#7C5CFF';ctx.fillText(freeStatus(),14,52);
+    button(PW,power?'⚡ POWER: ON':'POWER: OFF',power?'#2BB673':'#9AA5B1',true);
+    button(CL,clearArm>0?'SURE?':'CLEAR','#E63946',true);
+    CFTOOLS.forEach((tl,i)=>{const b=toolBtn(i),sel=i===tool;
+      ctx.fillStyle=sel?'#FFD93D':'#fff';ctx.strokeStyle='#111';ctx.lineWidth=sel?5:3;rrect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,12);ctx.fill();ctx.stroke();
+      drawE(ctx,tl.e,b.x,b.y-10,32);ctx.fillStyle='#111';ctx.textAlign='center';ctx.font='bold 12px "Comic Neue", sans-serif';ctx.fillText(tl.nm,b.x,b.y+24);});
+  }
+  return {update,render,predict,fix,go,state:()=>({ks,sim,phase,out,guess,L,VB,ed,tool,power})};
 }
 
 /* ---------- Circuit Lab screen ---------- */
@@ -3237,6 +3291,12 @@ function circHub(){
   <div class="glevels clevels">${CIRLV.map((L,i)=>{const s=g.stars[i]||0,open=circOpen(i);
     return `<button class="glevel ${open?'':'locked'} ${s?'done':''}" ${open?`onclick="playGame('circ','circuits',{level:${i}})"`:'disabled'}>
       <span class="gnum">${open?i+1:'🔒'}</span><b>${L.name}</b><small class="cpart">🤖 ${BOT.parts[i].name}</small><span class="gst">${'⭐'.repeat(s)}${'<span class="dim">⭐</span>'.repeat(3-s)}</span></button>`;}).join('')}</div>
+  <section class="panel center freebuild"><h3 class="bang" style="font-size:24px;margin:0 0 4px">🧪 FREE BUILD</h3>
+    ${all?`<p style="margin:0 0 6px">Build any circuit you like with batteries, lights, motors, buzzers, switches and LEDs. The electricity flows while you build!</p>
+      <p class="note" style="margin:0 0 10px">Ideas to try: light 3 lights at once · make a motor spin FAST · give a light its own ON/OFF switch · build a short circuit and see what happens</p>
+      <button class="btn big circbtn" onclick="playGame('circ','circuits',{level:'free'})">🧪 BUILD ANYTHING!</button>`:
+      `<p class="note" style="margin:0">🔒 Build the whole robot to unlock Free Build, where you can make any circuit you want!</p>`}
+  </section>
   <section class="panel"><h3 class="bang" style="font-size:24px">📗 CIRCUIT RULE BOOK</h3>
     ${CIRLV.some((_,i)=>g.stars[i])?`<ol class="grules">${CIRLV.map((L,i)=>g.stars[i]?`<li>${L.rule}</li>`:'').join('')}</ol>`:'<p class="note">Build your first circuit to unlock your first circuit rule!</p>'}
   </section>
@@ -3784,6 +3844,7 @@ function grown(){
     <ul>
       <li>Circuit Lab is a free bonus game about simple electric circuits: a circuit has to be a complete loop, metals conduct and other materials don’t, a short circuit skips the parts, switches open and close a loop, lights in series glow dimmer than lights in parallel, two batteries pointing the same way give more power, flipping a battery reverses a motor, and an LED only lets electricity through one way. Like Gear Lab, it isn’t CogAT content, but it practices following a path step by step and predicting cause and effect.</li>
       <li>There are 8 circuits that unlock in order. He taps the gaps to add wires, batteries, switches or other parts, predicts what will happen, then watches the electricity move around the loop. Each circuit earns up to 3 stars: it works, the prediction was right, and he used the fewest parts. Each solved circuit powers one part of a robot, and the finished robot wakes up and waves.</li>
+      <li>Finishing the robot unlocks <b>Free Build</b>, a sandbox where he can place any part on a grid and watch the electricity flow live. His creation is saved between visits.</li>
     </ul>
     <h3>👫 Team Up (for a younger sibling)</h3>
     <ul>

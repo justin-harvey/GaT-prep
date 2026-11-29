@@ -8,7 +8,7 @@ The site is a single self-contained HTML file. It needs no account, no server an
 
 ## Recent updates
 
-- **Circuit Lab.** A free bonus game about simple electric circuits: 8 circuits that teach loops, conductors, short circuits, switches, series and parallel lights, batteries and LEDs. Each circuit powers one part of a robot, which wakes up at the end. See [Circuit Lab](#circuit-lab-free-bonus-game) below.
+- **Circuit Lab.** A free bonus game about simple electric circuits: 8 circuits that teach loops, conductors, short circuits, switches, series and parallel lights, batteries and LEDs. Each circuit powers one part of a robot, which wakes up at the end. Finishing the robot unlocks Free Build, a sandbox for building any circuit. See [Circuit Lab](#circuit-lab-free-bonus-game) below.
 - **Word Detective.** A free vocabulary game built on word relationships: sentence completion, opposites, same meaning, belongs together and word analogies, with a Word Notebook and automatic review of missed words. See [Word Detective](#word-detective-free-vocabulary-game) below.
 - **Gear Lab.** A free bonus game about mechanical reasoning: 10 gear machines that teach direction, speed and strength, with a prediction step before each run. See [Gear Lab](#gear-lab-free-bonus-game) below.
 - **Team Up for siblings.** A new two-player co-op area lets an older child play alongside a younger sibling (around kindergarten age): turn-taking Team Puzzles, a Puzzle Maker where the older child builds puzzles for the younger one, and co-op versions of Number Catcher, Match and Invaders. See [Team Up](#team-up-two-player-co-op) below.
@@ -178,6 +178,8 @@ Each circuit earns up to 3 stars: it works, the prediction was right, and it use
 | 8 | One-Way Heart | Heart | An LED only lets electricity through one way; one backwards LED stops the loop |
 
 The currents come from a small circuit simulator (it solves the circuit the way an engineer would, with Ohm's law at every junction), so lights in series really are dimmer and a short circuit really does draw too much current. Every circuit was checked by trying every way to fill its gaps, so each one can be solved and the "fewest parts" star is accurate.
+
+**Free Build.** Finishing the robot unlocks a sandbox: a 6 × 4 grid where any line can hold any part. The player picks a tool from the toolbar (wire, battery, light, motor, buzzer, switch, LED or eraser) and taps a line to place it. Tapping a battery or LED again flips it, and tapping a switch turns it on or off. The electricity flows live while he builds, a status line says what is working (or warns about a short circuit), and the creation is saved for next time. The Circuit Lab screen suggests things to try, such as lighting 3 lights at once or giving a light its own switch.
 
 In Team Up, "Circuit Lab Together" has the older child build the circuit while the younger child makes the prediction.
 
