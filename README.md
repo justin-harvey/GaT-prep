@@ -8,6 +8,7 @@ The site is a single self-contained HTML file. It needs no account, no server an
 
 ## Recent updates
 
+- **Circuit Lab.** A free bonus game about simple electric circuits: 8 circuits that teach loops, conductors, short circuits, switches, series and parallel lights, batteries and LEDs. Each circuit powers one part of a robot, which wakes up at the end. See [Circuit Lab](#circuit-lab-free-bonus-game) below.
 - **Word Detective.** A free vocabulary game built on word relationships: sentence completion, opposites, same meaning, belongs together and word analogies, with a Word Notebook and automatic review of missed words. See [Word Detective](#word-detective-free-vocabulary-game) below.
 - **Gear Lab.** A free bonus game about mechanical reasoning: 10 gear machines that teach direction, speed and strength, with a prediction step before each run. See [Gear Lab](#gear-lab-free-bonus-game) below.
 - **Team Up for siblings.** A new two-player co-op area lets an older child play alongside a younger sibling (around kindergarten age): turn-taking Team Puzzles, a Puzzle Maker where the older child builds puzzles for the younger one, and co-op versions of Number Catcher, Match and Invaders. See [Team Up](#team-up-two-player-co-op) below.
@@ -156,6 +157,29 @@ Before each run, the player predicts which way the goal will turn (this way, tha
 After the speed machines, the results screen shows the arithmetic (for example, 16 teeth turning 8 teeth is 16 ÷ 8 = 2, so twice as fast) and points out that gears in the middle don't change the speed. Every machine was checked by a brute-force solver so that each one can be solved and the "fewest gears" star is accurate.
 
 In Team Up, "Gear Lab Together" has the older child build the machine while the younger child makes the prediction.
+
+## Circuit Lab (free bonus game)
+
+Circuit Lab is a set of 8 circuit puzzles about how electricity flows. Like Gear Lab, it isn't CogAT content, but it practices following a path step by step and predicting cause and effect. It is free, never costs a token, and is reached from the "Circuit Lab" button on the home screen or the arcade.
+
+Each circuit has a battery, one or two goal parts (a light, a buzzer, a motor or an LED) and gaps. The player taps a gap to add a wire or other part and taps again to change it. Switches flip between ON and OFF, and batteries and LEDs can be flipped around. Before each run, the player predicts what the main part will do (for example bright, dim or off for a light, or which way a motor will spin). Pressing GO sends glowing dots of electricity around the loop out of the battery's + end, and lights, buzzers and motors respond.
+
+Each circuit earns up to 3 stars: it works, the prediction was right, and it used the fewest parts. Circuits unlock in order, each solved circuit adds its rule to a Circuit Rule Book, and a Parts Guide explains each component. Each circuit also powers one part of a robot. The Circuit Lab screen shows the robot filling in, and after the last circuit the robot powers up, waves and says hello.
+
+| # | Circuit | Robot part | Idea it teaches |
+|---|---|---|---|
+| 1 | Close the Loop | Antenna | Electricity needs a complete loop from the battery and back |
+| 2 | Metal or Not? | Control panel | Metals conduct; wood, rubber, wax and cloth are insulators |
+| 3 | Short Circuit! | Head lamp | A wire around a light skips it and makes the battery hot; fix a broken circuit |
+| 4 | On and Off | Voice box | A switch opens or closes a loop; only parts in a closed loop work |
+| 5 | Bright Eyes | Eyes | Lights in series glow dim; lights in parallel each glow bright |
+| 6 | Double Power | Wheels | Two batteries pointing the same way give more power; opposite ways cancel |
+| 7 | Which Way? | Arms | Flipping the battery reverses the flow, so a motor spins the other way |
+| 8 | One-Way Heart | Heart | An LED only lets electricity through one way; one backwards LED stops the loop |
+
+The currents come from a small circuit simulator (it solves the circuit the way an engineer would, with Ohm's law at every junction), so lights in series really are dimmer and a short circuit really does draw too much current. Every circuit was checked by trying every way to fill its gaps, so each one can be solved and the "fewest parts" star is accurate.
+
+In Team Up, "Circuit Lab Together" has the older child build the circuit while the younger child makes the prediction.
 
 ## Team Up (two-player co-op)
 
