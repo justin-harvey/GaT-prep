@@ -17,7 +17,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 | [Beat Lab](#beat-lab-free-music-maker) | A chiptune music maker with DJ tools and Music Missions | Free |
 | [Team Up](#team-up-two-player-co-op) | Co-op puzzles and games for an older and a younger child | Mostly free |
 
-**Live site:** https://justin-harvey.github.io/Hanks-GAT/
+**Live site:** https://justin-harvey.github.io/GaT-prep/
 
 ## Recent updates
 
