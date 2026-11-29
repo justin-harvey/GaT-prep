@@ -358,6 +358,24 @@ body.noscroll{overflow:hidden}
 @keyframes bhit{0%{transform:scale(1.28)}100%{transform:scale(1)}}
 .bdone{background:#E8FBE6;border:3px solid var(--ink);border-radius:10px;padding:8px 10px;margin:6px 0}
 .bmlist{margin:0;padding-left:4px;list-style:none}.bmlist li{margin:5px 0}.bmlist li.ok{opacity:.8}
+.bscenes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bscene{font-size:30px;padding:6px 4px;line-height:1;display:flex;flex-direction:column;align-items:center;background:#fff}
+.bscene small{font-family:'Comic Neue',sans-serif;font-size:11px;letter-spacing:0;min-height:13px;margin-top:2px}
+.btn.play{outline:4px solid #E63946;outline-offset:1px}
+.bscene.queued{animation:bq .6s ease-in-out infinite alternate}
+@keyframes bq{to{background:#FFE3EE}}
+.bsong{margin-top:10px;border-top:3px dashed #C5CCD6;padding-top:8px}
+.bchain{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:6px 0 8px}.bchain .btn{padding:6px 0;font-size:18px;background:#fff}
+.bscn{font-family:Bangers,Impact,sans-serif;font-size:26px;background:#7C5CFF;color:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 10px;display:flex;align-items:center}
+.bmixer{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.btrk{display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid var(--ink);border-radius:10px;padding:6px 2px;background:#F3F0FF}
+.btrk.off .bti,.btrk.off small{opacity:.35;filter:grayscale(1)}.btrk .bti{font-size:24px}.btrk small{font-size:11px;font-weight:700}
+.btrk .bsm{padding:3px 8px;font-size:16px;width:100%}
+.btn.mon{background:#E63946!important}.btn.son{background:#FFD93D!important}
+.bname{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px 10px;border:3px solid var(--ink);border-radius:10px}
+.blib{list-style:none;margin:0;padding:0}.blib li{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:2px dashed #E3E8EF}.blib li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blib .bsm{font-size:14px;padding:5px 9px}
+.bsmps{display:flex;flex-wrap:wrap;gap:6px}.bsitem{display:flex;gap:3px}.bsitem .btn{padding:6px 10px;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ===== Team Up ===== */
 .teambtn{background:linear-gradient(135deg,#FF8FB1,#8E44AD);color:#fff;text-shadow:1px 1px 0 var(--ink);margin-bottom:18px}
@@ -3140,102 +3158,173 @@ function wSay(w){const d=WD[w];if(d) speak(`${w}. ${w} means ${d[0]}. ${d[1]}`);
 /* =========================================================
    🎛️ BEAT LAB: a chiptune step sequencer with music missions
    ========================================================= */
-// A song is 16 steps (sixteenth notes): 8 melody rows from a scale plus 3 drum rows.
-// Melody row 0 is the HIGHEST note. Sounds are made live with the Web Audio API (no samples).
+// A song has 4 scenes (A–D). Each scene is 16 steps: 8 melody rows from the chosen scale (row 0 is the
+// HIGHEST note) and 4 drum rows (boom, clap, tss, and a 🎤 sample row). Everything is synthesized live with
+// the Web Audio API and runs through a small effects chain: filter (with wobble), echo and reverb.
 const BSCALE={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],pent:[0,2,4,7,9]};
 const BSCNAME={major:['😊','Happy','major'],minor:['👻','Spooky','minor'],pent:['🚀','Space','pentatonic']};
 const BWAVE={square:['⬛','Square',0.05],triangle:['🔺','Triangle',0.13],sawtooth:['🪚','Saw',0.045],sine:['〰️','Smooth',0.15]};
 const BNOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
-const BDRUM=[['🥁','BOOM','#E63946'],['👏','CLAP','#FF8C42'],['🎩','TSS','#FFD93D']];
+const BDRUM=[['🥁','BOOM','#E63946'],['👏','CLAP','#FF8C42'],['🎩','TSS','#FFD93D'],['🎤','SAMPLE','#FF8FB1']];
+const BTRACK=[['🎹','Melody'],['🥁','Boom'],['👏','Clap'],['🎩','Tss'],['🎤','Sample']];
 const BROWCOL=['#FF4D6D','#FF8C42','#FFD93D','#7BD389','#2BB673','#5CE1E6','#2F80ED','#7C5CFF'];
-const bEmpty=()=>({bpm:110,key:0,oct:4,scale:'major',wave:'square',mel:[...Array(8)].map(()=>new Array(16).fill(false)),drum:[...Array(3)].map(()=>new Array(16).fill(false))});
+const BSMP={cowbell:['🔔','Cowbell'],zap:['⚡','Zap'],boing:['🐸','Boing'],bongo:['🪘','Bongo']};
+const bGridE=n=>[...Array(n)].map(()=>new Array(16).fill(false));
+const bPatE=()=>({mel:bGridE(8),drum:bGridE(4)});
+const bEmpty=()=>({bpm:110,key:0,oct:4,scale:'major',wave:'square',pats:[0,1,2,3].map(bPatE),cur:0,chain:[0,0,1,0,-1,-1,-1,-1],chainOn:false,
+  mute:[false,false,false,false,false],solo:[false,false,false,false,false],fx:{echo:0,cave:0,filter:100,wobble:false},smp:'cowbell'});
 const bRows=a=>a.map(r=>[...r].map(ch=>ch==='x'));
+const bStr=g=>g.map(r=>r.map(v=>v?'x':'.').join(''));
+const bHas=p=>p.mel.some(r=>r.some(Boolean))||p.drum.some(r=>r.some(Boolean));
+function bMake(o,mel,drum){const s=Object.assign(bEmpty(),o);s.pats[0].mel=bRows(mel);bRows(drum).forEach((r,i)=>s.pats[0].drum[i]=r);return s;}
 const BPRESETS=[
-  {nm:'🚀 Space Theme',s:{bpm:96,key:2,oct:4,scale:'pent',wave:'triangle',
-    mel:bRows(['........x.......','......x...x.....','....x.......x...','..x...........x.','x...............','................','................','................']),
-    drum:bRows(['x.......x.......','....x.......x...','..x...x...x...x.'])}},
-  {nm:'🤖 Robot Dance',s:{bpm:128,key:0,oct:4,scale:'major',wave:'square',
-    mel:bRows(['................','..x.......x.....','...x.......x....','................','x.......x.......','................','......x.......x.','....x.......x...']),
-    drum:bRows(['x...x...x...x...','....x.......x...','x.x.x.x.x.x.x.x.'])}},
-  {nm:'⭐ Twinkle Star',s:(()=>{const s=bEmpty();Object.assign(s,{bpm:84,key:5,oct:4,scale:'major',wave:'sine'});
-    [0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0,-1].forEach((d,c)=>{if(d>=0) s.mel[7-d][c]=true;});s.drum[0][0]=s.drum[0][8]=true;return s;})()},
+  {nm:'🚀 Space Theme',s:()=>bMake({bpm:96,key:2,scale:'pent',wave:'triangle',fx:{echo:45,cave:55,filter:100,wobble:false}},
+    ['........x.......','......x...x.....','....x.......x...','..x...........x.','x...............','................','................','................'],
+    ['x.......x.......','....x.......x...','..x...x...x...x.','..............x.'])},
+  {nm:'🤖 Robot Dance',s:()=>{const s=bMake({bpm:128,wave:'square',smp:'zap',chainOn:true,chain:[0,0,1,1,0,0,1,2]},
+    ['................','..x.......x.....','...x.......x....','................','x.......x.......','................','......x.......x.','....x.......x...'],
+    ['x...x...x...x...','....x.......x...','x.x.x.x.x.x.x.x.','...........x....']);
+    const A=s.pats[0];s.pats[1]={mel:A.mel.map((_,r)=>A.mel[Math.min(7,r+3)].map(v=>v)).map((row,r)=>r>4?new Array(16).fill(false):row),drum:A.drum.map((row,k)=>k===2?new Array(16).fill(true):row.slice())};
+    s.pats[2]={mel:bGridE(8),drum:[A.drum[0].slice(),bGridE(1)[0],bGridE(1)[0],bRows(['x.x.x.x.x.x.x.x.'])[0]]};return s;}},
+  {nm:'⭐ Twinkle Star',s:()=>{const mel=bGridE(8);[0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0,-1].forEach((d,c)=>{if(d>=0) mel[7-d][c]=true;});
+    const s=bMake({bpm:84,key:5,wave:'sine',fx:{echo:0,cave:40,filter:100,wobble:false}},bStr(mel),['x.......x.......']);return s;}},
 ];
-// Missions: each checks the song and teaches one music idea.
+// Missions: each checks the song and teaches one music idea. v = the scene on screen, p = playing, s = whole song.
 const BMISS=[
   {nm:'Steady Beat',task:'Put a 🥁 BOOM on every beat: steps 1, 5, 9 and 13.',rule:'The BEAT is the steady pulse of music, like a heartbeat. Count it: 1, 2, 3, 4!',
-    ok:s=>[0,4,8,12].every(c=>s.drum[0][c])},
+    ok:v=>[0,4,8,12].every(c=>v.drum[0][c])},
   {nm:'Speed Demon',task:'Turn the TEMPO up to 150 or faster, then press PLAY.',rule:'TEMPO is how fast the beat goes, counted in beats per minute (BPM). A bigger number means faster music.',
-    ok:(s,p)=>p&&s.bpm>=150},
+    ok:(v,p)=>p&&v.bpm>=150},
   {nm:'Up the Stairs',task:'Make 5 notes in a row that each go one step HIGHER.',rule:'PITCH is how high or low a note sounds. Notes higher on the grid have a higher pitch.',
-    ok:s=>{const h=[...Array(16)].map((_,c)=>{const r=s.mel.findIndex(row=>row[c]);return r<0?null:r;});let run=1;
+    ok:v=>{const h=[...Array(16)].map((_,c)=>{const r=v.mel.findIndex(row=>row[c]);return r<0?null:r;});let run=1;
       for(let c=1;c<16;c++){run=(h[c]!==null&&h[c-1]!==null&&h[c]<h[c-1])?run+1:1;if(run>=5) return true;}return false;}},
   {nm:'Octave Jump',task:'Add at least 3 melody notes, then move the OCTAVE up to 5 or higher.',rule:'An OCTAVE up is the same note, only higher. Each octave up makes the sound wave wiggle twice as fast!',
-    ok:s=>s.oct>=5&&s.mel.flat().filter(Boolean).length>=3},
+    ok:v=>v.oct>=5&&v.mel.flat().filter(Boolean).length>=3},
   {nm:'Spooky Song',task:'Add at least 4 melody notes, pick the 👻 SPOOKY scale, and press PLAY.',rule:'A SCALE is a family of notes that sound good together. MAJOR scales sound happy. MINOR scales sound sad or spooky.',
-    ok:(s,p)=>p&&s.scale==='minor'&&s.mel.flat().filter(Boolean).length>=4},
+    ok:(v,p)=>p&&v.scale==='minor'&&v.mel.flat().filter(Boolean).length>=4},
   {nm:'Rock Beat',task:'BOOM on steps 1 and 9, CLAP on steps 5 and 13.',rule:'A CLAP on beats 2 and 4 is called the BACKBEAT. It’s what makes music feel like dancing!',
-    ok:s=>s.drum[0][0]&&s.drum[0][8]&&s.drum[1][4]&&s.drum[1][12]},
+    ok:v=>v.drum[0][0]&&v.drum[0][8]&&v.drum[1][4]&&v.drum[1][12]},
   {nm:'Echo, Echo',task:'Make a melody with 3 or more notes in steps 1–8, then make steps 9–16 exactly the same.',rule:'Songs REPEAT patterns so our ears can follow along. The ⧉ copy button makes repeating easy!',
-    ok:s=>s.mel.reduce((n,r)=>n+r.slice(0,8).filter(Boolean).length,0)>=3&&s.mel.every(r=>r.slice(0,8).every((v,c)=>v===r[c+8]))},
+    ok:v=>v.mel.reduce((n,r)=>n+r.slice(0,8).filter(Boolean).length,0)>=3&&v.mel.every(r=>r.slice(0,8).every((x,c)=>x===r[c+8]))},
   {nm:'Hi-Hat Groove',task:'Put a 🎩 TSS on every other step: 1, 3, 5, 7, 9, 11, 13 and 15.',rule:'Hi-hats ticking between the beats split each beat into smaller pieces. Patterns of long and short sounds are called RHYTHM.',
-    ok:s=>[0,2,4,6,8,10,12,14].every(c=>s.drum[2][c])},
+    ok:v=>[0,2,4,6,8,10,12,14].every(c=>v.drum[2][c])},
+  {nm:'Mute and Solo',task:'While it plays, press 🔇 (mute) or 🎧 (solo) on a track in the MIXER.',rule:'DJs MUTE parts and SOLO parts to build up energy, then bring everything back in for the DROP!',
+    ok:(v,p,s)=>p&&(s.mute.some(Boolean)||s.solo.some(Boolean))},
+  {nm:'Sound Effects',task:'While it plays, turn ECHO or CAVE up past halfway.',rule:'EFFECTS change a sound after it’s made. ECHO repeats it, and REVERB (the cave) makes it sound like a big room.',
+    ok:(v,p,s)=>p&&(s.fx.echo>=50||s.fx.cave>=50)},
+  {nm:'Verse and Chorus',task:'Put notes in two different scenes, list both in SONG MODE, turn it on and press PLAY.',rule:'Songs have SECTIONS, like a verse and a chorus. Switching between them tells a story.',
+    ok:(v,p,s)=>p&&s.chainOn&&[...new Set(s.chain.filter(i=>i>=0))].filter(i=>bHas(s.pats[i])).length>=2},
+  {nm:'Sample It',task:'Put 2 or more notes on the 🎤 SAMPLE row.',rule:'A SAMPLE is a recorded sound. Musicians record all kinds of sounds and turn them into instruments. Try recording your own!',
+    ok:v=>v.drum[3].filter(Boolean).length>=2},
 ];
-const BL={playing:false,step:0,next:0,timer:0,page:0,clearArm:0,out:null,noise:null,last:-1};
-function beatData(){P.beat=P.beat||{};const b=P.beat;b.done=b.done||{};if(!b.song) b.song=bEmpty();return b;}
+const BL={playing:false,step:0,next:0,timer:0,page:0,clearArm:0,delArm:null,out:null,noise:null,last:-1,pp:0,queue:null,ci:-1,bufs:{},rec:0};
+function beatData(){
+  P.beat=P.beat||{};const b=P.beat;b.done=b.done||{};b.lib=b.lib||[];b.smps=b.smps||[];
+  if(b.song&&!b.song.pats){const o=b.song,s=bEmpty();['bpm','key','oct','scale','wave','from'].forEach(k=>{if(o[k]!==undefined) s[k]=o[k];});   // older single-pattern songs
+    if(o.mel) s.pats[0].mel=o.mel;if(o.drum) o.drum.forEach((r,i)=>s.pats[0].drum[i]=r);b.song=s;}
+  if(!b.song) b.song=bEmpty();return b;
+}
 const bSong=()=>beatData().song;
+const bView=s=>Object.assign({},s,{mel:s.pats[s.cur].mel,drum:s.pats[s.cur].drum});
 function bMidi(s,r){const sc=BSCALE[s.scale],d=7-r,n=sc.length;return 12*(s.oct+1)+s.key+sc[d%n]+12*Math.floor(d/n);}
 const bName=m=>BNOTE[m%12]+(Math.floor(m/12)-1);
+const bOn=(s,t)=>s.solo.some(Boolean)?s.solo[t]:!s.mute[t];
+// ---- sound ----
 function bAudio(){
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();}catch(_){return null;}
   if(AC.state==='suspended') AC.resume();
-  if(!BL.out){const comp=AC.createDynamicsCompressor(),g=AC.createGain();g.gain.value=0.9;g.connect(comp);comp.connect(AC.destination);BL.out=g;
-    const len=Math.floor(AC.sampleRate*0.3),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++) d[i]=Math.random()*2-1;BL.noise=buf;}
+  if(!BL.out){
+    const ac=AC,comp=ac.createDynamicsCompressor(),bus=ac.createGain(),filt=ac.createBiquadFilter(),dry=ac.createGain(),
+      dly=ac.createDelay(2),fb=ac.createGain(),dOut=ac.createGain(),rev=ac.createConvolver(),rOut=ac.createGain(),lfo=ac.createOscillator(),lfoG=ac.createGain();
+    comp.connect(ac.destination);filt.type='lowpass';filt.Q.value=5;bus.connect(filt);filt.connect(dry);dry.connect(comp);
+    filt.connect(dly);dly.connect(fb);fb.connect(dly);dly.connect(dOut);dOut.connect(comp);
+    const len=Math.floor(ac.sampleRate*2.2),ir=ac.createBuffer(2,len,ac.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
+    rev.buffer=ir;filt.connect(rev);rev.connect(rOut);rOut.connect(comp);
+    lfo.type='sine';lfo.connect(lfoG);lfoG.connect(filt.frequency);lfo.start();
+    const nl=Math.floor(ac.sampleRate*0.3),nb=ac.createBuffer(1,nl,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nl;i++) nd[i]=Math.random()*2-1;
+    Object.assign(BL,{out:bus,noise:nb,filt,dly,fb,dOut,rOut,lfo,lfoG});bFx();
+  }
   return AC;
 }
+function bFx(){
+  if(!BL.out) return;const s=bSong(),f=s.fx,t=AC.currentTime,open=180*Math.pow(2,f.filter/100*6.8),ctr=f.wobble?Math.min(open,1600):open;
+  BL.filt.frequency.setTargetAtTime(ctr,t,0.03);BL.lfoG.gain.setTargetAtTime(f.wobble?ctr*0.9:0,t,0.03);BL.lfo.frequency.setTargetAtTime(s.bpm/60*2,t,0.03);
+  BL.dly.delayTime.setTargetAtTime(60/s.bpm*0.75,t,0.05);BL.fb.gain.setTargetAtTime(f.echo/100*0.6,t,0.03);BL.dOut.gain.setTargetAtTime(f.echo/100*0.7,t,0.03);
+  BL.rOut.gain.setTargetAtTime(f.cave/100*1.1,t,0.03);
+}
 function bNote(s,r,t,dur){
-  const ac=AC,o=ac.createOscillator(),g=ac.createGain(),v=BWAVE[s.wave][2];
+  const ac=AC,o=ac.createOscillator(),g=ac.createGain(),v=BWAVE[s.wave][2],e=t+Math.max(0.14,dur);
   o.type=s.wave;o.frequency.value=440*Math.pow(2,(bMidi(s,r)-69)/12);
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+Math.max(0.14,dur));
-  o.connect(g);g.connect(BL.out);o.start(t);o.stop(t+Math.max(0.14,dur)+0.02);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,e);
+  o.connect(g);g.connect(BL.out);o.start(t);o.stop(e+0.02);
 }
-function bDrum(k,t){
-  const ac=AC;
-  if(k===0){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+0.13);
-    g.gain.setValueAtTime(0.7,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);o.connect(g);g.connect(BL.out);o.start(t);o.stop(t+0.3);return;}
-  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=BL.noise;
-  f.type='highpass';f.frequency.value=k===1?1200:7000;const len=k===1?0.16:0.05;
-  g.gain.setValueAtTime(k===1?0.35:0.14,t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);n.connect(f);f.connect(g);g.connect(BL.out);n.start(t);n.stop(t+len+0.02);
-  if(k===1){const o=ac.createOscillator(),g2=ac.createGain();o.type='triangle';o.frequency.value=190;g2.gain.setValueAtTime(0.18,t);g2.gain.exponentialRampToValueAtTime(0.0001,t+0.08);o.connect(g2);g2.connect(BL.out);o.start(t);o.stop(t+0.1);}
+function bTone(type,f0,f1,len,vol,t,bp){
+  const ac=AC,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,t+len*0.7);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  if(bp){const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=bp;f.Q.value=3;o.connect(f);f.connect(g);}else o.connect(g);
+  g.connect(BL.out);o.start(t);o.stop(t+len+0.02);
 }
+function bDrum(k,t,s){
+  if(k===3){bSample(s.smp,t);return;}
+  if(k===0){bTone('sine',150,42,0.28,0.7,t);return;}
+  const ac=AC,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),len=k===1?0.16:0.05;n.buffer=BL.noise;
+  f.type='highpass';f.frequency.value=k===1?1200:7000;g.gain.setValueAtTime(k===1?0.35:0.14,t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  n.connect(f);f.connect(g);g.connect(BL.out);n.start(t);n.stop(t+len+0.02);
+  if(k===1) bTone('triangle',190,190,0.08,0.18,t);
+}
+function bSmpBuf(id){
+  if(BL.bufs[id]) return BL.bufs[id];const sm=beatData().smps.find(x=>x.id===id);if(!sm) return null;
+  const bin=atob(sm.data),buf=AC.createBuffer(1,bin.length,sm.rate),d=buf.getChannelData(0);
+  for(let i=0;i<bin.length;i++){let v=bin.charCodeAt(i);if(v>127) v-=256;d[i]=v/127;}
+  return BL.bufs[id]=buf;
+}
+function bSample(id,t){
+  if(id==='cowbell'){bTone('square',587,587,0.35,0.22,t,800);bTone('square',845,845,0.35,0.16,t,800);return;}
+  if(id==='zap'){bTone('square',1400,110,0.22,0.12,t);return;}
+  if(id==='boing'){bTone('sine',170,560,0.32,0.4,t);return;}
+  if(id==='bongo'){bTone('sine',340,220,0.16,0.55,t);return;}
+  const buf=bSmpBuf(id);if(!buf) return;
+  const n=AC.createBufferSource(),g=AC.createGain();n.buffer=buf;g.gain.value=0.9;n.connect(g);g.connect(BL.out);n.start(t);
+}
+// ---- the loop ----
 function bTick(){
   if(!document.getElementById('beatlab')){bStop(true);return;}
   const s=bSong(),sd=60/s.bpm/4;
   while(BL.next<AC.currentTime+0.12){
-    const c=BL.step,t=BL.next;
-    if(P.sound){s.mel.forEach((row,r)=>{if(row[c]) bNote(s,r,t,sd*1.7);});s.drum.forEach((row,k)=>{if(row[c]) bDrum(k,t);});}
-    setTimeout(()=>bShowStep(c),Math.max(0,(t-AC.currentTime)*1000));
+    const c=BL.step,t=BL.next,wait=Math.max(0,(t-AC.currentTime)*1000);
+    if(c===0){   // scenes only change at the start of a loop, so the beat never trips
+      let ch=false;
+      if(s.chainOn&&s.chain.some(i=>i>=0)){do{BL.ci=(BL.ci+1)%8;}while(s.chain[BL.ci]<0);BL.pp=s.chain[BL.ci];ch=true;}
+      else if(BL.queue!==null){BL.pp=BL.queue;BL.queue=null;ch=true;}
+      if(ch) setTimeout(()=>{if(s.chainOn&&s.cur!==BL.pp){s.cur=BL.pp;bGrid();}bScenes();},wait);
+    }
+    const pt=s.pats[BL.pp];
+    if(P.sound){pt.mel.forEach((row,r)=>{if(row[c]&&bOn(s,0)) bNote(s,r,t,sd*1.7);});pt.drum.forEach((row,k)=>{if(row[c]&&bOn(s,k+1)) bDrum(k,t,s);});}
+    setTimeout(()=>bShowStep(c),wait);
     BL.next+=sd;BL.step=(c+1)%16;
   }
 }
 function bPlay(){
   if(BL.playing){bStop();return;}
   if(!bAudio()) return;
-  BL.playing=true;BL.step=0;BL.next=AC.currentTime+0.06;BL.timer=setInterval(bTick,25);bTick();bCheck();bCtl();
+  const s=bSong();BL.playing=true;BL.step=0;BL.pp=s.cur;BL.queue=null;BL.ci=-1;BL.next=AC.currentTime+0.06;BL.timer=setInterval(bTick,25);bTick();bCheck();bCtl();bScenes();
 }
-function bStop(quiet){BL.playing=false;clearInterval(BL.timer);BL.timer=0;BL.last=-1;if(!quiet){bShowStep(-1);bCtl();}}
+function bStop(quiet){BL.playing=false;clearInterval(BL.timer);BL.timer=0;BL.last=-1;BL.queue=null;if(!quiet){bShowStep(-1);bCtl();bScenes();}}
 function bShowStep(c){
   BL.last=c;
   document.querySelectorAll('#bgrid .now').forEach(e=>e.classList.remove('now'));
   document.querySelectorAll('#bstrip span').forEach((e,i)=>e.classList.toggle('on',i===c));
-  if(c<0) return;
+  if(c<0||bSong().cur!==BL.pp) return;
   document.querySelectorAll(`#bgrid [data-c="${c}"]`).forEach(e=>{e.classList.add('now');if(e.classList.contains('lit')){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');}});
 }
+// ---- editing ----
 function bChanged(){save();bCheck();}
 function bCell(kind,r,c){
-  const s=bSong(),row=kind==='m'?s.mel[r]:s.drum[r];row[c]=!row[c];
-  if(row[c]&&P.sound&&bAudio()){const t=AC.currentTime+0.01;if(kind==='m') bNote(s,r,t,0.25);else bDrum(r,t);}
+  const s=bSong(),p=s.pats[s.cur],row=kind==='m'?p.mel[r]:p.drum[r];row[c]=!row[c];
+  if(row[c]&&P.sound&&bAudio()){const t=AC.currentTime+0.01;if(kind==='m') bNote(s,r,t,0.25);else bDrum(r,t,s);}
   const el=document.querySelector(`#bgrid [data-k="${kind}"][data-r="${r}"][data-c="${c}"]`);if(el) el.classList.toggle('lit',row[c]);
-  bChanged();
+  bChanged();bScenes();
 }
 function bSet(what,v){
   const s=bSong();
@@ -3244,27 +3333,107 @@ function bSet(what,v){
   if(what==='oct') s.oct=Math.max(2,Math.min(6,s.oct+v));
   if(what==='scale') s.scale=v;
   if(what==='wave') s.wave=v;
+  if(BL.out) bFx();
   if(what!=='bpm'&&P.sound&&bAudio()){const t=AC.currentTime+0.01;[7,5,3].forEach((r,i)=>bNote(s,r,t+i*0.09,0.2));}   // a quick taste of the new sound
   bCtl();if(what!=='bpm') bGrid();bChanged();
 }
 function bPage(p){BL.page=p;bGrid();}
-function bCopy(){const s=bSong();s.mel.forEach(r=>{for(let c=0;c<8;c++) r[c+8]=r[c];});s.drum.forEach(r=>{for(let c=0;c<8;c++) r[c+8]=r[c];});bGrid();bChanged();sfx('yay');}
+function bCopy(){const p=bSong().pats[bSong().cur];[...p.mel,...p.drum].forEach(r=>{for(let c=0;c<8;c++) r[c+8]=r[c];});bGrid();bChanged();sfx('yay');}
 function bRandom(){
-  const s=bSong();let r=2+Math.floor(Math.random()*4);
-  s.mel=s.mel.map(()=>new Array(16).fill(false));
-  for(let c=0;c<16;c++){if(Math.random()<(c%4===0?0.8:0.45)){r=Math.max(0,Math.min(7,r+Math.floor(Math.random()*5)-2));s.mel[r][c]=true;}}
-  s.drum=[[...Array(16)].map((_,c)=>c%8===0||Math.random()<(c%4===0?0.5:0.12)),[...Array(16)].map((_,c)=>c%8===4||Math.random()<0.06),[...Array(16)].map((_,c)=>c%2===0?Math.random()<0.85:Math.random()<0.2)];
-  s.from='random';bGrid();bChanged();bMissions();
+  const s=bSong(),p=s.pats[s.cur];let r=2+Math.floor(Math.random()*4);
+  p.mel=bGridE(8);
+  for(let c=0;c<16;c++){if(Math.random()<(c%4===0?0.8:0.45)){r=Math.max(0,Math.min(7,r+Math.floor(Math.random()*5)-2));p.mel[r][c]=true;}}
+  p.drum=[[...Array(16)].map((_,c)=>c%8===0||Math.random()<(c%4===0?0.5:0.12)),[...Array(16)].map((_,c)=>c%8===4||Math.random()<0.06),
+    [...Array(16)].map((_,c)=>c%2===0?Math.random()<0.85:Math.random()<0.2),[...Array(16)].map((_,c)=>c%8===6&&Math.random()<0.5)];
+  s.from='random';bGrid();bScenes();bChanged();bMissions();
 }
 function bClear(){
   if(!BL.clearArm){BL.clearArm=1;bCtl();setTimeout(()=>{BL.clearArm=0;bCtl();},2500);return;}
-  BL.clearArm=0;const s=bSong();delete s.from;s.mel=s.mel.map(()=>new Array(16).fill(false));s.drum=s.drum.map(()=>new Array(16).fill(false));bGrid();bCtl();bChanged();bMissions();
+  BL.clearArm=0;const s=bSong();delete s.from;s.pats[s.cur]=bPatE();bGrid();bCtl();bScenes();bChanged();bMissions();
 }
-function bPreset(i){const b=beatData();b.song=JSON.parse(JSON.stringify(BPRESETS[i].s));b.song.from='song';BL.page=0;bCtl();bGrid();bChanged();bMissions();if(!BL.playing) bPlay();}
+function bPreset(i){
+  const b=beatData();b.song=BPRESETS[i].s();b.song.from='song';BL.page=0;BL.pp=0;BL.queue=null;BL.ci=-1;
+  if(BL.out) bFx();bAll();bChanged();if(!BL.playing) bPlay();
+}
+// scenes and song mode
+function bScene(i){
+  const s=bSong();s.cur=i;
+  if(BL.playing&&!s.chainOn) BL.queue=i===BL.pp?null:i;
+  bGrid();bScenes();save();
+}
+function bDupScene(){
+  const s=bSong(),to=[1,2,3].map(k=>(s.cur+k)%4).find(i=>!bHas(s.pats[i]));
+  if(to===undefined){bScenes('Every scene has something in it. Clear one first!');return;}
+  s.pats[to]=JSON.parse(JSON.stringify(s.pats[s.cur]));save();bScenes(`⧉ Copied scene ${'ABCD'[s.cur]} into scene ${'ABCD'[to]}.`);
+}
+function bChain(j){const s=bSong();s.chain[j]=s.chain[j]>=3?-1:s.chain[j]+1;bScenes();bChanged();}
+function bChainOn(){const s=bSong();s.chainOn=!s.chainOn;BL.ci=-1;BL.queue=null;bScenes();bChanged();}
+// mixer and effects
+function bMute(t){const s=bSong();s.mute[t]=!s.mute[t];bMixer();bChanged();}
+function bSolo(t){const s=bSong();s.solo[t]=!s.solo[t];bMixer();bChanged();}
+function bFxSet(k,v,done){const s=bSong();s.fx[k]=v;if(BL.out) bFx();if(done){bMixer();bChanged();}}
+// loop library
+function bSaveLoop(type){
+  const b=beatData(),s=b.song,p=s.pats[s.cur];
+  if(!bHas(p)){bLib('This scene is empty. Add some notes first!');return;}
+  if(b.lib.length>=30){bLib('Your library is full (30 loops). Delete one to save a new one.');return;}
+  if(type==='drums'&&!p.drum.some(r=>r.some(Boolean))){bLib('There are no drums in this scene to save.');return;}
+  if(type==='mel'&&!p.mel.some(r=>r.some(Boolean))){bLib('There’s no melody in this scene to save.');return;}
+  const inp=document.getElementById('bname'),nm=((inp&&inp.value)||'').trim().slice(0,24)||`${type==='drums'?'Beat':type==='mel'?'Tune':'Loop'} ${b.lib.length+1}`;
+  const L={id:Date.now().toString(36),nm,type};
+  if(type!=='drums') L.mel=bStr(p.mel);
+  if(type!=='mel') L.drum=bStr(p.drum);
+  if(type==='all') Object.assign(L,{bpm:s.bpm,key:s.key,oct:s.oct,scale:s.scale,wave:s.wave,smp:s.smp});
+  b.lib.unshift(L);save();sfx('yay');bLib(`💾 Saved “${esc(nm)}”!`);
+}
+function bLoadLoop(id){
+  const b=beatData(),L=b.lib.find(x=>x.id===id),s=b.song,p=s.pats[s.cur];if(!L) return;
+  if(L.mel) p.mel=bRows(L.mel);
+  if(L.drum){const d=bRows(L.drum);p.drum=[0,1,2,3].map(i=>d[i]||new Array(16).fill(false));}
+  if(L.type==='all'){['bpm','key','oct','scale','wave'].forEach(k=>s[k]=L[k]);if(L.smp&&(BSMP[L.smp]||b.smps.some(x=>x.id===L.smp))) s.smp=L.smp;if(BL.out) bFx();}
+  save();bAll();bLib(`📂 Loaded “${esc(L.nm)}” into scene ${'ABCD'[s.cur]}.`);
+}
+function bDelLoop(id){
+  const b=beatData();if(BL.delArm!==id){BL.delArm=id;bLib();setTimeout(()=>{if(BL.delArm===id){BL.delArm=null;bLib();}},2500);return;}
+  BL.delArm=null;b.lib=b.lib.filter(x=>x.id!==id);save();bLib();
+}
+// samples: built-in sounds plus sounds recorded with the microphone (kept on this device only)
+function bPickSmp(id){const s=bSong();s.smp=id;if(P.sound&&bAudio()) bSample(id,AC.currentTime+0.01);bSmp();bGrid();bChanged();}
+function bDelSmp(id){
+  const b=beatData();if(BL.delArm!==id){BL.delArm=id;bSmp();setTimeout(()=>{if(BL.delArm===id){BL.delArm=null;bSmp();}},2500);return;}
+  BL.delArm=null;b.smps=b.smps.filter(x=>x.id!==id);delete BL.bufs[id];if(b.song.smp===id) b.song.smp='cowbell';save();bSmp();bGrid();
+}
+function bEncode(buf){   // trim the silence, keep up to 1.2 s at 16 kHz, normalize, store as 8-bit
+  const src=buf.getChannelData(0),sr=buf.sampleRate,rate=16000,step=sr/rate;
+  let st=src.findIndex(v=>Math.abs(v)>0.04);if(st<0) return null;st=Math.max(0,st-Math.floor(sr*0.01));
+  const n=Math.min(Math.floor((src.length-st)/step),Math.floor(rate*1.2)),out=new Float32Array(n);let pk=0;
+  for(let i=0;i<n;i++){const a=Math.floor(st+i*step),e=Math.max(a+1,Math.floor(st+(i+1)*step));let sum=0,m=0;for(let j=a;j<e&&j<src.length;j++){sum+=src[j];m++;}out[i]=m?sum/m:0;pk=Math.max(pk,Math.abs(out[i]));}
+  if(pk<0.02) return null;
+  const g=0.95/pk,fade=Math.floor(rate*0.02);let s='';
+  for(let i=0;i<n;i++){let v=out[i]*g;if(i>n-fade) v*=(n-i)/fade;let q=Math.round(v*127);if(q<0) q+=256;s+=String.fromCharCode(q);}
+  return {rate,data:btoa(s)};
+}
+async function bRecord(){
+  if(BL.rec) return;const b=beatData();
+  if(b.smps.length>=6){bSmp('You have 6 recordings. Delete one to record a new one.');return;}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){bSmp('This browser can’t record sounds. Try the built-in sounds!');return;}
+  if(!bAudio()) return;
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){bSmp('The microphone isn’t available. A grown-up may need to allow it.');return;}
+  const mr=new MediaRecorder(stream),chunks=[],done=new Promise(r=>mr.onstop=r);mr.ondataavailable=e=>{if(e.data&&e.data.size) chunks.push(e.data);};
+  for(const n of ['3','2','1']){BL.rec=`Get ready… ${n}`;bSmp();beepA(660,0.08,'triangle',0.05);await new Promise(r=>setTimeout(r,600));}
+  BL.rec='🔴 Recording! Make your sound!';bSmp();mr.start();await new Promise(r=>setTimeout(r,1500));mr.stop();await done;stream.getTracks().forEach(t=>t.stop());BL.rec=0;
+  try{
+    const enc=bEncode(await AC.decodeAudioData(await new Blob(chunks,{type:mr.mimeType}).arrayBuffer()));
+    if(!enc){bSmp('I didn’t hear anything! Try again, a little closer to the microphone.');return;}
+    const id='u'+Date.now().toString(36),n=b.smps.length+1;b.smps.push({id,nm:'My sound '+n,rate:enc.rate,data:enc.data});
+    bSong().smp=id;save();bSmp('🎉 Got it! Your sound is now on the 🎤 row.');bGrid();if(P.sound) bSample(id,AC.currentTime+0.05);
+  }catch(e){bSmp('Hmm, that recording didn’t work. Try again!');}
+}
 function bCheck(){
   const b=beatData(),s=b.song;let nw=null;
   if(s.from) return;   // missions only count on songs he builds himself
-  BMISS.forEach((m,i)=>{if(!b.done[i]&&m.ok(s,BL.playing)){b.done[i]=true;nw=i;}});
+  const v=bView(s);
+  BMISS.forEach((m,i)=>{if(!b.done[i]&&m.ok(v,BL.playing,s)){b.done[i]=true;nw=i;}});
   if(nw!==null){save();sfx('yay');bMissions(nw);}
 }
 // ---- drawing the screen ----
@@ -3274,27 +3443,74 @@ function bCtl(){
     <div class="brow"><button class="btn big ${BL.playing?'':'green'} bplay" ${BL.playing?'style="background:#E63946;color:#fff"':''} onclick="bPlay()">${BL.playing?'■ STOP':'▶ PLAY'}</button>
       <button class="btn blue" onclick="bRandom()">🎲 RANDOM</button><button class="btn" style="background:#fff" onclick="bClear()">${BL.clearArm?'SURE?':'🧹 CLEAR'}</button></div>
     <div class="bknob"><b>⏱️ TEMPO</b><button class="btn bsm" onclick="bSet('bpm',bSong().bpm-10)">−</button>
-      <input type="range" min="60" max="200" step="2" value="${s.bpm}" oninput="bSong().bpm=+this.value;document.getElementById('bbpm').textContent=this.value" onchange="bSet('bpm',+this.value)" aria-label="Tempo">
+      <input type="range" min="60" max="200" step="2" value="${s.bpm}" oninput="bSong().bpm=+this.value;document.getElementById('bbpm').textContent=this.value;if(BL.out)bFx()" onchange="bSet('bpm',+this.value)" aria-label="Tempo">
       <button class="btn bsm" onclick="bSet('bpm',bSong().bpm+10)">+</button><span class="bval"><span id="bbpm">${s.bpm}</span> BPM</span></div>
     <div class="bknob"><b>🎹 KEY</b><button class="btn bsm" onclick="bSet('key',-1)">◀</button><span class="bval">${BNOTE[s.key]}</span><button class="btn bsm" onclick="bSet('key',1)">▶</button></div>
     <div class="bknob"><b>↕️ OCTAVE</b><button class="btn bsm" onclick="bSet('oct',-1)">−</button><span class="bval">${s.oct}</span><button class="btn bsm" onclick="bSet('oct',1)">+</button></div>
     <div class="bpick"><b>🎼 SCALE</b>${Object.keys(BSCALE).map(k=>`<button class="btn ${s.scale===k?'sel':''}" onclick="bSet('scale','${k}')">${BSCNAME[k][0]} ${BSCNAME[k][1]}</button>`).join('')}</div>
     <div class="bpick"><b>🔊 SOUND</b>${Object.keys(BWAVE).map(k=>`<button class="btn ${s.wave===k?'sel':''}" onclick="bSet('wave','${k}')">${BWAVE[k][0]} ${BWAVE[k][1]}</button>`).join('')}</div>`;
 }
+function bScenes(msg){
+  const s=bSong(),el=document.getElementById('bscn');if(!el) return;
+  el.innerHTML=`<h3 class="bang" style="font-size:22px;margin:0 0 6px">🎬 SCENES</h3>
+    <div class="bscenes">${[0,1,2,3].map(i=>`<button class="btn bscene ${s.cur===i?'sel':''} ${BL.playing&&BL.pp===i?'play':''} ${BL.queue===i?'queued':''}" onclick="bScene(${i})">
+      ${'ABCD'[i]}<small>${BL.playing&&BL.pp===i?'▶ playing':BL.queue===i?'next…':bHas(s.pats[i])?'':'empty'}</small></button>`).join('')}</div>
+    <p class="note" style="margin:6px 0">Tap a scene to edit it. While playing, it switches at the end of the loop. You’re editing scene <b>${'ABCD'[s.cur]}</b>.</p>
+    <button class="btn" style="width:100%;background:#fff" onclick="bDupScene()">⧉ Copy scene ${'ABCD'[s.cur]} into the next empty scene</button>
+    <div class="bsong"><b>🎶 SONG MODE</b> <span class="note">Plays the scenes in this order. Tap a box to change it.</span>
+      <div class="bchain">${s.chain.map((v,j)=>`<button class="btn ${BL.playing&&s.chainOn&&BL.ci===j?'play':''}" onclick="bChain(${j})">${v<0?'–':'ABCD'[v]}</button>`).join('')}</div>
+      <button class="btn ${s.chainOn?'green':''}" style="width:100%;${s.chainOn?'':'background:#fff'}" onclick="bChainOn()">${s.chainOn?'🎶 SONG MODE: ON':'🎶 SONG MODE: OFF'}</button></div>
+    ${msg?`<p class="bdone" style="margin:8px 0 0">${msg}</p>`:''}`;
+}
 function bGrid(){
-  const s=bSong(),el=document.getElementById('bgridwrap');if(!el) return;const p=BL.page,cols=[...Array(8)].map((_,i)=>p*8+i);
+  const s=bSong(),el=document.getElementById('bgridwrap');if(!el) return;const p=BL.page,pt=s.pats[s.cur],cols=[...Array(8)].map((_,i)=>p*8+i);
+  const sIco=BSMP[s.smp]?BSMP[s.smp][0]:'🎤';
   const cell=(k,r,c,col,on)=>`<button class="blc ${c%4===0?'bbeat':''} ${on?'lit':''}" style="--bc:${col}" data-k="${k}" data-r="${r}" data-c="${c}" onclick="bCell('${k}',${r},${c})" aria-label="${k==='m'?bName(bMidi(s,r)):BDRUM[r][1]} step ${c+1}"></button>`;
   el.innerHTML=`
-    <div class="bpages"><button class="btn ${p===0?'sel':''}" onclick="bPage(0)">Steps 1–8</button><button class="btn ${p===1?'sel':''}" onclick="bPage(1)">Steps 9–16</button></div>
+    <div class="bpages"><span class="bscn">${'ABCD'[s.cur]}</span><button class="btn ${p===0?'sel':''}" onclick="bPage(0)">Steps 1–8</button><button class="btn ${p===1?'sel':''}" onclick="bPage(1)">Steps 9–16</button></div>
     <div class="bstrip" id="bstrip">${[...Array(16)].map((_,i)=>`<span class="${i%4===0?'bb':''} ${Math.floor(i/8)===p?'pg':''}"></span>`).join('')}</div>
     <div class="bgrid" id="bgrid">
       <div class="blab"></div>${cols.map(c=>`<div class="bcount ${c%4===0?'bbeat':''}">${c%4===0?`<b>${c/4+1}</b>`:'·'}</div>`).join('')}
-      ${s.mel.map((row,r)=>`<div class="blab">${bName(bMidi(s,r))}</div>${cols.map(c=>cell('m',r,c,BROWCOL[r],row[c])).join('')}`).join('')}
+      ${pt.mel.map((row,r)=>`<div class="blab">${bName(bMidi(s,r))}</div>${cols.map(c=>cell('m',r,c,BROWCOL[r],row[c])).join('')}`).join('')}
       <div class="bsep"></div>
-      ${s.drum.map((row,r)=>`<div class="blab" title="${BDRUM[r][1]}">${BDRUM[r][0]}</div>${cols.map(c=>cell('d',r,c,BDRUM[r][2],row[c])).join('')}`).join('')}
+      ${pt.drum.map((row,r)=>`<div class="blab" title="${BDRUM[r][1]}">${r===3?sIco:BDRUM[r][0]}</div>${cols.map(c=>cell('d',r,c,BDRUM[r][2],row[c])).join('')}`).join('')}
     </div>
     <button class="btn" style="width:100%;background:#fff;margin-top:8px" onclick="bCopy()">⧉ Copy steps 1–8 onto 9–16</button>`;
   if(BL.playing&&BL.last>=0) bShowStep(BL.last);
+}
+function bMixer(){
+  const s=bSong(),el=document.getElementById('bmix');if(!el) return;const f=s.fx;
+  const sl=(k,lab,txt)=>`<div class="bknob"><b>${lab}</b><input type="range" min="0" max="100" step="1" value="${f[k]}" oninput="bFxSet('${k}',+this.value)" onchange="bFxSet('${k}',+this.value,1)" aria-label="${txt}"><span class="bval">${f[k]}</span></div>`;
+  el.innerHTML=`<h3 class="bang" style="font-size:22px;margin:0 0 6px">🎚️ MIXER</h3>
+    <div class="bmixer">${BTRACK.map(([e,nm],t)=>`<div class="btrk ${bOn(s,t)?'':'off'}"><span class="bti">${t===4&&BSMP[s.smp]?BSMP[s.smp][0]:e}</span><small>${nm}</small>
+      <button class="btn bsm ${s.mute[t]?'mon':''}" onclick="bMute(${t})" aria-label="Mute ${nm}">🔇</button><button class="btn bsm ${s.solo[t]?'son':''}" onclick="bSolo(${t})" aria-label="Solo ${nm}">🎧</button></div>`).join('')}</div>
+    <p class="note" style="margin:6px 0 10px">🔇 MUTE turns a track off. 🎧 SOLO plays only the soloed tracks.</p>
+    <h3 class="bang" style="font-size:22px;margin:0 0 2px">✨ EFFECTS</h3>
+    ${sl('echo','🔁 ECHO','Echo amount')}${sl('cave','🕳️ CAVE','Reverb amount')}${sl('filter','🔆 BRIGHT','Filter brightness')}
+    <button class="btn ${f.wobble?'green':''}" style="width:100%;${f.wobble?'':'background:#fff'}" onclick="bFxSet('wobble',!bSong().fx.wobble,1)">${f.wobble?'〰️ WOBBLE: ON':'〰️ WOBBLE: OFF'}</button>
+    <p class="note" style="margin:6px 0 0">ECHO repeats each sound. CAVE adds reverb, like playing in a big room. BRIGHT turned down makes it sound muffled, like music through a wall. WOBBLE sweeps the sound “wub wub” in time with the beat.</p>`;
+}
+function bLib(msg){
+  const b=beatData(),el=document.getElementById('blib');if(!el) return;
+  el.innerHTML=`<h3 class="bang" style="font-size:22px;margin:0 0 6px">💾 LOOP LIBRARY</h3>
+    <p class="note" style="margin:0 0 6px">Save the scene you’re editing (<b>${'ABCD'[bSong().cur]}</b>), or just its drums or melody. Load a saved loop into any scene later.</p>
+    <input id="bname" class="bname" maxlength="24" placeholder="Name it (optional)" aria-label="Loop name">
+    <div class="brow" style="margin:8px 0"><button class="btn green" onclick="bSaveLoop('all')">💾 Whole loop</button><button class="btn" style="background:#fff" onclick="bSaveLoop('drums')">🥁 Just drums</button><button class="btn" style="background:#fff" onclick="bSaveLoop('mel')">🎹 Just melody</button></div>
+    ${msg?`<p class="bdone" style="margin:0 0 8px">${msg}</p>`:''}
+    ${b.lib.length?`<ul class="blib">${b.lib.map(L=>`<li><span>${L.type==='drums'?'🥁':L.type==='mel'?'🎹':'🎛️'} <b>${esc(L.nm)}</b></span>
+      <button class="btn blue bsm" onclick="bLoadLoop('${L.id}')">📂 Load</button><button class="btn bsm" style="background:#fff" onclick="bDelLoop('${L.id}')">${BL.delArm===L.id?'SURE?':'🗑'}</button></li>`).join('')}</ul>`:
+      '<p class="note" style="margin:0">No saved loops yet.</p>'}`;
+}
+function bSmp(msg){
+  const b=beatData(),s=b.song,el=document.getElementById('bsmp');if(!el) return;
+  const pick=(id,ico,nm,mine)=>`<div class="bsitem ${s.smp===id?'sel':''}"><button class="btn ${s.smp===id?'sel':''}" style="${s.smp===id?'':'background:#fff'}" onclick="bPickSmp('${id}')">${ico} ${esc(nm)}</button>
+    ${mine?`<button class="btn bsm" style="background:#fff" onclick="bDelSmp('${id}')">${BL.delArm===id?'SURE?':'🗑'}</button>`:''}</div>`;
+  el.innerHTML=`<h3 class="bang" style="font-size:22px;margin:0 0 6px">🎤 SAMPLES</h3>
+    <p class="note" style="margin:0 0 8px">Pick the sound for the 🎤 row, or record your own with the microphone (up to 6).</p>
+    <div class="bsmps">${Object.keys(BSMP).map(k=>pick(k,BSMP[k][0],BSMP[k][1])).join('')}${b.smps.map(x=>pick(x.id,'🎙️',x.nm,1)).join('')}</div>
+    <button class="btn big red" style="width:100%;margin-top:8px" onclick="bRecord()" ${BL.rec?'disabled':''}>${BL.rec||'🎙️ RECORD A SOUND'}</button>
+    ${msg?`<p class="bdone" style="margin:8px 0 0">${msg}</p>`:''}
+    <p class="note" style="margin:6px 0 0">Recordings stay on this device. They’re never uploaded.</p>`;
 }
 function bMissions(fresh){
   const b=beatData(),el=document.getElementById('bmiss');if(!el) return;const nxt=BMISS.findIndex((_,i)=>!b.done[i]),n=Object.keys(b.done).length;
@@ -3306,20 +3522,25 @@ function bMissions(fresh){
     <h3 class="bang" style="font-size:20px;margin:12px 0 4px">📙 MUSIC RULE BOOK</h3>
     ${n?`<ol class="grules">${BMISS.map((m,i)=>b.done[i]?`<li>${m.rule}</li>`:'').join('')}</ol>`:'<p class="note" style="margin:0">Finish a mission to add your first music rule!</p>'}`;
 }
+function bAll(){bCtl();bScenes();bGrid();bMixer();bMissions();bLib();bSmp();}
 function beatHub(){
-  beatData();bStop(true);BL.page=0;
+  beatData();bStop(true);BL.page=0;BL.delArm=null;
   app.innerHTML=`
   <section class="panel center beathead" id="beatlab">
     <h2 style="font-size:40px">🎛️ BEAT LAB <span class="freepill">FREE!</span></h2>
-    <p style="margin:4px 0 0">Make your own music! Tap the squares to add notes and drums, then press <b>PLAY</b>. Change the tempo, key and sound while it plays.</p>
+    <p style="margin:4px 0 0">Make your own music! Tap the squares to add notes and drums, then press <b>PLAY</b>. Change the tempo, key, sound and effects while it plays.</p>
   </section>
   ${P.sound?'':`<section class="panel center" style="background:#FFF3D6"><p style="margin:0 0 8px">🔕 Sound is turned off.</p><button class="btn green" onclick="toggleSound();beatHub()">🔔 Turn sound on</button></section>`}
   <section class="panel bctl" id="bctl"></section>
+  <section class="panel" id="bscn"></section>
   <section class="panel" id="bgridwrap"></section>
+  <section class="panel" id="bmix"></section>
   <section class="panel" id="bmiss"></section>
+  <section class="panel" id="blib"></section>
+  <section class="panel" id="bsmp"></section>
   <section class="panel center"><h3 class="bang" style="font-size:22px;margin:0 0 8px">🎵 TRY A SONG</h3>
     <div class="brow">${BPRESETS.map((p,i)=>`<button class="btn blue" onclick="bPreset(${i})">${p.nm}</button>`).join('')}</div>
-    <p class="note" style="margin:8px 0 0">Loading a song replaces what’s on the grid. Change it all you like! (Missions count on songs you build from a clear grid.)</p></section>
+    <p class="note" style="margin:8px 0 0">Loading a song replaces your whole song (save loops you want to keep first!). Change it all you like. Missions count on songs you build from a clear grid.</p></section>
   <section class="panel"><h3 class="bang" style="font-size:22px">🧰 MUSIC WORDS</h3>
     <ul class="cguide">
       <li><b>Beat:</b> the steady pulse you can clap along to. The big numbers 1, 2, 3, 4 above the grid are the beats.</li>
@@ -3329,9 +3550,12 @@ function beatHub(){
       <li><b>Key:</b> the home note the song is built on, like C or G.</li>
       <li><b>Scale:</b> the family of notes on the grid. Happy (major), Spooky (minor) or Space (pentatonic, just 5 notes).</li>
       <li><b>Rhythm:</b> the pattern of sounds and silences.</li>
+      <li><b>Scene:</b> one section of a song, like a verse or a chorus.</li>
+      <li><b>Sample:</b> a recorded sound used as an instrument.</li>
+      <li><b>Mix:</b> how loud each part is, and which parts are on.</li>
     </ul></section>
   <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
-  bCtl();bGrid();bMissions();
+  bAll();
 }
 
 /* =========================================================
@@ -3572,7 +3796,9 @@ function grown(){
     <h3>🎛️ Beat Lab</h3>
     <ul>
       <li>Beat Lab is a free music maker in the style of a chiptune step sequencer. He taps squares on a 16-step grid to place melody notes and drums (boom, clap, hi-hat), then changes the tempo, key, octave, scale (happy major, spooky minor or space pentatonic) and sound wave while it loops. Because every row is a note from the chosen scale, whatever he taps sounds musical.</li>
-      <li>Eight Music Missions teach the ideas behind it: the beat, tempo, pitch, octaves, major and minor scales, the backbeat, repeating patterns and rhythm. Each finished mission adds a rule to his Music Rule Book. There’s also a 🎲 Random button, three example songs, and his song is saved between visits.</li>
+      <li>DJ tools: four scenes (A–D) that switch at the end of the loop, a Song Mode that plays scenes in an order he chooses, a mixer with mute and solo for each track, and live effects (echo, reverb, a brightness filter and a “wobble”).</li>
+      <li>A Loop Library saves whole loops, or just the drums or melody, to load into any scene later. A 🎤 sample row plays built-in sounds or sounds he records with the microphone (up to 6, about a second each). Recordings are stored only in this browser on this device and are never uploaded.</li>
+      <li>Twelve Music Missions teach the ideas behind it: the beat, tempo, pitch, octaves, major and minor scales, the backbeat, repeating patterns, rhythm, mixing, effects, song sections and samples. Each finished mission adds a rule to his Music Rule Book. There’s also a 🎲 Random button, three example songs, and his song is saved between visits.</li>
     </ul>
     <h3>⚙️ Gear Lab</h3>
     <ul>

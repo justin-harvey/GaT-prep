@@ -11,7 +11,7 @@ The site is a single self-contained HTML file. It needs no account, no server an
 - **Word Detective.** A free vocabulary game built on word relationships: sentence completion, opposites, same meaning, belongs together and word analogies, with a Word Notebook and automatic review of missed words. See [Word Detective](#word-detective-free-vocabulary-game) below.
 - **Gear Lab.** A free bonus game about mechanical reasoning: 10 gear machines that teach direction, speed and strength, with a prediction step before each run. See [Gear Lab](#gear-lab-free-bonus-game) below.
 - **Team Up for siblings.** A new two-player co-op area lets an older child play alongside a younger sibling (around kindergarten age): turn-taking Team Puzzles, a Puzzle Maker where the older child builds puzzles for the younger one, and co-op versions of Number Catcher, Match and Invaders. See [Team Up](#team-up-two-player-co-op) below.
-- **Beat Lab.** A free chiptune music maker: tap a 16-step grid to place notes and drums, then change the tempo, key, octave, scale and sound while it plays. Eight Music Missions teach beat, tempo, pitch, octaves, scales and rhythm. See [Beat Lab](#beat-lab-free-music-maker) below.
+- **Beat Lab.** A free chiptune music maker: tap a 16-step grid to place notes and drums, then change the tempo, key, octave, scale and sound while it plays. Scenes, a song mode, a mixer, live effects, a loop library and a microphone sample row add DJ-style tools. Twelve Music Missions teach beat, tempo, pitch, octaves, scales, rhythm, mixing and song structure. See [Beat Lab](#beat-lab-free-music-maker) below.
 - **Works offline, with a Linux app installer.** The fonts are now built into the page, so it runs with no internet connection and makes no outside requests. A small script adds it to the Linux app menu (see below).
 - **Original illustrations throughout.** Every picture in the word puzzles (more than 200 in total) and every counting object in the number puzzles is now an original drawing instead of an emoji. The drawings look the same on every device.
 - **Picture names.** A short name appears under each puzzle picture to help with unfamiliar drawings. Parents can turn names off for test-style practice.
@@ -201,8 +201,12 @@ Beat Lab is a simple music maker inspired by the chiptune sequencers in games li
 
 - **The grid.** A loop of 16 steps (shown 8 at a time, with a strip showing where the playhead is). The top 8 rows are melody notes from the chosen scale, labeled with their note names, and the bottom 3 rows are drums: boom (kick), clap (snare) and tss (hi-hat). Big numbers above the grid mark the 4 beats. Tapping a square adds or removes a note and plays it.
 - **Controls.** Play/stop, tempo (60 to 200 BPM, with a slider), key (C through B), octave (2 to 6), scale (😊 Happy major, 👻 Spooky minor, 🚀 Space pentatonic) and sound (square, triangle, saw or smooth sine wave). Everything can change while the loop plays. There is also a 🎲 Random button that makes a musical pattern, a Clear button, and a button that copies steps 1–8 onto 9–16.
-- **Songs.** Three example songs (Space Theme, Robot Dance and Twinkle Star) show what's possible. The player's own song is saved automatically.
-- **Music Missions.** Eight short challenges are checked automatically as he builds, and each adds a rule to a Music Rule Book. Missions only count on songs built from a clear grid, so loading an example song or pressing Random can't complete them:
+- **Scenes and Song Mode.** A song has four scenes (A–D), like the clips in a DAW's session view. Tapping a scene edits it, and while the loop plays it switches at the end of the loop so the beat never trips. A copy button duplicates a scene into the next empty one. Song Mode plays scenes in an order of up to 8 (for example A A B A) to build verses and choruses.
+- **Mixer and effects.** Each track (melody, boom, clap, tss, sample) has 🔇 mute and 🎧 solo. Effects run live on the whole mix: echo (a tempo-synced delay), cave (reverb), bright (a low-pass filter), and wobble (the filter swept in time with the beat).
+- **Loop Library.** Saves the scene being edited as a whole loop (with its tempo, key, scale and sound), or just its drums or just its melody, with an optional name. Saved loops load into any scene. Up to 30 loops.
+- **Samples.** The fourth drum row (🎤) plays a sample: a built-in sound (cowbell, zap, boing, bongo) or one the player records with the microphone after a 3-2-1 countdown. Recordings are trimmed, normalized and kept to about a second, and up to 6 can be saved. They are stored only in the browser's local storage on that device and are never uploaded.
+- **Songs.** Three example songs (Space Theme, Robot Dance and Twinkle Star) show what's possible; Robot Dance uses three scenes and Song Mode. The player's own song is saved automatically.
+- **Music Missions.** Twelve short challenges are checked automatically as he builds, and each adds a rule to a Music Rule Book. Missions only count on songs built from a clear grid, so loading an example song or pressing Random can't complete them:
 
 | # | Mission | Idea it teaches |
 |---|---|---|
@@ -214,8 +218,12 @@ Beat Lab is a simple music maker inspired by the chiptune sequencers in games li
 | 6 | Rock Beat | The backbeat: claps on beats 2 and 4 |
 | 7 | Echo, Echo | Songs repeat patterns |
 | 8 | Hi-Hat Groove | Rhythm: splitting beats into smaller pieces |
+| 9 | Mute and Solo | DJs mute and solo parts to build energy |
+| 10 | Sound Effects | Echo and reverb change a sound after it's made |
+| 11 | Verse and Chorus | Songs have sections |
+| 12 | Sample It | A sample is a recorded sound used as an instrument |
 
-All sounds are made in the browser with the Web Audio API (oscillators and filtered noise), so it uses no sound files and works offline. A "Music words" box explains beat, tempo, pitch, octave, key, scale and rhythm. If sound is turned off with the 🔔 button, Beat Lab shows a button to turn it back on.
+All sounds are made in the browser with the Web Audio API (oscillators and filtered noise), so it uses no sound files and works offline. A "Music words" box explains beat, tempo, pitch, octave, key, scale, rhythm, scene, sample and mix. If sound is turned off with the 🔔 button, Beat Lab shows a button to turn it back on.
 
 ## Number Catcher (free math game)
 
