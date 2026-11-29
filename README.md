@@ -4,15 +4,28 @@ Brain Blasters is a free, comic-book-themed practice site that introduces young 
 
 The site is a single self-contained HTML file. It needs no account, no server and no installation, and it works without an internet connection.
 
+Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts, hands-on science and music, plus a co-op area for playing with a younger sibling:
+
+| Area | What it is | Cost |
+|---|---|---|
+| [Missions](#how-it-works) | The nine CogAT question types, with a harder [Challenge Mode](#challenge-mode) | Free; Challenge missions earn arcade tokens |
+| [Arcade](#progress-and-rewards) | Five short sticker games | Tokens |
+| [Word Detective](#word-detective-free-vocabulary-game) | Vocabulary through word relationships | Free |
+| [Number Catcher](#number-catcher-free-math-game) | Addition facts | Free |
+| [Gear Lab](#gear-lab-free-bonus-game) | 10 gear machines that build a rocket | Free |
+| [Circuit Lab](#circuit-lab-free-bonus-game) | 8 electric circuits that build a robot, then a Free Build sandbox | Free |
+| [Beat Lab](#beat-lab-free-music-maker) | A chiptune music maker with DJ tools and Music Missions | Free |
+| [Team Up](#team-up-two-player-co-op) | Co-op puzzles and games for an older and a younger child | Mostly free |
+
 **Live site:** https://justin-harvey.github.io/Hanks-GAT/
 
 ## Recent updates
 
+- **Beat Lab.** A free chiptune music maker inspired by No Man's Sky's ByteBeat: tap a 16-step grid to place notes and drums, then change the tempo, key, octave, scale and sound while it plays. DJ-style tools include four scenes with a Song Mode, a mixer with mute and solo, live effects (echo, reverb, filter, wobble), a Loop Library and a 🎤 sample row that can record sounds from the microphone. Twelve Music Missions teach beat, tempo, pitch, octaves, scales, rhythm, mixing and song structure. See [Beat Lab](#beat-lab-free-music-maker) below.
 - **Circuit Lab.** A free bonus game about simple electric circuits: 8 circuits that teach loops, conductors, short circuits, switches, series and parallel lights, batteries and LEDs. Each circuit powers one part of a robot, which wakes up at the end. Finishing the robot unlocks Free Build, a sandbox for building any circuit. See [Circuit Lab](#circuit-lab-free-bonus-game) below.
+- **Gear Lab rocket build.** Gear Lab's 10 machines now each build one part of a rocket (launch pad, engine, fins, boosters and so on), and the finished rocket counts down and blasts off. See [Gear Lab](#gear-lab-free-bonus-game) below.
 - **Word Detective.** A free vocabulary game built on word relationships: sentence completion, opposites, same meaning, belongs together and word analogies, with a Word Notebook and automatic review of missed words. See [Word Detective](#word-detective-free-vocabulary-game) below.
-- **Gear Lab.** A free bonus game about mechanical reasoning: 10 gear machines that teach direction, speed and strength, with a prediction step before each run. Each machine builds one part of a rocket, which blasts off after the last machine. See [Gear Lab](#gear-lab-free-bonus-game) below.
 - **Team Up for siblings.** A new two-player co-op area lets an older child play alongside a younger sibling (around kindergarten age): turn-taking Team Puzzles, a Puzzle Maker where the older child builds puzzles for the younger one, and co-op versions of Number Catcher, Match and Invaders. See [Team Up](#team-up-two-player-co-op) below.
-- **Beat Lab.** A free chiptune music maker: tap a 16-step grid to place notes and drums, then change the tempo, key, octave, scale and sound while it plays. Scenes, a song mode, a mixer, live effects, a loop library and a microphone sample row add DJ-style tools. Twelve Music Missions teach beat, tempo, pitch, octaves, scales, rhythm, mixing and song structure. See [Beat Lab](#beat-lab-free-music-maker) below.
 - **Works offline, with a Linux app installer.** The fonts are now built into the page, so it runs with no internet connection and makes no outside requests. A small script adds it to the Linux app menu (see below).
 - **Original illustrations throughout.** Every picture in the word puzzles (more than 200 in total) and every counting object in the number puzzles is now an original drawing instead of an emoji. The drawings look the same on every device.
 - **Picture names.** A short name appears under each puzzle picture to help with unfamiliar drawings. Parents can turn names off for test-style practice.
@@ -186,6 +199,37 @@ The currents come from a small circuit simulator (it solves the circuit the way 
 
 In Team Up, "Circuit Lab Together" has the older child build the circuit while the younger child makes the prediction.
 
+## Beat Lab (free music maker)
+
+Beat Lab is a simple music maker inspired by the chiptune sequencers in games like No Man's Sky. Unlike the other labs, it is open-ended: there is no right answer, just music to make. It is free, never costs a token, and is reached from the "Beat Lab" button on the home screen or the arcade.
+
+- **The grid.** A loop of 16 steps (shown 8 at a time, with a strip showing where the playhead is). The top 8 rows are melody notes from the chosen scale, labeled with their note names, so whatever is tapped sounds musical. The bottom 4 rows are drums: boom (kick), clap (snare), tss (hi-hat) and a 🎤 sample row. Big numbers above the grid mark the 4 beats. Tapping a square adds or removes a note and plays it.
+- **Controls.** Play/stop, tempo (60 to 200 BPM, with a slider), key (C through B), octave (2 to 6), scale (😊 Happy major, 👻 Spooky minor, 🚀 Space pentatonic) and sound (square, triangle, saw or smooth sine wave). Everything can change while the loop plays. There is also a 🎲 Random button that makes a musical pattern, a Clear button (it asks "SURE?" and clears only the scene being edited), and a button that copies steps 1–8 onto 9–16.
+- **Scenes and Song Mode.** A song has four scenes (A–D), like the clips in a DAW's session view. Tapping a scene edits it, and while the loop plays it switches at the end of the loop so the beat never trips. A copy button duplicates a scene into the next empty one. Song Mode plays scenes in an order of up to 8 (for example A A B A) to build verses and choruses.
+- **Mixer and effects.** Each track (melody, boom, clap, tss, sample) has 🔇 mute and 🎧 solo. Effects run live on the whole mix: echo (a tempo-synced delay), cave (reverb), bright (a low-pass filter), and wobble (the filter swept in time with the beat).
+- **Loop Library.** Saves the scene being edited as a whole loop (with its tempo, key, scale and sound), or just its drums or just its melody, with an optional name. Saved loops load into any scene. Up to 30 loops.
+- **Samples.** The fourth drum row (🎤) plays a sample: a built-in sound (cowbell, zap, boing, bongo) or one the player records with the microphone after a 3-2-1 countdown. Recordings are trimmed, normalized and kept to about a second, and up to 6 can be saved. They are stored only in the browser's local storage on that device and are never uploaded. The browser asks for permission the first time Record is pressed; if the microphone is blocked or unavailable, the built-in sounds still work.
+- **Saving.** The song in progress (all four scenes, settings, mixer and effects) is saved automatically.
+- **Songs.** Three example songs (Space Theme, Robot Dance and Twinkle Star) show what's possible; Robot Dance uses three scenes and Song Mode. Loading one replaces the current song, so loops worth keeping should be saved to the Loop Library first.
+- **Music Missions.** Twelve short challenges are checked automatically as he builds, and each adds a rule to a Music Rule Book. Missions only count on songs built from a clear grid, so loading an example song or pressing Random can't complete them:
+
+| # | Mission | Idea it teaches |
+|---|---|---|
+| 1 | Steady Beat | The beat is the steady pulse: 1, 2, 3, 4 |
+| 2 | Speed Demon | Tempo is beats per minute; bigger is faster |
+| 3 | Up the Stairs | Pitch: higher rows sound higher |
+| 4 | Octave Jump | An octave up is the same note, higher |
+| 5 | Spooky Song | Major scales sound happy, minor scales sound spooky |
+| 6 | Rock Beat | The backbeat: claps on beats 2 and 4 |
+| 7 | Echo, Echo | Songs repeat patterns |
+| 8 | Hi-Hat Groove | Rhythm: splitting beats into smaller pieces |
+| 9 | Mute and Solo | DJs mute and solo parts to build energy |
+| 10 | Sound Effects | Echo and reverb change a sound after it's made |
+| 11 | Verse and Chorus | Songs have sections |
+| 12 | Sample It | A sample is a recorded sound used as an instrument |
+
+All sounds are made in the browser with the Web Audio API (oscillators and filtered noise), so it uses no sound files and works offline. A "Music words" box explains beat, tempo, pitch, octave, key, scale, rhythm, scene, sample and mix. If sound is turned off with the 🔔 button, Beat Lab shows a button to turn it back on.
+
 ## Team Up (two-player co-op)
 
 Team Up is for an older child and a younger sibling to play together on one device. It is reached from the "Team Up" button on the home screen (and from the arcade). Everything in it is cooperative: the two players share a score and win together.
@@ -219,39 +263,11 @@ He can add an optional sentence about why the answer is right, which is shown an
 | Team Match | 6 pairs. Players take turns flipping two cards. A match means another turn; a miss passes the turn. Each found pair is marked with the finder's sticker | Usual token cost | All pairs are found |
 | Team Invaders | Two blasters and slower invaders. A freeze-ray freezes one blaster, and the other player thaws it by flying over for a "high-five" | Usual token cost | The invaders land |
 
+**Lab games together.** "Gear Lab Together" and "Circuit Lab Together" are free. The older child builds the machine or circuit, and the younger child predicts what will happen before it runs. They use the same machines and circuits (and the same stars) as the one-player labs.
+
 Team Catcher, Team Match and Team Invaders can also be started from the arcade by choosing "Team, 2 players" on the game's start screen. Team scores are kept separately from the older child's own best scores.
 
 Controls on one keyboard: the left player uses A and D (and W to fire in Invaders); the right player uses the arrow keys (and the up arrow or space to fire). On a touchscreen, each player uses their own side of the screen.
-
-## Beat Lab (free music maker)
-
-Beat Lab is a simple music maker inspired by the chiptune sequencers in games like No Man's Sky. It is free and reached from the "Beat Lab" button on the home screen or the arcade.
-
-- **The grid.** A loop of 16 steps (shown 8 at a time, with a strip showing where the playhead is). The top 8 rows are melody notes from the chosen scale, labeled with their note names, and the bottom 3 rows are drums: boom (kick), clap (snare) and tss (hi-hat). Big numbers above the grid mark the 4 beats. Tapping a square adds or removes a note and plays it.
-- **Controls.** Play/stop, tempo (60 to 200 BPM, with a slider), key (C through B), octave (2 to 6), scale (😊 Happy major, 👻 Spooky minor, 🚀 Space pentatonic) and sound (square, triangle, saw or smooth sine wave). Everything can change while the loop plays. There is also a 🎲 Random button that makes a musical pattern, a Clear button, and a button that copies steps 1–8 onto 9–16.
-- **Scenes and Song Mode.** A song has four scenes (A–D), like the clips in a DAW's session view. Tapping a scene edits it, and while the loop plays it switches at the end of the loop so the beat never trips. A copy button duplicates a scene into the next empty one. Song Mode plays scenes in an order of up to 8 (for example A A B A) to build verses and choruses.
-- **Mixer and effects.** Each track (melody, boom, clap, tss, sample) has 🔇 mute and 🎧 solo. Effects run live on the whole mix: echo (a tempo-synced delay), cave (reverb), bright (a low-pass filter), and wobble (the filter swept in time with the beat).
-- **Loop Library.** Saves the scene being edited as a whole loop (with its tempo, key, scale and sound), or just its drums or just its melody, with an optional name. Saved loops load into any scene. Up to 30 loops.
-- **Samples.** The fourth drum row (🎤) plays a sample: a built-in sound (cowbell, zap, boing, bongo) or one the player records with the microphone after a 3-2-1 countdown. Recordings are trimmed, normalized and kept to about a second, and up to 6 can be saved. They are stored only in the browser's local storage on that device and are never uploaded.
-- **Songs.** Three example songs (Space Theme, Robot Dance and Twinkle Star) show what's possible; Robot Dance uses three scenes and Song Mode. The player's own song is saved automatically.
-- **Music Missions.** Twelve short challenges are checked automatically as he builds, and each adds a rule to a Music Rule Book. Missions only count on songs built from a clear grid, so loading an example song or pressing Random can't complete them:
-
-| # | Mission | Idea it teaches |
-|---|---|---|
-| 1 | Steady Beat | The beat is the steady pulse: 1, 2, 3, 4 |
-| 2 | Speed Demon | Tempo is beats per minute; bigger is faster |
-| 3 | Up the Stairs | Pitch: higher rows sound higher |
-| 4 | Octave Jump | An octave up is the same note, higher |
-| 5 | Spooky Song | Major scales sound happy, minor scales sound spooky |
-| 6 | Rock Beat | The backbeat: claps on beats 2 and 4 |
-| 7 | Echo, Echo | Songs repeat patterns |
-| 8 | Hi-Hat Groove | Rhythm: splitting beats into smaller pieces |
-| 9 | Mute and Solo | DJs mute and solo parts to build energy |
-| 10 | Sound Effects | Echo and reverb change a sound after it's made |
-| 11 | Verse and Chorus | Songs have sections |
-| 12 | Sample It | A sample is a recorded sound used as an instrument |
-
-All sounds are made in the browser with the Web Audio API (oscillators and filtered noise), so it uses no sound files and works offline. A "Music words" box explains beat, tempo, pitch, octave, key, scale, rhythm, scene, sample and mix. If sound is turned off with the 🔔 button, Beat Lab shows a button to turn it back on.
 
 ## Number Catcher (free math game)
 
@@ -266,16 +282,16 @@ It has a button on the home screen and stays available even when the arcade is t
 
 ## Parent settings
 
-A "Grown-Up Corner" (linked from the home screen) explains each question type and contains:
+A "Grown-Up Corner" (linked from the home screen) explains each question type and each bonus game, and contains:
 
 - **Read-aloud.** Questions are read aloud by the device's text-to-speech. This matches the 2nd-grade CogAT, where directions are typically read aloud.
 - **Arcade on/off.** When off, the arcade is hidden. Tokens earned in the meantime are kept.
 - **Tokens per game** (1, 2 or 3).
 - **Number Catcher on/off.**
 - **Picture names on/off.** A short name appears under each puzzle picture by default. The real test uses unlabeled pictures, so this can be turned off for test-style practice.
-- **Sound effects on/off.**
-- **Progress report.** For each question type, the report shows questions answered, first-try accuracy, and missions completed without errors, for both standard and Challenge Mode. It also shows arcade scores and Number Catcher results.
-- **Reset all progress.**
+- **Sound effects on/off** (the 🔔 button). This also silences Beat Lab, which shows a button to turn sound back on.
+- **Progress report.** For each question type, the report shows questions answered, first-try accuracy, and missions completed without errors, for both standard and Challenge Mode. It also shows arcade scores, Number Catcher results, Team Up rounds, Word Detective cases and words mastered, Gear Lab and Circuit Lab stars and prediction accuracy, and Beat Lab missions completed.
+- **Reset all progress.** Clears missions, stickers, tokens, scores, Team Up, Word Detective, Gear Lab and Circuit Lab (including the Free Build circuit). Beat Lab songs, saved loops, recordings and Music Missions are kept.
 
 ## Suggested use
 
@@ -284,12 +300,15 @@ A "Grown-Up Corner" (linked from the home screen) explains each question type an
 - Ask "How did you figure that out?" Explaining reasoning out loud builds the underlying skills more than getting answers right.
 - Use the progress report to see which formats feel unfamiliar, not as a grade. Low first-try accuracy on a new format is normal.
 - A few short sessions a week over a couple of weeks is plenty.
+- The bonus labs (Gear, Circuit and Beat Lab) aren't test practice. They work well as free-time activities, and the prediction step in Gear and Circuit Lab is a good moment to ask "Why do you think that?"
 
 ## Privacy
 
 All progress is stored in the browser's local storage on the device being used. There are no accounts, no analytics, and no data is sent anywhere. The page doesn't load anything from the internet: the fonts and all artwork are built into the file.
 
-Progress doesn't sync between devices or browsers, and clearing the browser's data will erase it.
+Beat Lab can record short sounds from the microphone, but only when the Record button is pressed and the browser's permission prompt is accepted. Recordings are stored in the same local storage, are never uploaded, and can be deleted from the Samples panel.
+
+Progress doesn't sync between devices or browsers, and clearing the browser's data will erase it, including Beat Lab songs and recordings.
 
 ## Running it offline on Linux
 
