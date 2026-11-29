@@ -462,6 +462,40 @@ body.noscroll{overflow:hidden}
 .wbook{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .wword{display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer}
 .wword b{font-size:17px}.wword.m{background:#E8FBE6}.wword.locked{opacity:.45;cursor:default}
+.circbtn{background:linear-gradient(135deg,#B9A6FF,#7C5CFF);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.circhead{background:linear-gradient(135deg,#F0EBFF,#FFF3D6)}
+.clevels{grid-template-columns:repeat(4,1fr)}
+@media (max-width:640px){.clevels{grid-template-columns:repeat(2,1fr)}}
+.cpart{font-size:11px;color:#5B6573;font-weight:700;line-height:1.1}
+.freebuild{background:linear-gradient(135deg,#F0EBFF,#E3F6FF)}
+.cguide{margin:0;padding-left:20px}.cguide li{margin:5px 0}
+.btpanel{display:flex;gap:14px;align-items:center}
+.btbox{flex:0 0 120px}.btbox>.btsvg{width:120px;height:auto;display:block}.btbox .btscene{height:200px;margin:0}
+.btinfo{flex:1;min-width:0}
+.btnew{display:flex;gap:10px;align-items:center;text-align:left;background:#F0EBFF;border:3px solid var(--ink);border-radius:10px;padding:6px 10px;margin:6px 0 8px}
+.btmini{flex:0 0 64px}.btmini .btsvg{width:64px;height:auto;display:block}
+.bthi{animation:btpop .7s ease-in-out 3;transform-box:fill-box;transform-origin:center}
+@keyframes btpop{50%{transform:scale(1.25)}}
+.btscene{position:relative;height:220px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;margin:6px 0 10px;
+  background:linear-gradient(#E9E4FF 0 72%,#B7C0CC 72% 74%,#D7DEE7 74%),repeating-linear-gradient(90deg,transparent 0 38px,rgba(124,92,255,.12) 38px 40px)}
+.btscene .btsvg{position:absolute;left:50%;bottom:4px;height:88%;width:auto;transform:translateX(-50%)}
+.btsay{position:absolute;top:8px;left:0;right:0;z-index:1;text-align:center;font-family:Bangers,Impact,sans-serif;font-size:30px;color:#7C5CFF;text-shadow:2px 2px 0 #fff;opacity:0;pointer-events:none}
+.btbox .btsay{font-size:20px}
+.btsay.show{opacity:1}
+.btscene .btp{filter:grayscale(.85) brightness(.9);transition:filter .6s}
+.btscene.go .btp{filter:none}
+.btscene.go .btsvg{animation:btdance 1.2s ease-in-out infinite}
+.btscene.go .btp0{animation:btblink .5s steps(2) infinite}
+.btscene.go .btp4{filter:drop-shadow(0 0 3px #5CE1E6) drop-shadow(0 0 6px #5CE1E6)}
+.btscene.go .btp2{filter:drop-shadow(0 0 5px #FFE66D)}
+.btscene.go .btp7{animation:btbeat .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.btscene.go .btarmL{animation:btwaveL .6s ease-in-out infinite alternate;transform-box:view-box;transform-origin:24px 68px}
+.btscene.go .btarmR{animation:btwaveR .6s ease-in-out infinite alternate;transform-box:view-box;transform-origin:96px 68px}
+@keyframes btdance{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-56%) rotate(-3deg)}75%{transform:translateX(-44%) rotate(3deg)}}
+@keyframes btblink{50%{opacity:.35}}
+@keyframes btbeat{50%{transform:scale(1.3)}}
+@keyframes btwaveL{from{transform:rotate(10deg)}to{transform:rotate(150deg)}}
+@keyframes btwaveR{from{transform:rotate(-10deg)}to{transform:rotate(-150deg)}}
 </style>
 </head>
 <body>
@@ -1422,6 +1456,7 @@ function arcade(){
   <button class="btn big teambtn" style="margin:12px 0 0" onclick="go('team')">👫 TEAM UP: play with a teammate</button>
   <button class="btn big gearbtn" style="margin:12px 0 0;width:100%" onclick="go('gears')">⚙️ GEAR LAB: build a rocket · FREE</button>
   <button class="btn big wordbtn" style="margin:12px 0 0;width:100%" onclick="go('words')">🔍 WORD DETECTIVE: earn tokens with word cases</button>
+  <button class="btn big circbtn" style="margin:12px 0 0;width:100%" onclick="go('circuits')">⚡ CIRCUIT LAB: build a robot · FREE</button>
   <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">🏠 Home</button>`;
 }
 function pickHero(i){P.hero=P.stickers[i];save();arcade();}
@@ -1429,7 +1464,7 @@ function pickHero(i){P.hero=P.stickers[i];save();arcade();}
 let G=null; // running game
 let ARC_BACK='arcade';
 function playGame(kind,back,opt={}){
-  const free=kind==='catch'||kind==='gear';
+  const free=kind==='catch'||kind==='gear'||kind==='circ';
   if(back) ARC_BACK=back;else if(!G) ARC_BACK='arcade';
   if(kind==='catch'&&!P.catchOn) return;
   if(!free){if(!P.arcadeOn||(P.tokens||0)<gameCost()) return;P.tokens-=gameCost();}
@@ -1444,7 +1479,7 @@ function playGame(kind,back,opt={}){
   const cv=ov.querySelector('#arcCv'),ctx=cv.getContext('2d');
   const api={keys:new Set(),ptr:{x:0,y:0,down:false,active:false},taps:[],touches:new Map(),kind,running:false,raf:0,mode:opt.mode===2&&TEAMT[kind]?2:1,level:opt.level||0,gTeam:!!opt.team};
   G=api;
-  const ONE={pong:pongGame,run:runnerGame,inv:invadersGame,brick:brickGame,mem:memoryGame,catch:catcherGame,gear:gearGame},TWO={inv:coopInvadersGame,mem:teamMatchGame,catch:teamCatcherGame};
+  const ONE={pong:pongGame,run:runnerGame,inv:invadersGame,brick:brickGame,mem:memoryGame,catch:catcherGame,gear:gearGame,circ:circGame},TWO={inv:coopInvadersGame,mem:teamMatchGame,catch:teamCatcherGame};
   const make=()=>(api.mode===2&&TWO[kind]?TWO[kind]:ONE[kind])(cv,ctx,api);
   let game=make();api.game=game;
   api.setMode=m=>{api.mode=m===2&&TWO[kind]?2:1;game=make();api.game=game;
@@ -1454,6 +1489,7 @@ function playGame(kind,back,opt={}){
   const fit=()=>{const st=ov.querySelector('#arcStage');if(!st)return;const r=st.getBoundingClientRect();const sc=Math.min(r.width/cv.width,r.height/cv.height);
     cv.style.width=Math.floor(cv.width*sc)+'px';cv.style.height=Math.floor(cv.height*sc)+'px';};
   if(kind==='gear'){const Lv=GEARLV[api.level];ov.querySelector('.arctitle').textContent=`⚙️ GEAR LAB · ${api.level+1}. ${Lv.name}`;ov.querySelector('.archelp').textContent=`🎯 ${Lv.goal}`;ov.classList.add('gearov');}
+  if(kind==='circ'){const fb=api.level==='free',Lv=CIRLV[api.level];ov.querySelector('.arctitle').textContent=fb?'⚡ CIRCUIT LAB · FREE BUILD':`⚡ CIRCUIT LAB · ${api.level+1}. ${Lv.name}`;ov.querySelector('.archelp').textContent=fb?'🧪 Pick a part, then tap a line to put it there. Tap a battery or LED again to flip it, and tap a switch to turn it on or off.':`🎯 ${Lv.goal}`;ov.classList.add('gearov');}
   api.fit=fit;fit();window.addEventListener('resize',fit);
   const map=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};};
   api.kd=e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();api.keys.add(k);if(k===' '&&api.waiting) api.start();};
@@ -1481,7 +1517,7 @@ function playGame(kind,back,opt={}){
       <button class="btn" style="background:#fff" onclick="closeGame()">${ARC_BACK==='arcade'&&P.arcadeOn?'🕹️ Back to Arcade':ARC_BACK==='map'?'🗺️ Back to Missions':ARC_BACK==='team'?'👫 Back to Team Up':'🏠 Back Home'}</button></div></div>`);
   };
   game.render();
-  if(kind==='gear'){api.start();return;}
+  if(kind==='gear'||kind==='circ'){api.start();return;}
   api.waiting=true;
   if(api.mode===2){api.msg(`<div class="panel center arcover"><div class="emo" style="font-size:48px;white-space:nowrap">${tStk(2)} 🤝 ${tStk(1)}</div>
     <h3 class="bang" style="font-size:28px;margin:6px 0">${TEAMT[kind].replace(/^\S+ /,'').replace(' · FREE','')}!</h3>
@@ -2172,6 +2208,10 @@ function teamHub(){
       <p>Build a rocket together! <b>${tName(1)}</b> builds each machine. <b>${tName(2)}</b> guesses which way it will turn and gets to see if she’s right!</p>
       <p class="note">Stars: <b>${GEARLV.reduce((s,_,i)=>s+(gearData().stars[i]||0),0)}</b> / ${GEARLV.length*3}</p>
       <button class="btn green" onclick="playGame('gear','team',{level:Math.max(0,GEARLV.findIndex((_,i)=>gearOpen(i)&&!gearData().stars[i])),team:true})">BUILD · FREE!</button></section>
+    <section class="panel game center freegame"><div class="freetag">FREE!</div><div class="gicon">⚡</div><h3 class="bang">CIRCUIT LAB TOGETHER</h3>
+      <p>Build a robot together! <b>${tName(1)}</b> builds each circuit. <b>${tName(2)}</b> guesses what will happen when the electricity flows!</p>
+      <p class="note">Stars: <b>${CIRLV.reduce((s,_,i)=>s+(circData().stars[i]||0),0)}</b> / ${CIRLV.length*3}</p>
+      <button class="btn green" onclick="playGame('circ','team',{level:Math.max(0,CIRLV.findIndex((_,i)=>circOpen(i)&&!circData().stars[i])),team:true})">BUILD · FREE!</button></section>
     ${P.catchOn?`<section class="panel game center freegame"><div class="freetag">FREE!</div><div class="gicon">🧺</div><h3 class="bang">TEAM CATCHER</h3>
       <p><b>${tName(2)}</b> catches any number. <b>${tName(1)}</b> catches its partner to make 10!</p>
       <p class="note">Best team score: <b>${(P.best&&P.best.catchT)||0}</b></p>
@@ -2921,6 +2961,453 @@ function gearHub(){
 }
 
 /* =========================================================
+   ⚡ CIRCUIT LAB: electric circuits that build a robot
+   ========================================================= */
+// Pieces sit on the edges of a grid; each edge is [x1,y1,x2,y2]. A 'bat' pushes current out of its + end,
+// which is the edge's SECOND point ('batR' is flipped). An 'led' lets current through only from the first
+// point to the second ('ledR' the other way). Currents are found with a small nodal-analysis solver.
+const CK={
+  wire:{c:1}, swOn:{c:1,sw:1}, swOff:{sw:1},
+  clip:{c:1,e:'📎',nm:'paper clip'}, coin:{c:1,e:'🪙',nm:'coin'}, key:{c:1,e:'🔑',nm:'key'},
+  crayon:{e:'🖍️',nm:'crayon'}, wood:{e:'🪵',nm:'wooden stick'}, balloon:{e:'🎈',nm:'balloon'}, sock:{e:'🧦',nm:'sock'},
+  bulb:{r:1}, buzz:{r:1}, motor:{r:1}, led:{led:1}, ledR:{led:-1}, bat:{bat:1}, batR:{bat:-1},
+};
+const CR_WIRE=0.001,CR_IN=0.05,CR_LOAD=1,C_SHORT=4;
+const CIRLV=(()=>{
+  const lv=[];
+  const E=(x1,y1,x2,y2,k,o={})=>Object.assign({e:[x1,y1,x2,y2],k},o);              // fixed piece
+  const S=(x1,y1,x2,y2,opts,o={})=>Object.assign({e:[x1,y1,x2,y2],k:o.start||'',opts},o); // tap to change
+  const T=(nm,want,o={})=>({t:Object.assign({nm,want},o)});                           // a goal part
+  lv.push({name:'Close the Loop',goal:'Light up the ANTENNA! Fill the gaps so electricity can go all the way around.',tip:'Tap a gap to add a wire.',
+    rule:'Electricity needs a complete LOOP: out of the battery, through the light, and back to the battery.',
+    edges:[E(0,1,0,0,'bat'),E(0,0,1,0,'wire'),E(1,0,2,0,'bulb',T('antenna light','on')),E(2,0,3,0,'wire'),S(3,0,3,1,['wire']),E(3,1,3,2,'wire'),
+      E(3,2,2,2,'wire'),S(2,2,1,2,['wire']),E(1,2,0,2,'wire'),E(0,2,0,1,'wire')]});
+  lv.push({name:'Metal or Not?',goal:'Light up the CONTROL PANEL! The wires are too short, so bridge each gap with something from the toy box.',tip:'Tap a gap to try a different thing. Which ones let electricity through?',
+    rule:'METAL lets electricity through (a CONDUCTOR). Wood, rubber, wax and cloth stop it (INSULATORS).',off:'Something in the loop is stopping the electricity. Is it made of metal?',
+    edges:[E(0,1,0,0,'bat'),E(0,0,1,0,'wire'),S(1,0,2,0,['crayon','clip','wood']),E(2,0,3,0,'wire'),E(3,0,3,1,'bulb',T('control panel','on')),E(3,1,3,2,'wire'),
+      E(3,2,2,2,'wire'),S(2,2,1,2,['balloon','coin','sock']),E(1,2,0,2,'wire'),E(0,2,0,1,'wire')]});
+  lv.push({name:'Short Circuit!',goal:'The HEAD LAMP won’t light, and the battery is getting hot! Find the problem and fix it.',tip:'Press GO to see what happens. Tap a wire to take it away.',
+    rule:'A wire that goes AROUND a light is a SHORT CIRCUIT. Electricity takes the easy path, skips the light, and makes the battery HOT!',
+    edges:[E(0,1,0,0,'bat'),E(0,0,1,0,'wire'),E(1,0,2,0,'bulb',T('head lamp','on')),E(2,0,3,0,'wire'),E(3,0,3,1,'wire'),E(3,1,3,2,'wire'),
+      E(3,2,2,2,'wire'),E(2,2,1,2,'wire'),E(1,2,0,2,'wire'),E(0,2,0,1,'wire'),E(1,0,1,1,'wire'),S(1,1,2,1,['wire'],{start:'wire'}),E(2,1,2,0,'wire')]});
+  lv.push({name:'On and Off',goal:'Give the robot a VOICE! Make the buzzer BEEP, but keep the night light OFF.',tip:'Tap a switch to open or close it. Follow each path from the battery.',
+    rule:'A SWITCH opens or closes a gap in the loop. Only the parts in a closed loop get electricity.',off:'Is there a closed loop through it? Check every switch on its path.',
+    edges:[E(0,1,0,0,'bat'),S(0,0,1,0,['swOff','swOn'],{start:'swOff',noEmpty:1}),E(1,0,2,0,'wire'),E(2,0,3,0,'wire'),S(3,0,3,1,['swOff','swOn'],{start:'swOff',noEmpty:1}),
+      E(3,1,3,2,'buzz',T('voice box','on')),S(1,0,1,1,['swOff','swOn'],{start:'swOff',noEmpty:1}),E(1,1,1,2,'bulb',T('night light','off',{side:[1,0]})),
+      E(3,2,2,2,'wire'),E(2,2,1,2,'wire'),E(1,2,0,2,'wire'),E(0,2,0,1,'wire')]});
+  lv.push({name:'Bright Eyes',goal:'Light up both EYES, and make them BRIGHT!',tip:'Two lights in one long loop share the electricity. Can each light get its own path?',
+    rule:'Lights in ONE loop (series) share the electricity and glow DIM. Give each light its OWN path (parallel) and both glow BRIGHT.',
+    edges:[E(0,1,0,0,'bat'),E(0,0,1,0,'wire'),E(1,0,2,0,'bulb',T('left eye','bright')),E(1,1,2,1,'bulb',T('right eye','bright',{side:[1.35,0]})),
+      S(1,0,1,1,['wire']),S(2,0,2,1,['wire']),S(2,1,2,2,['wire']),S(1,1,1,2,['wire']),E(0,1,0,2,'wire'),E(0,2,1,2,'wire'),E(1,2,2,2,'wire')]});
+  lv.push({name:'Double Power',goal:'Make the WHEELS spin FAST! One battery isn’t enough.',tip:'Tap a gap to add a wire or a battery. Tap a battery again to flip it.',
+    rule:'Batteries in a row add up to MORE power, but only if they all point the same way!',off:'Are both batteries pointing the same way? Batteries pointing opposite ways push against each other.',
+    edges:[S(0,2,0,1,['wire','bat','batR']),S(0,1,0,0,['wire','bat','batR']),E(0,0,1,0,'wire'),E(1,0,2,0,'motor',T('wheels','fast')),E(2,0,3,0,'wire'),E(3,0,3,1,'wire'),
+      E(3,1,3,2,'wire'),E(3,2,2,2,'wire'),E(2,2,1,2,'wire'),E(1,2,0,2,'wire')]});
+  lv.push({name:'Which Way?',goal:'Make the ARMS wave hello! The motor must spin the OTHER way (↺).',tip:'Electricity flows out of the + end of the battery. Which way will it go around?',
+    rule:'Flip the battery and electricity flows the other way around the loop, so the motor spins the other way!',
+    edges:[S(0,1,0,0,['bat','batR']),E(0,0,1,0,'wire'),E(1,0,2,0,'motor',T('arms','ccw')),E(2,0,3,0,'wire'),S(3,0,3,1,['wire']),E(3,1,3,2,'wire'),
+      E(3,2,2,2,'wire'),S(2,2,1,2,['wire']),E(1,2,0,2,'wire'),E(0,2,0,1,'wire')]});
+  lv.push({name:'One-Way Heart',goal:'Make the robot’s HEART glow! Both LEDs must light up.',tip:'An LED only works one way. Tap an LED to flip it.',
+    rule:'An LED is a ONE-WAY door for electricity. If just one LED is backwards, the whole loop stops!',off:'Is every LED pointing the way the electricity flows, from + around to −?',
+    edges:[E(0,1,0,0,'bat'),E(0,0,1,0,'wire'),S(1,0,2,0,['led','ledR'],Object.assign({start:'led',noEmpty:1},T('top heart LED','on'))),E(2,0,3,0,'wire'),E(3,0,3,1,'wire'),
+      S(3,1,3,2,['led','ledR'],Object.assign({start:'ledR',noEmpty:1},T('bottom heart LED','on'))),E(3,2,2,2,'wire'),S(2,2,1,2,['wire']),E(1,2,0,2,'wire'),E(0,2,0,1,'wire')]});
+  return lv;
+})();
+const circStart=L=>L.edges.map(ed=>ed.k||'');
+function circChoices(ed){return (ed.noEmpty?[]:['']).concat(ed.opts);}
+function gsolve(A,b){
+  const n=b.length;A=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r;[A[c],A[p]]=[A[p],A[c]];
+    const d=A[c][c];if(Math.abs(d)<1e-15) continue;
+    for(let r=0;r<n;r++){if(r===c) continue;const f=A[r][c]/d;if(f) for(let k=c;k<=n;k++) A[r][k]-=f*A[c][k];}}
+  return A.map((r,i)=>Math.abs(r[i])<1e-15?0:r[n]/r[i]);
+}
+// Simulate: current through each edge (first point -> second), and what each part does.
+function circSim(L,ks){
+  const id={},pt=[];let n=0;
+  const node=(x,y)=>{const k=x+','+y;if(!(k in id)){id[k]=n++;pt.push([x,y]);}return id[k];};
+  const ends=L.edges.map(ed=>[node(ed.e[0],ed.e[1]),node(ed.e[2],ed.e[3])]);
+  const on=ks.map(k=>!!(CK[k]&&CK[k].led));
+  let V=[],I=[];
+  for(let it=0;it<12;it++){
+    const A=[...Array(n)].map(()=>new Array(n).fill(0)),J=new Array(n).fill(0);
+    const g=(a,b,c)=>{A[a][a]+=c;A[b][b]+=c;A[a][b]-=c;A[b][a]-=c;};
+    ks.forEach((k,i)=>{const c=CK[k];if(!c) return;const [a,b]=ends[i];
+      if(c.c) g(a,b,1/CR_WIRE);else if(c.r) g(a,b,1/CR_LOAD);else if(c.led){if(on[i]) g(a,b,1/CR_LOAD);}
+      else if(c.bat){const p=c.bat>0?b:a,m=c.bat>0?a:b;g(a,b,1/CR_IN);J[p]+=1/CR_IN;J[m]-=1/CR_IN;}});
+    for(let i=0;i<n;i++) A[i][i]+=1e-6;A[0][0]+=1;
+    V=gsolve(A,J);
+    let changed=false;
+    ks.forEach((k,i)=>{const c=CK[k];if(!c||!c.led) return;const [a,b]=ends[i],fw=(V[a]-V[b])*c.led;
+      if(on[i]&&fw< -1e-9){on[i]=false;changed=true;}else if(!on[i]&&fw>1e-9){on[i]=true;changed=true;}});
+    if(!changed) break;
+  }
+  let short=false;
+  I=ks.map((k,i)=>{const c=CK[k];if(!c) return 0;const [a,b]=ends[i],dv=V[a]-V[b];
+    if(c.c) return dv/CR_WIRE;if(c.r) return dv/CR_LOAD;if(c.led) return on[i]?dv/CR_LOAD:0;
+    if(c.bat){const out=(1-(V[c.bat>0?b:a]-V[c.bat>0?a:b]))/CR_IN;if(Math.abs(out)>C_SHORT) short=true;return out*c.bat;}
+    return 0;});
+  const out=ks.map((k,i)=>{const x=Math.abs(I[i]);if(short) return {on:false,b:0};
+    if(k==='bulb'){const P=I[i]*I[i]*CR_LOAD;return {on:P>0.04,bright:P>0.5,b:Math.min(1,P/0.9)};}
+    if(k==='buzz') return {on:x>0.2};
+    if(k==='motor') return {on:x>0.2,fast:x>1.3,dir:Math.sign(I[i]),sp:x};
+    if(CK[k]&&CK[k].led) return {on:I[i]*CK[k].led>0.2};
+    return {on:false};});
+  return {I,out,short,ends,pt};
+}
+function circEval(L,ks,sim){
+  const used=L.edges.reduce((s,ed,i)=>s+(ed.opts&&ks[i]&&ks[i]!=='swOff'?1:0),0);
+  if(sim.short) return {ok:false,used,why:'short'};
+  for(let i=0;i<L.edges.length;i++){const t=L.edges[i].t;if(!t) continue;const o=sim.out[i],w=t.want,nm=t.nm;
+    if(!ks[i]) return {ok:false,used,why:'nopart',nm};
+    if(w==='off'){if(o.on) return {ok:false,used,why:'on',nm};continue;}
+    if(!o.on) return {ok:false,used,why:'off',nm};
+    if(w==='bright'&&!o.bright) return {ok:false,used,why:'dim',nm};
+    if(w==='fast'&&!o.fast) return {ok:false,used,why:'slow',nm};
+    if((w==='cw'&&o.dir<0)||(w==='ccw'&&o.dir>0)) return {ok:false,used,why:'dir',nm};
+  }
+  return {ok:true,used};
+}
+// Try every way to fill the slots (sets each circuit's "fewest parts" star).
+function circSolveAll(L){
+  const si=L.edges.map((ed,i)=>ed.opts?i:-1).filter(i=>i>=0),sols=[];
+  const rec=(k,ks)=>{if(k===si.length){const sim=circSim(L,ks),ev=circEval(L,ks,sim);if(ev.ok) sols.push({ks:[...ks],used:ev.used});return;}
+    for(const c of circChoices(L.edges[si[k]])){ks[si[k]]=c;rec(k+1,ks);}};
+  rec(0,circStart(L));return sols;
+}
+CIRLV.forEach(L=>{const s=circSolveAll(L);L.par=s.length?Math.min(...s.map(x=>x.used)):99;L.nsol=s.length;});
+
+/* ---------- 🤖 Robot: each circuit powers one part (index = circuit) ---------- */
+const BOT=(()=>{
+  const sq=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}z`,circ=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+  return {
+    frame:[[sq(54,58,12,6),'#9AA5B1'],[sq(36,22,48,36),'#D7DEE7'],[sq(30,64,60,54),'#D7DEE7']],
+    parts:[
+      {name:'Antenna',box:[54,1,12,23],p:[['M60 22V12',null],[circ(60,8,5),'#FF4D6D']]},
+      {name:'Control Panel',box:[40,70,40,14],p:[[sq(40,70,40,14),'#2D3440'],[circ(48,77,3),'#2BB673'],[circ(60,77,3),'#FFD93D'],[circ(72,77,3),'#2F80ED']]},
+      {name:'Head Lamp',box:[52,24,16,8],p:[['M52 31a8 7 0 0 1 16 0z','#FFE66D']]},
+      {name:'Voice Box',box:[47,45,26,9],p:[[sq(47,45,26,9),'#2D3440'],[sq(51,47,3,5)+sq(58.5,47,3,5)+sq(66,47,3,5),'#9AA5B1']]},
+      {name:'Eyes',box:[44,30,32,14],p:[[circ(51,37,6)+circ(69,37,6),'#5CE1E6'],[circ(51,37,2.5)+circ(69,37,2.5),'#111']]},
+      {name:'Wheels',box:[32,116,56,32],p:[[sq(34,117,52,6),'#5B6573'],[circ(44,136,11)+circ(76,136,11),'#2D3440'],[circ(44,136,4)+circ(76,136,4),'#B7C0CC']]},
+      {name:'Arms',box:[14,66,92,42],p:[[sq(18,68,12,30)+circ(24,103,5),'#9AA5B1','btarmL'],[sq(90,68,12,30)+circ(96,103,5),'#9AA5B1','btarmR']]},
+      {name:'Heart',box:[51,91,18,16],p:[['M60 106l-8-8a4.5 4.5 0 0 1 8-6a4.5 4.5 0 0 1 8 6z','#E63946']]},
+    ]};
+})();
+function circData(){P.circ=P.circ||{};const c=P.circ;c.stars=c.stars||{};c.plays=c.plays||0;c.guess=c.guess||0;c.guessRight=c.guessRight||0;return c;}
+const circOpen=i=>i===0||(circData().stars[i-1]||0)>0;
+const botBuilt=()=>CIRLV.map((_,i)=>!!circData().stars[i]);
+function botSVG(built,o={}){
+  const path=(d,f,ghost)=>ghost?`<path d="${d}" fill="none" stroke="#9AA5B1" stroke-width="1.5" stroke-dasharray="3 2"/>`:
+    f?`<path d="${d}" fill="${f}" stroke="#111" stroke-width="2" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>`;
+  const part=(R,i)=>`<g class="btp btp${i}${o.hi===i?' bthi':''}">${R.p.map(([d,f,cl])=>cl?`<g class="${cl}">${path(d,f,!built[i])}</g>`:path(d,f,!built[i])).join('')}</g>`;
+  const order=[6,5,0];   // arms, wheels and antenna behind the body
+  return `<svg class="btsvg" viewBox="0 0 120 160" role="img" aria-label="Robot: ${built.filter(Boolean).length} of ${BOT.parts.length} parts built"><g class="btbody">
+    ${order.map(i=>part(BOT.parts[i],i)).join('')}${BOT.frame.map(([d,f])=>path(d,f)).join('')}
+    ${BOT.parts.map((R,i)=>order.includes(i)?'':part(R,i)).join('')}</g></svg>`;
+}
+function botScene(id,built){return `<div class="btscene" id="${id}"><div class="btsay"></div>${botSVG(built)}</div>`;}
+function botWake(id,again){
+  const el=document.getElementById(id);if(!el) return;
+  if(el.dataset.on&&!again) return;
+  const run=(+el.dataset.run||0)+1;el.dataset.run=run;el.dataset.on=1;
+  const say=el.querySelector('.btsay'),live=()=>el.isConnected&&+el.dataset.run===run;
+  el.classList.remove('go');say.textContent='POWERING UP…';say.classList.add('show');
+  [330,440,550,660].forEach((f,k)=>setTimeout(()=>{if(live()) beepA(f,0.12,'square',0.05);},150+k*220));
+  setTimeout(()=>{if(!live()) return;el.classList.add('go');say.textContent='HELLO! 👋';
+    [880,660,990].forEach((f,k)=>setTimeout(()=>{if(live()) beepA(f,0.1,'triangle',0.06);},k*160));
+    setTimeout(()=>{if(live()) sfx('yay');},700);},1200);
+}
+function botDraw(ctx,i,cx,cy,size){
+  if(typeof Path2D!=='function'){drawE(ctx,'🤖',cx,cy,size*0.85);return;}
+  const R=BOT.parts[i],[bx,by,bw,bh]=R.box,s=size/Math.max(bw,bh);
+  ctx.save();ctx.translate(cx-(bx+bw/2)*s,cy-(by+bh/2)*s);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
+  R.p.forEach(([d,f])=>{const pa=new Path2D(d);ctx.strokeStyle='#111';
+    if(f){ctx.fillStyle=f;ctx.fill(pa);ctx.lineWidth=2/s;ctx.stroke(pa);}else{ctx.lineWidth=2.5/s;ctx.stroke(pa);}});
+  ctx.restore();
+}
+
+/* ---------- Circuit Lab game ---------- */
+// Free Build: a 6 x 4 grid where any line can hold any part.
+const CIRFREE=(()=>{const edges=[];for(let y=0;y<4;y++)for(let x=0;x<5;x++) edges.push({e:[x,y,x+1,y],k:'',opts:['wire']});
+  for(let x=0;x<6;x++)for(let y=0;y<3;y++) edges.push({e:[x,y,x,y+1],k:'',opts:['wire']});return {name:'Free Build',edges};})();
+const CFTOOLS=[{k:'wire',e:'〰️',nm:'WIRE'},{k:'bat',e:'🔋',nm:'BATTERY'},{k:'bulb',e:'💡',nm:'LIGHT'},{k:'motor',e:'⚙️',nm:'MOTOR'},
+  {k:'buzz',e:'🔔',nm:'BUZZER'},{k:'swOff',e:'🔘',nm:'SWITCH'},{k:'led',e:'❤️',nm:'LED'},{k:'erase',e:'🧽',nm:'ERASE'}];
+function circFreeLoad(){const f=circData().free,n=CIRFREE.edges.length;
+  if(Array.isArray(f)&&f.length===n&&f.every(k=>k===''||CK[k])) return [...f];
+  const ks=new Array(n).fill(''),at=(x1,y1,x2,y2)=>CIRFREE.edges.findIndex(e=>e.e.join()===[x1,y1,x2,y2].join());
+  ks[at(0,1,0,2)]='batR';ks[at(2,0,3,0)]='bulb';return ks;}   // starter: a battery (+ on top) and a light
+function circFreeSave(ks){circData().free=[...ks];save();}
+const CPRED={bulb:[['bright','💡','bright'],['dim','🔅','dim'],['off','⚫','off']],led:[['on','💡','lights up'],['off','⚫','stays dark']],
+  buzz:[['on','🔔','beeps'],['off','🤫','silent']],motor:[['cw','↻','this way'],['ccw','↺','that way'],['off','✋','won’t spin']]};
+const CWANT={on:'ON',off:'OFF ✋',bright:'BRIGHT 💡',fast:'FAST ⚡',cw:'↻ THIS WAY',ccw:'↺ THAT WAY'};
+function circGame(cv,ctx,api){
+  const W=640,H=440;cv.width=W;cv.height=H;
+  const SB=api.level==='free',li=SB?0:(api.level||0),L=SB?CIRFREE:CIRLV[li],team=!!api.gTeam,SP=SB?100:120;
+  let ks=SB?circFreeLoad():circStart(L),sim=circSim(L,ks),phase=SB?'free':'build',t=0,runT=0,guess=null,out=null,beepT=0,flow=0;
+  let tool=0,power=true,clearArm=0;   // Free Build: chosen tool, power switch, "tap again to clear" timer
+  const P2=(x,y)=>({x:x*SP,y:y*SP});
+  const ed=L.edges.map(e=>{const a=P2(e.e[0],e.e[1]),b=P2(e.e[2],e.e[3]);return {a,b,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},ang:Math.atan2(b.y-a.y,b.x-a.x)};});
+  const pts=[];L.edges.forEach(e=>[[e.e[0],e.e[1]],[e.e[2],e.e[3]]].forEach(([x,y])=>{if(!pts.some(p=>p[0]===x&&p[1]===y)) pts.push([x,y]);}));
+  const cx0=pts.reduce((s,p)=>s+p[0],0)/pts.length*SP,cy0=pts.reduce((s,p)=>s+p[1],0)/pts.length*SP;
+  // where each goal badge goes: outside the circuit, next to its part
+  const badgePos=L.edges.map((e,i)=>{if(!e.t) return null;const d=ed[i],hz=Math.abs(d.a.y-d.b.y)<1;
+    let n=e.t.side||(hz?[0,d.m.y<=cy0?-1:1]:[d.m.x>=cx0?1:-1,0]);return {x:d.m.x+n[0]*(hz?SP:96),y:d.m.y+n[1]*(hz?50:SP)};});
+  const VB=(()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const add=(x,y,mx,my)=>{x0=Math.min(x0,x-mx);x1=Math.max(x1,x+mx);y0=Math.min(y0,y-my);y1=Math.max(y1,y+my);};
+    pts.forEach(([x,y])=>add(x*SP,y*SP,36,34));badgePos.forEach(b=>{if(b) add(b.x,b.y,66,16);});
+    const ax0=8,ax1=W-8,ay0=SB?66:62,ay1=SB?H-92:H-62,z=Math.min(1.5,(ax1-ax0)/(x1-x0),(ay1-ay0)/(y1-y0));
+    return {z,cx:(x0+x1)/2,cy:(y0+y1)/2,sx:(ax0+ax1)/2,sy:(ay0+ay1)/2};})();
+  const toWorld=p=>({x:(p.x-VB.sx)/VB.z+VB.cx,y:(p.y-VB.sy)/VB.z+VB.cy});
+  const GO={x:W-84,y:H-32,w:136,h:48},RS={x:74,y:H-32,w:116,h:44};
+  const inBtn=(p,b)=>Math.abs(p.x-b.x)<b.w/2&&Math.abs(p.y-b.y)<b.h/2;
+  const first=L.edges.findIndex(e=>e.t),fk=k=>CK[k]&&CK[k].led?'led':k;
+  const kind0=SB?'':fk(L.edges[first].k||L.edges[first].opts[0]);
+  // ---- Free Build: toolbar, power and clear buttons ----
+  const PW={x:W-178,y:26,w:142,h:38},CL={x:W-56,y:26,w:88,h:38};
+  const toolBtn=i=>({x:W/2+(i-(CFTOOLS.length-1)/2)*78,y:H-44,w:72,h:72});
+  function freeTap(p){
+    const ti=CFTOOLS.findIndex((_,i)=>inBtn(p,toolBtn(i)));
+    if(ti>=0){tool=ti;beepA(600+ti*40,0.05,'triangle',0.04);return;}
+    if(inBtn(p,PW)){power=!power;beepA(power?700:300,0.08,'triangle',0.05);return;}
+    if(inBtn(p,CL)){if(clearArm>0){ks=ks.map(()=>'');clearArm=0;sim=circSim(L,ks);circFreeSave(ks);beepA(200,0.12,'triangle',0.05);}else clearArm=2.5;return;}
+    const wp=toWorld(p);let best=-1,bd=1e9;
+    L.edges.forEach((e,i)=>{const d=Math.hypot(wp.x-ed[i].m.x,wp.y-ed[i].m.y);if(d<36&&d<bd){bd=d;best=i;}});
+    if(best<0) return;
+    const k=ks[best],T=CFTOOLS[tool].k;
+    if(k==='swOn'||k==='swOff') ks[best]=T==='erase'?'':k==='swOn'?'swOff':'swOn';   // any tool flips a switch
+    else if(T==='erase') ks[best]='';
+    else if(T==='bat'||T==='led') ks[best]=k===T?T+'R':k===T+'R'?'':T;              // place, flip, remove
+    else ks[best]=k===T?'':T;
+    sim=circSim(L,ks);circFreeSave(ks);beepA(ks[best]?520:240,0.05,'square',0.04);
+  }
+  function freeStatus(){
+    if(!power) return 'Power is OFF. Tap ⚡ POWER to turn it on.';
+    if(sim.short) return '⚠️ SHORT CIRCUIT! A shortcut skips the parts and the battery is HOT!';
+    const n=k=>ks.filter((x,i)=>(x===k||x===k+'R')&&sim.out[i].on).length,c=[[n('bulb'),'💡','light'],[n('motor'),'⚙️','motor'],[n('buzz'),'🔔','buzzer'],[n('led'),'❤️','LED']].filter(x=>x[0]);
+    if(c.length) return c.map(([m,e,w])=>`${e} ${m} ${w}${m>1?'s':''}`).join(' · ')+' working!';
+    if(!ks.some(k=>k==='bat'||k==='batR')) return 'Pick 🔋 BATTERY, then tap a line to add one.';
+    return 'Nothing is working yet. Make a loop from + all the way around to −!';
+  }
+  function tapAt(p){
+    if(SB){freeTap(p);return;}
+    if(phase!=='build') return;
+    if(inBtn(p,GO)){go();return;}
+    if(inBtn(p,RS)){ks=circStart(L);sim=circSim(L,ks);beepA(300,0.06,'triangle',0.05);return;}
+    const wp=toWorld(p);let best=-1,bd=1e9;
+    L.edges.forEach((e,i)=>{if(!e.opts) return;const d=Math.hypot(wp.x-ed[i].m.x,wp.y-ed[i].m.y);if(d<46&&d<bd){bd=d;best=i;}});
+    if(best<0) return;
+    const ch=circChoices(L.edges[best]);ks[best]=ch[(ch.indexOf(ks[best])+1)%ch.length];sim=circSim(L,ks);
+    beepA(ks[best]?520:240,0.05,'square',0.04);
+  }
+  function go(){
+    if(phase!=='build') return;
+    phase='predict';beepA(700,0.06,'triangle',0.05);
+    const nm=L.edges[first].t.nm,who=team?`${tName(2)}, you guess! `:'',opts=CPRED[kind0];
+    api.msg(`<div class="panel center arcover"><div class="emo" style="font-size:44px">${team?tStk(2):'🤔'}</div>
+      <h3 class="bang" style="font-size:26px;margin:4px 0">PREDICT IT!</h3>
+      <p style="margin:0 0 10px">${who}When the electricity flows, what will the <b>${nm}</b> do?</p>
+      <div class="gpredict" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v,e,lab])=>`<button class="btn big ${v==='off'?'':'blue'}" ${v==='off'?'style="background:#fff"':''} onclick="G.game.predict('${v}')">${e}<small>${lab}</small></button>`).join('')}</div></div>`);
+    if(team||P.autoread) speak(`${team?tRaw(2)+', you guess! ':''}When the electricity flows, what will the ${nm} do? ${opts.map(o=>o[2].replace('’',"'")).join(', or ')}?`);
+  }
+  const actual=()=>{const o=sim.out[first];if(!o.on) return 'off';if(kind0==='bulb') return o.bright?'bright':'dim';if(kind0==='motor') return o.dir>0?'cw':'ccw';return 'on';};
+  const word=v=>{const o=CPRED[kind0].find(x=>x[0]===v);return o?`${o[1]} ${o[2]}`:v;};
+  function predict(v){
+    guess=v;api.msg('');phase='run';runT=0;sim=circSim(L,ks);out=circEval(L,ks,sim);
+    if(sim.short) beepA(120,0.5,'sawtooth',0.08);else beepA(520,0.12,'triangle',0.06);
+  }
+  function finish(){
+    phase='done';const g=circData();g.plays++;
+    const act=actual(),guessed=guess===act;g.guess++;if(guessed) g.guessRight++;
+    const nm0=L.edges[first].t.nm;
+    const pv=`<p class="gguess">Your guess: <b>${word(guess)}</b> · The ${nm0}: <b>${word(act)}</b> ${guessed?'✔ Good thinking!':'✖'}</p>`;
+    const nxt=li+1<CIRLV.length;
+    if(out.ok){
+      const st=1+(guessed?1:0)+(out.used<=L.par?1:0),prev=g.stars[li]||0;
+      if(st>prev) g.stars[li]=st;save();sfx('yay');
+      const built=botBuilt(),nb=built.filter(Boolean).length,pn=BOT.parts[li].name,wake=!nxt&&nb===BOT.parts.length,pl=/s$/.test(pn);
+      const bt=wake?`<p class="bang" style="font-size:24px;margin:4px 0">🏆 YOU BUILT THE WHOLE ROBOT!</p>${botScene('btWin',built)}
+          <button class="btn blue" style="width:100%;margin-bottom:8px" onclick="botWake('btWin',true)">🤖 Power up again</button>
+          <p class="gnote" style="text-align:center">🧪 <b>Free Build is unlocked!</b> Find it on the Circuit Lab screen.</p>`:
+        `<div class="btnew"><div class="btmini">${botSVG(built,{hi:prev?null:li})}</div><div><b class="bang" style="font-size:22px">🤖 ${prev?'ROBOT PART':'NEW PART!'}</b><br>
+          ${prev?`Your robot already has its <b>${pn.toUpperCase()}</b>.`:`The <b>${pn.toUpperCase()}</b> ${pl?'are':'is'} on your robot!`} <b>${nb}</b> of ${BOT.parts.length} parts built.</div></div>`;
+      api.msg(`<div class="panel center arcover"><div class="burstbig" style="font-size:30px">IT WORKS!</div>
+        <div class="gstars">${'⭐'.repeat(st)}${'<span class="dim">⭐</span>'.repeat(3-st)}</div>
+        <p class="gcheck">✔ Circuit works · ${guessed?'✔':'✖'} Good prediction · ${out.used<=L.par?'✔':'✖'} Fewest parts (${L.par})</p>
+        ${pv}${bt}<div class="gearrule"><b>⚡ CIRCUIT RULE:</b> ${L.rule}</div>
+        <div class="stack">${nxt?`<button class="btn red" onclick="playGame('circ',null,{level:${li+1},team:${team}})">NEXT PART ▶</button>`:''}
+        <div class="row"><button class="btn blue" style="flex:1" onclick="playGame('circ',null,{level:${li},team:${team}})">🔁 Again</button><button class="btn" style="flex:1;background:#fff" onclick="closeGame()">⚡ Circuit Lab</button></div></div></div>`);
+      if(wake){speak('It works! You built the whole robot! Powering up!');setTimeout(()=>botWake('btWin'),500);}
+      else speak(`It works! ${prev?'':`You built the ${pn}! `}${L.rule}`);
+    }else{
+      const nm=out.nm||'robot';
+      const W2={short:['TOO HOT! 🔥',`The electricity found a SHORTCUT straight back to the battery. It skipped the ${nm}, and the battery got hot! Take away the shortcut wire.`],
+        off:['NO POWER',`The ${nm} isn’t getting any electricity. ${L.off||'Follow the path from the battery’s + end all the way around. Is there a gap?'}`],
+        nopart:['NEEDS A PART',`The ${nm} needs a part. Tap the gap to add one.`],
+        on:['OOPS, IT’S ON!',`The ${nm} should be OFF. Open a switch so it isn’t part of a closed loop.`],
+        dim:['TOO DIM!',`The ${nm} is glowing, but only a little. Lights in one long loop share the electricity. Try giving each light its own path.`],
+        slow:['TOO SLOW!',`The ${nm} spins, but slowly. It needs more power!`],
+        dir:['WRONG WAY!',`The ${nm} spins the wrong way. Flip the battery to send the electricity around the other way.`]}[out.why];
+      save();sfx('boop');
+      api.msg(`<div class="panel center arcover"><div class="burstbig" style="font-size:28px;background:#FF8C42">${W2[0]}</div>
+        <p style="margin:8px 0">${W2[1]}</p>${pv}
+        <button class="btn big red" onclick="G.game.fix()">🔧 FIX IT</button></div>`);
+      speak(W2[1].replace(/<[^>]+>/g,''));
+    }
+  }
+  function fix(){api.msg('');phase='build';}
+  function update(dt){
+    t+=dt;
+    while(api.taps.length) tapAt(api.taps.shift());
+    if(phase==='build'&&api.keys.has('enter')){api.keys.delete('enter');go();}
+    if(SB){if(clearArm>0) clearArm-=dt;if(power) flow+=dt;
+      if(power&&!sim.short&&ks.some((k,i)=>k==='buzz'&&sim.out[i].on)){beepT-=dt;if(beepT<=0){beepT=0.45;beepA(880,0.1,'square',0.03);}}}
+    if(phase==='run'){runT+=dt;flow+=dt;
+      if(!sim.short&&L.edges.some((e,i)=>ks[i]==='buzz'&&sim.out[i].on)){beepT-=dt;if(beepT<=0){beepT=0.32;beepA(880,0.12,'square',0.035);}}
+      if(runT>(sim.short?2:2.8)) finish();}
+  }
+  // ---- drawing ----
+  const lit=()=>SB?power:phase==='run'||phase==='done';
+  function wire(a,b){ctx.lineCap='round';ctx.strokeStyle='#111';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.strokeStyle='#E8A33D';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  function leads(d,hw){const ux=Math.cos(d.ang),uy=Math.sin(d.ang);wire(d.a,{x:d.m.x-ux*hw,y:d.m.y-uy*hw});wire({x:d.m.x+ux*hw,y:d.m.y+uy*hw},d.b);}
+  function label(txt,x,y,size,col='#fff'){ctx.font=`${size}px Bangers, Impact, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#111';ctx.strokeText(txt,x,y);ctx.fillStyle=col;ctx.fillText(txt,x,y);}
+  function rrect(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
+  function piece(i){
+    const k=ks[i],d=ed[i],o=sim.out[i]||{},e=L.edges[i],on=lit()&&o.on;
+    if(!k&&SB){ctx.setLineDash([3,9]);ctx.strokeStyle='#C5CCD6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(d.a.x,d.a.y);ctx.lineTo(d.b.x,d.b.y);ctx.stroke();ctx.setLineDash([]);return;}
+    if(!k){ // empty slot
+      ctx.setLineDash([8,7]);ctx.strokeStyle=e.t?'#2BB673':'#7A8899';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(d.a.x,d.a.y);ctx.lineTo(d.b.x,d.b.y);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='rgba(255,255,255,0.85)';ctx.strokeStyle=e.t?'#2BB673':'#7A8899';ctx.lineWidth=3;ctx.beginPath();ctx.arc(d.m.x,d.m.y,18,0,7);ctx.fill();ctx.stroke();
+      label('+',d.m.x,d.m.y+1,26,e.t?'#2BB673':'#7A8899');return;}
+    if(k==='wire'){wire(d.a,d.b);return;}
+    const c=CK[k];
+    if(c.e){leads(d,24);drawE(ctx,c.e,d.m.x,d.m.y,44);return;}
+    if(c.sw){leads(d,26);ctx.save();ctx.translate(d.m.x,d.m.y);ctx.rotate(d.ang);
+      ctx.fillStyle='#FFF8E1';ctx.strokeStyle='#111';ctx.lineWidth=3;rrect(-34,-22,68,30,8);ctx.fill();ctx.stroke();
+      ctx.strokeStyle='#E63946';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-24,0);ctx.lineTo(k==='swOn'?24:14,k==='swOn'?0:-26);ctx.stroke();
+      [-24,24].forEach(x=>{ctx.fillStyle='#fff';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,0,6,0,7);ctx.fill();ctx.stroke();});
+      ctx.restore();const hz=Math.abs(d.a.y-d.b.y)<1;label(k==='swOn'?'ON':'OFF',d.m.x+(hz?0:46),d.m.y+(hz?26:0),16,k==='swOn'?'#2BB673':'#E63946');return;}
+    if(c.bat){leads(d,30);const ux=Math.cos(d.ang)*c.bat,uy=Math.sin(d.ang)*c.bat;
+      ctx.save();ctx.translate(d.m.x,d.m.y);ctx.rotate(d.ang);if(c.bat<0) ctx.scale(-1,1);
+      ctx.fillStyle='#B7C0CC';ctx.strokeStyle='#111';ctx.lineWidth=3;rrect(22,-9,10,18,3);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#2D3440';rrect(-32,-18,56,36,6);ctx.fill();ctx.stroke();ctx.fillStyle='#FF8C42';rrect(4,-18,20,36,0);ctx.fill();ctx.stroke();
+      ctx.restore();if(lit()&&sim.short){ctx.fillStyle=`rgba(230,57,70,${0.35+0.3*Math.sin(t*20)})`;ctx.beginPath();ctx.arc(d.m.x,d.m.y,38,0,7);ctx.fill();drawE(ctx,'🔥',d.m.x,d.m.y-40,30);}
+      label('+',d.m.x+ux*14,d.m.y+uy*14,24,'#fff');label('−',d.m.x-ux*14,d.m.y-uy*14,24,'#fff');return;}
+    if(k==='bulb'){leads(d,20);const b=on?o.b:0;
+      if(b>0){const gr=ctx.createRadialGradient(d.m.x,d.m.y,10,d.m.x,d.m.y,22+40*b);gr.addColorStop(0,`rgba(255,230,109,${0.9*b})`);gr.addColorStop(1,'rgba(255,230,109,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(d.m.x,d.m.y,22+40*b,0,7);ctx.fill();}
+      ctx.fillStyle=b>0?`rgb(255,${Math.round(240-20*b)},${Math.round(200-110*b)})`:'#F4F4F4';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(d.m.x,d.m.y,22,0,7);ctx.fill();ctx.stroke();
+      ctx.strokeStyle=b>0?'#E67E22':'#7A8899';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(d.m.x-10,d.m.y+4);for(let s=0;s<4;s++) ctx.lineTo(d.m.x-7.5+s*5,d.m.y+(s%2?4:-6));ctx.lineTo(d.m.x+10,d.m.y+4);ctx.stroke();return;}
+    if(k==='buzz'){leads(d,22);ctx.fillStyle='#2D3440';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(d.m.x,d.m.y,22,0,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#9AA5B1';ctx.beginPath();ctx.arc(d.m.x,d.m.y,8,0,7);ctx.fill();
+      if(on){const s=1+0.12*Math.sin(t*40);ctx.strokeStyle='#FFD93D';ctx.lineWidth=3;[30,40].forEach(r=>{ctx.beginPath();ctx.arc(d.m.x,d.m.y,r*s,-0.6,0.6);ctx.stroke();ctx.beginPath();ctx.arc(d.m.x,d.m.y,r*s,Math.PI-0.6,Math.PI+0.6);ctx.stroke();});
+        drawE(ctx,'🎵',d.m.x+30,d.m.y-30+Math.sin(t*8)*4,26);}return;}
+    if(k==='motor'){leads(d,24);ctx.fillStyle='#B7C0CC';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(d.m.x,d.m.y,24,0,7);ctx.fill();ctx.stroke();
+      const a=on?flow*o.dir*o.sp*9:0;ctx.save();ctx.translate(d.m.x,d.m.y);ctx.rotate(a);
+      for(let s=0;s<3;s++){ctx.rotate(2*Math.PI/3);ctx.fillStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,-11,5.5,11,0,0,7);ctx.fill();ctx.stroke();}
+      ctx.restore();ctx.fillStyle='#E63946';ctx.beginPath();ctx.arc(d.m.x,d.m.y,5,0,7);ctx.fill();
+      if(on){ctx.save();ctx.strokeStyle='#2F80ED';ctx.fillStyle='#2F80ED';ctx.lineWidth=5;ctx.lineCap='round';const R=36,a0=-Math.PI/2-0.75,a1=-Math.PI/2+0.75;
+        ctx.beginPath();ctx.arc(d.m.x,d.m.y,R,a0,a1);ctx.stroke();const en=o.dir>0?a1:a0,tx=-Math.sin(en)*o.dir,ty=Math.cos(en)*o.dir,ex=d.m.x+R*Math.cos(en),ey=d.m.y+R*Math.sin(en);
+        ctx.beginPath();ctx.moveTo(ex+tx*12,ey+ty*12);ctx.lineTo(ex-ty*8-tx*2,ey+tx*8-ty*2);ctx.lineTo(ex+ty*8-tx*2,ey-tx*8-ty*2);ctx.closePath();ctx.fill();ctx.restore();}
+      return;}
+    if(c.led){leads(d,16);
+      if(on){const gr=ctx.createRadialGradient(d.m.x,d.m.y,6,d.m.x,d.m.y,46);gr.addColorStop(0,'rgba(255,77,109,0.85)');gr.addColorStop(1,'rgba(255,77,109,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(d.m.x,d.m.y,46,0,7);ctx.fill();}
+      ctx.fillStyle=on?'#FF4D6D':'#C9848F';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(d.m.x,d.m.y,17,0,7);ctx.fill();ctx.stroke();
+      ctx.save();ctx.translate(d.m.x,d.m.y);ctx.rotate(d.ang);if(c.led<0) ctx.scale(-1,1);
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-7,-9);ctx.lineTo(8,0);ctx.lineTo(-7,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(9,-9);ctx.lineTo(9,9);ctx.stroke();
+      ctx.restore();return;}
+  }
+  function dots(){
+    if(!lit()) return;
+    L.edges.forEach((e,i)=>{const I=sim.I[i];if(Math.abs(I)<0.02) return;const d=ed[i],v=Math.sign(I)*Math.min(3,Math.abs(I))*0.9;
+      for(let k=0;k<3;k++){const s=(((flow*v+k/3)%1)+1)%1,x=d.a.x+(d.b.x-d.a.x)*s,y=d.a.y+(d.b.y-d.a.y)*s;
+        ctx.fillStyle=sim.short?'#FF4D6D':'#FFD93D';ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.stroke();}});
+  }
+  function badge(i){
+    const t=L.edges[i].t,b=badgePos[i],txt=`${t.nm.toUpperCase()}: ${CWANT[t.want]}`;
+    ctx.font='17px Bangers, Impact, sans-serif';const tw=ctx.measureText(txt).width+18;
+    ctx.fillStyle=t.want==='off'?'#E3E8EF':'#FFD93D';ctx.strokeStyle='#111';ctx.lineWidth=3;rrect(b.x-tw/2,b.y-14,tw,28,8);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#111';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,b.x,b.y+1);
+  }
+  function button(b,lab,col,on){
+    ctx.globalAlpha=on?1:0.45;ctx.fillStyle=col;ctx.strokeStyle='#111';ctx.lineWidth=4;
+    rrect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,12);ctx.fill();ctx.stroke();comicText(ctx,lab,b.x,b.y+1,b.h>46?30:22,'#fff');ctx.globalAlpha=1;
+  }
+  function render(){
+    ctx.fillStyle='#F3F0FF';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(124,92,255,0.13)';for(let x=12;x<W;x+=24)for(let y=12;y<H;y+=24){ctx.beginPath();ctx.arc(x,y,1.6,0,7);ctx.fill();}
+    ctx.save();ctx.translate(VB.sx,VB.sy);ctx.scale(VB.z,VB.z);ctx.translate(-VB.cx,-VB.cy);
+    const sh=lit()&&sim.short&&phase==='run'?Math.sin(t*60)*2:0;ctx.translate(sh,0);
+    // wires first, then moving electricity, then parts on top
+    L.edges.forEach((e,i)=>{if(ks[i]==='wire') piece(i);});
+    pts.forEach(([x,y])=>{const used=L.edges.some((e,i)=>ks[i]&&((e.e[0]===x&&e.e[1]===y)||(e.e[2]===x&&e.e[3]===y)));
+      ctx.fillStyle=used?'#111':'#C5CCD6';ctx.beginPath();ctx.arc(x*SP,y*SP,used?8:6,0,7);ctx.fill();});
+    dots();
+    L.edges.forEach((e,i)=>{if(ks[i]!=='wire') piece(i);});
+    L.edges.forEach((e,i)=>{if(e.t) badge(i);});
+    ctx.restore();
+    if(SB){freeUI();return;}
+    if(phase==='run'&&sim.short) comicText(ctx,'TOO HOT!',W/2,74,48,'#E63946');
+    ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='22px Bangers, Impact, sans-serif';ctx.fillStyle='#111';ctx.fillText(`${li+1}. ${L.name.toUpperCase()}`,14,24);
+    ctx.font='16px "Comic Neue", sans-serif';ctx.fillText(`Parts used: ${L.edges.reduce((s,e,i)=>s+(e.opts&&ks[i]&&ks[i]!=='swOff'?1:0),0)}  ·  ⭐ for ${L.par} or fewer`,14,48);
+    botDraw(ctx,li,W-32,30,40);ctx.textAlign='right';ctx.fillStyle='#111';ctx.font='bold 13px "Comic Neue", sans-serif';ctx.fillText('THIS CIRCUIT POWERS',W-60,20);
+    ctx.font='22px Bangers, Impact, sans-serif';ctx.fillStyle='#7C5CFF';ctx.fillText(`🤖 ${BOT.parts[li].name.toUpperCase()}`,W-60,44);
+    button(RS,'↺ RESET','#9AA5B1',phase==='build');button(GO,'GO! ▶','#E63946',phase==='build');
+    if(phase==='build'&&t<6){ctx.globalAlpha=Math.min(1,6-t);ctx.textAlign='center';ctx.font='bold 16px "Comic Neue", sans-serif';ctx.fillStyle='#7C5CFF';ctx.fillText(L.tip,W/2,H-74);ctx.globalAlpha=1;}
+  }
+  function freeUI(){
+    if(power&&sim.short) comicText(ctx,'TOO HOT!',W/2,H-118,40,'#E63946');
+    ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='22px Bangers, Impact, sans-serif';ctx.fillStyle='#111';ctx.fillText('🧪 FREE BUILD',14,22);
+    ctx.font='bold 15px "Comic Neue", sans-serif';ctx.fillStyle=power&&sim.short?'#E63946':'#7C5CFF';ctx.fillText(freeStatus(),14,52);
+    button(PW,power?'⚡ POWER: ON':'POWER: OFF',power?'#2BB673':'#9AA5B1',true);
+    button(CL,clearArm>0?'SURE?':'CLEAR','#E63946',true);
+    CFTOOLS.forEach((tl,i)=>{const b=toolBtn(i),sel=i===tool;
+      ctx.fillStyle=sel?'#FFD93D':'#fff';ctx.strokeStyle='#111';ctx.lineWidth=sel?5:3;rrect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,12);ctx.fill();ctx.stroke();
+      drawE(ctx,tl.e,b.x,b.y-10,32);ctx.fillStyle='#111';ctx.textAlign='center';ctx.font='bold 12px "Comic Neue", sans-serif';ctx.fillText(tl.nm,b.x,b.y+24);});
+  }
+  return {update,render,predict,fix,go,state:()=>({ks,sim,phase,out,guess,L,VB,ed,tool,power})};
+}
+
+/* ---------- Circuit Lab screen ---------- */
+function circHub(){
+  const g=circData(),tot=CIRLV.reduce((s,_,i)=>s+(g.stars[i]||0),0),built=botBuilt(),nb=built.filter(Boolean).length,all=nb===BOT.parts.length;
+  app.innerHTML=`
+  <section class="panel center circhead">
+    <h2 style="font-size:40px">⚡ CIRCUIT LAB <span class="freepill">FREE!</span></h2>
+    <p style="margin:4px 0 0">Build a robot with electric circuits! Tap the gaps to add parts, <b>predict</b> what will happen, then press <b>GO</b> to send the electricity around.</p>
+    <p class="note" style="margin:6px 0 0">Stars: <b>${tot}</b> / ${CIRLV.length*3} · ⭐ it works · ⭐ good prediction · ⭐ fewest parts</p>
+  </section>
+  <section class="panel btpanel">
+    <div class="btbox">${all?botScene('btHub',built):botSVG(built)}</div>
+    <div class="btinfo"><h3 class="bang" style="font-size:24px;margin:0">🤖 YOUR ROBOT</h3>
+      <p style="margin:4px 0"><b>${nb}</b> of ${BOT.parts.length} parts built</p>
+      ${all?`<p class="note" style="margin:0 0 8px">Every part has power. Ready to wake up!</p><button class="btn big red" onclick="botWake('btHub',true)">🤖 POWER UP!</button>`:
+        `<p class="note" style="margin:0 0 4px">Each circuit powers one part. Build all ${BOT.parts.length} and your robot wakes up!</p><p style="margin:0">Next part: <b>${BOT.parts[built.indexOf(false)].name}</b></p>`}</div>
+  </section>
+  <div class="glevels clevels">${CIRLV.map((L,i)=>{const s=g.stars[i]||0,open=circOpen(i);
+    return `<button class="glevel ${open?'':'locked'} ${s?'done':''}" ${open?`onclick="playGame('circ','circuits',{level:${i}})"`:'disabled'}>
+      <span class="gnum">${open?i+1:'🔒'}</span><b>${L.name}</b><small class="cpart">🤖 ${BOT.parts[i].name}</small><span class="gst">${'⭐'.repeat(s)}${'<span class="dim">⭐</span>'.repeat(3-s)}</span></button>`;}).join('')}</div>
+  <section class="panel center freebuild"><h3 class="bang" style="font-size:24px;margin:0 0 4px">🧪 FREE BUILD</h3>
+    ${all?`<p style="margin:0 0 6px">Build any circuit you like with batteries, lights, motors, buzzers, switches and LEDs. The electricity flows while you build!</p>
+      <p class="note" style="margin:0 0 10px">Ideas to try: light 3 lights at once · make a motor spin FAST · give a light its own ON/OFF switch · build a short circuit and see what happens</p>
+      <button class="btn big circbtn" onclick="playGame('circ','circuits',{level:'free'})">🧪 BUILD ANYTHING!</button>`:
+      `<p class="note" style="margin:0">🔒 Build the whole robot to unlock Free Build, where you can make any circuit you want!</p>`}
+  </section>
+  <section class="panel"><h3 class="bang" style="font-size:24px">📗 CIRCUIT RULE BOOK</h3>
+    ${CIRLV.some((_,i)=>g.stars[i])?`<ol class="grules">${CIRLV.map((L,i)=>g.stars[i]?`<li>${L.rule}</li>`:'').join('')}</ol>`:'<p class="note">Build your first circuit to unlock your first circuit rule!</p>'}
+  </section>
+  <section class="panel"><h3 class="bang" style="font-size:22px">🧰 PARTS GUIDE</h3>
+    <ul class="cguide">
+      <li><b>🔋 Battery:</b> pushes electricity out of its <b>+</b> end, around the loop, and back into its <b>−</b> end.</li>
+      <li><b>〰️ Wire:</b> metal that carries electricity from part to part.</li>
+      <li><b>💡 Light:</b> glows when electricity flows through it.</li>
+      <li><b>🔘 Switch:</b> ON closes the gap, OFF opens it.</li>
+      <li><b>⚙️ Motor:</b> spins when electricity flows through it. Flip the flow and it spins the other way.</li>
+      <li><b>🔔 Buzzer:</b> beeps when electricity flows through it.</li>
+      <li><b>❤️ LED:</b> a light that only lets electricity through one way, the way its arrow points.</li>
+    </ul></section>
+  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
+}
+
+/* =========================================================
    🔍 WORD DETECTIVE: vocabulary and word-relationship puzzles
    ========================================================= */
 // Word bank: kid-friendly definitions and example sentences.
@@ -3218,6 +3705,7 @@ function go(screen){
   else if(screen==='arcade') (P.arcadeOn?arcade():home());
   else if(screen==='team') teamHub();
   else if(screen==='gears') gearHub();
+  else if(screen==='circuits') circHub();
   else if(screen==='words') wordHub();
   else if(screen==='maker') pmHub();
 }
@@ -3257,6 +3745,7 @@ function home(){
   <button class="btn big wordbtn catchbtn" onclick="go('words')">🔍 WORD DETECTIVE <span class="freepill">FREE!</span><br><small>Crack word cases and fill your Word Notebook</small></button>
   <button class="btn big gearbtn catchbtn" onclick="go('gears')">⚙️ GEAR LAB <span class="freepill">FREE!</span><br><small>Build a rocket with gear machines, then launch it!</small></button>
   <button class="btn big teambtn" onclick="go('team')">👫 TEAM UP! <span class="freepill">2 PLAYERS</span><br><small>Puzzles and games to play with a little teammate</small></button>
+  <button class="btn big circbtn catchbtn" onclick="go('circuits')">⚡ CIRCUIT LAB <span class="freepill">FREE!</span><br><small>Build a robot with electric circuits!</small></button>
   ${checklist()}
   <section class="panel" style="padding:6px">
     <div class="strip">
@@ -3446,6 +3935,12 @@ function grown(){
       <li>Speed levels show the math: a 16-tooth gear turning an 8-tooth gear spins it 16 ÷ 8 = 2 times as fast. The game also points out that the gears in between don’t change the speed.</li>
       <li>In Team Up, “Gear Lab Together” has the older child build while the younger one makes the prediction.</li>
     </ul>
+    <h3>⚡ Circuit Lab</h3>
+    <ul>
+      <li>Circuit Lab is a free bonus game about simple electric circuits: a circuit has to be a complete loop, metals conduct and other materials don’t, a short circuit skips the parts, switches open and close a loop, lights in series glow dimmer than lights in parallel, two batteries pointing the same way give more power, flipping a battery reverses a motor, and an LED only lets electricity through one way. Like Gear Lab, it isn’t CogAT content, but it practices following a path step by step and predicting cause and effect.</li>
+      <li>There are 8 circuits that unlock in order. He taps the gaps to add wires, batteries, switches or other parts, predicts what will happen, then watches the electricity move around the loop. Each circuit earns up to 3 stars: it works, the prediction was right, and he used the fewest parts. Each solved circuit powers one part of a robot, and the finished robot wakes up and waves.</li>
+      <li>Finishing the robot unlocks <b>Free Build</b>, a sandbox where he can place any part on a grid and watch the electricity flow live. His creation is saved between visits.</li>
+    </ul>
     <h3>👫 Team Up (for a younger sibling)</h3>
     <ul>
       <li><b>Team Puzzles</b> alternate turns on one device. The younger player gets kindergarten-level puzzles (same color, same shape, counting to 10, which group has more, simple AB/ABC patterns, which one doesn’t belong, what goes together). These are always read aloud and use 3 large answer buttons. The older player gets his usual puzzle types (Challenge versions if Challenge Mode is on). A <b>🤝 Help</b> button lets him take away one wrong answer for her, and after each answer the screen prompts him to give a high-five or explain his thinking. Team turns don’t count toward his progress report. A finished round earns a team sticker${P.arcadeOn?' and 1 Arcade token':''}.</li>
@@ -3474,6 +3969,7 @@ function grown(){
     <p>Missions finished: <b>${P.total}</b> · Stickers: <b>${P.stickers.length}</b> · Arcade tokens: <b>${P.tokens||0}</b> · Best Pong: <b>${(P.best&&P.best.pong)||0}</b> · Best Invaders: <b>${(P.best&&P.best.inv)||0}</b> · Best Dash: <b>${(P.best&&P.best.run)||0}</b> · Best Smash: <b>${(P.best&&P.best.brick)||0}</b> · Best Match: <b>${(P.best&&P.best.mem)||0}</b></p>
     <p>🔍 Word Detective: <b>${wData().done}</b> cases closed · <b>${Object.values(wWords()).filter(v=>v.right>=2).length}</b> of ${Object.keys(wWords()).length} words mastered · <b>${wData().miss.length}</b> clues waiting for a second look${(()=>{const g=wData(),r=WKEYS.map(t=>{let s=0,f=0;WTY[t].items.forEach((_,i)=>{s+=g.seen[wId(t,i)]||0;f+=g.right[wId(t,i)]||0;});return s?`${WTY[t].name} ${Math.round(100*f/s)}%`:null;}).filter(Boolean);return r.length?` · First-try rate: ${r.join(', ')}`:'';})()}</p>
     <p>⚙️ Gear Lab: <b>${GEARLV.reduce((s,_,i)=>s+(gearData().stars[i]||0),0)}</b> of ${GEARLV.length*3} stars · <b>${GEARLV.filter((_,i)=>gearData().stars[i]).length}</b> of ${GEARLV.length} machines built · Predictions right: <b>${gearData().guessRight}</b> of ${gearData().guess}</p>
+    <p>⚡ Circuit Lab: <b>${CIRLV.reduce((s,_,i)=>s+(circData().stars[i]||0),0)}</b> of ${CIRLV.length*3} stars · <b>${CIRLV.filter((_,i)=>circData().stars[i]).length}</b> of ${CIRLV.length} circuits built · Predictions right: <b>${circData().guessRight}</b> of ${circData().guess}</p>
     <p>👫 Team Up: <b>${team().runs}</b> Team Puzzles rounds · <b>${team().made.length}</b> puzzles in the Puzzle Book · <b>${team().solved}</b> made-up puzzles solved · Best team scores: Catcher <b>${(P.best&&P.best.catchT)||0}</b>, Match <b>${(P.best&&P.best.memT)||0}</b>, Invaders <b>${(P.best&&P.best.invT)||0}</b></p>
     <p>🧺 Number Catcher: <b>${(P.cstat&&P.cstat.made)||0}</b> correct number pairs, <b>${(P.cstat&&P.cstat.miss)||0}</b> wrong pairs · Best score: <b>${(P.best&&P.best.catch)||0}</b></p>
     <div style="overflow-x:auto"><table class="tbl"><tr><th>Type</th><th>Solved</th><th>1st try</th><th>Aced</th><th>⚡ Solved</th><th>⚡ 1st try</th><th>⚡ Gold</th></tr>${prog}</table></div>
@@ -3488,7 +3984,7 @@ function askReset(){
   <div class="row" style="justify-content:center"><button class="btn small red" id="yesR">Yes, reset</button><button class="btn small" style="background:#fff" id="noR">Cancel</button></div></div>`;
   document.body.appendChild(m);
   m.querySelector('#noR').onclick=()=>m.remove();
-  m.querySelector('#yesR').onclick=()=>{Object.assign(P,{missions:{},first:{},stickers:[],total:0,aced:{},missionsH:{},firstH:{},gold:{},tokens:0,best:{},hero:null,hero2:null,challenge:false,cstat:{made:0,miss:0}});Object.assign(team(),{book:[],made:[],runs:0,solved:0});P.gears={};P.words={};save();m.remove();grown();};
+  m.querySelector('#yesR').onclick=()=>{Object.assign(P,{missions:{},first:{},stickers:[],total:0,aced:{},missionsH:{},firstH:{},gold:{},tokens:0,best:{},hero:null,hero2:null,challenge:false,cstat:{made:0,miss:0}});Object.assign(team(),{book:[],made:[],runs:0,solved:0});P.gears={};P.circ={};P.words={};save();m.remove();grown();};
 }
 
 updSnd();home();
