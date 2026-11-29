@@ -414,6 +414,31 @@ body.noscroll{overflow:hidden}
 .gcheck{font-size:14px;margin:0 0 6px}.gguess{margin:4px 0 8px;font-size:16px}
 .gearrule{background:#FFF8E1;border:3px solid var(--ink);border-radius:10px;padding:8px 10px;margin:6px 0 8px;text-align:left}
 .gnote{font-size:15px;margin:0 0 8px;text-align:left}
+.gpart{font-size:11px;color:#5B6573;font-weight:700;line-height:1.1}
+.rkpanel{display:flex;gap:14px;align-items:center}
+.rkbox{flex:0 0 120px}.rkbox>.rksvg{width:120px;height:auto;display:block}.rkbox .rkscene{height:210px;margin:0}
+.rkinfo{flex:1;min-width:0}
+.rkbox .rkcount{font-size:28px}
+.rknew{display:flex;gap:10px;align-items:center;text-align:left;background:#E3F6FF;border:3px solid var(--ink);border-radius:10px;padding:6px 10px;margin:6px 0 8px}
+.rkmini{flex:0 0 64px}.rkmini .rksvg{width:64px;height:auto;display:block}
+.rkhi{animation:rkpop .7s ease-in-out 3;transform-box:fill-box;transform-origin:center}
+@keyframes rkpop{50%{transform:scale(1.25)}}
+.rkscene{position:relative;height:230px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;margin:6px 0 10px;
+  background:radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/23px 29px,radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.6px) 11px 14px/31px 37px,linear-gradient(#0B1026,#2F4A9A 62%,#8EC5FF)}
+.rkscene .rksvg{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform:translateX(-50%)}
+.rkcount{position:absolute;top:8px;left:0;right:0;z-index:1;text-align:center;font-family:Bangers,Impact,sans-serif;font-size:46px;color:#FFD93D;text-shadow:3px 3px 0 #111;pointer-events:none}
+.rktick{animation:rktick .5s ease-out}
+@keyframes rktick{from{transform:scale(1.8);opacity:0}to{transform:scale(1);opacity:1}}
+.rkflame,.rksmoke{opacity:0}
+.rkflame{transform-box:fill-box;transform-origin:50% 0}
+.rkscene.go .rkflame{opacity:1;animation:rkflick .12s ease-in-out infinite alternate}
+.rkscene.go .rkfly{animation:rkup 3.4s cubic-bezier(.55,0,.9,.6) forwards}
+.rkscene.go .rksmoke{animation:rksmoke 2.6s ease-out forwards}
+.rksmoke{transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rkflick{from{transform:scaleY(.85)}to{transform:scaleY(1.2)}}
+@keyframes rkup{0%{transform:translate(0,0)}6%{transform:translate(-1px,1px)}12%{transform:translate(1px,-2px)}100%{transform:translate(0,-460px)}}
+@keyframes rksmoke{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(6px) scale(1.8)}}
+@media (prefers-reduced-motion:reduce){.rkscene.go .rkfly{transform:translateY(-460px)}.rkscene.go .rkflame{opacity:1}}
 /* ===== Word Detective ===== */
 .wordbtn{background:linear-gradient(135deg,#8E44AD,#2F80ED);color:#fff;text-shadow:1px 1px 0 var(--ink);margin-bottom:18px}
 .wordhead{background:linear-gradient(135deg,#F1E6FA,#E3EEFF)}
@@ -1395,7 +1420,7 @@ function arcade(){
   </div>
   ${toks>=gameCost()?'':`<button class="btn big" onclick="P.challenge=true;save();go('map')">⚡ GO EARN TOKENS!</button>`}
   <button class="btn big teambtn" style="margin:12px 0 0" onclick="go('team')">👫 TEAM UP: play with a teammate</button>
-  <button class="btn big gearbtn" style="margin:12px 0 0;width:100%" onclick="go('gears')">⚙️ GEAR LAB: build machines · FREE</button>
+  <button class="btn big gearbtn" style="margin:12px 0 0;width:100%" onclick="go('gears')">⚙️ GEAR LAB: build a rocket · FREE</button>
   <button class="btn big wordbtn" style="margin:12px 0 0;width:100%" onclick="go('words')">🔍 WORD DETECTIVE: earn tokens with word cases</button>
   <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">🏠 Home</button>`;
 }
@@ -2144,7 +2169,7 @@ function teamHub(){
       <p class="note">Puzzle Book: <b>${tm.made.length}</b> · Solved: <b>${tm.solved}</b></p>
       <button class="btn blue" onclick="go('maker')">MAKE ONE!</button></section>
     <section class="panel game center freegame"><div class="freetag">FREE!</div><div class="gicon">⚙️</div><h3 class="bang">GEAR LAB TOGETHER</h3>
-      <p><b>${tName(1)}</b> builds the machine. <b>${tName(2)}</b> guesses which way it will turn and gets to see if she’s right!</p>
+      <p>Build a rocket together! <b>${tName(1)}</b> builds each machine. <b>${tName(2)}</b> guesses which way it will turn and gets to see if she’s right!</p>
       <p class="note">Stars: <b>${GEARLV.reduce((s,_,i)=>s+(gearData().stars[i]||0),0)}</b> / ${GEARLV.length*3}</p>
       <button class="btn green" onclick="playGame('gear','team',{level:Math.max(0,GEARLV.findIndex((_,i)=>gearOpen(i)&&!gearData().stars[i])),team:true})">BUILD · FREE!</button></section>
     ${P.catchOn?`<section class="panel game center freegame"><div class="freetag">FREE!</div><div class="gicon">🧺</div><h3 class="bang">TEAM CATCHER</h3>
@@ -2498,45 +2523,45 @@ const GEARLV=(()=>{
   const S=8,M=12,L=16,lv=[];
   { // 1. First Spin: every gear must be medium
     const m=[130,250],a=gpt(m,M,M,0),b=gpt(a,M,M,-30),t=gpt(b,M,M,25);
-    lv.push({name:'First Spin',goal:'Connect the motor to the fan!',tip:'Tap a peg to add a gear. Tap again to change its size.',
+    lv.push({name:'First Spin',goal:'Build the LAUNCH PAD! Connect the motor to the fan that dries the cement.',tip:'Tap a peg to add a gear. Tap again to change its size.',
       motor:{p:m,n:M},targets:[{p:t,n:M,part:'fan',want:{}}],pegs:[a,b],
       rule:'Gears pass the turning along when their teeth touch.'});
   }
   { // 2. Size Matters: forced small, big
     const m=[130,260],a=gpt(m,L,S,0),b=gpt(a,S,L,-40),t=gpt(b,L,M,25);
-    lv.push({name:'Size Matters',goal:'Get the fan spinning. Each peg needs the right SIZE of gear.',tip:'If the teeth don’t touch, try a bigger or smaller gear.',
+    lv.push({name:'Size Matters',goal:'Build the ENGINE! Spin the fan that blows air into it. Each peg needs the right SIZE of gear.',tip:'If the teeth don’t touch, try a bigger or smaller gear.',
       motor:{p:m,n:L},targets:[{p:t,n:M,part:'fan',want:{}}],pegs:[a,b],
       rule:'Each gear only reaches its neighbors if it is the right size.'});
   }
   { // 3. Which Way? two routes, the longer one gives the right direction
     const m=[150,230],d1=gpt(m,M,M,60),d2=gpt(d1,M,M,0),t=gpt(d2,M,M,-60);
     const u=gtri(m,GD(M,L),t,GD(L,M),-1);
-    lv.push({name:'Which Way?',goal:'Make the wheel turn the OTHER way from the motor (↺).',tip:'Watch the arrows. Each gear turns the opposite way from the one it touches.',
-      motor:{p:m,n:M},targets:[{p:t,n:M,part:'wheel',want:{dir:-1}}],pegs:[u,d1,d2],
+    lv.push({name:'Which Way?',goal:'Paint the rocket BODY! The paint pump must turn the OTHER way from the motor (↺).',tip:'Watch the arrows. Each gear turns the opposite way from the one it touches.',
+      motor:{p:m,n:M},targets:[{p:t,n:M,part:'pump',ico:'🎨',want:{dir:-1}}],pegs:[u,d1,d2],
       rule:'Touching gears turn OPPOSITE ways. Motor ↻, next gear ↺, next ↻…'});
   }
   { // 4. Same Way: 2 gears in a row is wrong, 3 big gears is right
     const m=[140,230],p1=gpt(m,M,M,0),p2=gpt(p1,M,M,0),t=gpt(p2,M,M,0);
     const q1=gpt(m,M,L,60),q3=gpt(t,M,L,120),q2=gtri(q1,GD(L,L),q3,GD(L,L),1);
-    lv.push({name:'Same Way',goal:'Make the arm turn the SAME way as the motor (↻).',tip:'Count the gears between the motor and the arm. Odd or even?',
-      motor:{p:m,n:M},targets:[{p:t,n:M,part:'arm',want:{dir:1}}],pegs:[p1,p2,q1,q2,q3],
+    lv.push({name:'Same Way',goal:'Bolt on the FINS! The robot arm’s wrench must turn the SAME way as the motor (↻). Righty-tighty!',tip:'Count the gears between the motor and the arm. Odd or even?',
+      motor:{p:m,n:M},targets:[{p:t,n:M,part:'arm',ico:'🔧',want:{dir:1}}],pegs:[p1,p2,q1,q2,q3],
       rule:'An ODD number of gears in between keeps the same direction. An EVEN number flips it.'});
   }
   { // 5. Speed Up: big motor gear, you choose the wheel's gear
     const m=[150,250],a=gpt(m,L,S,-40),b=gpt(m,L,L,40),t=gtri(a,GD(S,L),b,GD(L,S),-1);
-    lv.push({name:'Speed Up',goal:'Make the race car wheel spin FAST, faster than the motor!',tip:'You pick the wheel’s gear too. Which size spins fastest?',
-      motor:{p:m,n:L},targets:[{p:t,n:0,part:'wheel',want:{speed:'fast'}}],pegs:[a,b],
+    lv.push({name:'Speed Up',goal:'Fill the BOOSTER rockets! Make the fuel pump spin FAST, faster than the motor.',tip:'You pick the pump’s gear too. Which size spins fastest?',
+      motor:{p:m,n:L},targets:[{p:t,n:0,part:'pump',ico:'⛽',want:{speed:'fast'}}],pegs:[a,b],
       rule:'A BIG gear turning a SMALL gear makes it spin FAST.'});
   }
   { // 6. Slow and Strong: small motor, lift with a big gear
     const m=[150,250],a=gpt(m,S,S,-40),b=gpt(m,S,L,40),t=gtri(a,GD(S,L),b,GD(L,S),-1);
-    lv.push({name:'Slow and Strong',goal:'The box is HEAVY! Make the crane drum turn SLOW and strong.',tip:'Slow gears are strong gears. Which size turns slowest?',
+    lv.push({name:'Slow and Strong',goal:'The FUEL TANK is HEAVY! Make the crane drum turn SLOW and strong to lift it.',tip:'Slow gears are strong gears. Which size turns slowest?',
       motor:{p:m,n:S},targets:[{p:t,n:0,part:'crane',want:{speed:'slow'}}],pegs:[a,b],
       rule:'A SMALL gear turning a BIG gear makes it turn SLOW but STRONG. That’s how cranes lift heavy things!'});
   }
   { // 7. Jam! a triangle of gears is pre-built
     const m=[150,260],b=gpt(m,M,M,-30),a=gpt(m,M,M,30),t=gpt(b,M,M,-10);
-    lv.push({name:'Jammed!',goal:'This machine is JAMMED! Fix it so the fan spins.',tip:'Press GO to see what happens. Then take a gear away. (Tap a gear until it’s gone.)',
+    lv.push({name:'Jammed!',goal:'The air fan for the CREW CABIN is JAMMED! Fix it so the astronauts get fresh air.',tip:'Press GO to see what happens. Then take a gear away. (Tap a gear until it’s gone.)',
       motor:{p:m,n:M},targets:[{p:t,n:M,part:'fan',want:{}}],pegs:[b,a],start:[M,M],
       rule:'Three gears touching in a triangle JAM. They all try to turn opposite ways at once!'});
   }
@@ -2544,21 +2569,21 @@ const GEARLV=(()=>{
     const m=[110,230],l1=gpt(m,M,L,30),l2=gpt(l1,L,L,0),t=gpt(l2,L,M,-30);
     const ca=Math.acos(((t[0]-m[0])-112)/252)*180/Math.PI;
     const p1=gpt(m,M,S,-ca),p2=gpt(p1,S,S,-ca),p3=gpt(p2,S,S,0),p4=gpt(p3,S,S,0),p5=gpt(p4,S,S,ca);
-    lv.push({name:'Fewest Gears',goal:'Get the fan spinning using as FEW gears as you can.',tip:'Big gears reach farther. You get a ⭐ for using the fewest gears.',
+    lv.push({name:'Fewest Gears',goal:'Cool down the rocket’s COMPUTER! Spin the fan using as FEW gears as you can.',tip:'Big gears reach farther. You get a ⭐ for using the fewest gears.',
       motor:{p:m,n:M},targets:[{p:t,n:M,part:'fan',want:{}}],pegs:[p1,p2,p3,p4,p5,l1,l2],
       rule:'Big gears cover more distance, so you need fewer of them.'});
   }
   { // 9. Crane Lift: slow AND the right direction
     const m=[140,260],a=gpt(m,S,L,-25),b=gpt(a,L,M,15),t=gpt(b,M,L,40),c=gtri(m,GD(S,M),t,GD(M,L),1);
-    lv.push({name:'Crane Lift',goal:'Lift the box! The drum must turn SLOW and the lifting way (↺).',tip:'Slow means a big gear on the drum. Then count gears to get the direction right.',
+    lv.push({name:'Crane Lift',goal:'Lift the NOSE CONE to the top! The drum must turn SLOW and the lifting way (↺).',tip:'Slow means a big gear on the drum. Then count gears to get the direction right.',
       motor:{p:m,n:S},targets:[{p:t,n:0,part:'crane',want:{speed:'slow',dir:-1}}],pegs:[a,b,c],
       rule:'Engineers solve TWO rules at once: size sets the speed, and the number of gears sets the direction.'});
   }
-  { // 10. Robot Factory: two machines from one motor
+  { // 10. Launch Day: two machines from one motor
     const m=[330,230],p1=gpt(m,M,M,180),t1=gpt(p1,M,M,200),q1=gpt(m,M,L,15),t2=gpt(q1,L,S,-20),qa=gtri(m,GD(M,M),t2,GD(M,L),1),qb=gtri(m,GD(M,M),t2,GD(M,L),-1),q2=Math.hypot(qa[0]-q1[0],qa[1]-q1[1])>Math.hypot(qb[0]-q1[0],qb[1]-q1[1])?qa:qb;
-    lv.push({name:'Robot Factory',goal:'One motor, two jobs: the arm turns the SAME way as the motor (↻), and the wheel spins FAST.',tip:'Solve one side at a time.',
-      motor:{p:m,n:M},targets:[{p:t1,n:M,part:'arm',want:{dir:1}},{p:t2,n:0,part:'wheel',want:{speed:'fast'}}],pegs:[p1,q1,q2],
-      rule:'One motor can run many machines. Real factories use gear trains like this!'});
+    lv.push({name:'Launch Day',goal:'Last part: the LAUNCH TOWER! Its arm must turn the SAME way as the motor (↻), and the fuel pump must spin FAST.',tip:'Solve one side at a time.',
+      motor:{p:m,n:M},targets:[{p:t1,n:M,part:'arm',want:{dir:1}},{p:t2,n:0,part:'pump',ico:'⛽',want:{speed:'fast'}}],pegs:[p1,q1,q2],
+      rule:'One motor can run many machines at once. Real rocket factories use gear trains like this!'});
   }
   // center every level in the play area (canvas 640 x 440, buttons along the bottom)
   lv.forEach(v=>{
@@ -2570,6 +2595,59 @@ const GEARLV=(()=>{
   });
   return lv;
 })();
+
+/* ---------- 🚀 Rocket: each machine builds one part (index = machine) ---------- */
+// Parts are SVG paths in a 120 x 200 box, shared by the HTML rocket and the canvas (Path2D).
+const RKT=(()=>{
+  const sq=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}z`,circ=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+  let lat='';for(let y=36;y<184;y+=16) lat+=`M104 ${y}l12 16M116 ${y}l-12 16`;
+  return [
+    {name:'Launch Pad',box:[6,184,108,12],p:[[sq(6,184,108,12),'#7A8899'],[[16,40,72,96].map(x=>sq(x,184,8,12)).join(''),'#FFD93D']]},
+    {name:'Engine',box:[42,160,36,24],p:[['M48 160h24l6 24H42z','#5B6573'],['M45 172h30',null]]},
+    {name:'Body',box:[44,58,32,52],p:[[sq(44,58,32,52),'#FFFFFF'],[sq(44,100,32,6),'#2F80ED']]},
+    {name:'Fins',pl:1,box:[26,124,68,42],p:[['M46 124L26 158v8h20z','#E63946'],['M74 124l20 34v8H74z','#E63946']]},
+    {name:'Boosters',pl:1,box:[15,94,90,70],p:[['M26 120h18M26 150h18M76 120h18M76 150h18',null],[sq(16,108,10,50)+sq(94,108,10,50),'#EAF2FB'],['M16 108l5-14 5 14zM94 108l5-14 5 14z','#E63946'],['M17 158h8l2 6H15zM95 158h8l2 6H93z','#5B6573']]},
+    {name:'Fuel Tank',box:[44,110,32,50],p:[[sq(44,110,32,50),'#FF8C42'],[sq(44,130,32,5),'#FFD93D']]},
+    {name:'Crew Cabin',box:[51,63,18,18],p:[[circ(60,72,9),'#5CE1E6'],['M55 69a6 6 0 0 1 5-3',null]]},
+    {name:'Computer',box:[50,86,20,9],p:[[sq(50,86,20,9),'#2D3440'],[circ(55,90.5,2),'#2BB673'],[circ(60,90.5,2),'#FFD93D'],[circ(65,90.5,2),'#E63946']]},
+    {name:'Nose Cone',box:[44,18,32,40],p:[['M44 58L60 18l16 40z','#E63946']]},
+    {name:'Launch Tower',box:[78,36,38,148],p:[[sq(104,36,12,148),'#D7DEE7'],[lat,null],[sq(78,66,26,6),'#9AA5B1']]},
+  ];
+})();
+const RKFIXED=[9,0],RKFLY=[4,1,3,5,2,7,6,8];   // draw order: tower and pad stay on the ground
+const rkBuilt=()=>GEARLV.map((_,i)=>!!gearData().stars[i]);
+function rocketSVG(built,o={}){
+  const part=i=>RKT[i].p.map(([d,f])=>!built[i]?`<path d="${d}" fill="none" stroke="#9AA5B1" stroke-width="1.5" stroke-dasharray="3 2"/>`:
+      f?`<path d="${d}" fill="${f}" stroke="#111" stroke-width="2" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" stroke="#5B6573" stroke-width="1.5"/>`).join('');
+  const g=i=>`<g${o.hi===i?' class="rkhi"':''}>${part(i)}</g>`;
+  const flame=o.launch?`<g class="rkflame"><path d="M44 184h32l-9 30-7-10-7 10z" fill="#FF8C42"/><path d="M50 184h20l-6 18-4-6-4 6z" fill="#FFD93D"/><path d="M15 164h12l-6 18zM93 164h12l-6 18z" fill="#FF8C42"/></g>`:'';
+  const smoke=o.launch?`<g class="rksmoke" fill="#F2F2F2" stroke="#9AA5B1" stroke-width="1.5">${[[30,190,12],[90,190,12],[46,194,10],[74,194,10],[14,194,9],[106,194,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`:'';
+  return `<svg class="rksvg" viewBox="0 0 120 200" role="img" aria-label="Rocket: ${built.filter(Boolean).length} of ${RKT.length} parts built">${RKFIXED.map(g).join('')}<g class="rkfly">${flame}${RKFLY.map(g).join('')}</g>${smoke}</svg>`;
+}
+// A sky scene with the finished rocket; rocketLaunch(id) runs the countdown and blast-off.
+function rocketScene(id,built){return `<div class="rkscene" id="${id}"><div class="rkcount"></div>${rocketSVG(built,{launch:true})}</div>`;}
+function rocketLaunch(id,again){
+  const el=document.getElementById(id);if(!el) return;
+  if(el.dataset.on&&!again) return;
+  const run=(+el.dataset.run||0)+1;el.dataset.run=run;el.dataset.on=1;
+  const c=el.querySelector('.rkcount');el.classList.remove('go');c.textContent='';
+  const live=()=>el.isConnected&&+el.dataset.run===run;
+  ['3','2','1','LIFTOFF!'].forEach((s,k)=>setTimeout(()=>{if(!live()) return;
+    c.textContent=s;c.classList.remove('rktick');void c.offsetWidth;c.classList.add('rktick');
+    if(k<3) beepA(660,0.12,'triangle',0.06);
+    else{el.classList.add('go');beepA(90,1.4,'sawtooth',0.07);setTimeout(()=>{if(live()) sfx('yay');},1600);}
+  },300+k*900));
+}
+// Draw one rocket part on a canvas, centered at (cx,cy) and fit to `size`.
+function rkDraw(ctx,i,cx,cy,size){
+  if(typeof Path2D!=='function'){drawE(ctx,'📦',cx,cy,size*0.85);return;}
+  const R=RKT[i],[bx,by,bw,bh]=R.box,s=size/Math.max(bw,bh);
+  ctx.save();ctx.translate(cx-(bx+bw/2)*s,cy-(by+bh/2)*s);ctx.scale(s,s);ctx.lineJoin='round';
+  R.p.forEach(([d,f])=>{const pa=new Path2D(d);
+    if(f){ctx.fillStyle=f;ctx.fill(pa);ctx.strokeStyle='#111';ctx.lineWidth=2/s;ctx.stroke(pa);}
+    else{ctx.strokeStyle='#5B6573';ctx.lineWidth=1.5/s;ctx.stroke(pa);}});
+  ctx.restore();
+}
 
 // Build the list of gear spots for a level: motor, targets, then pegs.
 function gearNodes(L,fill){
@@ -2602,7 +2680,7 @@ function gearSim(nodes){
   if(jam||crash.length) connected.forEach(i=>w[i]=0);
   return {edges,crash,jam,w,ph,connected};
 }
-const GPART={fan:'fan',wheel:'wheel',arm:'arm',crane:'crane drum'};
+const GPART={fan:'fan',pump:'pump',arm:'arm',crane:'crane drum'};
 function gearEval(L,nodes,sim){
   const used=nodes.filter(nd=>gearFillable(nd)&&nd.n>0).length;
   if(sim.crash.length) return {ok:false,used,why:'crash'};
@@ -2647,7 +2725,7 @@ function gearGame(cv,ctx,api){
     let d=tg.want.dir;if(!d){const so=gearSolveAll(L)[0];if(so){const sn=gearNodes(L,so.fill);d=Math.sign(gearSim(sn).w[1+k])||-1;}else d=-1;}
     ropeSide[k]=d<0?1:-1;});
   // zoom each machine to fill the play area
-  const VB=(()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;nodes.forEach((nd,i)=>{const r=GR(16)+12;x0=Math.min(x0,nd.x-r);x1=Math.max(x1,nd.x+r);y0=Math.min(y0,nd.y-r-(nd.kind==='target'?(L.targets[nd.ti].part==='wheel'?84:46):28));y1=Math.max(y1,nd.y+r+(nd.kind==='motor'?20:0));
+  const VB=(()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;nodes.forEach((nd,i)=>{const r=GR(16)+12;x0=Math.min(x0,nd.x-r);x1=Math.max(x1,nd.x+r);y0=Math.min(y0,nd.y-r-(nd.kind==='target'?(L.targets[nd.ti].part==='pump'?84:46):28));y1=Math.max(y1,nd.y+r+(nd.kind==='motor'?20:0));
       if(nd.kind==='target'&&L.targets[nd.ti].part==='crane') y1=Math.max(y1,nd.y+150);if(nd.kind==='target'&&L.targets[nd.ti].part==='arm'){x0=Math.min(x0,nd.x-r-40);x1=Math.max(x1,nd.x+r+40);}});
     const ax0=8,ax1=W-8,ay0=58,ay1=H-62,z=Math.min(1.7,(ax1-ax0)/(x1-x0),(ay1-ay0)/(y1-y0));
     return {z,cx:(x0+x1)/2,cy:(y0+y1)/2,sx:(ax0+ax1)/2,sy:(ay0+ay1)/2};})();
@@ -2697,13 +2775,20 @@ function gearGame(cv,ctx,api){
         note+=`<p class="gnote">The motor gear has <b>${nm}</b> teeth and the ${GPART[tg.part]} gear has <b>${nt}</b>. `+
           (nm>nt?`${nm} ÷ ${nt} = ${+(nm/nt).toFixed(2)}, so it spins <b>${gearTimes(nm/nt)}</b> as fast!`:`It turns ${nt/nm===2?'<b>half</b>':'<b>slower</b>'} as fast, but <b>${gearTimes(nt/nm)}</b> as strong!`)+
           (mid?' The gears in between don’t change the speed. Only the first and last gears matter!':'')+'</p>';});
+      // each machine adds its part to the rocket; the last one launches it
+      const built=rkBuilt(),nb=built.filter(Boolean).length,pn=RKT[li].name,launch=!nxt&&nb===RKT.length;
+      const rk=launch?`<p class="bang" style="font-size:24px;margin:4px 0">🏆 YOU BUILT THE WHOLE ROCKET!</p>${rocketScene('rkWin',built)}
+          <button class="btn blue" style="width:100%;margin-bottom:8px" onclick="rocketLaunch('rkWin',true)">🚀 Launch again</button>`:
+        `<div class="rknew"><div class="rkmini">${rocketSVG(built,{hi:prev?null:li})}</div><div><b class="bang" style="font-size:22px">🚀 ${prev?'ROCKET PART':'NEW PART!'}</b><br>
+          ${prev?`Your rocket already has its <b>${pn.toUpperCase()}</b>.`:`The <b>${pn.toUpperCase()}</b> ${RKT[li].pl?'are':'is'} on your rocket!`} <b>${nb}</b> of ${RKT.length} parts built.${nxt?'':' Build every part to launch it!'}</div></div>`;
       api.msg(`<div class="panel center arcover"><div class="burstbig" style="font-size:30px">IT WORKS!</div>
         <div class="gstars">${'⭐'.repeat(st)}${'<span class="dim">⭐</span>'.repeat(3-st)}</div>
         <p class="gcheck">✔ Machine works · ${guessed?'✔':'✖'} Good prediction · ${out.used<=L.par?'✔':'✖'} Fewest gears (${L.par})</p>
-        ${pv}<div class="gearrule"><b>⚙️ GEAR RULE:</b> ${L.rule}</div>${note}
-        <div class="stack">${nxt?`<button class="btn red" onclick="playGame('gear',null,{level:${li+1},team:${team}})">NEXT MACHINE ▶</button>`:`<p class="bang" style="font-size:22px;margin:4px 0">🏆 YOU BUILT EVERY MACHINE!</p>`}
+        ${pv}${rk}<div class="gearrule"><b>⚙️ GEAR RULE:</b> ${L.rule}</div>${note}
+        <div class="stack">${nxt?`<button class="btn red" onclick="playGame('gear',null,{level:${li+1},team:${team}})">NEXT PART ▶</button>`:''}
         <div class="row"><button class="btn blue" style="flex:1" onclick="playGame('gear',null,{level:${li},team:${team}})">🔁 Again</button><button class="btn" style="flex:1;background:#fff" onclick="closeGame()">⚙️ Gear Lab</button></div></div></div>`);
-      speak(`It works! ${L.rule}`);
+      if(launch){speak('It works! You built the whole rocket! Three, two, one, liftoff!');setTimeout(()=>rocketLaunch('rkWin'),500);}
+      else speak(`It works! ${prev?'':`You built the ${pn}! `}${L.rule}`);
     }else{
       const part=out.part||'machine';
       const W2={crash:['CRUNCH!','Two gears are too close, so their teeth bump into each other. Change or remove a gear with a <b style="color:#E63946">red</b> outline.'],
@@ -2761,15 +2846,15 @@ function gearGame(cv,ctx,api){
       ctx.restore();ctx.fillStyle='#E63946';ctx.beginPath();ctx.arc(nd.x,nd.y,8,0,7);ctx.fill();}
     if(tg.part==='arm'&&nd.n){const ex=nd.x+(r+40)*Math.cos(ang),ey=nd.y+(r+40)*Math.sin(ang);
       ctx.strokeStyle='#111';ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(nd.x,nd.y);ctx.lineTo(ex,ey);ctx.stroke();
-      ctx.strokeStyle='#9AA5B1';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(nd.x,nd.y);ctx.lineTo(ex,ey);ctx.stroke();drawE(ctx,'✋',ex,ey,30);}
-    if(tg.part==='wheel'){const bob=phase==='run'&&sim.w[1+k]&&!shake?Math.sin(t*30)*2:0;drawE(ctx,'🏎️',nd.x,nd.y-r-30+bob,40);}
+      ctx.strokeStyle='#9AA5B1';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(nd.x,nd.y);ctx.lineTo(ex,ey);ctx.stroke();drawE(ctx,tg.ico||'✋',ex,ey,30);}
+    if(tg.part==='pump'){const bob=phase==='run'&&sim.w[1+k]&&!shake?Math.sin(t*30)*2:0;drawE(ctx,tg.ico||'⛽',nd.x,nd.y-r-30+bob,40);}
     if(tg.part==='crane'){const rx=nd.x+ropeSide[k]*(nd.n?GR(nd.n):24)*0.6,by=nd.y+crane[k];
-      ctx.strokeStyle='#5B3A1A';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(rx,nd.y);ctx.lineTo(rx,by-14);ctx.stroke();drawE(ctx,'📦',rx,by,34);}
+      ctx.strokeStyle='#5B3A1A';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(rx,nd.y);ctx.lineTo(rx,by-20);ctx.stroke();rkDraw(ctx,li,rx,by,40);}
   }
   function badge(nd,tg){
     const w=tg.want,txt=[w.dir?(w.dir>0?'↻ SAME WAY':'↺ OTHER WAY'):'',w.speed==='fast'?'FAST ⚡':w.speed==='slow'?'SLOW 💪':''].filter(Boolean).join(' + ');
     if(!txt) return;
-    const up=tg.part==='wheel'?GR(nd.n||12)+66:GR(nd.n||12)+26,y=nd.y-up<26?nd.y+GR(nd.n||12)+30:nd.y-up;
+    const up=tg.part==='pump'?GR(nd.n||12)+66:GR(nd.n||12)+26,y=nd.y-up<26?nd.y+GR(nd.n||12)+30:nd.y-up;
     ctx.font='18px Bangers, Impact, sans-serif';const tw=ctx.measureText(txt).width+18;
     ctx.fillStyle='#FFD93D';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(nd.x-tw/2,y-14,tw,28,8):ctx.rect(nd.x-tw/2,y-14,tw,28);ctx.fill();ctx.stroke();
     ctx.fillStyle='#111';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,nd.x,y+1);
@@ -2802,6 +2887,8 @@ function gearGame(cv,ctx,api){
     if(phase==='run'&&shake) comicText(ctx,out.why==='jam'?'JAMMED!':'CRUNCH!',W/2,60,52,'#E63946');
     ctx.textAlign='left';ctx.font='22px Bangers, Impact, sans-serif';ctx.fillStyle='#111';ctx.fillText(`${li+1}. ${L.name.toUpperCase()}`,14,24);
     ctx.font='16px "Comic Neue", sans-serif';ctx.fillText(`Gears used: ${fill().filter(nd=>nd.n).length}  ·  ⭐ for ${L.par} or fewer`,14,48);
+    rkDraw(ctx,li,W-32,30,40);ctx.textAlign='right';ctx.fillStyle='#111';ctx.font='bold 13px "Comic Neue", sans-serif';ctx.fillText('THIS MACHINE BUILDS',W-60,20);
+    ctx.font='22px Bangers, Impact, sans-serif';ctx.fillStyle='#E63946';ctx.fillText(`🚀 ${RKT[li].name.toUpperCase()}`,W-60,44);
     button(RS,'↺ RESET','#9AA5B1',phase==='build');button(GO,'GO! ▶','#E63946',phase==='build');
     if(phase==='build'&&t<6){ctx.globalAlpha=Math.min(1,6-t);ctx.textAlign='center';ctx.font='bold 16px "Comic Neue", sans-serif';ctx.fillStyle='#2F80ED';ctx.fillText(L.tip,W/2,H-74);ctx.globalAlpha=1;}
   }
@@ -2810,16 +2897,23 @@ function gearGame(cv,ctx,api){
 
 /* ---------- Gear Lab screen ---------- */
 function gearHub(){
-  const g=gearData(),tot=GEARLV.reduce((s,_,i)=>s+(g.stars[i]||0),0);
+  const g=gearData(),tot=GEARLV.reduce((s,_,i)=>s+(g.stars[i]||0),0),built=rkBuilt(),nb=built.filter(Boolean).length,all=nb===RKT.length;
   app.innerHTML=`
   <section class="panel center gearhead">
     <h2 style="font-size:40px">⚙️ GEAR LAB <span class="freepill">FREE!</span></h2>
-    <p style="margin:4px 0 0">Build machines with gears! Tap the pegs to add gears, <b>predict</b> which way your machine will turn, then press <b>GO</b>.</p>
+    <p style="margin:4px 0 0">Build a rocket, one gear machine at a time! Tap the pegs to add gears, <b>predict</b> which way your machine will turn, then press <b>GO</b>.</p>
     <p class="note" style="margin:6px 0 0">Stars: <b>${tot}</b> / ${GEARLV.length*3} · ⭐ it works · ⭐ good prediction · ⭐ fewest gears</p>
+  </section>
+  <section class="panel rkpanel">
+    <div class="rkbox">${all?rocketScene('rkHub',built):rocketSVG(built)}</div>
+    <div class="rkinfo"><h3 class="bang" style="font-size:24px;margin:0">🚀 YOUR ROCKET</h3>
+      <p style="margin:4px 0"><b>${nb}</b> of ${RKT.length} parts built</p>
+      ${all?`<p class="note" style="margin:0 0 8px">Every part is on. Ready for blast-off!</p><button class="btn big red" onclick="rocketLaunch('rkHub',true)">🚀 LAUNCH!</button>`:
+        `<p class="note" style="margin:0 0 4px">Each machine builds one part. Build all ${RKT.length} and your rocket blasts off!</p><p style="margin:0">Next part: <b>${RKT[built.indexOf(false)].name}</b></p>`}</div>
   </section>
   <div class="glevels">${GEARLV.map((L,i)=>{const s=g.stars[i]||0,open=gearOpen(i);
     return `<button class="glevel ${open?'':'locked'} ${s?'done':''}" ${open?`onclick="playGame('gear','gears',{level:${i}})"`:'disabled'}>
-      <span class="gnum">${open?i+1:'🔒'}</span><b>${L.name}</b><span class="gst">${'⭐'.repeat(s)}${'<span class="dim">⭐</span>'.repeat(3-s)}</span></button>`;}).join('')}</div>
+      <span class="gnum">${open?i+1:'🔒'}</span><b>${L.name}</b><small class="gpart">🚀 ${RKT[i].name}</small><span class="gst">${'⭐'.repeat(s)}${'<span class="dim">⭐</span>'.repeat(3-s)}</span></button>`;}).join('')}</div>
   <section class="panel"><h3 class="bang" style="font-size:24px">📘 GEAR RULE BOOK</h3>
     ${GEARLV.some((_,i)=>g.stars[i])?`<ol class="grules">${GEARLV.map((L,i)=>g.stars[i]?`<li>${L.rule}</li>`:'').join('')}</ol>`:'<p class="note">Build your first machine to unlock your first gear rule!</p>'}
   </section>
@@ -3161,7 +3255,7 @@ function home(){
   </div>
   ${P.catchOn?`<button class="btn big green catchbtn" onclick="playGame('catch','home')">🧺 NUMBER CATCHER <span class="freepill">FREE GAME!</span><br><small>Catch two numbers that make 10!</small></button>`:''}
   <button class="btn big wordbtn catchbtn" onclick="go('words')">🔍 WORD DETECTIVE <span class="freepill">FREE!</span><br><small>Crack word cases and fill your Word Notebook</small></button>
-  <button class="btn big gearbtn catchbtn" onclick="go('gears')">⚙️ GEAR LAB <span class="freepill">FREE!</span><br><small>Build machines with gears and make them move!</small></button>
+  <button class="btn big gearbtn catchbtn" onclick="go('gears')">⚙️ GEAR LAB <span class="freepill">FREE!</span><br><small>Build a rocket with gear machines, then launch it!</small></button>
   <button class="btn big teambtn" onclick="go('team')">👫 TEAM UP! <span class="freepill">2 PLAYERS</span><br><small>Puzzles and games to play with a little teammate</small></button>
   ${checklist()}
   <section class="panel" style="padding:6px">
@@ -3348,6 +3442,7 @@ function grown(){
     <ul>
       <li>Gear Lab is a free bonus game about mechanical reasoning: how gears pass motion along, which way each gear turns, and how gear size changes speed and strength. These ideas aren’t on the CogAT, but the game uses the same skills: picturing how one part moves another and following a chain of cause and effect step by step.</li>
       <li>There are 10 machines that unlock in order. He taps pegs to add small (8-tooth), medium (12) or large (16) gears. Before each run, he predicts which way the machine will turn. Each machine earns up to 3 stars: it works, the prediction was right, and he used the fewest possible gears. Each solved machine adds a rule to his Gear Rule Book.</li>
+      <li>Each machine builds one part of a rocket (launch pad, engine, fins, fuel tank and so on). The Gear Lab screen shows the rocket filling in, and solving the 10th machine sends it through a countdown and blast-off.</li>
       <li>Speed levels show the math: a 16-tooth gear turning an 8-tooth gear spins it 16 ÷ 8 = 2 times as fast. The game also points out that the gears in between don’t change the speed.</li>
       <li>In Team Up, “Gear Lab Together” has the older child build while the younger one makes the prediction.</li>
     </ul>

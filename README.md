@@ -9,7 +9,7 @@ The site is a single self-contained HTML file. It needs no account, no server an
 ## Recent updates
 
 - **Word Detective.** A free vocabulary game built on word relationships: sentence completion, opposites, same meaning, belongs together and word analogies, with a Word Notebook and automatic review of missed words. See [Word Detective](#word-detective-free-vocabulary-game) below.
-- **Gear Lab.** A free bonus game about mechanical reasoning: 10 gear machines that teach direction, speed and strength, with a prediction step before each run. See [Gear Lab](#gear-lab-free-bonus-game) below.
+- **Gear Lab.** A free bonus game about mechanical reasoning: 10 gear machines that teach direction, speed and strength, with a prediction step before each run. Each machine builds one part of a rocket, which blasts off after the last machine. See [Gear Lab](#gear-lab-free-bonus-game) below.
 - **Team Up for siblings.** A new two-player co-op area lets an older child play alongside a younger sibling (around kindergarten age): turn-taking Team Puzzles, a Puzzle Maker where the older child builds puzzles for the younger one, and co-op versions of Number Catcher, Match and Invaders. See [Team Up](#team-up-two-player-co-op) below.
 - **Works offline, with a Linux app installer.** The fonts are now built into the page, so it runs with no internet connection and makes no outside requests. A small script adds it to the Linux app menu (see below).
 - **Original illustrations throughout.** Every picture in the word puzzles (more than 200 in total) and every counting object in the number puzzles is now an original drawing instead of an emoji. The drawings look the same on every device.
@@ -136,22 +136,24 @@ There are 98 hand-written puzzles built around about 60 grade-appropriate words 
 
 Gear Lab is a set of 10 machine-building puzzles about gears. It isn't CogAT content: the CogAT doesn't include mechanical reasoning. It practices related skills, though: picturing how one part moves another, and following a chain of cause and effect step by step. It is free, never costs a token, and is reached from the "Gear Lab" button on the home screen or the arcade.
 
-Each machine has a motor, one or two goals (a fan, a race car wheel, a robot arm or a crane drum) and empty pegs. The player taps a peg to add a gear and taps again to cycle through small (8 teeth), medium (12) and large (16). Gears only connect when their teeth touch, gears placed too close together crunch (shown in red), and a loop of gears that all touch will jam. A small green dot marks each pair of gears that touch.
+Each machine has a motor, one or two goals (a fan, a pump, a robot arm or a crane drum) and empty pegs. The player taps a peg to add a gear and taps again to cycle through small (8 teeth), medium (12) and large (16). Gears only connect when their teeth touch, gears placed too close together crunch (shown in red), and a loop of gears that all touch will jam. A small green dot marks each pair of gears that touch.
 
 Before each run, the player predicts which way the goal will turn (this way, that way, or not at all). Each machine earns up to 3 stars: it works, the prediction was right, and it used the fewest possible gears. Machines unlock in order, and each solved machine adds its rule to a Gear Rule Book.
 
-| # | Machine | Idea it teaches |
-|---|---|---|
-| 1 | First Spin | Gears pass motion along when their teeth touch |
-| 2 | Size Matters | Each peg only fits one size of gear |
-| 3 | Which Way? | Touching gears turn opposite ways |
-| 4 | Same Way | An odd number of gears in between keeps the direction; an even number flips it |
-| 5 | Speed Up | A big gear turning a small gear makes it fast |
-| 6 | Slow and Strong | A small gear turning a big gear makes it slow but strong (how cranes lift) |
-| 7 | Jammed! | A triangle of touching gears jams; fix a broken machine |
-| 8 | Fewest Gears | Big gears cover more distance |
-| 9 | Crane Lift | Speed and direction at the same time |
-| 10 | Robot Factory | One motor driving two machines with different goals |
+The machines are a rocket factory: each one builds a part of a rocket, and the crane machines lift their part (the fuel tank, the nose cone) on the rope. The Gear Lab screen shows the rocket filling in, with dashed outlines for the parts still to build. Solving the last machine runs a countdown and the rocket takes off, and the finished rocket can be launched again from the Gear Lab screen.
+
+| # | Machine | Rocket part | Idea it teaches |
+|---|---|---|---|
+| 1 | First Spin | Launch pad | Gears pass motion along when their teeth touch |
+| 2 | Size Matters | Engine | Each peg only fits one size of gear |
+| 3 | Which Way? | Body (paint pump) | Touching gears turn opposite ways |
+| 4 | Same Way | Fins | An odd number of gears in between keeps the direction; an even number flips it |
+| 5 | Speed Up | Boosters (fuel pump) | A big gear turning a small gear makes it fast |
+| 6 | Slow and Strong | Fuel tank | A small gear turning a big gear makes it slow but strong (how cranes lift) |
+| 7 | Jammed! | Crew cabin | A triangle of touching gears jams; fix a broken machine |
+| 8 | Fewest Gears | Computer | Big gears cover more distance |
+| 9 | Crane Lift | Nose cone | Speed and direction at the same time |
+| 10 | Launch Day | Launch tower, then blast-off | One motor driving two machines with different goals |
 
 After the speed machines, the results screen shows the arithmetic (for example, 16 teeth turning 8 teeth is 16 ÷ 8 = 2, so twice as fast) and points out that gears in the middle don't change the speed. Every machine was checked by a brute-force solver so that each one can be solved and the "fewest gears" star is accurate.
 
