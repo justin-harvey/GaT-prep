@@ -4,7 +4,7 @@ Brain Blasters is a free, comic-book-themed practice site that introduces young 
 
 The site is a single self-contained HTML file. It needs no account, no server and no installation, and it works without an internet connection.
 
-Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts, hands-on science and music, plus a co-op area for playing with a younger sibling:
+Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts, hands-on science, engineering and music, plus a co-op area for playing with a younger sibling:
 
 | Area | What it is | Cost |
 |---|---|---|
@@ -14,6 +14,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 | [Number Catcher](#number-catcher-free-math-game) | Addition facts | Free |
 | [Gear Lab](#gear-lab-free-bonus-game) | 10 gear machines that build a rocket | Free |
 | [Circuit Lab](#circuit-lab-free-bonus-game) | 8 electric circuits that build a robot, then a Free Build sandbox | Free |
+| [Build Lab](#build-lab-free-bonus-game) | 8 tower and bridge builds with live gravity that build a town, then a Free Build sandbox | Free |
 | [Beat Lab](#beat-lab-free-music-maker) | A chiptune music maker with DJ tools and Music Missions | Free |
 | [Team Up](#team-up-two-player-co-op) | Co-op puzzles and games for an older and a younger child | Mostly free |
 
@@ -21,6 +22,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 
 ## Recent updates
 
+- **Build Lab.** A free structures game inspired by World of Goo: build towers and bridges from wobbly blobs while gravity pulls on everything, then predict whether they'll survive an earthquake shake, a bird landing, or a truck crossing. Eight builds teach triangles, wide bases, cantilevers, supports and deep bridges, and each adds a building to Blob Town. See [Build Lab](#build-lab-free-bonus-game) below.
 - **Progress backup.** The Grown-Up Corner can save all progress to a file and load it back, to keep a safe copy or move to another device. Reset now starts the learning over while keeping the child's creations (Beat Lab songs, loops and recordings, the Free Build circuit, and the Puzzle Book). See [Parent settings](#parent-settings) below.
 - **Beat Lab.** A free chiptune music maker inspired by No Man's Sky's ByteBeat: tap a 16-step grid to place notes and drums, then change the tempo, key, octave, scale and sound while it plays. DJ-style tools include four scenes with a Song Mode, a mixer with mute and solo, live effects (echo, reverb, filter, wobble), a Loop Library and a 🎤 sample row that can record sounds from the microphone. Twelve Music Missions teach beat, tempo, pitch, octaves, scales, rhythm, mixing and song structure. See [Beat Lab](#beat-lab-free-music-maker) below.
 - **Circuit Lab.** A free bonus game about simple electric circuits: 8 circuits that teach loops, conductors, short circuits, switches, series and parallel lights, batteries and LEDs. Each circuit powers one part of a robot, which wakes up at the end. Finishing the robot unlocks Free Build, a sandbox for building any circuit. See [Circuit Lab](#circuit-lab-free-bonus-game) below.
@@ -200,6 +202,29 @@ The currents come from a small circuit simulator (it solves the circuit the way 
 
 In Team Up, "Circuit Lab Together" has the older child build the circuit while the younger child makes the prediction.
 
+## Build Lab (free bonus game)
+
+Build Lab is a set of 8 building challenges about structures and gravity, inspired by World of Goo (with original characters and art). Like the other labs, it isn't CogAT content, but it practices spatial reasoning and predicting cause and effect. It is free, never costs a token, and is reached from the "Build Lab" button on the home screen or the arcade.
+
+The player builds with "blobs" joined by springy strands. Dragging near the structure and letting go adds a blob, which grabs the 2 closest blobs (a ghost shows where it will go and what it will hold onto). Tapping halfway between two unjoined blobs adds a brace. Gravity is on the whole time, so heavy parts sag, squares fold, and lopsided towers tip while he builds. Strands turn red when stretched and blue when squished, darker for harder, which shows where the forces are. Undo and Reset are always available.
+
+Each build has a goal (reach the ⭐, or join both sides of a river) and then a test, which he predicts first: an earthquake shake, a big bird landing on the end of an overhang, or a truck parking in the middle of a bridge. If it fails, Fix It puts everything back the way it was before the test. Each build earns up to 3 stars: it holds, the prediction was right, and it used few blobs. Builds unlock in order, each adds its rule to a Building Rule Book, and each adds a building to Blob Town, which celebrates when it's finished.
+
+| # | Build | Test | Blob Town building | Idea it teaches |
+|---|---|---|---|---|
+| 1 | First Tower | Gentle shake | Lookout tower | Blobs and strands; build with triangles |
+| 2 | Square Trouble | Shake (the scaffold lets go) | School | Squares fold; a diagonal brace makes triangles |
+| 3 | Lean Machine | Shake | Leaning tower | A tower tips when its weight hangs past its base |
+| 4 | Over the Edge | Bird on the end | Diving board | Cantilevers bend; a strip of triangles keeps them up |
+| 5 | Halfway Rock | Truck | Footbridge | A middle support (pier) shortens the span |
+| 6 | Meet in the Middle | Truck | Road bridge | Building from both ends means shorter reaches |
+| 7 | Heavy Truck | Heavy truck | Truck | Deeper bridges bend less, but only if the extra layer reaches the supports |
+| 8 | Sky Tower | Big shake | Sky tower | Tall towers need a wide base and triangles all the way up |
+
+The physics is a real simulation of the kind used in engineering tools and physics games ("XPBD"), so every strand reports its actual force. Weak shapes fail the way real ones do: squares fold, overloaded strands snap, and blobs hanging in the middle of a bridge add weight without adding strength. Every build was checked with scripted solutions (and with weak designs that should fail), and the "few blobs" star is set from those solutions.
+
+**Free Build.** Finishing Blob Town unlocks a sandbox with a river, a rock in the middle and unlimited blobs. He can test anything with a 🚚 truck or a 🌋 shake, and his structure is saved for next time.
+
 ## Beat Lab (free music maker)
 
 Beat Lab is a simple music maker inspired by the chiptune sequencers in games like No Man's Sky. Unlike the other labs, it is open-ended: there is no right answer, just music to make. It is free, never costs a token, and is reached from the "Beat Lab" button on the home screen or the arcade.
@@ -264,7 +289,7 @@ He can add an optional sentence about why the answer is right, which is shown an
 | Team Match | 6 pairs. Players take turns flipping two cards. A match means another turn; a miss passes the turn. Each found pair is marked with the finder's sticker | Usual token cost | All pairs are found |
 | Team Invaders | Two blasters and slower invaders. A freeze-ray freezes one blaster, and the other player thaws it by flying over for a "high-five" | Usual token cost | The invaders land |
 
-**Lab games together.** "Gear Lab Together" and "Circuit Lab Together" are free. The older child builds the machine or circuit, and the younger child predicts what will happen before it runs. They use the same machines and circuits (and the same stars) as the one-player labs.
+**Lab games together.** "Gear Lab Together", "Circuit Lab Together" and "Build Lab Together" are free. The older child builds the machine, circuit or structure, and the younger child predicts what will happen before it runs. They use the same levels (and the same stars) as the one-player labs.
 
 Team Catcher, Team Match and Team Invaders can also be started from the arcade by choosing "Team, 2 players" on the game's start screen. Team scores are kept separately from the older child's own best scores.
 
@@ -291,9 +316,9 @@ A "Grown-Up Corner" (linked from the home screen) explains each question type an
 - **Number Catcher on/off.**
 - **Picture names on/off.** A short name appears under each puzzle picture by default. The real test uses unlabeled pictures, so this can be turned off for test-style practice.
 - **Sound effects on/off** (the 🔔 button). This also silences Beat Lab, which shows a button to turn sound back on.
-- **Progress report.** For each question type, the report shows questions answered, first-try accuracy, and missions completed without errors, for both standard and Challenge Mode. It also shows arcade scores, Number Catcher results, Team Up rounds, Word Detective cases and words mastered, Gear Lab and Circuit Lab stars and prediction accuracy, and Beat Lab missions completed.
+- **Progress report.** For each question type, the report shows questions answered, first-try accuracy, and missions completed without errors, for both standard and Challenge Mode. It also shows arcade scores, Number Catcher results, Team Up rounds, Word Detective cases and words mastered, Gear Lab, Circuit Lab and Build Lab stars and prediction accuracy, and Beat Lab missions completed.
 - **Backup.** "Save a backup file" downloads one small file with everything: missions, stickers, tokens, stats, Team Up, every lab, and Beat Lab songs, loops and recordings. "Load a backup" restores it, after showing what's in it and asking before replacing anything. Use it to keep a safe copy or to move progress to another device or browser.
-- **Reset all progress.** Starts the learning over: clears missions, stickers, tokens, scores, Team Up rounds and team stickers, Word Detective, Gear Lab and Circuit Lab stars, and Beat Lab's Music Missions. It keeps the things the child made: Beat Lab songs, loops and recordings, the Free Build circuit, and the Team Up Puzzle Book. The confirmation suggests saving a backup first.
+- **Reset all progress.** Starts the learning over: clears missions, stickers, tokens, scores, Team Up rounds and team stickers, Word Detective, Gear Lab, Circuit Lab and Build Lab stars, and Beat Lab's Music Missions. It keeps the things the child made: Beat Lab songs, loops and recordings, the Circuit Lab and Build Lab Free Build creations, and the Team Up Puzzle Book. The confirmation suggests saving a backup first.
 
 ## Suggested use
 
@@ -302,7 +327,7 @@ A "Grown-Up Corner" (linked from the home screen) explains each question type an
 - Ask "How did you figure that out?" Explaining reasoning out loud builds the underlying skills more than getting answers right.
 - Use the progress report to see which formats feel unfamiliar, not as a grade. Low first-try accuracy on a new format is normal.
 - A few short sessions a week over a couple of weeks is plenty.
-- The bonus labs (Gear, Circuit and Beat Lab) aren't test practice. They work well as free-time activities, and the prediction step in Gear and Circuit Lab is a good moment to ask "Why do you think that?"
+- The bonus labs (Gear, Circuit, Build and Beat Lab) aren't test practice. They work well as free-time activities, and the prediction step in Gear, Circuit and Build Lab is a good moment to ask "Why do you think that?"
 
 ## Privacy
 
