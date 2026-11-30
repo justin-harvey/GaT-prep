@@ -21,6 +21,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 
 ## Recent updates
 
+- **Progress backup.** The Grown-Up Corner can save all progress to a file and load it back, to keep a safe copy or move to another device. Reset now starts the learning over while keeping the child's creations (Beat Lab songs, loops and recordings, the Free Build circuit, and the Puzzle Book). See [Parent settings](#parent-settings) below.
 - **Beat Lab.** A free chiptune music maker inspired by No Man's Sky's ByteBeat: tap a 16-step grid to place notes and drums, then change the tempo, key, octave, scale and sound while it plays. DJ-style tools include four scenes with a Song Mode, a mixer with mute and solo, live effects (echo, reverb, filter, wobble), a Loop Library and a 🎤 sample row that can record sounds from the microphone. Twelve Music Missions teach beat, tempo, pitch, octaves, scales, rhythm, mixing and song structure. See [Beat Lab](#beat-lab-free-music-maker) below.
 - **Circuit Lab.** A free bonus game about simple electric circuits: 8 circuits that teach loops, conductors, short circuits, switches, series and parallel lights, batteries and LEDs. Each circuit powers one part of a robot, which wakes up at the end. Finishing the robot unlocks Free Build, a sandbox for building any circuit. See [Circuit Lab](#circuit-lab-free-bonus-game) below.
 - **Gear Lab rocket build.** Gear Lab's 10 machines now each build one part of a rocket (launch pad, engine, fins, boosters and so on), and the finished rocket counts down and blasts off. See [Gear Lab](#gear-lab-free-bonus-game) below.
@@ -291,7 +292,8 @@ A "Grown-Up Corner" (linked from the home screen) explains each question type an
 - **Picture names on/off.** A short name appears under each puzzle picture by default. The real test uses unlabeled pictures, so this can be turned off for test-style practice.
 - **Sound effects on/off** (the 🔔 button). This also silences Beat Lab, which shows a button to turn sound back on.
 - **Progress report.** For each question type, the report shows questions answered, first-try accuracy, and missions completed without errors, for both standard and Challenge Mode. It also shows arcade scores, Number Catcher results, Team Up rounds, Word Detective cases and words mastered, Gear Lab and Circuit Lab stars and prediction accuracy, and Beat Lab missions completed.
-- **Reset all progress.** Clears missions, stickers, tokens, scores, Team Up, Word Detective, Gear Lab and Circuit Lab (including the Free Build circuit). Beat Lab songs, saved loops, recordings and Music Missions are kept.
+- **Backup.** "Save a backup file" downloads one small file with everything: missions, stickers, tokens, stats, Team Up, every lab, and Beat Lab songs, loops and recordings. "Load a backup" restores it, after showing what's in it and asking before replacing anything. Use it to keep a safe copy or to move progress to another device or browser.
+- **Reset all progress.** Starts the learning over: clears missions, stickers, tokens, scores, Team Up rounds and team stickers, Word Detective, Gear Lab and Circuit Lab stars, and Beat Lab's Music Missions. It keeps the things the child made: Beat Lab songs, loops and recordings, the Free Build circuit, and the Team Up Puzzle Book. The confirmation suggests saving a backup first.
 
 ## Suggested use
 
@@ -308,7 +310,7 @@ All progress is stored in the browser's local storage on the device being used. 
 
 Beat Lab can record short sounds from the microphone, but only when the Record button is pressed and the browser's permission prompt is accepted. Recordings are stored in the same local storage, are never uploaded, and can be deleted from the Samples panel.
 
-Progress doesn't sync between devices or browsers, and clearing the browser's data will erase it, including Beat Lab songs and recordings.
+Progress doesn't sync between devices or browsers, and clearing the browser's data will erase it, including Beat Lab songs and recordings. A backup file from the Grown-Up Corner keeps a copy; it is created on the device and saved wherever the browser puts downloads, never sent anywhere.
 
 ## Running it offline on Linux
 
@@ -329,7 +331,7 @@ The installer copies the game to `~/BrainBlasters/` and adds a launcher at `~/.l
 
 Notes:
 
-- **Progress is separate from the online site.** The installed copy keeps its own stickers, checkmarks and tokens in the browser.
+- **Progress is separate from the online site.** The installed copy keeps its own stickers, checkmarks and tokens in the browser. To move progress between them, save a backup file in one and load it in the other (Grown-Up Corner → Backup).
 - **Read-aloud** uses the computer's built-in voices, and voices that need the internet won't work offline. On Ubuntu or Debian, `sudo apt install speech-dispatcher espeak-ng` adds offline voices.
 - **Sandboxed browsers:** the game is installed in a visible folder in your home directory so that snap-packaged browsers can open it. A Flatpak browser may need permission to read your home folder.
 
