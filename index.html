@@ -507,6 +507,12 @@ body.noscroll{overflow:hidden}
 .wword b{font-size:17px}.wword.m{background:#E8FBE6}.wword.locked{opacity:.45;cursor:default}
 .circbtn{background:linear-gradient(135deg,#B9A6FF,#7C5CFF);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .circhead{background:linear-gradient(135deg,#F0EBFF,#FFF3D6)}
+.buildbtn{background:linear-gradient(135deg,#7BD389,#2BB673);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.buildhead{background:linear-gradient(135deg,#E8FBE6,#E3F6FF)}
+.sttown{flex:0 0 110px}.sttown .stsvg{width:110px;height:auto;display:block;border:2px solid var(--ink);border-radius:8px}
+.sttown.hub{flex:0 0 150px}.sttown.hub .stsvg{width:150px}
+.sttown.big{margin:6px auto 10px;max-width:300px}.sttown.big .stsvg{width:100%}
+.stparty{animation:btblink .6s steps(2) infinite}
 .clevels{grid-template-columns:repeat(4,1fr)}
 @media (max-width:640px){.clevels{grid-template-columns:repeat(2,1fr)}}
 .cpart{font-size:11px;color:#5B6573;font-weight:700;line-height:1.1}
@@ -1502,6 +1508,7 @@ function arcade(){
   <button class="btn big gearbtn" style="margin:12px 0 0;width:100%" onclick="go('gears')">⚙️ GEAR LAB: build a rocket · FREE</button>
   <button class="btn big wordbtn" style="margin:12px 0 0;width:100%" onclick="go('words')">🔍 WORD DETECTIVE: earn tokens with word cases</button>
   <button class="btn big circbtn" style="margin:12px 0 0;width:100%" onclick="go('circuits')">⚡ CIRCUIT LAB: build a robot · FREE</button>
+  <button class="btn big buildbtn" style="margin:12px 0 0;width:100%" onclick="go('builds')">🏗️ BUILD LAB: towers and bridges · FREE</button>
   <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">🏠 Home</button>`;
 }
 function pickHero(i){P.hero=P.stickers[i];save();arcade();}
@@ -1509,7 +1516,7 @@ function pickHero(i){P.hero=P.stickers[i];save();arcade();}
 let G=null; // running game
 let ARC_BACK='arcade';
 function playGame(kind,back,opt={}){
-  const free=kind==='catch'||kind==='gear'||kind==='circ';
+  const free=kind==='catch'||kind==='gear'||kind==='circ'||kind==='struct';
   if(back) ARC_BACK=back;else if(!G) ARC_BACK='arcade';
   if(kind==='catch'&&!P.catchOn) return;
   if(!free){if(!P.arcadeOn||(P.tokens||0)<gameCost()) return;P.tokens-=gameCost();}
@@ -1524,7 +1531,7 @@ function playGame(kind,back,opt={}){
   const cv=ov.querySelector('#arcCv'),ctx=cv.getContext('2d');
   const api={keys:new Set(),ptr:{x:0,y:0,down:false,active:false},taps:[],touches:new Map(),kind,running:false,raf:0,mode:opt.mode===2&&TEAMT[kind]?2:1,level:opt.level||0,gTeam:!!opt.team};
   G=api;
-  const ONE={pong:pongGame,run:runnerGame,inv:invadersGame,brick:brickGame,mem:memoryGame,catch:catcherGame,gear:gearGame,circ:circGame},TWO={inv:coopInvadersGame,mem:teamMatchGame,catch:teamCatcherGame};
+  const ONE={pong:pongGame,run:runnerGame,inv:invadersGame,brick:brickGame,mem:memoryGame,catch:catcherGame,gear:gearGame,circ:circGame,struct:structGame},TWO={inv:coopInvadersGame,mem:teamMatchGame,catch:teamCatcherGame};
   const make=()=>(api.mode===2&&TWO[kind]?TWO[kind]:ONE[kind])(cv,ctx,api);
   let game=make();api.game=game;
   api.setMode=m=>{api.mode=m===2&&TWO[kind]?2:1;game=make();api.game=game;
@@ -1535,6 +1542,7 @@ function playGame(kind,back,opt={}){
     cv.style.width=Math.floor(cv.width*sc)+'px';cv.style.height=Math.floor(cv.height*sc)+'px';};
   if(kind==='gear'){const Lv=GEARLV[api.level];ov.querySelector('.arctitle').textContent=`⚙️ GEAR LAB · ${api.level+1}. ${Lv.name}`;ov.querySelector('.archelp').textContent=`🎯 ${Lv.goal}`;ov.classList.add('gearov');}
   if(kind==='circ'){const fb=api.level==='free',Lv=CIRLV[api.level];ov.querySelector('.arctitle').textContent=fb?'⚡ CIRCUIT LAB · FREE BUILD':`⚡ CIRCUIT LAB · ${api.level+1}. ${Lv.name}`;ov.querySelector('.archelp').textContent=fb?'🧪 Pick a part, then tap a line to put it there. Tap a battery or LED again to flip it, and tap a switch to turn it on or off.':`🎯 ${Lv.goal}`;ov.classList.add('gearov');}
+  if(kind==='struct'){const fb=api.level==='free',Lv=STLV[api.level];ov.querySelector('.arctitle').textContent=fb?'🏗️ BUILD LAB · FREE BUILD':`🏗️ BUILD LAB · ${api.level+1}. ${Lv.name}`;ov.querySelector('.archelp').textContent=fb?'🧪 Drag near your structure and let go to add a blob. Tap between two blobs to add a brace. Test it with the truck or a shake!':`🎯 ${Lv.goal}`;ov.classList.add('gearov');}
   api.fit=fit;fit();window.addEventListener('resize',fit);
   const map=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};};
   api.kd=e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();api.keys.add(k);if(k===' '&&api.waiting) api.start();};
@@ -1562,7 +1570,7 @@ function playGame(kind,back,opt={}){
       <button class="btn" style="background:#fff" onclick="closeGame()">${ARC_BACK==='arcade'&&P.arcadeOn?'🕹️ Back to Arcade':ARC_BACK==='map'?'🗺️ Back to Missions':ARC_BACK==='team'?'👫 Back to Team Up':'🏠 Back Home'}</button></div></div>`);
   };
   game.render();
-  if(kind==='gear'||kind==='circ'){api.start();return;}
+  if(kind==='gear'||kind==='circ'||kind==='struct'){api.start();return;}
   api.waiting=true;
   if(api.mode===2){api.msg(`<div class="panel center arcover"><div class="emo" style="font-size:48px;white-space:nowrap">${tStk(2)} 🤝 ${tStk(1)}</div>
     <h3 class="bang" style="font-size:28px;margin:6px 0">${TEAMT[kind].replace(/^\S+ /,'').replace(' · FREE','')}!</h3>
@@ -2257,6 +2265,10 @@ function teamHub(){
       <p>Build a robot together! <b>${tName(1)}</b> builds each circuit. <b>${tName(2)}</b> guesses what will happen when the electricity flows!</p>
       <p class="note">Stars: <b>${CIRLV.reduce((s,_,i)=>s+(circData().stars[i]||0),0)}</b> / ${CIRLV.length*3}</p>
       <button class="btn green" onclick="playGame('circ','team',{level:Math.max(0,CIRLV.findIndex((_,i)=>circOpen(i)&&!circData().stars[i])),team:true})">BUILD · FREE!</button></section>
+    <section class="panel game center freegame"><div class="freetag">FREE!</div><div class="gicon">🏗️</div><h3 class="bang">BUILD LAB TOGETHER</h3>
+      <p>Build Blob Town together! <b>${tName(1)}</b> builds the tower or bridge. <b>${tName(2)}</b> guesses whether it will hold when the test comes!</p>
+      <p class="note">Stars: <b>${STLV.reduce((s,_,i)=>s+(stData().stars[i]||0),0)}</b> / ${STLV.length*3}</p>
+      <button class="btn green" onclick="playGame('struct','team',{level:Math.max(0,STLV.findIndex((_,i)=>stOpen(i)&&!stData().stars[i])),team:true})">BUILD · FREE!</button></section>
     ${P.catchOn?`<section class="panel game center freegame"><div class="freetag">FREE!</div><div class="gicon">🧺</div><h3 class="bang">TEAM CATCHER</h3>
       <p><b>${tName(2)}</b> catches any number. <b>${tName(1)}</b> catches its partner to make 10!</p>
       <p class="note">Best team score: <b>${(P.best&&P.best.catchT)||0}</b></p>
@@ -3738,6 +3750,376 @@ function wordHub(){
 function wSay(w){const d=WD[w];if(d) speak(`${w}. ${w} means ${d[0]}. ${d[1]}`);}
 
 /* =========================================================
+   🏗️ BUILD LAB: blob structures, gravity and strength
+   ========================================================= */
+// Blobs are joints with weight; strands are stiff springs. Gravity is always on, so structures sag,
+// fold and tip while you build. Physics is XPBD ("small steps"): stable, and each strand reports its
+// real force, so squeezed and stretched strands can be colored and can snap under extreme loads.
+const SU=60,SG=900,SKS=3e5,SFMAX=40*SG,SREACH=1.8*SU,SMIN=0.55*SU,SSUB=16;
+const STLV=(()=>{
+  const lv=[];
+  const ground={x:-700,y:0,w:1400,h:300};
+  const tri=(x)=>({nodes:[[x-30,0],[x+30,0],[x,-52]],links:[[0,1],[0,2],[1,2]]});
+  lv.push({name:'First Tower',part:0,goal:'Build up to the ⭐! Drag a blob near the tower and let go.',tip:'Each new blob grabs the 2 closest blobs. Watch the triangles!',
+    rule:'Blobs hold on with strands. Building with TRIANGLES makes a tower that stays up.',
+    rocks:[ground],start:tri(0),star:[0,-215,34],blobs:8,par:6,test:'shake',amp:3,hz:1.2,view:[-300,-330,300,110]});
+  lv.push({name:'Square Trouble',part:1,goal:'This tower is all squares. The scaffold lets go when you test it! Add braces so it survives the shake.',tip:'Tap between two blobs that aren’t joined to add a brace strand.',
+    rule:'SQUARES squish flat when they’re pushed. A diagonal BRACE splits a square into two triangles, and triangles keep their shape!',
+    rocks:[ground],start:{nodes:[[-30,0,1],[30,0,1],[-30,-60],[30,-60],[-30,-120],[30,-120],[-30,-180,0,1],[30,-180,0,1]],
+      links:[[0,1],[0,2],[1,3],[2,3],[2,4],[3,5],[4,5],[4,6],[5,7],[6,7]]},star:[0,-190,40],blobs:4,par:3,test:'shake',amp:12,hz:2,view:[-220,-280,220,90]});
+  lv.push({name:'Lean Machine',part:2,goal:'Reach the ⭐ off to the side, without your tower tipping over!',tip:'Heavy parts hanging out to the side pull a tower over. What’s underneath them?',
+    rule:'A tower TIPS when its weight hangs out past its base. Make the base WIDER under the heavy side.',
+    rocks:[ground],start:tri(-150),star:[60,-230,34],blobs:14,par:11,test:'shake',amp:6,hz:1.5,view:[-330,-340,270,110]});
+  lv.push({name:'Over the Edge',part:3,goal:'Reach out over the water to the ⭐. Then a big bird will land on the end!',tip:'Reaching out makes the structure bend down. Build a strip of triangles, not one long line.',
+    rule:'Reaching out (a CANTILEVER) bends a structure down. Triangles along the top AND the bottom keep it from drooping.',
+    rocks:[{x:-500,y:0,w:500,h:400}],water:[0,700,250],start:{nodes:[[-100,0,1],[-40,0,1],[-70,-52]],links:[[0,1],[0,2],[1,2]]},
+    star:[170,-40,34],blobs:10,par:8,test:'bird',load:1.5,view:[-260,-200,290,260]});
+  lv.push({name:'Halfway Rock',part:4,goal:'Build a bridge across the river. The rock in the middle can help hold it up!',tip:'A long reach sags. Can the middle rock take some of the weight?',
+    rule:'A SUPPORT in the middle (a PIER) holds up part of the bridge, so each part has a shorter span.',
+    rocks:[{x:-500,y:0,w:500,h:400},{x:420,y:0,w:500,h:400},{x:180,y:40,w:60,h:400}],water:[0,420,260],
+    start:{nodes:[[-60,0,1],[0,0,1],[-30,-52],[420,0,1],[480,0,1]],links:[[0,1],[0,2],[1,2],[3,4]]},left:[0,1],right:[3,4],
+    blobs:14,par:13,test:'truck',load:8,sag:35,view:[-140,-210,560,300]});
+  lv.push({name:'Meet in the Middle',part:5,goal:'Build from BOTH sides and join them in the middle. Then a truck drives over!',tip:'Two short reaches sag less than one long one.',
+    rule:'Building from both ends means each half only reaches halfway. Shorter reaches sag less!',
+    rocks:[{x:-500,y:0,w:500,h:400},{x:300,y:0,w:500,h:400}],water:[0,300,260],
+    start:{nodes:[[-60,0,1],[0,0,1],[-30,-52],[300,0,1],[360,0,1],[330,-52]],links:[[0,1],[0,2],[1,2],[3,4],[3,5],[4,5]]},left:[0,1],right:[3,4],
+    blobs:10,par:9,test:'truck',load:8,sag:35,view:[-140,-210,440,300]});
+  lv.push({name:'Heavy Truck',part:6,goal:'A HEAVY truck is coming! Build a bridge strong enough to hold it.',tip:'A thin bridge snaps. Add a second row of triangles on top that reaches BOTH cliffs.',
+    rule:'A DEEPER bridge bends much less, but only if the extra row reaches all the way to the cliffs. Extra blobs hanging in the middle just add weight!',
+    rocks:[{x:-500,y:0,w:500,h:400},{x:300,y:0,w:500,h:400}],water:[0,300,260],
+    start:{nodes:[[-60,0,1],[0,0,1],[-30,-52],[300,0,1],[360,0,1],[330,-52]],links:[[0,1],[0,2],[1,2],[3,4],[3,5],[4,5]]},left:[0,1],right:[3,4],
+    blobs:22,par:20,test:'truck',load:24,sag:35,view:[-140,-210,440,300]});
+  lv.push({name:'Sky Tower',part:7,goal:'Build the tallest tower yet, up to the ⭐, and make it survive a big shake!',tip:'Tall towers need a wide base and lots of triangles.',
+    rule:'TALL towers need a WIDE base and triangles all the way up, just like real towers and cranes.',
+    rocks:[ground],start:tri(0),star:[0,-400,36],blobs:20,par:16,test:'shake',amp:7,hz:1.6,view:[-330,-500,330,110]});
+  return lv;
+})();
+function stData(){P.build=P.build||{};const b=P.build;b.stars=b.stars||{};b.plays=b.plays||0;b.guess=b.guess||0;b.guessRight=b.guessRight||0;return b;}
+const stOpen=i=>i===0||(stData().stars[i-1]||0)>0;
+// ---- physics ----
+function stWorld(L){
+  const w={n:[],s:[],rocks:L.rocks.map(r=>Object.assign({},r)),gx:0,t:0};
+  L.start.nodes.forEach(([x,y,pin,hold])=>w.n.push({x,y,vx:0,vy:0,ox:x,oy:y,m:1,pin:!!pin,hold:!!hold,x0:x}));
+  L.start.links.forEach(([a,b])=>stLink(w,a,b,true));
+  return w;
+}
+function stLink(w,a,b,fixed){const A=w.n[a],B=w.n[b];w.s.push({a,b,L:Math.hypot(A.x-B.x,A.y-B.y),f:0,acc:0,br:false,fixed:!!fixed});return w.s.length-1;}
+const stHas=(w,a,b)=>w.s.some(s=>!s.br&&((s.a===a&&s.b===b)||(s.a===b&&s.b===a)));
+function stStep(w,shake){   // one 1/60 s frame; returns how many strands snapped
+  const h=1/60/SSUB;let snapped=0;
+  for(const s of w.s) s.acc=0;
+  for(let k=0;k<SSUB;k++){
+    w.t+=h;const gx=shake?shake.amp*Math.sin(2*Math.PI*shake.hz*w.t):0,dgx=gx-w.gx;w.gx=gx;
+    w.rocks.forEach(r=>r.x+=dgx);
+    for(const n of w.n){if(n.pin||n.hold){n.x+=n.pin?dgx:0;continue;}n.vy+=SG*h;n.ox=n.x;n.oy=n.y;n.x+=n.vx*h;n.y+=n.vy*h;}
+    for(const s of w.s){if(s.br) continue;const A=w.n[s.a],B=w.n[s.b],wa=(A.pin||A.hold)?0:1/A.m,wb=(B.pin||B.hold)?0:1/B.m,ws=wa+wb;if(!ws) continue;
+      const dx=A.x-B.x,dy=A.y-B.y,d=Math.hypot(dx,dy)||1e-9,C=d-s.L,at=(s.L/SKS)/(h*h),dl=-C/(ws+at),nx=dx/d,ny=dy/d;
+      A.x+=wa*dl*nx;A.y+=wa*dl*ny;B.x-=wb*dl*nx;B.y-=wb*dl*ny;s.acc+=-dl/(h*h);}
+    for(const n of w.n){if(n.pin||n.hold) continue;
+      for(const r of w.rocks){if(n.x>r.x&&n.x<r.x+r.w&&n.y>r.y&&n.y<r.y+r.h){const dl=n.x-r.x,dr=r.x+r.w-n.x,dt=n.y-r.y,db=r.y+r.h-n.y,m=Math.min(dl,dr,dt,db);
+        if(m===dt){n.y=r.y;n.x=n.ox+dgx+(n.x-n.ox-dgx)*0.35;}else if(m===dl) n.x=r.x;else if(m===dr) n.x=r.x+r.w;else n.y=r.y+r.h;}}
+      if(n.y>900){n.y=900;n.vy=0;}
+      n.vx=(n.x-n.ox)/h*0.999;n.vy=(n.y-n.oy)/h*0.999;}   // goo is gooey: a little damping so wobbles die down
+  }
+  for(const s of w.s){if(s.br) continue;s.f=s.f*0.92+(s.acc/SSUB)*0.08;if(Math.abs(s.f)>SFMAX){s.br=true;snapped++;}}   // smoothed, so only sustained loads snap a strand, not a split-second bump
+  return snapped;
+}
+const stSpeed=w=>{let s=0,c=0;w.n.forEach(n=>{if(!n.pin&&!n.hold){s+=Math.hypot(n.vx,n.vy);c++;}});return c?s/c:0;};   // average blob speed
+function stLinked(w,from,to){   // can you walk from any `from` node to any `to` node along strands?
+  const seen=new Set(from),q=[...from];
+  while(q.length){const a=q.pop();if(to.includes(a)) return true;w.s.forEach(s=>{if(s.br) return;const b=s.a===a?s.b:s.b===a?s.a:-1;if(b>=0&&!seen.has(b)){seen.add(b);q.push(b);}});}
+  return false;
+}
+// What dropping a blob at (x,y) would do: a new blob joined to its 2 nearest blobs, or a brace between two blobs.
+function stPlan(w,x,y){
+  let best=null;
+  for(let i=0;i<w.n.length;i++)for(let j=i+1;j<w.n.length;j++){const A=w.n[i],B=w.n[j],d=Math.hypot(A.x-B.x,A.y-B.y);
+    if(d>SREACH||d<SMIN||stHas(w,i,j)) continue;const md=Math.hypot((A.x+B.x)/2-x,(A.y+B.y)/2-y);
+    if(md<22&&(!best||md<best.md)) best={kind:'brace',a:i,b:j,md};}
+  if(best) return best;
+  for(const r of w.rocks) if(x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h){if(y-r.y<22) y=r.y;else return {kind:'bad',why:'in rock'};}   // tapping just into the ground puts the blob on top
+  const near=w.n.map((n,i)=>({i,d:Math.hypot(n.x-x,n.y-y),low:n.y-y})).sort((a,b)=>a.d-b.d);
+  if(near.length&&near[0].d<SMIN) return {kind:'bad',why:'too close'};
+  // the 2 closest blobs; when distances are nearly tied, prefer blobs underneath (they hold the new blob up)
+  const ok=near.filter(o=>o.d<=SREACH).sort((a,b)=>(a.d-Math.max(0,a.low)*0.25)-(b.d-Math.max(0,b.low)*0.25)).slice(0,2);
+  if(ok.length<2) return {kind:'bad',why:'too far'};
+  return {kind:'blob',x,y,to:ok.map(o=>o.i)};
+}
+// ---- the town: each level adds a building ----
+const STOWN=(()=>{
+  const sq=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}z`,tr=(x,y,w,h)=>`M${x} ${y}l${w/2} ${-h}l${w/2} ${h}z`;
+  let lat='';for(let y=34;y<84;y+=8) lat+=`M20 ${y}l8 8M28 ${y}l-8 8`;
+  return {frame:[[sq(0,84,160,16),'#7BD389'],[sq(96,84,28,16),'#5CE1E6']],
+   parts:[
+    {name:'Lookout Tower',p:[[sq(20,34,8,50),'#D7DEE7'],[lat,null],[tr(16,34,16,10),'#E63946']]},
+    {name:'School',p:[[sq(36,62,26,22),'#FFD93D'],[tr(34,62,30,12),'#E63946'],[sq(46,72,6,12),'#7A4E2D']]},
+    {name:'Leaning Tower',p:[['M68 84l6-34h8l-2 34z','#FFF3D6'],['M70 72h12M72 61h11',null]]},
+    {name:'Diving Board',p:[['M88 84v-10h12',null],[sq(88,70,14,3),'#2F80ED']]},
+    {name:'Footbridge',p:[['M96 84q14-14 28 0',null],[sq(96,80,28,3),'#FF8C42']]},
+    {name:'Road Bridge',p:[[sq(94,74,32,4),'#5B6573'],['M94 78l8 6l8-6l8 6l8-6',null]]},
+    {name:'Truck',p:[[sq(130,68,16,10),'#2BB673'],[sq(146,71,8,7),'#2F80ED'],['M135 80a3 3 0 1 0 .1 0zM149 80a3 3 0 1 0 .1 0z','#111']]},
+    {name:'Sky Tower',p:[['M6 84l4-70h4l4 70z','#B7C0CC'],['M8 60h8M9 40h6',null],['M12 14v-8l8 3-8 3','#E63946']]},
+   ]};
+})();
+const stBuilt=()=>STLV.map((_,i)=>!!stData().stars[i]);
+function stTownSVG(built,o={}){
+  const path=(d,f,ghost)=>ghost?`<path d="${d}" fill="none" stroke="#9AA5B1" stroke-width="1" stroke-dasharray="2 2"/>`:
+    f?`<path d="${d}" fill="${f}" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>`;
+  return `<svg class="stsvg" viewBox="0 0 160 100" role="img" aria-label="Blob Town: ${built.filter(Boolean).length} of ${STOWN.parts.length} buildings">
+    <rect x="0" y="0" width="160" height="84" fill="#E3F6FF"/>${STOWN.frame.map(([d,f])=>path(d,f)).join('')}
+    ${STOWN.parts.map((P_,i)=>`<g class="stp stp${i}${o.hi===i?' bthi':''}">${P_.p.map(([d,f])=>path(d,f,!built[i])).join('')}</g>`).join('')}
+    ${o.party?`<g class="stparty">${[[30,20,'#FF4D6D'],[80,14,'#FFD93D'],[130,24,'#5CE1E6'],[55,30,'#7C5CFF']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><path d="M0-7V7M-7 0H7M-5-5l10 10M5-5l-10 10" stroke="${c}" stroke-width="2"/></g>`).join('')}</g>`:''}</svg>`;
+}
+function stDrawPart(ctx,i,cx,cy,size){
+  if(typeof Path2D!=='function') return;
+  const s=size/52;ctx.save();ctx.translate(cx,cy);ctx.scale(s,s);
+  const box={0:[24,59],1:[49,72],2:[75,67],3:[94,77],4:[110,80],5:[110,78],6:[142,74],7:[12,45]}[i]||[80,50];
+  ctx.translate(-box[0],-box[1]);ctx.lineJoin='round';ctx.lineCap='round';
+  STOWN.parts[i].p.forEach(([d,f])=>{const pa=new Path2D(d);ctx.strokeStyle='#111';if(f){ctx.fillStyle=f;ctx.fill(pa);ctx.lineWidth=1.3;ctx.stroke(pa);}else{ctx.lineWidth=1.6;ctx.stroke(pa);}});
+  ctx.restore();
+}
+// ---- the game ----
+function structGame(cv,ctx,api){
+  const W=640,H=440;cv.width=W;cv.height=H;
+  const FREE=api.level==='free',li=FREE?0:(api.level||0),L=FREE?STFREE:STLV[li],team=!!api.gTeam;
+  let w=stWorld(L),phase='build',t=0,acts=[],ghost=null,downAt=null,wasDown=false,msg='',msgT=0,reached=false,settleT=0,
+    snap=null,guess=null,testT=0,result=null,loadNode=-1,loadSet=[],y0=0,beepT=0,shake=null,truckX=0,snapped=0;
+  if(FREE){const sv=stData().free;if(sv&&sv.n&&sv.s){w.n=sv.n.map(n=>Object.assign({vx:0,vy:0,ox:n.x,oy:n.y,m:1,x0:n.x},n));w.s=sv.s.map(s=>Object.assign({f:0,acc:0,br:false},s));}}
+  for(let i=0;i<90;i++) stStep(w);   // let the starting shape settle
+  const used=()=>acts.length,left=()=>FREE?Infinity:L.blobs-used();
+  // camera: fit the level's view into the play area
+  const V=L.view,ax0=8,ax1=W-8,ay0=62,ay1=H-64,z=Math.min((ax1-ax0)/(V[2]-V[0]),(ay1-ay0)/(V[3]-V[1]));
+  const cx=(V[0]+V[2])/2,cy=(V[1]+V[3])/2,sx=(ax0+ax1)/2,sy=(ay0+ay1)/2;
+  const toW=p=>({x:(p.x-sx)/z+cx,y:(p.y-sy)/z+cy});
+  const BTN={undo:{x:58,y:H-30,w:100,h:40},reset:{x:166,y:H-30,w:100,h:40},test:{x:W-90,y:H-30,w:160,h:44}};
+  const FBTN={truck:{x:W-238,y:H-30,w:110,h:40},shake:{x:W-120,y:H-30,w:110,h:40}};
+  const inB=(p,b)=>Math.abs(p.x-b.x)<b.w/2&&Math.abs(p.y-b.y)<b.h/2;
+  const onBtn=p=>[...Object.values(BTN),...(FREE?Object.values(FBTN):[])].some(b=>inB(p,b))||p.y<58;
+  function say(m){msg=m;msgT=2.6;}
+  function goalMet(){
+    if(L.star){const [gx,gy,r]=L.star;return w.n.some(n=>!n.pin&&Math.hypot(n.x-gx,n.y-gy)<r);}
+    if(L.left) return stLinked(w,L.left,L.right);
+    return false;
+  }
+  function place(pw){
+    if(phase!=='build') return;
+    const pl=stPlan(w,pw.x,pw.y);
+    if(pl.kind==='bad'){say(pl.why==='too far'?'Too far! A new blob needs 2 blobs close by.':pl.why==='too close'?'Too close to another blob!':'Blobs can’t go inside rocks!');beepA(200,0.08,'triangle',0.04);return;}
+    if(left()<=0){say('No blobs left! Undo, or reset and try a new plan.');beepA(200,0.08,'triangle',0.04);return;}
+    if(pl.kind==='brace'){const si=stLink(w,pl.a,pl.b);acts.push({kind:'brace',s:[si]});beepA(700,0.06,'triangle',0.05);}
+    else{w.n.push({x:pl.x,y:pl.y,vx:0,vy:0,ox:pl.x,oy:pl.y,m:1,x0:pl.x});const ni=w.n.length-1;acts.push({kind:'blob',n:ni,s:pl.to.map(j=>stLink(w,ni,j))});beepA(520+Math.random()*80,0.06,'sine',0.06);}
+    if(FREE) stSaveFree();
+  }
+  function undo(){
+    if(phase!=='build'||!acts.length) return;const a=acts.pop();
+    a.s.sort((x,y)=>y-x).forEach(i=>w.s.splice(i,1));if(a.kind==='blob') w.n.splice(a.n,1);
+    beepA(300,0.06,'triangle',0.04);if(FREE) stSaveFree();
+  }
+  function reset(){if(phase!=='build') return;w=stWorld(L);acts=[];reached=false;settleT=0;for(let i=0;i<90;i++) stStep(w);beepA(260,0.08,'triangle',0.04);if(FREE) stSaveFree();}
+  function stSaveFree(){stData().free={n:w.n.map(n=>({x:Math.round(n.x),y:Math.round(n.y),pin:n.pin||undefined})),s:w.s.filter(s=>!s.br).map(s=>({a:s.a,b:s.b,L:Math.round(s.L*10)/10,fixed:s.fixed||undefined}))};save();}
+  // ---- testing ----
+  const QS={shake:['When the ground SHAKES, will your structure stay up?','shake'],bird:['When the big bird lands on the end, will it hold?','bird'],truck:['Will your bridge hold up the truck?','truck']};
+  function test(){
+    if(phase!=='build') return;
+    if(!reached){say(L.star?'Reach the ⭐ first!':'Join the two sides first!');return;}
+    phase='predict';beepA(700,0.06,'triangle',0.05);
+    const who=team?`${tName(2)}, you guess! `:'';
+    api.msg(`<div class="panel center arcover"><div class="emo" style="font-size:44px">${team?tStk(2):'🤔'}</div>
+      <h3 class="bang" style="font-size:26px;margin:4px 0">PREDICT IT!</h3><p style="margin:0 0 10px">${who}${QS[L.test][0]}</p>
+      <div class="gpredict" style="grid-template-columns:repeat(2,1fr)"><button class="btn big green" onclick="G.game.predict(true)">💪<small>it holds</small></button>
+      <button class="btn big" style="background:#fff" onclick="G.game.predict(false)">💥<small>it fails</small></button></div></div>`);
+    if(team||P.autoread) speak(`${team?tRaw(2)+', you guess! ':''}${QS[L.test][0]}`);
+  }
+  function predict(v){
+    guess=v;api.msg('');phase='test';testT=0;snapped=0;result=null;
+    snap={n:w.n.map(n=>Object.assign({},n)),s:w.s.map(s=>Object.assign({},s)),rocks:w.rocks.map(r=>Object.assign({},r)),gx:w.gx,t:w.t};
+    w.n.forEach(n=>{if(n.hold) n.hold=false;});
+    if(L.test==='shake') shake={amp:L.amp,hz:L.hz||2};
+    if(L.test==='bird'){const [gx,gy]=L.star;loadNode=w.n.reduce((b,n,i)=>n.pin?b:(b<0||Math.hypot(n.x-gx,n.y-gy)<Math.hypot(w.n[b].x-gx,w.n[b].y-gy)?i:b),-1);}
+    if(L.test==='truck'){const mid=(L.left.reduce((s,i)=>s+w.n[i].x,0)/L.left.length+L.right.reduce((s,i)=>s+w.n[i].x,0)/L.right.length)/2;
+      loadNode=w.n.reduce((b,n,i)=>(n.pin||n.y>45)?b:(b<0||Math.abs(n.x-mid)+Math.abs(n.y)*0.5<Math.abs(w.n[b].x-mid)+Math.abs(w.n[b].y)*0.5?i:b),-1);
+      truckX=w.n[L.left[1]].x-40;}
+    loadSet=stWheels(loadNode,L.test==='truck');
+    y0=loadNode>=0?w.n[loadNode].y:0;
+    beepA(160,0.3,'sawtooth',0.05);
+  }
+  function judge(){
+    let ok=snapped===0,why='';
+    if(!ok) why='snap';
+    else if(L.test==='shake'){const [gx,gy,r]=L.star;ok=w.n.some(n=>!n.pin&&Math.hypot(n.x-gx,n.y-gy)<r*1.6);if(!ok) why='fell';}
+    else if(L.test==='bird'){const [gx,gy,r]=L.star,n=w.n[loadNode];ok=!!n&&Math.hypot(n.x-gx,n.y-gy)<r*1.8;if(!ok) why='droop';}
+    else if(L.test==='truck'){const n=w.n[loadNode];ok=!!n&&n.y-y0<L.sag&&stLinked(w,L.left,L.right);if(!ok) why='sag';}
+    return {ok,why};
+  }
+  function finish(){
+    phase='done';const g=stData();g.plays++;
+    const r=judge(),guessed=guess===r.ok;g.guess++;if(guessed) g.guessRight++;
+    const pv=`<p class="gguess">Your guess: <b>${guess?'💪 it holds':'💥 it fails'}</b> · It <b>${r.ok?'held! 💪':'failed 💥'}</b> ${guessed?'✔ Good thinking!':'✖'}</p>`;
+    const nxt=li+1<STLV.length;
+    if(r.ok){
+      const st=1+(guessed?1:0)+(used()<=L.par?1:0),prev=g.stars[li]||0;if(st>prev) g.stars[li]=st;save();sfx('yay');
+      const built=stBuilt(),nb=built.filter(Boolean).length,pn=STOWN.parts[L.part].name,party=!nxt&&nb===STLV.length;
+      api.msg(`<div class="panel center arcover"><div class="burstbig" style="font-size:30px">IT HOLDS!</div>
+        <div class="gstars">${'⭐'.repeat(st)}${'<span class="dim">⭐</span>'.repeat(3-st)}</div>
+        <p class="gcheck">✔ It held · ${guessed?'✔':'✖'} Good prediction · ${used()<=L.par?'✔':'✖'} Blobs used: ${used()} (⭐ for ${L.par} or fewer)</p>
+        ${pv}${party?`<p class="bang" style="font-size:24px;margin:4px 0">🏆 YOU BUILT ALL OF BLOB TOWN!</p><div class="sttown big">${stTownSVG(built,{party:true})}</div>
+          <p class="gnote" style="text-align:center">🧪 <b>Free Build is unlocked!</b> Find it on the Build Lab screen.</p>`:
+        `<div class="btnew"><div class="sttown">${stTownSVG(built,{hi:prev?null:L.part})}</div><div><b class="bang" style="font-size:22px">🏗️ ${prev?'BLOB TOWN':'NEW BUILDING!'}</b><br>
+          ${prev?`Blob Town already has its <b>${pn}</b>.`:`The <b>${pn.toUpperCase()}</b> is built!`} <b>${nb}</b> of ${STLV.length}.</div></div>`}
+        <div class="gearrule"><b>🏗️ BUILDING RULE:</b> ${L.rule}</div>
+        <div class="stack">${nxt?`<button class="btn red" onclick="playGame('struct',null,{level:${li+1},team:${team}})">NEXT BUILD ▶</button>`:''}
+        <div class="row"><button class="btn blue" style="flex:1" onclick="playGame('struct',null,{level:${li},team:${team}})">🔁 Again</button><button class="btn" style="flex:1;background:#fff" onclick="closeGame()">🏗️ Build Lab</button></div></div></div>`);
+      speak(`It holds! ${prev?'':`You built the ${pn}! `}${L.rule}`);
+    }else{
+      const WHY={snap:['SNAP! 💥',li===6?'The truck was so heavy that a strand snapped! A deeper bridge, with a second row of triangles reaching both cliffs, spreads the load.':'A strand was pulled or squished so hard that it snapped. Spread the load with more triangles.'],
+        fell:['IT FELL! 💥',L.test==='shake'&&li===1?'The squares squished flat! Add braces to turn the squares into triangles.':'It wobbled away from the ⭐. Try a wider base and more triangles.'],
+        droop:['TOO DROOPY! 💥','The end bent way down under the bird. Use a strip of triangles, with blobs along the top and the bottom.'],
+        sag:['TOO SAGGY! 💥',li===6?'The bridge sagged too far under the heavy truck. Add a second row of triangles that reaches both cliffs.':`The bridge sagged too far under the truck. Use more triangles${li===4?', and rest it on the middle rock':''}.`]}[r.why];
+      save();sfx('boop');
+      api.msg(`<div class="panel center arcover"><div class="burstbig" style="font-size:28px;background:#FF8C42">${WHY[0]}</div>
+        <p style="margin:8px 0">${WHY[1]}</p>${pv}<button class="btn big red" onclick="G.game.fix()">🔧 FIX IT</button></div>`);
+      speak(WHY[1]);
+    }
+  }
+  function stWheels(c,spread){   // the load node, plus (for a truck) the deck blobs on either side of it
+    if(c<0) return [];if(!spread) return [c];const C=w.n[c];
+    return [c,...w.n.map((n,i)=>({i,d:Math.abs(n.x-C.x)})).filter(o=>o.i!==c&&!w.n[o.i].pin&&o.d<75&&Math.abs(w.n[o.i].y-C.y)<40).sort((a,b)=>a.d-b.d).slice(0,2).map(o=>o.i)];
+  }
+  function fix(){   // put everything back the way it was before the test
+    api.msg('');w.n=snap.n;w.s=snap.s;w.rocks=snap.rocks;w.gx=snap.gx;w.t=snap.t;shake=null;loadNode=-1;loadSet=[];phase='build';
+  }
+  function freeTest(kind){
+    if(phase!=='build'||!FREE) return;
+    if(kind==='shake'){shake={amp:14,hz:2.2};testT=0;phase='ftest';snapped=0;beepA(160,0.3,'sawtooth',0.05);return;}
+    const mid=w.n.reduce((b,n,i)=>(n.pin||n.y>45)?b:(b<0||Math.abs(n.x-STFREE.mid)<Math.abs(w.n[b].x-STFREE.mid)?i:b),-1);
+    const top=w.n.reduce((b,n,i)=>n.pin?b:(b<0||n.y<w.n[b].y?i:b),-1);
+    if(mid<0&&top<0){say('Build something first!');return;}
+    loadNode=mid>=0?mid:top;loadSet=stWheels(loadNode,true);y0=w.n[loadNode].y;testT=0;phase='ftest';snapped=0;truckX=w.n[loadNode].x-160;beepA(160,0.3,'sawtooth',0.05);
+  }
+  function update(dt){
+    t+=dt;if(msgT>0) msgT-=dt;
+    const p=api.ptr;
+    while(api.taps.length){const tp=api.taps.shift();
+      if(phase==='build'){
+        if(inB(tp,BTN.undo)){undo();continue;}if(inB(tp,BTN.reset)){reset();continue;}if(!FREE&&inB(tp,BTN.test)){test();continue;}
+        if(FREE&&inB(tp,FBTN.truck)){freeTest('truck');continue;}if(FREE&&inB(tp,FBTN.shake)){freeTest('shake');continue;}}
+    }
+    // drop a blob where the press ends (drag to aim on a touchscreen)
+    if(p.down&&!wasDown) downAt={x:p.x,y:p.y};
+    if(!p.down&&wasDown&&downAt&&!onBtn(downAt)&&phase==='build') place(toW(p));
+    wasDown=p.down;
+    ghost=phase==='build'&&(p.active||p.down)&&!onBtn(p)?stPlan(w,toW(p).x,toW(p).y):null;
+    if(api.keys.has('z')){api.keys.delete('z');undo();}
+    if(phase==='build'||phase==='test'||phase==='ftest'){
+      if(phase==='test'||phase==='ftest'){testT+=dt;
+        if(loadSet.length){const M=FREE?20:L.load,k=Math.min(1,Math.max(0,(testT-0.8)/1.2));loadSet.forEach(i=>{if(w.n[i]) w.n[i].m=1+M/loadSet.length*k;});}
+        if(shake&&testT>3.2) shake=null;}
+      const sn=stStep(w,shake);if(sn){snapped+=sn;beepA(120,0.2,'square',0.06);}
+      if(phase==='test'&&testT>(L.test==='shake'?5:4.6)) finish();
+      if(phase==='ftest'&&testT>4.6){phase='build';loadSet.forEach(i=>{if(w.n[i]) w.n[i].m=1;});loadSet=[];loadNode=-1;shake=null;
+        say(snapped?`💥 ${snapped} strand${snapped>1?'s':''} snapped!`:'💪 It held!');if(FREE) stSaveFree();}
+    }
+    if(phase==='build'&&!FREE){
+      const met=goalMet();settleT=met&&stSpeed(w)<20?settleT+dt:0;
+      if(!reached&&settleT>0.6){reached=true;sfx('yay');say(L.star?'⭐ You reached it! Press TEST when you’re ready.':'🌉 The sides are joined! Press TEST when you’re ready.');}
+      if(reached&&!met&&stSpeed(w)<20) reached=false;
+    }
+  }
+  // ---- drawing ----
+  function rrect(x,y,w_,h_,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w_,h_,r):ctx.rect(x,y,w_,h_);}
+  function button(b,lab,col,on){ctx.globalAlpha=on?1:0.4;ctx.fillStyle=col;ctx.strokeStyle='#111';ctx.lineWidth=4;rrect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,12);ctx.fill();ctx.stroke();comicText(ctx,lab,b.x,b.y+1,b.h>42?26:20,'#fff');ctx.globalAlpha=1;}
+  function strandCol(s){const r=Math.max(-1,Math.min(1,s.f/(SFMAX*0.5)));const a=Math.abs(r);
+    return r>0?`rgb(${Math.round(124+(230-124)*a)},${Math.round(92-(92-57)*a)},${Math.round(255-(255-70)*a)})`:`rgb(${Math.round(124-(124-47)*a)},${Math.round(92+(128-92)*a)},${Math.round(255-(255-237)*a)})`;}
+  function blob(x,y,r,col,look){
+    ctx.fillStyle=col;ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+    const lx=look?Math.max(-1.5,Math.min(1.5,(look.x-x)/40)):0,ly=look?Math.max(-1.5,Math.min(1.5,(look.y-y)/40)):0;
+    [-4.5,4.5].forEach(ex=>{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+ex,y-2,4,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x+ex+lx,y-2+ly,2,0,7);ctx.fill();});
+  }
+  function render(){
+    const sk=ctx.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#BDE7FF');sk.addColorStop(1,'#F3FBFF');ctx.fillStyle=sk;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.translate(sx,sy);ctx.scale(z,z);ctx.translate(-cx,-cy);
+    if(L.water){const [x0,x1,y]=L.water;ctx.fillStyle='#5CE1E6';ctx.fillRect(x0-2000,y,x1-x0+4000,900);ctx.strokeStyle='#2F80ED';ctx.lineWidth=3;
+      ctx.beginPath();for(let x=x0-600;x<x1+600;x+=20) ctx.lineTo(x,y+Math.sin(x/30+t*2)*3);ctx.stroke();}
+    w.rocks.forEach(r=>{ctx.fillStyle='#B98B5E';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.fillStyle='#7BD389';ctx.fillRect(r.x,r.y,r.w,8);ctx.strokeRect(r.x,r.y,r.w,8);});
+    if(L.star){const [gx,gy,r]=L.star;ctx.setLineDash([6,6]);ctx.strokeStyle=reached?'#2BB673':'#FF8C42';ctx.lineWidth=3;ctx.beginPath();ctx.arc(gx,gy,r,0,7);ctx.stroke();ctx.setLineDash([]);
+      drawE(ctx,'⭐',gx,gy+Math.sin(t*3)*3,34);}
+    // ghost of the next blob or brace
+    if(ghost){const pw=toW(api.ptr);ctx.setLineDash([5,5]);ctx.lineWidth=3;
+      if(ghost.kind==='blob'){ctx.strokeStyle='rgba(17,17,17,.5)';ghost.to.forEach(j=>{ctx.beginPath();ctx.moveTo(ghost.x,ghost.y);ctx.lineTo(w.n[j].x,w.n[j].y);ctx.stroke();});ctx.setLineDash([]);ctx.globalAlpha=0.5;blob(ghost.x,ghost.y,13,'#7BD389');ctx.globalAlpha=1;}
+      else if(ghost.kind==='brace'){ctx.strokeStyle='#2BB673';ctx.beginPath();ctx.moveTo(w.n[ghost.a].x,w.n[ghost.a].y);ctx.lineTo(w.n[ghost.b].x,w.n[ghost.b].y);ctx.stroke();ctx.setLineDash([]);}
+      else{ctx.setLineDash([]);ctx.strokeStyle='#E63946';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pw.x-9,pw.y-9);ctx.lineTo(pw.x+9,pw.y+9);ctx.moveTo(pw.x+9,pw.y-9);ctx.lineTo(pw.x-9,pw.y+9);ctx.stroke();}
+      ctx.setLineDash([]);}
+    // strands, colored by how hard they're squeezed (blue) or stretched (red)
+    w.s.forEach(s=>{if(s.br) return;const A=w.n[s.a],B=w.n[s.b];ctx.lineCap='round';ctx.strokeStyle='#111';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
+      ctx.strokeStyle=strandCol(s);ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();});
+    const look=api.ptr.active||api.ptr.down?toW(api.ptr):null;
+    w.n.forEach((n,i)=>{if(n.pin){ctx.fillStyle='#9AA5B1';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(n.x,n.y,9,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(n.x-5,n.y);ctx.lineTo(n.x+5,n.y);ctx.stroke();}
+      else{blob(n.x,n.y,13,n.hold?'#C9BFFF':loadSet.includes(i)?'#FF8C42':'#2BB673',look);
+        if(n.hold){ctx.strokeStyle='#7A8899';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(n.x,n.y-13);ctx.lineTo(n.x,n.y-400);ctx.stroke();ctx.setLineDash([]);}}});
+    // the load during a test
+    if((phase==='test'||phase==='ftest')&&loadNode>=0&&w.n[loadNode]){const n=w.n[loadNode],k=Math.min(1,testT/0.8);
+      if((FREE?true:L.test==='truck')&&!(FREE&&shake)){const tx=truckX+(n.x-truckX)*k;drawE(ctx,'🚚',tx,n.y-26,48);}
+      else if(!FREE&&L.test==='bird'){drawE(ctx,'🦅',n.x,n.y-30-(1-k)*120,48);}}
+    ctx.restore();
+    // header and buttons
+    ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='22px Bangers, Impact, sans-serif';ctx.fillStyle='#111';
+    ctx.fillText(FREE?'🧪 FREE BUILD':`${li+1}. ${L.name.toUpperCase()}`,14,22);
+    ctx.font='bold 15px "Comic Neue", sans-serif';
+    ctx.fillText(FREE?`Blobs: ${w.n.filter(n=>!n.pin).length} · Tallest point: ${Math.max(0,Math.round(-Math.min(...w.n.map(n=>n.y))/SU*10)/10)} blobs high`:`Blobs left: ${left()} · ⭐ for ${L.par} or fewer`,14,48);
+    if(!FREE){stDrawPart(ctx,L.part,W-34,30,40);ctx.textAlign='right';ctx.font='bold 13px "Comic Neue", sans-serif';ctx.fillText('THIS BUILDS BLOB TOWN’S',W-64,20);
+      ctx.font='20px Bangers, Impact, sans-serif';ctx.fillStyle='#FF8C42';ctx.fillText(`🏗️ ${STOWN.parts[L.part].name.toUpperCase()}`,W-64,44);}
+    // stress key
+    ctx.textAlign='left';ctx.font='bold 12px "Comic Neue", sans-serif';[['#E63946','stretched'],['#2F80ED','squished']].forEach(([c,lab],k)=>{const x=FREE?14:272+k*96,y=FREE?H-66+k*0:H-30;
+      if(FREE&&k) return;ctx.fillStyle=c;ctx.fillRect(x,y-4,18,8);ctx.fillStyle='#111';ctx.fillText(FREE?'red = stretched · blue = squished':lab,x+22,y);});
+    if(phase==='build'){button(BTN.undo,'↶ UNDO','#9AA5B1',acts.length>0);button(BTN.reset,'↺ RESET','#9AA5B1',true);
+      if(FREE){button(FBTN.truck,'🚚 TRUCK','#2F80ED',true);button(FBTN.shake,'🌋 SHAKE','#FF8C42',true);}
+      else button(BTN.test,L.test==='truck'?'🚚 TEST':L.test==='bird'?'🦅 TEST':'🌋 TEST','#E63946',reached);}
+    if(msgT>0){ctx.globalAlpha=Math.min(1,msgT*2);ctx.font='bold 16px "Comic Neue", sans-serif';const tw=ctx.measureText(msg).width+24;ctx.fillStyle='#fff';ctx.strokeStyle='#111';ctx.lineWidth=3;
+      rrect(W/2-tw/2,70,tw,30,10);ctx.fill();ctx.stroke();ctx.fillStyle='#111';ctx.textAlign='center';ctx.fillText(msg,W/2,86);ctx.globalAlpha=1;}
+    else if(phase==='build'&&t<7&&!FREE){ctx.globalAlpha=Math.min(1,7-t);ctx.textAlign='center';ctx.font='bold 15px "Comic Neue", sans-serif';ctx.fillStyle='#7C5CFF';ctx.fillText(L.tip,W/2,H-72);ctx.globalAlpha=1;}
+    if(phase==='test'&&L.test==='shake'&&shake) comicText(ctx,'SHAKE!',W/2,84,40,'#FF8C42');
+  }
+  // fast-forward helper (used by the automated tests)
+  function fast(sec){for(let i=0;i<sec*60;i++) update(1/60);}
+  return {update,render,predict,fix,test,fast,placeAt:pw=>place(pw),undo,state:()=>({w,phase,reached,acts,L,used:used(),snapped,sag:loadNode>=0&&w.n[loadNode]?Math.round(w.n[loadNode].y-y0):null})};
+}
+const STFREE={name:'Free Build',rocks:[{x:-600,y:0,w:600,h:400},{x:360,y:0,w:600,h:400},{x:150,y:60,w:60,h:400}],water:[0,360,260],mid:180,
+  start:{nodes:[[-120,0,1],[-60,0,1],[0,0,1],[360,0,1],[420,0,1],[480,0,1]],links:[]},blobs:999,view:[-300,-330,660,300]};
+/* ---------- Build Lab screen ---------- */
+function structHub(){
+  const g=stData(),tot=STLV.reduce((s,_,i)=>s+(g.stars[i]||0),0),built=stBuilt(),nb=built.filter(Boolean).length,all=nb===STLV.length;
+  app.innerHTML=`
+  <section class="panel center buildhead">
+    <h2 style="font-size:40px">🏗️ BUILD LAB <span class="freepill">FREE!</span></h2>
+    <p style="margin:4px 0 0">Build towers and bridges out of wobbly blobs! Gravity pulls on everything, so make it <b>strong</b>, then <b>predict</b> whether it will survive the test.</p>
+    <p class="note" style="margin:6px 0 0">Stars: <b>${tot}</b> / ${STLV.length*3} · ⭐ it holds · ⭐ good prediction · ⭐ few blobs</p>
+  </section>
+  <section class="panel btpanel"><div class="sttown hub">${stTownSVG(built,{party:all})}</div>
+    <div class="btinfo"><h3 class="bang" style="font-size:24px;margin:0">🏘️ BLOB TOWN</h3><p style="margin:4px 0"><b>${nb}</b> of ${STLV.length} buildings</p>
+      <p class="note" style="margin:0">${all?'The whole town is built!':`Each build adds to the town. Next: <b>${STOWN.parts[STLV[built.indexOf(false)].part].name}</b>`}</p></div></section>
+  <div class="glevels clevels">${STLV.map((L,i)=>{const s=g.stars[i]||0,open=stOpen(i);
+    return `<button class="glevel ${open?'':'locked'} ${s?'done':''}" ${open?`onclick="playGame('struct','builds',{level:${i}})"`:'disabled'}>
+      <span class="gnum">${open?i+1:'🔒'}</span><b>${L.name}</b><small class="cpart">🏗️ ${STOWN.parts[L.part].name}</small><span class="gst">${'⭐'.repeat(s)}${'<span class="dim">⭐</span>'.repeat(3-s)}</span></button>`;}).join('')}</div>
+  <section class="panel center freebuild"><h3 class="bang" style="font-size:24px;margin:0 0 4px">🧪 FREE BUILD</h3>
+    ${all?`<p style="margin:0 0 6px">Build anything across a river, with a rock in the middle and as many blobs as you like. Test it with a 🚚 truck or a 🌋 shake!</p>
+      <p class="note" style="margin:0 0 10px">Ideas: the tallest tower you can · a bridge with no middle rock · the fewest blobs that can hold the truck</p>
+      <button class="btn big buildbtn" onclick="playGame('struct','builds',{level:'free'})">🧪 BUILD ANYTHING!</button>`:
+      `<p class="note" style="margin:0">🔒 Finish all of Blob Town to unlock Free Build!</p>`}
+  </section>
+  <section class="panel"><h3 class="bang" style="font-size:24px">📘 BUILDING RULE BOOK</h3>
+    ${STLV.some((_,i)=>g.stars[i])?`<ol class="grules">${STLV.map((L,i)=>g.stars[i]?`<li>${L.rule}</li>`:'').join('')}</ol>`:'<p class="note">Finish your first build to unlock your first building rule!</p>'}</section>
+  <section class="panel"><h3 class="bang" style="font-size:22px">🧰 HOW TO BUILD</h3>
+    <ul class="cguide">
+      <li><b>Add a blob:</b> drag near your structure and let go. The new blob grabs the 2 closest blobs.</li>
+      <li><b>Add a brace:</b> tap halfway between two blobs that aren’t joined yet.</li>
+      <li><b>Colors:</b> 🔴 red strands are being STRETCHED (pulled), 🔵 blue strands are being SQUISHED (pushed). The darker the color, the harder.</li>
+      <li><b>Gravity</b> pulls on every blob all the time, so heavy parts sag, lean and tip.</li>
+      <li><b>Undo</b> takes back your last blob. <b>Reset</b> starts the build over.</li>
+    </ul></section>
+  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
+}
+
+/* =========================================================
    🎛️ BEAT LAB: a chiptune step sequencer with music missions
    ========================================================= */
 // A song has 4 scenes (A–D). Each scene is 16 steps: 8 melody rows from the chosen scale (row 0 is the
@@ -4154,6 +4536,7 @@ function go(screen){
   else if(screen==='team') teamHub();
   else if(screen==='gears') gearHub();
   else if(screen==='circuits') circHub();
+  else if(screen==='builds') structHub();
   else if(screen==='words') wordHub();
   else if(screen==='maker') pmHub();
   else if(screen==='beats') beatHub();
@@ -4196,6 +4579,7 @@ function home(){
   <button class="btn big gearbtn catchbtn" onclick="go('gears')">⚙️ GEAR LAB <span class="freepill">FREE!</span><br><small>Build a rocket with gear machines, then launch it!</small></button>
   <button class="btn big teambtn" onclick="go('team')">👫 TEAM UP! <span class="freepill">2 PLAYERS</span><br><small>Puzzles and games to play with a little teammate</small></button>
   <button class="btn big circbtn catchbtn" onclick="go('circuits')">⚡ CIRCUIT LAB <span class="freepill">FREE!</span><br><small>Build a robot with electric circuits!</small></button>
+  <button class="btn big buildbtn catchbtn" onclick="go('builds')">🏗️ BUILD LAB <span class="freepill">FREE!</span><br><small>Build wobbly towers and bridges that hold!</small></button>
   ${checklist()}
   <section class="panel" style="padding:6px">
     <div class="strip">
@@ -4392,6 +4776,12 @@ function grown(){
       <li>Speed levels show the math: a 16-tooth gear turning an 8-tooth gear spins it 16 ÷ 8 = 2 times as fast. The game also points out that the gears in between don’t change the speed.</li>
       <li>In Team Up, “Gear Lab Together” has the older child build while the younger one makes the prediction.</li>
     </ul>
+    <h3>🏗️ Build Lab</h3>
+    <ul>
+      <li>Build Lab is a free bonus game about structures and gravity. He builds towers and bridges from wobbly “blobs” joined by springy strands while gravity pulls on everything, so weak shapes sag, fold and tip in front of him. Strands turn red when stretched and blue when squished, which shows where the forces are.</li>
+      <li>There are 8 builds that unlock in order, each ending in a test he predicts first: an earthquake shake, a bird landing on an overhang, or a truck crossing a bridge. They teach triangles vs. squares, wide bases, cantilevers, supports, building from both ends, and deep bridges. Each earns up to 3 stars (it holds, good prediction, few blobs), and each adds a building to Blob Town. Finishing the town unlocks a Free Build sandbox.</li>
+      <li>The physics is a real simulation (the kind engineers and physics games use), so the lessons match how real structures behave, including that extra material only helps if it carries the load to the supports.</li>
+    </ul>
     <h3>⚡ Circuit Lab</h3>
     <ul>
       <li>Circuit Lab is a free bonus game about simple electric circuits: a circuit has to be a complete loop, metals conduct and other materials don’t, a short circuit skips the parts, switches open and close a loop, lights in series glow dimmer than lights in parallel, two batteries pointing the same way give more power, flipping a battery reverses a motor, and an LED only lets electricity through one way. Like Gear Lab, it isn’t CogAT content, but it practices following a path step by step and predicting cause and effect.</li>
@@ -4428,6 +4818,7 @@ function grown(){
     <p>🎛️ Beat Lab: <b>${Object.keys(beatData().done).length}</b> of ${BMISS.length} Music Missions done</p>
     <p>⚙️ Gear Lab: <b>${GEARLV.reduce((s,_,i)=>s+(gearData().stars[i]||0),0)}</b> of ${GEARLV.length*3} stars · <b>${GEARLV.filter((_,i)=>gearData().stars[i]).length}</b> of ${GEARLV.length} machines built · Predictions right: <b>${gearData().guessRight}</b> of ${gearData().guess}</p>
     <p>⚡ Circuit Lab: <b>${CIRLV.reduce((s,_,i)=>s+(circData().stars[i]||0),0)}</b> of ${CIRLV.length*3} stars · <b>${CIRLV.filter((_,i)=>circData().stars[i]).length}</b> of ${CIRLV.length} circuits built · Predictions right: <b>${circData().guessRight}</b> of ${circData().guess}</p>
+    <p>🏗️ Build Lab: <b>${STLV.reduce((s,_,i)=>s+(stData().stars[i]||0),0)}</b> of ${STLV.length*3} stars · <b>${STLV.filter((_,i)=>stData().stars[i]).length}</b> of ${STLV.length} buildings · Predictions right: <b>${stData().guessRight}</b> of ${stData().guess}</p>
     <p>👫 Team Up: <b>${team().runs}</b> Team Puzzles rounds · <b>${team().made.length}</b> puzzles in the Puzzle Book · <b>${team().solved}</b> made-up puzzles solved · Best team scores: Catcher <b>${(P.best&&P.best.catchT)||0}</b>, Match <b>${(P.best&&P.best.memT)||0}</b>, Invaders <b>${(P.best&&P.best.invT)||0}</b></p>
     <p>🧺 Number Catcher: <b>${(P.cstat&&P.cstat.made)||0}</b> correct number pairs, <b>${(P.cstat&&P.cstat.miss)||0}</b> wrong pairs · Best score: <b>${(P.best&&P.best.catch)||0}</b></p>
     <div style="overflow-x:auto"><table class="tbl"><tr><th>Type</th><th>Solved</th><th>1st try</th><th>Aced</th><th>⚡ Solved</th><th>⚡ 1st try</th><th>⚡ Gold</th></tr>${prog}</table></div>
@@ -4438,18 +4829,19 @@ function grown(){
     <input type="file" id="bkFile" accept=".json,application/json" hidden onchange="readBackup(this)">
     <p id="bkMsg" class="note" aria-live="polite"></p>
     <div style="margin-top:12px"><button class="btn small" style="background:#fff" onclick="askReset()">Reset all progress</button>
-      <p class="note" style="margin:6px 0 0">Reset starts the learning over but keeps the things he made: Beat Lab songs, loops and recordings, his Free Build circuit, and the Team Up Puzzle Book.</p></div>
+      <p class="note" style="margin:6px 0 0">Reset starts the learning over but keeps the things he made: Beat Lab songs, loops and recordings, his Free Build circuit and structure, and the Team Up Puzzle Book.</p></div>
   </section>
   <button class="btn big red" onclick="go('home')">⬅ BACK TO THE COMIC</button>`;
 }
 function askReset(){
   const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="panel center"><h3 style="font-size:26px">Erase all progress?</h3><p>Stickers, ranks, tokens, stats, lab stars and Music Missions will be wiped on this device.</p><p class="note">Kept: Beat Lab songs, loops and recordings, the Free Build circuit, and the Team Up Puzzle Book. Tip: save a backup first.</p>
+  m.innerHTML=`<div class="panel center"><h3 style="font-size:26px">Erase all progress?</h3><p>Stickers, ranks, tokens, stats, lab stars and Music Missions will be wiped on this device.</p><p class="note">Kept: Beat Lab songs, loops and recordings, the Free Build circuit and structure, and the Team Up Puzzle Book. Tip: save a backup first.</p>
   <div class="row" style="justify-content:center"><button class="btn small red" id="yesR">Yes, reset</button><button class="btn small" style="background:#fff" id="noR">Cancel</button></div></div>`;
   document.body.appendChild(m);
   m.querySelector('#noR').onclick=()=>m.remove();
   m.querySelector('#yesR').onclick=()=>{Object.assign(P,{missions:{},first:{},stickers:[],total:0,aced:{},missionsH:{},firstH:{},gold:{},tokens:0,best:{},hero:null,hero2:null,challenge:false,cstat:{made:0,miss:0}});Object.assign(team(),{book:[],runs:0,solved:0});P.gears={};P.words={};
     const fb=P.circ&&P.circ.free;P.circ=fb?{free:fb}:{};     // keep his Free Build circuit
+    const bf=P.build&&P.build.free;P.build=bf?{free:bf}:{};  // and his Build Lab Free Build structure
     if(P.beat) P.beat.done={};                               // Music Missions restart; songs, loops and recordings stay
     save();m.remove();grown();};
 }
