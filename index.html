@@ -4129,15 +4129,17 @@ function structHub(){
 // the Web Audio API and runs through a small effects chain: filter (with wobble), echo and reverb.
 const BSCALE={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],pent:[0,2,4,7,9]};
 const BSCNAME={major:['😊','Happy','major'],minor:['👻','Spooky','minor'],pent:['🚀','Space','pentatonic']};
-const BWAVE={square:['⬛','Square',0.05],triangle:['🔺','Triangle',0.13],sawtooth:['🪚','Saw',0.045],sine:['〰️','Smooth',0.15]};
+const BWAVE={square:['⬛','Square',0.05],triangle:['🔺','Triangle',0.13],sawtooth:['🪚','Saw',0.045],sine:['〰️','Smooth',0.15],hardlead:['🎸','Hard Lead',0.05]};
+const BKIT={chip:['🕹️','Chiptune'],hard:['🔥','Hardstyle']};
 const BNOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const BDRUM=[['🥁','BOOM','#E63946'],['👏','CLAP','#FF8C42'],['🎩','TSS','#FFD93D'],['🎤','SAMPLE','#FF8FB1']];
 const BTRACK=[['🎹','Melody'],['🥁','Boom'],['👏','Clap'],['🎩','Tss'],['🎤','Sample']];
 const BROWCOL=['#FF4D6D','#FF8C42','#FFD93D','#7BD389','#2BB673','#5CE1E6','#2F80ED','#7C5CFF'];
-const BSMP={cowbell:['🔔','Cowbell'],zap:['⚡','Zap'],boing:['🐸','Boing'],bongo:['🪘','Bongo']};
+const BSMP={cowbell:['🔔','Cowbell'],zap:['⚡','Zap'],boing:['🐸','Boing'],bongo:['🪘','Bongo'],
+  rbass:['🌊','Reverse Bass'],screech:['🦅','Screech'],hkick:['💥','Hard Kick'],horn:['📯','Air Horn']};
 const bGridE=n=>[...Array(n)].map(()=>new Array(16).fill(false));
 const bPatE=()=>({mel:bGridE(8),drum:bGridE(4)});
-const bEmpty=()=>({bpm:110,key:0,oct:4,scale:'major',wave:'square',pats:[0,1,2,3].map(bPatE),cur:0,chain:[0,0,1,0,-1,-1,-1,-1],chainOn:false,
+const bEmpty=()=>({bpm:110,key:0,oct:4,scale:'major',wave:'square',kit:'chip',pats:[0,1,2,3].map(bPatE),cur:0,chain:[0,0,1,0,-1,-1,-1,-1],chainOn:false,
   mute:[false,false,false,false,false],solo:[false,false,false,false,false],fx:{echo:0,cave:0,filter:100,wobble:false},smp:'cowbell'});
 const bRows=a=>a.map(r=>[...r].map(ch=>ch==='x'));
 const bStr=g=>g.map(r=>r.map(v=>v?'x':'.').join(''));
@@ -4154,6 +4156,10 @@ const BPRESETS=[
     s.pats[2]={mel:bGridE(8),drum:[A.drum[0].slice(),bGridE(1)[0],bGridE(1)[0],bRows(['x.x.x.x.x.x.x.x.'])[0]]};return s;}},
   {nm:'⭐ Twinkle Star',s:()=>{const mel=bGridE(8);[0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0,-1].forEach((d,c)=>{if(d>=0) mel[7-d][c]=true;});
     const s=bMake({bpm:84,key:5,wave:'sine',fx:{echo:0,cave:40,filter:100,wobble:false}},bStr(mel),['x.......x.......']);return s;}},
+  {nm:'🔥 Hardstyle',s:()=>{const mel=bGridE(8);[[0,4],[2,4],[3,3],[4,2],[6,4],[8,5],[10,4],[11,3],[12,2],[14,1]].forEach(([c,d])=>mel[7-d][c]=true);
+    const s=bMake({bpm:150,key:9,oct:4,scale:'minor',wave:'hardlead',kit:'hard',smp:'rbass',fx:{echo:20,cave:35,filter:100,wobble:false},chainOn:true,chain:[1,1,0,0,0,0,-1,-1]},
+      bStr(mel),['x...x...x...x...','....x.......x...','..x...x...x...x.','..x...x...x...x.']);
+    s.pats[1]={mel:bGridE(8),drum:bRows(['x...x...x...x...','................','..x...x...x...x.','..x...x...x...x.'])};return s;}},
 ];
 // Missions: each checks the song and teaches one music idea. v = the scene on screen, p = playing, s = whole song.
 const BMISS=[
@@ -4219,7 +4225,47 @@ function bFx(){
   BL.dly.delayTime.setTargetAtTime(60/s.bpm*0.75,t,0.05);BL.fb.gain.setTargetAtTime(f.echo/100*0.6,t,0.03);BL.dOut.gain.setTargetAtTime(f.echo/100*0.7,t,0.03);
   BL.rOut.gain.setTargetAtTime(f.cave/100*1.1,t,0.03);
 }
+// Hardstyle helpers: a soft-clip distortion curve (cached) and a noise burst.
+function bShaper(amt){
+  BL.curves=BL.curves||{};
+  if(!BL.curves[amt]){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/(n-1)-1;c[i]=Math.tanh(amt*x)/Math.tanh(amt);}BL.curves[amt]=c;}
+  const w=AC.createWaveShaper();w.curve=BL.curves[amt];w.oversample='2x';return w;
+}
+function bNoise(t,len,vol,type,freq,q){
+  const ac=AC,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=BL.noise;
+  f.type=type;f.frequency.value=freq;if(q) f.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  n.connect(f);f.connect(g);g.connect(BL.out);n.start(t);n.stop(t+len+0.02);
+}
+// Distorted kick: a fast pitch drop from a click into a long, crunchy low tail.
+function bHardKick(t,vol){
+  const ac=AC,o=ac.createOscillator(),g=ac.createGain(),ws=bShaper(6),lp=ac.createBiquadFilter(),out=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(110,t+0.03);o.frequency.exponentialRampToValueAtTime(46,t+0.34);
+  g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+0.2);g.gain.exponentialRampToValueAtTime(0.0001,t+0.46);
+  lp.type='lowpass';lp.frequency.value=2600;out.gain.value=vol;
+  o.connect(g);g.connect(ws);ws.connect(lp);lp.connect(out);out.connect(BL.out);o.start(t);o.stop(t+0.48);
+  bTone('square',1900,600,0.014,0.12,t);
+}
+// Reverse bass: the off-beat bass that swells up and cuts off right before the next kick. Follows the song's key and tempo.
+function bRevBass(t){
+  const ac=AC,s=bSong(),len=30/s.bpm,f=440*Math.pow(2,(36+s.key-69)/12),o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),ws=bShaper(5),lp=ac.createBiquadFilter();
+  o.type='sawtooth';o2.type='sine';o.frequency.setValueAtTime(f*0.94,t);o.frequency.linearRampToValueAtTime(f,t+len);o2.frequency.setValueAtTime(f*0.94,t);o2.frequency.linearRampToValueAtTime(f,t+len);
+  const out=ac.createGain();out.gain.value=0.13;
+  g.gain.setValueAtTime(0.02,t);g.gain.linearRampToValueAtTime(0.8,t+len*0.92);g.gain.linearRampToValueAtTime(0.0001,t+len);
+  lp.type='lowpass';lp.frequency.setValueAtTime(200,t);lp.frequency.exponentialRampToValueAtTime(1100,t+len);
+  o.connect(g);o2.connect(g);g.connect(ws);ws.connect(lp);lp.connect(out);out.connect(BL.out);o.start(t);o2.start(t);o.stop(t+len+0.02);o2.stop(t+len+0.02);
+}
+// Detuned, distorted saws (used by the Hard Lead sound and the Screech and Air Horn samples).
+function bSaws(t,f,len,vol,o){
+  const ac=AC,g=ac.createGain(),ws=bShaper(o.dist||3),bp=ac.createBiquadFilter(),out=ac.createGain(),e=t+len;out.gain.value=vol;
+  bp.type='bandpass';bp.Q.value=o.q||0.8;bp.frequency.setValueAtTime(o.bp0||2400,t);if(o.bp1) bp.frequency.exponentialRampToValueAtTime(o.bp1,e);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.008);g.gain.setValueAtTime(0.5,t+len*0.6);g.gain.exponentialRampToValueAtTime(0.0001,e);
+  [0.99,1,1.012].forEach(d=>{const osc=ac.createOscillator();osc.type='sawtooth';
+    osc.frequency.setValueAtTime(f*d*(o.from||1),t);if(o.from) osc.frequency.exponentialRampToValueAtTime(f*d,t+(o.glide||0.05));
+    osc.connect(g);osc.start(t);osc.stop(e+0.02);});
+  g.connect(ws);ws.connect(bp);bp.connect(out);out.connect(BL.out);
+}
 function bNote(s,r,t,dur){
+  if(s.wave==='hardlead'){bSaws(t,440*Math.pow(2,(bMidi(s,r)-69)/12),Math.max(0.14,dur),BWAVE.hardlead[2],{dist:3,bp0:3200,bp1:1800,q:0.7});return;}
   const ac=AC,o=ac.createOscillator(),g=ac.createGain(),v=BWAVE[s.wave][2],e=t+Math.max(0.14,dur);
   o.type=s.wave;o.frequency.value=440*Math.pow(2,(bMidi(s,r)-69)/12);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,e);
@@ -4233,6 +4279,12 @@ function bTone(type,f0,f1,len,vol,t,bp){
 }
 function bDrum(k,t,s){
   if(k===3){bSample(s.smp,t);return;}
+  if(s.kit==='hard'){
+    if(k===0) bHardKick(t,0.2);
+    else if(k===1){[0,0.011,0.023].forEach(d=>bNoise(t+d,0.03,0.4,'bandpass',1500,1.2));bNoise(t+0.03,0.28,0.22,'bandpass',1300,0.9);}
+    else bNoise(t,0.13,0.13,'highpass',8000);
+    return;
+  }
   if(k===0){bTone('sine',150,42,0.28,0.7,t);return;}
   const ac=AC,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),len=k===1?0.16:0.05;n.buffer=BL.noise;
   f.type='highpass';f.frequency.value=k===1?1200:7000;g.gain.setValueAtTime(k===1?0.35:0.14,t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
@@ -4250,6 +4302,10 @@ function bSample(id,t){
   if(id==='zap'){bTone('square',1400,110,0.22,0.12,t);return;}
   if(id==='boing'){bTone('sine',170,560,0.32,0.4,t);return;}
   if(id==='bongo'){bTone('sine',340,220,0.16,0.55,t);return;}
+  if(id==='rbass'){bRevBass(t);return;}
+  if(id==='hkick'){bHardKick(t,0.2);return;}
+  if(id==='screech'){const f=440*Math.pow(2,(72+bSong().key-69)/12);bSaws(t,f,0.32,0.12,{dist:9,from:1.5,glide:0.06,bp0:4200,bp1:1500,q:2});return;}
+  if(id==='horn'){[0,0.14,0.28].forEach((d,i)=>bSaws(t+d,i===2?233:466,i===2?0.4:0.12,0.12,{dist:4,from:0.94,glide:0.04,bp0:1300,q:1.2}));return;}
   const buf=bSmpBuf(id);if(!buf) return;
   const n=AC.createBufferSource(),g=AC.createGain();n.buffer=buf;g.gain.value=0.9;n.connect(g);g.connect(BL.out);n.start(t);
 }
@@ -4299,8 +4355,10 @@ function bSet(what,v){
   if(what==='oct') s.oct=Math.max(2,Math.min(6,s.oct+v));
   if(what==='scale') s.scale=v;
   if(what==='wave') s.wave=v;
+  if(what==='kit') s.kit=v;
   if(BL.out) bFx();
-  if(what!=='bpm'&&P.sound&&bAudio()){const t=AC.currentTime+0.01;[7,5,3].forEach((r,i)=>bNote(s,r,t+i*0.09,0.2));}   // a quick taste of the new sound
+  if(what==='kit'&&P.sound&&bAudio()){const t=AC.currentTime+0.01;bDrum(0,t,s);bDrum(1,t+0.3,s);}   // a quick taste of the new kit
+  else if(what!=='bpm'&&P.sound&&bAudio()){const t=AC.currentTime+0.01;[7,5,3].forEach((r,i)=>bNote(s,r,t+i*0.09,0.2));}   // a quick taste of the new sound
   bCtl();if(what!=='bpm') bGrid();bChanged();
 }
 function bPage(p){BL.page=p;bGrid();}
@@ -4349,14 +4407,14 @@ function bSaveLoop(type){
   const L={id:Date.now().toString(36),nm,type};
   if(type!=='drums') L.mel=bStr(p.mel);
   if(type!=='mel') L.drum=bStr(p.drum);
-  if(type==='all') Object.assign(L,{bpm:s.bpm,key:s.key,oct:s.oct,scale:s.scale,wave:s.wave,smp:s.smp});
+  if(type==='all') Object.assign(L,{bpm:s.bpm,key:s.key,oct:s.oct,scale:s.scale,wave:s.wave,kit:s.kit||'chip',smp:s.smp});
   b.lib.unshift(L);save();sfx('yay');bLib(`💾 Saved “${esc(nm)}”!`);
 }
 function bLoadLoop(id){
   const b=beatData(),L=b.lib.find(x=>x.id===id),s=b.song,p=s.pats[s.cur];if(!L) return;
   if(L.mel) p.mel=bRows(L.mel);
   if(L.drum){const d=bRows(L.drum);p.drum=[0,1,2,3].map(i=>d[i]||new Array(16).fill(false));}
-  if(L.type==='all'){['bpm','key','oct','scale','wave'].forEach(k=>s[k]=L[k]);if(L.smp&&(BSMP[L.smp]||b.smps.some(x=>x.id===L.smp))) s.smp=L.smp;if(BL.out) bFx();}
+  if(L.type==='all'){['bpm','key','oct','scale','wave'].forEach(k=>s[k]=L[k]);s.kit=L.kit||'chip';if(L.smp&&(BSMP[L.smp]||b.smps.some(x=>x.id===L.smp))) s.smp=L.smp;if(BL.out) bFx();}
   save();bAll();bLib(`📂 Loaded “${esc(L.nm)}” into scene ${'ABCD'[s.cur]}.`);
 }
 function bDelLoop(id){
@@ -4414,7 +4472,8 @@ function bCtl(){
     <div class="bknob"><b>🎹 KEY</b><button class="btn bsm" onclick="bSet('key',-1)">◀</button><span class="bval">${BNOTE[s.key]}</span><button class="btn bsm" onclick="bSet('key',1)">▶</button></div>
     <div class="bknob"><b>↕️ OCTAVE</b><button class="btn bsm" onclick="bSet('oct',-1)">−</button><span class="bval">${s.oct}</span><button class="btn bsm" onclick="bSet('oct',1)">+</button></div>
     <div class="bpick"><b>🎼 SCALE</b>${Object.keys(BSCALE).map(k=>`<button class="btn ${s.scale===k?'sel':''}" onclick="bSet('scale','${k}')">${BSCNAME[k][0]} ${BSCNAME[k][1]}</button>`).join('')}</div>
-    <div class="bpick"><b>🔊 SOUND</b>${Object.keys(BWAVE).map(k=>`<button class="btn ${s.wave===k?'sel':''}" onclick="bSet('wave','${k}')">${BWAVE[k][0]} ${BWAVE[k][1]}</button>`).join('')}</div>`;
+    <div class="bpick"><b>🔊 SOUND</b>${Object.keys(BWAVE).map(k=>`<button class="btn ${s.wave===k?'sel':''}" onclick="bSet('wave','${k}')">${BWAVE[k][0]} ${BWAVE[k][1]}</button>`).join('')}</div>
+    <div class="bpick"><b>🥁 DRUM KIT</b>${Object.keys(BKIT).map(k=>`<button class="btn ${(s.kit||'chip')===k?'sel':''}" onclick="bSet('kit','${k}')">${BKIT[k][0]} ${BKIT[k][1]}</button>`).join('')}</div>`;
 }
 function bScenes(msg){
   const s=bSong(),el=document.getElementById('bscn');if(!el) return;
@@ -4766,10 +4825,10 @@ function grown(){
     </ul>
     <h3>🎛️ Beat Lab</h3>
     <ul>
-      <li>Beat Lab is a free music maker in the style of a chiptune step sequencer. He taps squares on a 16-step grid to place melody notes and drums (boom, clap, hi-hat), then changes the tempo, key, octave, scale (happy major, spooky minor or space pentatonic) and sound wave while it loops. Because every row is a note from the chosen scale, whatever he taps sounds musical.</li>
+      <li>Beat Lab is a free music maker in the style of a chiptune step sequencer. He taps squares on a 16-step grid to place melody notes and drums (boom, clap, hi-hat), then changes the tempo, key, octave, scale (happy major, spooky minor or space pentatonic), sound and drum kit while it loops. The 🔥 Hardstyle kit, 🎸 Hard Lead sound and hardstyle samples (reverse bass, screech, hard kick, air horn) give it a loud dance-music style. Because every row is a note from the chosen scale, whatever he taps sounds musical.</li>
       <li>DJ tools: four scenes (A–D) that switch at the end of the loop, a Song Mode that plays scenes in an order he chooses, a mixer with mute and solo for each track, and live effects (echo, reverb, a brightness filter and a “wobble”).</li>
       <li>A Loop Library saves whole loops, or just the drums or melody, to load into any scene later. A 🎤 sample row plays built-in sounds or sounds he records with the microphone (up to 6, about a second each). Recordings are stored only in this browser on this device and are never uploaded.</li>
-      <li>Twelve Music Missions teach the ideas behind it: the beat, tempo, pitch, octaves, major and minor scales, the backbeat, repeating patterns, rhythm, mixing, effects, song sections and samples. Each finished mission adds a rule to his Music Rule Book. There’s also a 🎲 Random button, three example songs, and his song is saved between visits.</li>
+      <li>Twelve Music Missions teach the ideas behind it: the beat, tempo, pitch, octaves, major and minor scales, the backbeat, repeating patterns, rhythm, mixing, effects, song sections and samples. Each finished mission adds a rule to his Music Rule Book. There’s also a 🎲 Random button, four example songs (including a 150 BPM Hardstyle track), and his song is saved between visits.</li>
     </ul>
     <h3>⚙️ Gear Lab</h3>
     <ul>
