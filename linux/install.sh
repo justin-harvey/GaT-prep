@@ -15,6 +15,7 @@ DESKDIR="$DATA/applications"
 ICONDIR="$DATA/icons/hicolor/scalable/apps"
 
 if [ "${1:-}" = "--uninstall" ]; then
+  rm -rf "$APPDIR/science-quest"
   rm -f "$APPDIR/index.html" "$BINDIR/brain-blasters" "$DESKDIR/brain-blasters.desktop" "$ICONDIR/brain-blasters.svg"
   rmdir "$APPDIR" 2>/dev/null || true
   command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$DESKDIR" >/dev/null 2>&1 || true
@@ -29,6 +30,11 @@ fi
 
 mkdir -p "$APPDIR" "$BINDIR" "$DESKDIR" "$ICONDIR"
 cp "$SRC" "$APPDIR/index.html"
+# Science Quest is a separate small game in its own folder.
+if [ -d "$HERE/../science-quest" ]; then
+  rm -rf "$APPDIR/science-quest"
+  cp -R "$HERE/../science-quest" "$APPDIR/science-quest"
+fi
 cp "$HERE/brain-blasters.svg" "$ICONDIR/brain-blasters.svg"
 
 cat > "$BINDIR/brain-blasters" <<'LAUNCHER'

@@ -2,7 +2,7 @@
 
 Brain Blasters is a free, comic-book-themed practice site that introduces young children to the question formats used on the Cognitive Abilities Test (CogAT), Level 8. Many school districts give this test in 2nd grade when screening for gifted and talented programs.
 
-The site is a single self-contained HTML file. It needs no account, no server and no installation, and it works without an internet connection.
+The site is a single self-contained HTML file, plus the small Science Quest game in its own folder. It needs no account, no server and no installation, and it works without an internet connection.
 
 Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts, hands-on science, engineering and music, plus a co-op area for playing with a younger sibling:
 
@@ -15,6 +15,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 | [Gear Lab](#gear-lab-free-bonus-game) | 10 gear machines that build a rocket | Free |
 | [Circuit Lab](#circuit-lab-free-bonus-game) | 8 electric circuits that build a robot, then a Free Build sandbox | Free |
 | [Build Lab](#build-lab-free-bonus-game) | 8 tower and bridge builds with live gravity that build a town, then a Free Build sandbox | Free |
+| [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions | Free |
 | [Beat Lab](#beat-lab-free-music-maker) | A chiptune music maker with DJ tools and Music Missions | Free |
 | [Team Up](#team-up-two-player-co-op) | Co-op puzzles and games for an older and a younger child | Mostly free |
 
@@ -22,6 +23,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 
 ## Recent updates
 
+- **Science Quest.** A free 3D science lab game: walk through the lab, answer 12 second-grade science questions to open the doors, and zap silly germs on the way out. Wrong answers cost nothing, and a Read it to me button reads each question aloud. It lives in the `science-quest/` folder and opens from the home screen. See [Science Quest](#science-quest-free-3d-science-game) below.
 - **Build Lab.** A free structures game inspired by World of Goo: build towers and bridges from wobbly blobs while gravity pulls on everything, then predict whether they'll survive an earthquake shake, a bird landing, or a truck crossing. Eight builds teach triangles, wide bases, cantilevers, supports and deep bridges, and each adds a building to Blob Town. See [Build Lab](#build-lab-free-bonus-game) below.
 - **Progress backup.** The Grown-Up Corner can save all progress to a file and load it back, to keep a safe copy or move to another device. Reset now starts the learning over while keeping the child's creations (Beat Lab songs, loops and recordings, the Free Build circuit, and the Puzzle Book). See [Parent settings](#parent-settings) below.
 - **Beat Lab.** A free chiptune music maker inspired by No Man's Sky's ByteBeat: tap a 16-step grid to place notes and drums, then change the tempo, key, octave, scale and sound while it plays. DJ-style tools include four scenes with a Song Mode, a mixer with mute and solo, live effects (echo, reverb, filter, wobble), a Loop Library and a 🎤 sample row that can record sounds from the microphone. Twelve Music Missions teach beat, tempo, pitch, octaves, scales, rhythm, mixing and song structure. See [Beat Lab](#beat-lab-free-music-maker) below.
@@ -256,6 +258,15 @@ Beat Lab is a simple music maker inspired by the chiptune sequencers in games li
 
 All sounds are made in the browser with the Web Audio API (oscillators and filtered noise), so it uses no sound files and works offline. A "Music words" box explains beat, tempo, pitch, octave, key, scale, rhythm, scene, sample and mix. If sound is turned off with the 🔔 button, Beat Lab shows a button to turn it back on.
 
+## Science Quest (free 3D science game)
+
+- Science Quest is a 3D science lab to walk around in. Its 12 second-grade science questions cover solids, liquids and gases, melting, what plants need, animal homes, bees and seeds, the five senses, magnets, weather, landforms, the butterfly life cycle, sorting by how things feel, and the Sun. It isn't CogAT content.
+- Each question opens a locked door. A wrong answer costs nothing: it is crossed out and the child picks again. A **Read it to me** button reads the question and answers aloud with the browser's built-in voice.
+- Silly germs wander the halls. They can be zapped with Space or the on-screen ZAP button, and bumping into one costs a little energy. A Magic Key hidden in the lab opens any one door.
+- There are three lab sizes: Small Lab and Big Lab (6 questions each) and Super Lab (2 floors, 12 questions).
+- Controls: W / A / S / D to walk, the mouse or arrow keys to look, E to answer a question or open a door, and 1–4 to pick an answer. On a tablet, a left stick walks and dragging looks around.
+- Unlike the rest of the site, Science Quest is a separate page in the `science-quest/` folder. It opens in the same tab, doesn't save progress, and has a **Back to Brain Blasters** link on its start screen.
+
 ## Team Up (two-player co-op)
 
 Team Up is for an older child and a younger sibling to play together on one device. It is reached from the "Team Up" button on the home screen (and from the arcade). Everything in it is cooperative: the two players share a score and win together.
@@ -339,9 +350,9 @@ Progress doesn't sync between devices or browsers, and clearing the browser's da
 
 ## Running it offline on Linux
 
-The whole site is one file, `index.html`, and it runs without an internet connection.
+The main site is one file, `index.html`, and it runs without an internet connection. Science Quest is in the `science-quest/` folder next to it.
 
-**Quickest:** download `index.html` and open it in any browser.
+**Quickest:** download `index.html` and open it in any browser. (To include Science Quest, download the whole repository as a ZIP instead.)
 
 **As an app in the menu** (no sudo needed):
 
@@ -352,7 +363,7 @@ The whole site is one file, `index.html`, and it runs without an internet connec
    ```
 3. "Brain Blasters" now appears in the app menu with its own icon. It opens in its own app window in Brave, Chrome, Chromium, Edge or Vivaldi, or in a new window in Firefox.
 
-The installer copies the game to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
+The installer copies the game (and the `science-quest/` folder) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
 
 Notes:
 
@@ -366,7 +377,7 @@ Download `index.html` and open it in any modern browser, or fork this repository
 
 **Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder `/ (root)`**
 
-The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file.
+The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, which is in the `science-quest/` folder.
 
 ## Credits
 

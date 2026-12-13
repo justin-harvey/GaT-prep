@@ -508,6 +508,7 @@ body.noscroll{overflow:hidden}
 .circbtn{background:linear-gradient(135deg,#B9A6FF,#7C5CFF);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .circhead{background:linear-gradient(135deg,#F0EBFF,#FFF3D6)}
 .buildbtn{background:linear-gradient(135deg,#7BD389,#2BB673);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.sciencebtn{background:linear-gradient(135deg,#FFB86B,#FF6B6B);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .buildhead{background:linear-gradient(135deg,#E8FBE6,#E3F6FF)}
 .sttown{flex:0 0 110px}.sttown .stsvg{width:110px;height:auto;display:block;border:2px solid var(--ink);border-radius:8px}
 .sttown.hub{flex:0 0 150px}.sttown.hub .stsvg{width:150px}
@@ -1509,6 +1510,7 @@ function arcade(){
   <button class="btn big wordbtn" style="margin:12px 0 0;width:100%" onclick="go('words')">🔍 WORD DETECTIVE: earn tokens with word cases</button>
   <button class="btn big circbtn" style="margin:12px 0 0;width:100%" onclick="go('circuits')">⚡ CIRCUIT LAB: build a robot · FREE</button>
   <button class="btn big buildbtn" style="margin:12px 0 0;width:100%" onclick="go('builds')">🏗️ BUILD LAB: towers and bridges · FREE</button>
+  <button class="btn big sciencebtn" style="margin:12px 0 0;width:100%" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST: escape the 3D lab · FREE</button>
   <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">🏠 Home</button>`;
 }
 function pickHero(i){P.hero=P.stickers[i];save();arcade();}
@@ -4580,6 +4582,7 @@ function home(){
   <button class="btn big teambtn" onclick="go('team')">👫 TEAM UP! <span class="freepill">2 PLAYERS</span><br><small>Puzzles and games to play with a little teammate</small></button>
   <button class="btn big circbtn catchbtn" onclick="go('circuits')">⚡ CIRCUIT LAB <span class="freepill">FREE!</span><br><small>Build a robot with electric circuits!</small></button>
   <button class="btn big buildbtn catchbtn" onclick="go('builds')">🏗️ BUILD LAB <span class="freepill">FREE!</span><br><small>Build wobbly towers and bridges that hold!</small></button>
+  <button class="btn big sciencebtn catchbtn" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST <span class="freepill">FREE!</span><br><small>Explore a 3D lab and answer science questions to escape!</small></button>
   ${checklist()}
   <section class="panel" style="padding:6px">
     <div class="strip">
@@ -4787,6 +4790,12 @@ function grown(){
       <li>Circuit Lab is a free bonus game about simple electric circuits: a circuit has to be a complete loop, metals conduct and other materials don’t, a short circuit skips the parts, switches open and close a loop, lights in series glow dimmer than lights in parallel, two batteries pointing the same way give more power, flipping a battery reverses a motor, and an LED only lets electricity through one way. Like Gear Lab, it isn’t CogAT content, but it practices following a path step by step and predicting cause and effect.</li>
       <li>There are 8 circuits that unlock in order. He taps the gaps to add wires, batteries, switches or other parts, predicts what will happen, then watches the electricity move around the loop. Each circuit earns up to 3 stars: it works, the prediction was right, and he used the fewest parts. Each solved circuit powers one part of a robot, and the finished robot wakes up and waves.</li>
       <li>Finishing the robot unlocks <b>Free Build</b>, a sandbox where he can place any part on a grid and watch the electricity flow live. His creation is saved between visits.</li>
+    </ul>
+    <h3>🔬 Science Quest</h3>
+    <ul>
+      <li>Science Quest is a free bonus game: a 3D science lab to walk around in, with 12 second-grade science questions about solids, liquids and gases, melting, what plants need, animal homes, bees and seeds, the five senses, magnets, weather, landforms, the butterfly life cycle, sorting by how things feel, and the Sun. It isn’t CogAT content.</li>
+      <li>Each question opens a locked door. A wrong answer costs nothing: it gets crossed out and he picks again. A <b>Read it to me</b> button reads the question and answers aloud. Silly germs wander the halls and can be zapped with Space or the ZAP button; bumping into one costs a little energy.</li>
+      <li>It opens in the same browser tab and doesn’t save progress. Use the <b>Back to Brain Blasters</b> link on its start screen to come back. It uses the keyboard and mouse on a computer, or an on-screen stick and buttons on a tablet.</li>
     </ul>
     <h3>👫 Team Up (for a younger sibling)</h3>
     <ul>
