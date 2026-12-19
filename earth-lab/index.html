@@ -18,6 +18,11 @@ header{display:flex;align-items:center;gap:10px}
 .title h1 span{color:var(--yellow)}
 .title p{margin:1px 0 0;font-size:11.5px;color:var(--muted)}
 .back{color:var(--muted);text-decoration:none;font-weight:700}.back:hover{color:var(--yellow)}
+.pill.icon{padding:8px 10px;font-size:17px}
+.pill.on{background:var(--yellow);color:#221}
+#grav{position:absolute;right:17px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#000a;border:2px solid #fff6;display:none;place-items:center;pointer-events:none}
+#grav.show{display:grid}
+#grav span{display:block;font-size:18px;line-height:1;color:var(--yellow);font-weight:900}
 .pill{border:none;background:var(--panel2);color:var(--ink);font:inherit;font-weight:800;font-size:14px;border-radius:999px;padding:8px 12px;cursor:pointer;flex:none;box-shadow:inset 0 0 0 2px #ffd23f55}
 #stageWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #2d3c88,0 10px 30px #0008;touch-action:none}
@@ -26,6 +31,10 @@ header{display:flex;align-items:center;gap:10px}
 #labels.hide{display:none}
 .lbl{position:absolute;left:4px;transform:translateY(-50%);pointer-events:auto;cursor:pointer;font-size:10px;font-weight:800;background:#000a;color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap;border:1px solid #fff3}
 .lbl.on{background:var(--yellow);color:#221;border-color:var(--yellow)}
+.lbl.sub{left:16px;font-size:9px;font-weight:700;background:#0008;border-color:#fff2;padding:1px 5px}
+.lbl.sub.on{background:#ffe9a0;color:#221}
+.seg{position:absolute;right:0;width:11px;color:#000;font-size:8px;font-weight:900;display:flex;align-items:center;justify-content:center;pointer-events:none;border-top:1px solid #0006;opacity:.9}
+.layer.inner{padding-left:26px}.layer.inner .sw{width:16px;height:16px}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
 #banner{position:absolute;left:50%;top:8px;transform:translate(-50%,-160%);background:var(--yellow);color:#221;font-weight:800;font-size:13px;padding:7px 12px;border-radius:12px;box-shadow:0 6px 18px #0007;transition:transform .35s cubic-bezier(.2,1.4,.4,1);width:max-content;max-width:90%;text-align:center;pointer-events:none}
 #banner.show{transform:translate(-50%,0)}
@@ -69,6 +78,25 @@ header{display:flex;align-items:center;gap:10px}
 .layer small{color:var(--muted)}
 .tips{padding-left:18px;margin:6px 0;font-size:14.5px;line-height:1.5}
 @media (min-width:700px){#tools{flex-wrap:wrap;justify-content:center;overflow:visible}}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:-4px 0 12px}
+.tabs button{border:none;border-radius:12px;background:#ffffff14;color:var(--ink);font:inherit;font-weight:800;font-size:12px;padding:7px 2px;cursor:pointer;line-height:1.2}
+.tabs button small{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+.tabs button.on{background:var(--yellow);color:#221}.tabs button.on small{color:#554}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.gcard{background:#0004;border:1px solid #ffffff1c;border-radius:14px;padding:8px 4px 7px;text-align:center;cursor:pointer;position:relative}
+.gcard canvas{width:56%;aspect-ratio:1;image-rendering:pixelated;display:block;margin:0 auto 4px}
+.gcard b{font-size:12px;display:block;line-height:1.2}
+.gcard i{position:absolute;right:6px;top:4px;font-style:normal;font-size:11px;color:var(--yellow);font-weight:900}
+.gcard.locked b{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:10px 0}
+.facts div{background:#0004;border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.3}
+.facts small{display:block;color:var(--muted);font-size:11px}
+.gnav{display:flex;gap:8px;margin-top:12px}
+.gnav button{flex:1;border:none;border-radius:12px;background:#ffffff14;color:var(--ink);font:inherit;font-weight:800;font-size:13px;padding:9px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link{border:none;background:none;color:var(--yellow);font:inherit;font-weight:800;font-size:14px;padding:0 0 8px;cursor:pointer;display:block}
+.btn.alt{background:#ffffff18;color:var(--ink);margin-top:8px}
+.newdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4f6e;margin-left:5px;vertical-align:2px;box-shadow:0 0 6px #ff4f6e}
+.sheet h2 small{font-size:13px;font-weight:700}
 .shake{animation:shake .1s infinite}
 @keyframes shake{0%{transform:translate(2px,1px)}25%{transform:translate(-2px,-1px)}50%{transform:translate(1px,-2px)}75%{transform:translate(-1px,2px)}}
 </style>
@@ -78,6 +106,7 @@ header{display:flex;align-items:center;gap:10px}
   <header>
     <button id="orbBtn" title="Layers of the Earth"><canvas id="orb" width="92" height="92"></canvas></button>
     <div class="title"><h1>Earth Layers <span>Lab</span></h1><p><a class="back" href="../index.html">← Back to Brain Blasters</a></p></div>
+    <button class="pill icon" id="tiltBtn" title="Tilt mode: tilt your phone to pour">📱</button>
     <button class="pill" id="starBtn">⭐ 0/10</button>
   </header>
   <div id="stageWrap"><div id="stage">
@@ -85,6 +114,7 @@ header{display:flex;align-items:center;gap:10px}
     <div id="labels"></div>
     <div id="flash"></div>
     <div id="banner"></div>
+    <div id="grav" title="Which way gravity is pulling"><span>⬇</span></div>
   </div></div>
   <div id="readout">Pick a tool and draw on the Earth!</div>
   <div id="tools"></div>
@@ -106,7 +136,7 @@ header{display:flex;align-items:center;gap:10px}
 'use strict';
 // ---------- world size & layer rows (squished, not to scale) ----------
 const W=180,H=280,N=W*H;
-const SOIL_END=62,STRATA_END=110,CRUST_END=150,UM_END=200,LM_END=232,OC_END=258;
+const SURF=34,SOIL_END=46,STRATA_END=76,CRUST_END=102,UM_END=152,LM_END=200,OC_END=244;
 
 // ---------- element types ----------
 const E=0,SAND=1,WATER=2,LAVA=3,STONE=4,SOIL=5,TNT=6,FIRE=7,STEAM=8,OBSID=9,GLASS=10,PLANT=11,SEED=12,ICE=13,
@@ -121,33 +151,38 @@ KIND[METEOR]=5;
 const HOST=new Uint8Array(32);[STRATA,GRANITE,MANTLE,FOSSIL,GEM,SOIL,STONE].forEach(t=>HOST[t]=1);
 
 const type=new Uint8Array(N),shade=new Uint8Array(N),aux=new Int16Array(N),stamp=new Uint8Array(N);
+const mom=new Int8Array(N); // sideways momentum of liquids, so they slosh
 const skyLimit=new Int16Array(W);
 let frame=0,fs=1;
 const R=Math.random;
-function set(i,t,a){type[i]=t;shade[i]=(R()*240)|0;aux[i]=a||0}
-function swap(i,j){let t=type[i];type[i]=type[j];type[j]=t;t=shade[i];shade[i]=shade[j];shade[j]=t;t=aux[i];aux[i]=aux[j];aux[j]=t;stamp[i]=stamp[j]=fs}
+function set(i,t,a){type[i]=t;shade[i]=(R()*240)|0;aux[i]=a||0;mom[i]=0}
+function swap(i,j){let t=type[i];type[i]=type[j];type[j]=t;t=shade[i];shade[i]=shade[j];shade[j]=t;t=aux[i];aux[i]=aux[j];aux[j]=t;t=mom[i];mom[i]=mom[j];mom[j]=t;stamp[i]=stamp[j]=fs}
 const DX=[0,0,-1,1],DY=[-1,1,0,0];
 function nbi(x,y,k){const nx=x+DX[k],ny=y+DY[k];return(nx<0||nx>=W||ny<0||ny>=H)?-1:ny*W+nx}
 
 // ---------- layers ----------
 const LAYERS=[
- {name:'Surface',label:'Surface',ly:24,col:'#5fb6ff',depth:'0 km',temp:'air temperature',
+ {name:'Surface',g:0,col:'#5fb6ff',depth:'0 km',temp:'air temperature',
   fact:'We live on the very top of the crust. Everything below your feet is a giant stack of layers, all the way down to a super-hot metal ball in the middle!'},
- {name:'Soil',label:'Soil 🌱',ly:56,col:'#6b4a2e',depth:'top 1–2 meters',temp:'cool',
-  fact:'Soil is a mix of broken-down rock, water, air and rotted plants. One teaspoon of healthy soil can hold more tiny living things than there are people on Earth!'},
- {name:'Sedimentary rock',label:'Sedimentary rock 🦴',ly:86,col:'#c9a46a',depth:'a few km',temp:'warm',
+ {name:'Soil',g:1,col:'#6b4a2e',depth:'top 1–2 meters',temp:'cool',
+  fact:'Soil is the very top of the crust: a mix of broken-down rock, water, air and rotted plants. One teaspoon of healthy soil can hold more tiny living things than there are people on Earth!'},
+ {name:'Sedimentary rock',g:1,col:'#c9a46a',depth:'a few km',temp:'warm',
   fact:'These stripes are layers of sand, mud and shells that were pressed into rock over millions of years. Deeper layers are usually older. This is where most fossils are found!'},
- {name:'Crust bedrock',label:'Crust bedrock 💎',ly:130,col:'#8f8279',depth:'5–70 km thick',temp:'hotter the deeper you go',
-  fact:'The crust is Earth\'s thinnest layer. Compared to the whole planet, it\'s thinner than the skin on an apple! It\'s made of hard rocks like granite and basalt, where many minerals and gems form.'},
- {name:'Upper mantle',label:'Upper mantle',ly:175,col:'#b4532a',depth:'down to ~660 km',temp:'around 1,000°C',
+ {name:'Bedrock',g:1,col:'#8f8279',depth:'down to the bottom of the crust',temp:'hotter the deeper you go',
+  fact:'Below the sedimentary layers is solid bedrock: hard rocks like granite and basalt that formed from cooled magma. Many minerals and gems form here.'},
+ {name:'Upper mantle',g:2,col:'#b4532a',depth:'down to ~660 km',temp:'around 1,000°C',
   fact:'The mantle is Earth\'s thickest layer. Its rock is mostly solid but flows super slowly, like very thick putty. Pockets of melted rock called magma rise up to feed volcanoes. Diamonds form down here!'},
- {name:'Lower mantle',label:'Lower mantle',ly:216,col:'#d2552a',depth:'660–2,900 km',temp:'over 3,000°C near the bottom',
+ {name:'Lower mantle',g:3,col:'#d2552a',depth:'660–2,900 km',temp:'over 3,000°C near the bottom',
   fact:'Down here the rock is hot enough to melt, but the weight of everything above squeezes it so hard that it stays solid.'},
- {name:'Outer core',label:'Outer core 🧲',ly:245,col:'#ff9a2a',depth:'2,900–5,150 km',temp:'about 4,000–5,000°C',
+ {name:'Outer core',g:4,col:'#ff9a2a',depth:'2,900–5,150 km',temp:'about 4,000–5,000°C',
   fact:'An ocean of liquid iron and nickel! As it swirls, it makes Earth\'s magnetic field. That\'s what makes compasses point north, and it shields us from harmful particles from the Sun.'},
- {name:'Inner core',label:'Inner core ☀️',ly:269,col:'#ffe27a',depth:'5,150–6,371 km',temp:'about 5,200°C',
+ {name:'Inner core',g:5,col:'#ffe27a',depth:'5,150–6,371 km',temp:'about 5,200°C',
   fact:'A solid ball of iron and nickel about 70% as wide as the Moon. It\'s about as hot as the surface of the Sun, but the pressure is so huge that it stays solid.'}
 ];
+const NUM=['','①','②','③','④','⑤'];
+const CRUST={name:'Crust',col:'#8f8279',depth:'5–70 km thick',temp:'gets hotter the deeper you go',
+  fact:'The crust is Earth\'s thin, rocky outer shell, and it\'s the layer we live on. Compared to the whole planet, it\'s thinner than the skin on an apple! Under the oceans it\'s only about 5–10 km thick. Under the continents it\'s about 30–70 km thick.'};
+
 function zoneAt(x,y){if(y<skyLimit[x])return 0;if(y<SOIL_END)return 1;if(y<STRATA_END)return 2;if(y<CRUST_END)return 3;if(y<UM_END)return 4;if(y<LM_END)return 5;if(y<OC_END)return 6;return 7}
 
 // ---------- hidden treasures ----------
@@ -206,7 +241,7 @@ const MISSIONS=[
 ];
 
 // ---------- save data ----------
-let save={found:{},missions:{},intro:false,sound:true};
+let save={found:{},missions:{},seen:{},intro:false,sound:true};
 try{const s=JSON.parse(localStorage.getItem('bb-earth-lab-v1')||'null');if(s)save=Object.assign(save,s)}catch(e){}
 function persist(){try{localStorage.setItem('bb-earth-lab-v1',JSON.stringify(save))}catch(e){}}
 
@@ -230,14 +265,14 @@ function initWorld(){
   type.fill(0);aux.fill(0);stamp.fill(0);volcanoes.length=0;clusters=[null];
   const pond=x=>(x>=12&&x<=52)?Math.round(9*Math.sin(Math.PI*(x-12)/40)):0;
   for(let x=0;x<W;x++){
-    const top=Math.round(50+4*Math.sin(x/17+1)+2*Math.sin(x/6.3));
+    const top=Math.round(SURF+4*Math.sin(x/17+1)+2*Math.sin(x/6.3));
     const d=pond(x), floor=top+d;
     skyLimit[x]=floor;
     for(let y=0;y<H;y++){
       const i=y*W+x;
       if(y<top){continue}
       if(y<floor){set(i,WATER);continue}
-      if(y<SOIL_END){set(i,SOIL);continue}
+      if(y<SOIL_END){set(i,SOIL,1);continue} // aux 1 = packed ground that stays put until shaken or blasted loose
       if(y<STRATA_END){
         const band=(((y-SOIL_END+Math.round(2.5*Math.sin(x/13)+1.5*Math.sin(x/5.1)+4))/6)|0)&7;
         type[i]=STRATA;shade[i]=(band<<5)|((R()*32)|0);aux[i]=0;continue}
@@ -260,6 +295,9 @@ function initWorld(){
       if(x<0||x>=W||y<=CRUST_END+2||y>=UM_END)continue;
       if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)set(y*W+x,LAVA)}
   }
+  // the starting volcano goes in first, so no treasure is hidden in its pipe
+  buildVolcano(138,false);
+  volcanoes[0].max=420;
   // hidden fossils and minerals (2 of each)
   ITEMS.forEach((it,idx)=>{
     const z=ZONE_OF[it.id];
@@ -278,8 +316,6 @@ function initWorld(){
       }
     }
   });
-  buildVolcano(138,false);
-  volcanoes[0].max=420;
   // anything already touching open space at the start doesn't trigger the "peeking out" hint
   for(let i=0;i<N;i++){const t=type[i];if((t===FOSSIL||t===GEM)&&exposed(i%W,(i/W)|0))clusters[aux[i]].seen=true}
 }
@@ -313,38 +349,66 @@ function canEnter(m,t){
   if(kt===LQ)return(KIND[m]===PW||KIND[m]===LQ)&&DENS[m]>DENS[t];
   return false;
 }
+// ---------- gravity ----------
+// Gravity is a direction on screen (straight down unless tilt mode or the arrow keys change it).
+// Each frame it is turned into one of 8 grid directions, picking between the two nearest at random,
+// so in-between angles still flow smoothly.
+const DIR8X=[1,1,0,-1,-1,-1,0,1],DIR8Y=[0,1,1,1,0,-1,-1,-1];
+let gvx=0,gvy=1,tgx=0,tgy=1,gK=2,gFrac=0,gMove=1,tiltOn=false,keyTilt=null;
+function gravFrame(){
+  gvx+=(tgx-gvx)*.25;gvy+=(tgy-gvy)*.25;
+  const m=Math.hypot(gvx,gvy);let ax=gvx,ay=gvy;
+  if(m<.15){ax=0;ay=1} // phone lying flat: keep a gentle "down"
+  let th=Math.atan2(ay,ax);if(th<0)th+=Math.PI*2;
+  const sec=th/(Math.PI/4)+1e-6;gK=Math.floor(sec)&7;gFrac=sec-Math.floor(sec);if(gFrac<1e-4)gFrac=0;
+  gMove=(tiltOn||keyTilt)?Math.min(1,Math.max(.3,m*1.3)):1; // a flatter phone means slower flow
+}
+function gdir(){return(R()<gFrac?gK+1:gK)&7}
+function tryMove(i,x,y,t,k,slow){
+  const nx=x+DIR8X[k],ny=y+DIR8Y[k];
+  if(nx<0||nx>=W||ny<0||ny>=H)return -1;
+  const j=ny*W+nx,tt=type[j];
+  if(!canEnter(t,tt))return -1;
+  if(slow&&KIND[tt]===LQ&&R()<.5)return -1;
+  swap(i,j);return j;
+}
 function powder(i,x,y,t){
-  if(y>=H-1)return false;
-  let j=i+W,tt=type[j];
-  if(canEnter(t,tt)&&(KIND[tt]!==LQ||R()<.5)){swap(i,j);return true}
-  const d=R()<.5?-1:1;
-  for(let s=0;s<2;s++){const dx=s?-d:d,nx=x+dx;if(nx<0||nx>=W)continue;j=i+W+dx;tt=type[j];if(canEnter(t,tt)&&(KIND[tt]!==LQ||R()<.5)){swap(i,j);return true}}
+  if(gMove<1&&R()>gMove)return false;
+  const k=gdir();
+  if(tryMove(i,x,y,t,k,true)>=0)return true;
+  const s=R()<.5?1:7;
+  if(tryMove(i,x,y,t,(k+s)&7,true)>=0)return true;
+  if(tryMove(i,x,y,t,(k+8-s)&7,true)>=0)return true;
   return false;
 }
 function liquid(i,x,y,t,disp){
-  if(y<H-1){
-    const j=i+W;
-    if(canEnter(t,type[j])){swap(i,j);return}
-    const d=R()<.5?-1:1;
-    if(x+d>=0&&x+d<W&&canEnter(t,type[j+d])){swap(i,j+d);return}
-    if(x-d>=0&&x-d<W&&canEnter(t,type[j-d])){swap(i,j-d);return}
+  if(gMove<1&&R()>gMove)return;
+  const k=gdir();
+  if(tryMove(i,x,y,t,k,false)>=0)return;
+  const s=R()<.5?1:7;let j;
+  if((j=tryMove(i,x,y,t,(k+s)&7,false))>=0){mom[j]=s===1?1:-1;return}
+  if((j=tryMove(i,x,y,t,(k+8-s)&7,false))>=0){mom[j]=s===1?-1:1;return}
+  // spread sideways, keeping the direction it was already flowing: this is what makes it slosh
+  let dir=mom[i]!==0&&R()<.85?mom[i]:(R()<.5?1:-1);
+  for(let pass=0;pass<2;pass++){
+    const kk=(k+(dir>0?2:6))&7,dx=DIR8X[kk],dy=DIR8Y[kk];
+    let best=-1,nx=x,ny=y;
+    for(let q=1;q<=disp;q++){nx+=dx;ny+=dy;if(nx<0||nx>=W||ny<0||ny>=H)break;const jj=ny*W+nx;if(canEnter(t,type[jj]))best=jj;else break}
+    if(best>=0){swap(i,best);mom[best]=dir;return}
+    dir=-dir; // hit a wall: bounce back
   }
-  const d=R()<.5?-1:1;
-  for(let s=0;s<2;s++){
-    const dir=s?-d:d;let best=-1;
-    for(let k=1;k<=disp;k++){const nx=x+dir*k;if(nx<0||nx>=W)break;const j=i+dir*k;if(canEnter(t,type[j]))best=j;else break}
-    if(best>=0){swap(i,best);return}
-  }
+  mom[i]=0;
 }
 function gas(i,x,y){
-  if(y>0){
-    const r=R(),dx=r<.33?-1:(r<.66?0:1);let nx=x+dx;
-    let j=(nx<0||nx>=W)?i-W:i-W+dx;let tt=type[j];
+  const up=(gdir()+4)&7,r=R(),k=r<.33?(up+7)&7:(r<.66?up:(up+1)&7);
+  let nx=x+DIR8X[k],ny=y+DIR8Y[k];
+  if(nx>=0&&nx<W&&ny>=0&&ny<H){const j=ny*W+nx,tt=type[j];
     if(tt===E){swap(i,j);return}
-    if(KIND[tt]===LQ&&R()<.3){swap(i,j);return}
-    j=i-W;if(type[j]===E){swap(i,j);return}
-  }
-  const d=R()<.5?-1:1;if(x+d>=0&&x+d<W&&type[i+d]===E)swap(i,i+d);
+    if(KIND[tt]===LQ&&R()<.3){swap(i,j);return}}
+  nx=x+DIR8X[up];ny=y+DIR8Y[up];
+  if(nx>=0&&nx<W&&ny>=0&&ny<H){const j=ny*W+nx;if(type[j]===E){swap(i,j);return}}
+  const sd=(up+(R()<.5?2:6))&7;nx=x+DIR8X[sd];ny=y+DIR8Y[sd];
+  if(nx>=0&&nx<W&&ny>=0&&ny<H){const j=ny*W+nx;if(type[j]===E)swap(i,j)}
 }
 function ignite(j){const t=type[j];if(t===TNT){light(j);return}set(j,FIRE,t===OIL?40+(R()*40|0):15+(R()*25|0));stamp[j]=fs}
 function light(j){if(aux[j]<=0)aux[j]=3+(R()*7|0)}
@@ -352,14 +416,14 @@ function lavaUpdate(i,x,y){
   if(aux[i]>0){eruptMove(i,x,y);return}
   for(let k=0;k<4;k++){
     const j=nbi(x,y,k);if(j<0)continue;const t=type[j];
-    if(t===WATER){set(i,OBSID);set(j,STEAM,80+(R()*80|0));stamp[i]=stamp[j]=fs;mission('obsidian');mission('steam');return}
+    if(t===WATER){set(i,OBSID);set(j,STEAM,80+(R()*80|0));stamp[i]=stamp[j]=fs;mission('obsidian');mission('steam');discover('obsidian');discover('steam');return}
     if(t===ICE){set(j,WATER);stamp[j]=fs}
-    else if(t===SAND&&R()<.03){set(j,GLASS);mission('glass')}
+    else if(t===SAND&&R()<.03){set(j,GLASS);mission('glass');discover('glass')}
     else if((t===PLANT||t===SEED||t===OIL)&&R()<.3)ignite(j);
     else if(t===TNT)light(j);
     else if(t===E&&k===0&&R()<.002){set(j,SMOKE,30);stamp[j]=fs}
   }
-  if(y<STRATA_END&&R()<.0012){set(i,STONE);stoneShade(i,0,70);return}
+  if(y<STRATA_END&&R()<.0012){set(i,STONE);stoneShade(i,0,70);discover('basalt');return}
   if(R()<.5)liquid(i,x,y,LAVA,2);
 }
 function eruptMove(i,x,y){
@@ -388,9 +452,9 @@ function eruptMove(i,x,y){
 function ironUpdate(i,x,y){
   for(let k=0;k<4;k++){
     const j=nbi(x,y,k);if(j<0)continue;const t=type[j];
-    if(t===WATER){set(j,STEAM,80+(R()*60|0));stamp[j]=fs;mission('steam')}
+    if(t===WATER){set(j,STEAM,80+(R()*60|0));stamp[j]=fs;mission('steam');discover('steam')}
     else if(t===ICE)set(j,WATER);
-    else if(t===SAND&&R()<.03){set(j,GLASS);mission('glass')}
+    else if(t===SAND&&R()<.03){set(j,GLASS);mission('glass');discover('glass')}
     else if(t===PLANT||t===SEED||t===OIL)ignite(j);
     else if(t===TNT)light(j);
   }
@@ -399,14 +463,14 @@ function ironUpdate(i,x,y){
 function waterUpdate(i,x,y){
   for(let k=0;k<4;k++){
     const j=nbi(x,y,k);if(j<0)continue;const t=type[j];
-    if((t===MANTLE||t===CORE||t===VENT||t===METEOR)&&R()<.05){set(i,STEAM,80+(R()*80|0));stamp[i]=fs;mission('steam');return}
+    if((t===MANTLE||t===CORE||t===VENT||t===METEOR)&&R()<.05){set(i,STEAM,80+(R()*80|0));stamp[i]=fs;mission('steam');discover('steam');return}
   }
   liquid(i,x,y,WATER,4);
 }
 function fireUpdate(i,x,y){
   for(let k=0;k<4;k++){
     const j=nbi(x,y,k);if(j<0)continue;const t=type[j];
-    if(t===WATER){set(j,STEAM,60+(R()*60|0));stamp[j]=fs;type[i]=E;mission('steam');return}
+    if(t===WATER){set(j,STEAM,60+(R()*60|0));stamp[j]=fs;type[i]=E;mission('steam');discover('steam');return}
     if(t===ICE){set(j,WATER);stamp[j]=fs}
     else if((t===PLANT||t===SEED)&&R()<.12)ignite(j);
     else if(t===OIL&&R()<.3)ignite(j);
@@ -427,8 +491,9 @@ function plantUpdate(i,x,y){
   if(((i+frame)&15)===0){for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j>=0&&type[j]===WATER&&R()<.3){type[j]=E;aux[i]=Math.min(aux[i]+3,12);break}}}
 }
 function seedRest(i,x,y){
-  if(((i+frame)%6)!==0||y>=H-1)return;
-  const b=type[i+W];if(b!==SOIL&&b!==SAND)return;
+  if(((i+frame)%6)!==0)return;
+  const bx=x+DIR8X[gK],by=y+DIR8Y[gK];if(bx<0||bx>=W||by<0||by>=H)return;
+  const b=type[by*W+bx];if(b!==SOIL&&b!==SAND)return;
   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
     const nx=x+dx,ny=y+dy;if(nx<0||nx>=W||ny<0||ny>=H)continue;const j=ny*W+nx;
     if(type[j]===WATER){type[j]=E;set(i,PLANT,9+(R()*10|0));mission('plant');return}
@@ -442,7 +507,7 @@ function iceUpdate(i,x,y){
   }
 }
 function mantleUpdate(i,x,y){
-  for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j<0)continue;const t=type[j];if((t===E||KIND[t]===GS)&&R()<.35){set(i,LAVA);return}}
+  for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j<0)continue;const t=type[j];if((t===E||KIND[t]===GS)&&R()<.35){set(i,LAVA);discover('magma');return}}
 }
 function meteorUpdate(i,x,y){
   const dx=aux[i];let ci=i,cx=x,cy=y;
@@ -467,6 +532,7 @@ function explode(cx,cy,r,big){
       const i=y*W+x,t=type[i];
       if(t===CORE||t===FOSSIL||t===GEM||t===IRON||t===VENT)continue;
       if(t===TNT){if(f0(d2,r2)){type[i]=E;aux[i]=0}else light(i);continue} // nearby TNT joins this blast; farther TNT gets a short fuse
+      if(t===SOIL)aux[i]=0;
       if(t===GRANITE&&R()<.5)continue;
       if(t===MANTLE&&R()<.5){set(i,LAVA);continue}
       const f=d2/r2;
@@ -478,14 +544,16 @@ function explode(cx,cy,r,big){
 }
 function step(){
   fs=fs===255?1:fs+1;
-  const ltr=(frame&1)===0;
-  for(let y=H-1;y>=0;y--){
-    const row=y*W;
+  gravFrame();
+  const upward=gvy<-.25,ltr=gvx<-.3?true:gvx>.3?false:(frame&1)===0;
+  for(let yy=0;yy<H;yy++){
+    const y=upward?yy:H-1-yy,row=y*W;
     for(let k=0;k<W;k++){
       const x=ltr?k:W-1-k,i=row+x,t=type[i];
       if(t===E||stamp[i]===fs)continue;
       switch(t){
-        case SAND:case SOIL:powder(i,x,y,t);break;
+        case SAND:powder(i,x,y,t);break;
+        case SOIL:if(aux[i]!==1)powder(i,x,y,t);break;
         case SEED:if(!powder(i,x,y,t))seedRest(i,x,y);break;
         case WATER:waterUpdate(i,x,y);break;
         case OIL:liquid(i,x,y,OIL,3);break;
@@ -504,6 +572,7 @@ function step(){
   }
 }
 function startErupt(v){
+  discover('magma');
   v.erupt=110;v.p=0;v.max=900+R()*900;sfx.rumble();shakeFor(40);
   if(v.player)mission('erupt');
 }
@@ -531,7 +600,8 @@ function quakeStep(){
   for(let k=0;k<600;k++){
     const i=(R()*N)|0,t=type[i],x=i%W,kd=KIND[t];
     if(kd===PW||kd===LQ){const d=R()<.5?-1:1,nx=x+d;if(nx>=0&&nx<W){const tt=type[i+d];if(tt===E||KIND[tt]===LQ||KIND[tt]===GS)swap(i,i+d)}}
-    else if((t===STRATA||t===STONE||t===SOIL)&&i+W<N&&type[i+W]===E&&R()<.3){set(i,SAND);shade[i]=(R()*120)|0}
+    else if(t===SOIL&&aux[i]===1&&R()<.25)aux[i]=0; // shaking loosens packed ground
+    else if((t===STRATA||t===STONE)&&i+W<N&&type[i+W]===E&&R()<.3){set(i,SAND);shade[i]=(R()*120)|0}
   }
 }
 
@@ -557,7 +627,7 @@ for(let s=0;s<256;s++){const b=BANDS[s>>5],v=(s&31)/31;STRATA_PAL[s]=pack(hsl(b[
 const MANTLE_PAL=new Uint32Array(H*16);
 for(let y=CRUST_END;y<LM_END;y++){const t=(y-CRUST_END)/(LM_END-CRUST_END);for(let s=0;s<16;s++)MANTLE_PAL[y*16+s]=pack(hsl(22-14*t,48+30*t,24+12*t+(s/15)*8))}
 const SKY=new Uint32Array(H),CAVE=new Uint32Array(H);
-for(let y=0;y<H;y++){const t=Math.min(1,y/64);SKY[y]=pack(hsl(214-18*t,70,40+34*t));const d=y/H;CAVE[y]=pack(hsl(25-15*d,25+35*d,7+5*d))}
+for(let y=0;y<H;y++){const t=Math.min(1,y/(SURF+8));SKY[y]=pack(hsl(214-18*t,70,40+34*t));const d=y/H;CAVE[y]=pack(hsl(25-15*d,25+35*d,7+5*d))}
 const PINK=pack(hsl(350,45,68)),DARKS=pack(hsl(0,0,14)),WHITE=pack([255,255,255]),TNTD=pack(hsl(358,70,28)),SCANC=pack(hsl(170,100,60));
 const FLOWER=[pack(hsl(330,90,70)),pack(hsl(50,100,62)),pack(hsl(275,80,72))];
 ITEMS.forEach(it=>{it.ca=hex(it.a);it.cb=hex(it.b)});
@@ -635,10 +705,24 @@ $('sizeBtn').onclick=()=>{brushI=(brushI+1)%3;$('sizeE').textContent=BRUSH_E[bru
 $('sizeE').textContent=BRUSH_E[brushI];
 
 // labels
-LAYERS.forEach((L,k)=>{
-  const d=document.createElement('div');d.className='lbl';d.textContent=L.label;d.style.top=(L.ly/H*100)+'%';
-  d.addEventListener('pointerdown',e=>{e.stopPropagation();audioInit();layerCard(k)});
-  L.el=d;labelsEl.appendChild(d);
+const LABELS=[
+ {t:'Surface',y:14,z:[0],sub:1,card:()=>layerHTML(0)},
+ {t:'① Crust',y:50,z:[1,2,3],card:()=>crustHTML()},
+ {t:'sedimentary rock 🦴',y:63,z:[2],sub:1,card:()=>layerHTML(2)},
+ {t:'bedrock 💎',y:90,z:[3],sub:1,card:()=>layerHTML(3)},
+ {t:'② Upper mantle',y:(CRUST_END+UM_END)/2,z:[4],card:()=>layerHTML(4)},
+ {t:'③ Lower mantle',y:(UM_END+LM_END)/2,z:[5],card:()=>layerHTML(5)},
+ {t:'④ Outer core 🧲',y:(LM_END+OC_END)/2,z:[6],card:()=>layerHTML(6)},
+ {t:'⑤ Inner core ☀️',y:(OC_END+H)/2,z:[7],card:()=>layerHTML(7)}
+];
+LABELS.forEach(l=>{
+  const d=document.createElement('div');d.className='lbl'+(l.sub?' sub':'');d.textContent=l.t;d.style.top=(l.y/H*100)+'%';
+  d.addEventListener('pointerdown',e=>{e.stopPropagation();audioInit();if(!cardOpen)showCard(l.card())});
+  l.el=d;labelsEl.appendChild(d);
+});
+// numbered depth bar down the right edge: the 5 classic layers at a glance
+[[SURF,CRUST_END,1,CRUST.col],[CRUST_END,UM_END,2,LAYERS[4].col],[UM_END,LM_END,3,LAYERS[5].col],[LM_END,OC_END,4,LAYERS[6].col],[OC_END,H,5,LAYERS[7].col]].forEach(([a,b,n,c])=>{
+  const d=document.createElement('div');d.className='seg';d.style.top=(a/H*100)+'%';d.style.height=((b-a)/H*100)+'%';d.style.background=c;d.textContent=n;labelsEl.appendChild(d);
 });
 $('labelBtn').onclick=()=>{labelsEl.classList.toggle('hide');$('labelBtn').classList.toggle('dim',labelsEl.classList.contains('hide'))};
 
@@ -649,17 +733,183 @@ function flashIt(o){const f=$('flash');f.style.transition='none';f.style.opacity
 let shakeT=0;
 function shakeFor(n){shakeT=Math.max(shakeT,n);stage.classList.add('shake')}
 
+// ---------- Field Guide ----------
+// Longer pages for every treasure, plus rocks and reactions that unlock when the player makes or digs them.
+const ROCKS=[
+ {id:'sedimentary',kind:'rock',name:'Sedimentary Rock',cols:['#c9a46a','#8a6a4a','#e3d3a8','#b0603e'],stripes:1,
+  hint:'Dig into the striped layers under the soil.',
+  info:[['Found in','Sedimentary rock layer'],['Made of','Sand, mud and shells'],['Takes','Thousands to millions of years']],
+  how:'Rivers, wind and waves carry bits of sand and mud and drop them in layers. Shells pile up on the sea floor. Over a very long time, new layers press down on old ones and natural minerals glue the bits together into rock.',
+  facts:['Sandstone is made of sand, shale is made of mud, and limestone is often made of shells.','Deeper layers are usually older, like a stack of newspapers with the oldest at the bottom.','The Grand Canyon shows layers of rock that built up over hundreds of millions of years.'],
+  tip:'Use the readout under the game to name each stripe while you dig: sandstone, mudstone, limestone or shale.'},
+ {id:'granite',kind:'rock',name:'Granite',cols:['#9a8f88','#d79aa6','#2a2a2a','#c9c3bd'],
+  hint:'Dig down into the speckled crust bedrock.',
+  info:[['Found in','Bedrock'],['Type','Igneous rock (from magma)'],['Made of','Quartz, feldspar and mica']],
+  how:'Granite forms when magma cools very slowly deep underground. Because it cools slowly, its crystals have time to grow big enough to see.',
+  facts:['The pink flecks are feldspar, the glassy bits are quartz and the black flecks are often mica.','Mount Rushmore is carved into granite.','Granite is so tough that many kitchen counters and buildings are made of it.'],
+  tip:'Granite is hard: notice how much slower the ⛏️ Dig tool goes here than in the sedimentary rock.'},
+ {id:'basalt',kind:'rock',name:'Basalt',cols:['#3a3632','#57514b','#2a2724','#6b645c'],
+  hint:'Let lava cool down on the surface.',
+  info:[['Found in','Volcanoes and the ocean floor'],['Type','Igneous rock (from lava)'],['Cools','Fast, at the surface']],
+  how:'Basalt forms when runny lava pours out onto the surface and cools quickly. The crystals have very little time to grow, so they stay tiny.',
+  facts:['Most of the ocean floor is made of basalt.','The Hawaiian Islands were built by layer after layer of basalt lava.','When thick basalt cools slowly it can crack into tall six-sided columns, like at the Giant\'s Causeway in Northern Ireland.'],
+  tip:'Erupt a volcano and watch the lava turn into dark rock. Every eruption makes the volcano a little bigger!'},
+ {id:'obsidian',kind:'rock',name:'Obsidian',cols:['#140c1e','#2b1d3f','#0a0610','#5a4a7a'],
+  hint:'Pour water onto lava.',
+  info:[['Found in','Near volcanoes'],['Type','Volcanic glass'],['Cools','Super fast']],
+  how:'When lava cools so fast that crystals can\'t form at all, it hardens into smooth, shiny glass called obsidian.',
+  facts:['A broken edge of obsidian can be sharper than a steel knife.','Ancient people chipped obsidian into arrowheads, knives and mirrors.','It\'s usually black, but some obsidian has a rainbow or golden shine.'],
+  tip:'In the lab, water + lava = obsidian + steam. Try making an obsidian bridge across a lava lake!'},
+ {id:'glass',kind:'rock',name:'Glass',cols:['#bfeef2','#e8fbfc','#8fd6de','#ffffff'],
+  hint:'Get lava or the liquid outer core to touch sand.',
+  info:[['Made from','Sand (silica)'],['Melts at','Over 1,500°C'],['Natural kinds','Fulgurites, obsidian']],
+  how:'Sand is mostly made of the mineral quartz. Heat it hot enough and it melts. When it cools quickly, it becomes clear glass instead of turning back into crystals.',
+  facts:['Lightning striking sand can melt it into glass tubes called fulgurites.','Glass can be recycled again and again without wearing out.','Giant meteorite impacts have melted the ground into natural glass.'],
+  tip:'Pour sand onto lava and watch for clear, shiny bits.'},
+ {id:'magma',kind:'rock',name:'Magma & Lava',cols:['#ff6a00','#ffb020','#d42a00','#ffe27a'],
+  hint:'Watch a volcano erupt, or dig into the mantle.',
+  info:[['Found in','Mantle pockets and volcanoes'],['Temperature','About 700–1,200°C'],['Name','Magma underground, lava above']],
+  how:'Deep in the mantle, hot rock partly melts into magma. Magma is lighter than the solid rock around it, so it slowly rises. When it bursts out of a volcano, we call it lava.',
+  facts:['There are about 1,350 volcanoes on land that could erupt again.','Most volcanoes are hidden under the ocean.','Runny lava makes gentle, wide volcanoes; thick, sticky lava makes steep, explosive ones.'],
+  tip:'Point at lava underground and the readout says "magma." Point at it on the surface and it says "lava."'},
+ {id:'steam',kind:'rock',name:'Steam',cols:['#dfe9f0','#ffffff','#c3d3df','#eef4f8'],
+  hint:'Make water touch something hot.',
+  info:[['Boils at','100°C (at sea level)'],['Expands','About 1,700 times'],['Turns back into','Water (rain!)']],
+  how:'When water gets hot enough, it boils and turns into a gas called water vapor. When steam cools, it turns back into tiny water drops, which is how clouds and rain form.',
+  facts:['Steam takes up about 1,700 times more space than the water it came from.','Geysers like Old Faithful shoot steam and hot water heated by rock underground.','Some power plants use steam from hot rocks deep underground to make electricity.'],
+  tip:'Make steam and watch it float up, then fall back down as rain.'}
+];
+const MORE={
+ trilobite:{info:[['Group','Arthropod (relative of crabs and insects)'],['Lived','About 521–252 million years ago'],['Size','Most a few cm; the biggest over 70 cm']],
+  how:'When a trilobite died or shed its shell on the sea floor, mud buried it. Over millions of years the mud hardened into rock, keeping the shape of its hard shell.',
+  facts:['Their eyes had lenses made of calcite, a see-through mineral.','Many could roll up into a ball, like a pill bug.','Scientists have named more than 20,000 kinds of trilobites.','Trilobites shed their shells as they grew, so one trilobite could leave many fossils.'],
+  tip:'Look in the sedimentary rock. Use 🔍 Scan if you get stuck.'},
+ ammonite:{info:[['Group','Mollusk (relative of squid and octopuses)'],['Lived','About 400–66 million years ago'],['Size','Most hand-sized; the biggest about 2 m across']],
+  how:'Ammonite shells sank into sea-floor mud and were buried. Minerals filled the shell\'s chambers and turned it to stone.',
+  facts:['Their shells had chambers filled with gas that helped them float, like a submarine.','Scientists use ammonites to tell how old rock layers are, because they changed quickly over time.','Some ammonite shells turned into a rainbow-colored gemstone called ammolite.'],
+  tip:'Look in the sedimentary rock.'},
+ fern:{info:[['Group','Plant'],['Ferns have lived','More than 350 million years'],['Fossil type','Imprint in stone']],
+  how:'A fern leaf fell into soft mud. As the mud hardened, the leaf left behind a thin dark film or an imprint of its shape.',
+  facts:['Ferns have no flowers or seeds. They spread with tiny specks called spores.','Long ago, huge swampy forests of ferns and other plants were buried and slowly turned into coal.','Some ferns grow as big as trees, and they still do today.'],
+  tip:'Look in the sedimentary rock.'},
+ shark:{info:[['Group','Fish (shark)'],['Sharks have lived','More than 400 million years'],['Biggest teeth','Megalodon: about 18 cm long']],
+  how:'Shark skeletons are made of cartilage, the bendy stuff in your ears, and it rarely becomes a fossil. Teeth are much harder, so they\'re usually all that\'s left.',
+  facts:['Sharks are older than trees!','Megalodon, a giant extinct shark, had teeth as long as a grown-up\'s hand.','Fossil shark teeth are dark because they soaked up minerals from the ground.'],
+  tip:'Look in the sedimentary rock.'},
+ bone:{info:[['Group','Dinosaur'],['Dinosaurs lived','About 230–66 million years ago'],['Biggest bones','Some thigh bones taller than an adult']],
+  how:'After a dinosaur was buried, water seeping through the ground carried minerals into the tiny holes in its bones. Slowly the minerals filled the holes and the bone turned to stone.',
+  facts:['Birds are living dinosaurs!','Paleontologists dig out bones slowly with small brushes and picks, just like you.','Fossil bones help scientists figure out how big dinosaurs were and how they moved.'],
+  tip:'Look in the sedimentary rock.'},
+ amber:{info:[['Made from','Tree sap (resin)'],['Age','Some is over 100 million years old'],['Can hold','Insects, seeds, even feathers']],
+  how:'Trees ooze sticky resin to seal up wounds. Sometimes an insect got stuck in it. Buried for millions of years, the resin hardened into amber with the insect still inside.',
+  facts:['Amber floats in very salty water.','Rub amber and it makes static electricity. The Greek word for amber, "elektron," gave us the word "electricity."','Scientists once found part of a feathered dinosaur tail trapped in amber.'],
+  tip:'Look in the sedimentary rock.'},
+ quartz:{info:[['Made of','Silicon and oxygen'],['Hardness','7 (it can scratch glass)'],['Found in','Granite, sand and veins in rock']],
+  how:'Quartz crystals grow when magma cools underground, and when hot water full of minerals seeps through cracks in rock.',
+  facts:['A lot of beach sand is made of tiny bits of quartz.','Squeeze a quartz crystal and it makes a tiny bit of electricity. That\'s how quartz keeps time in watches.','Amethyst, citrine and rose quartz are all kinds of quartz.'],
+  tip:'Look in the crust bedrock.'},
+ amethyst:{info:[['Kind of','Quartz'],['Hardness','7'],['Grows in','Hollow rocks called geodes']],
+  how:'Amethyst grows inside gas bubbles and hollow spaces in rock. Mineral-rich water seeps in and crystals slowly grow inward from the walls.',
+  facts:['Heat amethyst and it can turn yellow-orange, becoming citrine.','Some geodes look like plain round rocks until you crack them open.','Amethyst is the birthstone for February.'],
+  tip:'Look in the crust bedrock.'},
+ pyrite:{info:[['Made of','Iron and sulfur'],['Hardness','6 to 6.5'],['Nickname','Fool\'s gold']],
+  how:'Pyrite forms in many places, often where hot water or mud has plenty of iron and sulfur. Its atoms line up in a cube pattern, so crystals grow as cubes.',
+  facts:['Strike pyrite against steel and it can make sparks. Its name comes from the Greek word for fire.','Here\'s how to tell it from gold: gold is soft and bends, but pyrite is brittle and breaks.','Pyrite leaves a greenish-black streak when you rub it on rough tile. Gold leaves a gold one.'],
+  tip:'Look in the crust bedrock.'},
+ gold:{info:[['Element','Au'],['Hardness','2.5 to 3 (very soft)'],['Found in','Quartz veins and streams']],
+  how:'Hot water deep underground carries tiny bits of gold through cracks in rock, where it collects in veins. Over time, rivers wear the rock away and wash gold nuggets downstream.',
+  facts:['Gold never rusts.','One ounce of gold can be stretched into a wire about 80 km long.','All the gold ever mined would fit in a cube about 22 meters on each side.'],
+  tip:'Look in the crust bedrock.'},
+ ruby:{info:[['Mineral','Corundum'],['Hardness','9'],['Red color from','Chromium']],
+  how:'Rubies form where rocks are squeezed and heated deep underground. A pinch of the element chromium turns corundum red.',
+  facts:['Sapphires are the same mineral as rubies, just a different color.','The very first laser, built in 1960, used a ruby crystal.','Rubies glow red under ultraviolet (black) light.'],
+  tip:'Look in the crust bedrock.'},
+ diamond:{info:[['Made of','Pure carbon'],['Hardness','10 (the hardest)'],['Forms','About 150 km deep, in the mantle']],
+  how:'Deep in the mantle, huge heat and pressure squeeze carbon into diamond. Rare, super-fast eruptions carried diamonds up toward the surface in rock called kimberlite.',
+  facts:['Many diamonds are over a billion years old.','Pencil "lead" is graphite, which is also pure carbon, but its atoms are arranged differently.','Diamond is the hardest natural mineral. Only another diamond can scratch it.'],
+  tip:'Diamonds hide in the upper mantle. Dig carefully: the magma comes out when you open the rock!'}
+};
+const GUIDE_TABS=[['fossil','🦴','Fossils'],['mineral','💎','Minerals'],['rock','🪨','Rocks']];
+function guideList(tab){return tab==='rock'?ROCKS:ITEMS.filter(i=>i.kind===tab)}
+function guideFind(id){return ITEMS.find(i=>i.id===id)||ROCKS.find(r=>r.id===id)}
+function isFound(e){return e.kind==='rock'?!!save.seen[e.id]:!!save.found[e.id]}
+function zoneName(e){return ZONE_OF[e.id]==='s'?'Sedimentary rock':ZONE_OF[e.id]==='c'?'Bedrock':'Upper mantle'}
+function discover(id){
+  if(!save.seen)save.seen={};if(save.seen[id])return;
+  save.seen[id]=true;save.newGuide=true;persist();renderStars();
+  const r=ROCKS.find(x=>x.id===id);if(r)banner('📖 New Field Guide page: '+r.name+'!',2600);
+}
+function tabsHTML(cur){
+  const count=t=>guideList(t).filter(isFound).length+'/'+guideList(t).length;
+  return `<div class="tabs"><button data-tab="missions" class="${cur==='missions'?'on':''}">⭐<small>Missions</small></button>${GUIDE_TABS.map(([t,e,n])=>`<button data-tab="${t}" class="${cur===t?'on':''}">${e} ${n}<small>${count(t)}</small></button>`).join('')}</div>`;
+}
+function logHTML(tab){
+  if(tab!=='missions'){save.newGuide=false;persist();renderStars()}
+  if(tab==='missions'){
+    const done=MISSIONS.filter(m=>save.missions[m.id]).length;
+    return `${tabsHTML(tab)}<span class="tag">EXPLORER LOG</span><h2>Missions ⭐ ${done}/10</h2>
+    ${MISSIONS.map(m=>`<div class="mission ${save.missions[m.id]?'done':''}"><span class="ck">${save.missions[m.id]?'✓':''}</span><span class="t">${m.text}</span></div>`).join('')}
+    <p class="sub">Everything you find gets its own page in the Field Guide tabs above.</p>
+    <button class="btn">Back to digging</button>`;
+  }
+  const list=guideList(tab),name=GUIDE_TABS.find(t=>t[0]===tab)[2];
+  return `${tabsHTML(tab)}<span class="tag">📖 FIELD GUIDE</span><h2>${name} <small class="sub">${list.filter(isFound).length} of ${list.length} found</small></h2>
+  <div class="cards">${list.map(e=>{const f=isFound(e),n=e.kind==='rock'?0:(save.found[e.id]||0);
+    return `<div class="gcard ${f?'':'locked'}" data-entry="${e.id}"><canvas data-sprite="${e.id}" data-lock="${f?0:1}"></canvas><b>${f?e.name:'???'}</b>${n>1?`<i>×${n}</i>`:''}</div>`}).join('')}</div>
+  <p class="sub">${tab==='rock'?'Rocks and reactions unlock when you make or dig them.':'Tip: tap 🔍 Scan to spot buried treasure for a few seconds.'}</p>
+  <button class="btn">Back to digging</button>`;
+}
+function entryHTML(id){
+  const e=guideFind(id),tab=e.kind,list=guideList(tab),k=list.indexOf(e),f=isFound(e);
+  const prev=list[(k+list.length-1)%list.length],next=list[(k+1)%list.length];
+  const label=tab==='fossil'?'FOSSIL':tab==='mineral'?'MINERAL':'ROCKS & REACTIONS';
+  const nav=`<div class="gnav"><button data-entry="${prev.id}">‹ ${isFound(prev)?prev.name:'???'}</button><button data-entry="${next.id}">${isFound(next)?next.name:'???'} ›</button></div>`;
+  const back=`<button class="link" data-tab="${tab}">← Field Guide</button>`;
+  if(!f){
+    const hint=e.kind==='rock'?e.hint:(e.id==='diamond'?'Dig carefully in the upper mantle.':'Dig in the '+zoneName(e).toLowerCase()+'.');
+    return `${back}<span class="tag">${label} · ${k+1} OF ${list.length}</span>
+    <canvas class="big" data-sprite="${e.id}" data-lock="1"></canvas><h2>Not found yet</h2>
+    <p>🔎 Hint: ${hint}</p>${nav}<button class="btn">Back to digging</button>`;
+  }
+  const m=e.kind==='rock'?e:MORE[e.id];
+  const info=e.kind==='rock'?m.info:[['Found in',zoneName(e)],...m.info];
+  const n=save.found[e.id]||0;
+  return `${back}<span class="tag">${label} · ${k+1} OF ${list.length}</span>
+  <canvas class="big" data-sprite="${e.id}"></canvas><h2>${e.name}</h2>
+  ${n?`<p class="sub">You've found ${n===1?'1':n}${n===1?'':' of them'}.</p>`:''}
+  <div class="facts">${info.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
+  ${e.fact?`<p>${e.fact}</p>`:''}
+  <h3>How it forms</h3><p>${m.how}</p>
+  <h3>Fun facts</h3><ul class="tips">${m.facts.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <p class="sub">🔬 Try it: ${m.tip}</p>
+  ${nav}<button class="btn">Back to digging</button>`;
+}
+function drawRock(c,r,found){
+  c.width=7;c.height=7;const g=c.getContext('2d');
+  for(let y=0;y<7;y++)for(let x=0;x<7;x++){
+    if((x===0||x===6)&&(y===0||y===6))continue;
+    const h=(x*7+y*13+x*y*3+r.id.length*5)%r.cols.length,idx=r.stripes?((y+(x>3?1:0))>>1)%r.cols.length:h;
+    g.fillStyle=found?r.cols[idx]:'#ffffff'+(idx%2?'18':'30');g.fillRect(x,y,1,1)}
+}
+
 // cards
 const modal=$('modal'),sheet=$('sheet');const queue=[];let cardOpen=false;
 function showCard(html,front){front?queue.unshift(html):queue.push(html);if(!cardOpen)nextCard()}
 function nextCard(){
   const h=queue.shift();
   if(!h){cardOpen=false;modal.classList.remove('show');return}
-  cardOpen=true;sheet.innerHTML=h;modal.classList.add('show');sheet.scrollTop=0;
+  cardOpen=true;modal.classList.add('show');bindSheet(h);
+}
+function openSheet(h){if(cardOpen)bindSheet(h);else showCard(h)}
+function bindSheet(h){
+  sheet.innerHTML=h;sheet.scrollTop=0;
   sheet.querySelectorAll('canvas[data-item]').forEach(c=>drawSprite(c,ITEMS.find(it=>it.id===c.dataset.item),c.dataset.lock!=='1'));
-  sheet.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>{const it=ITEMS.find(x=>x.id===el.dataset.open);if(it&&save.found[it.id]){showCard(itemHTML(it,false),true);nextCard()}});
-  sheet.querySelectorAll('[data-layer]').forEach(el=>el.onclick=()=>{showCard(layerHTML(+el.dataset.layer),true);nextCard()});
-  const b=sheet.querySelector('.btn');if(b)b.onclick=()=>{sfx.pop();nextCard()};
+  sheet.querySelectorAll('canvas[data-sprite]').forEach(c=>{const e=guideFind(c.dataset.sprite),f=c.dataset.lock!=='1';e.kind==='rock'?drawRock(c,e,f):drawSprite(c,e,f)});
+  sheet.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{sfx.pop();openSheet(logHTML(el.dataset.tab))});
+  sheet.querySelectorAll('[data-entry]').forEach(el=>el.onclick=()=>{sfx.pop();openSheet(entryHTML(el.dataset.entry))});
+  sheet.querySelectorAll('[data-layer]').forEach(el=>el.onclick=()=>{openSheet(layerHTML(+el.dataset.layer))});
+  sheet.querySelectorAll('[data-crust]').forEach(el=>el.onclick=()=>{openSheet(crustHTML())});
+  sheet.querySelectorAll('.btn:not([data-entry]):not([data-tab])').forEach(b=>b.onclick=()=>{sfx.pop();nextCard()});
 }
 modal.addEventListener('pointerdown',e=>{if(e.target===modal)nextCard()});
 function drawSprite(c,it,found){
@@ -667,35 +917,35 @@ function drawSprite(c,it,found){
   it.tpl.forEach((row,y)=>{for(let x=0;x<7;x++){const ch=row[x];if(ch==='.')continue;g.fillStyle=found?(ch==='a'?it.a:it.b):(ch==='a'?'#ffffff30':'#ffffff18');g.fillRect(x,y,1,1)}});
 }
 function itemHTML(it,isNew){
-  const zone=ZONE_OF[it.id]==='s'?'Sedimentary rock':ZONE_OF[it.id]==='c'?'Crust bedrock':'Upper mantle';
+  const zone=ZONE_OF[it.id]==='s'?'Sedimentary rock':ZONE_OF[it.id]==='c'?'Bedrock':'Upper mantle';
   return `<span class="tag">${isNew?(it.kind==='fossil'?'NEW FOSSIL!':'NEW MINERAL!'):(it.kind==='fossil'?'FOSSIL':'MINERAL')}</span>
   <canvas class="big" data-item="${it.id}"></canvas><h2>${it.name}</h2>
   <p class="sub">Found in: ${zone} · ${it.age}</p><p>${it.fact}</p>
-  <button class="btn">${isNew?'Add to my collection!':'Cool!'}</button>`;
+  <button class="btn">${isNew?'Add to my collection!':'Cool!'}</button>
+  <button class="btn alt" data-entry="${it.id}">📖 Read its Field Guide page</button>`;
 }
 function layerHTML(k){
   const L=LAYERS[k];
-  return `<span class="tag">LAYER ${k+1} OF 8</span><h2>${L.name}</h2>
+  const tag=L.g===0?'THE SURFACE':L.g===1?`LAYER ① OF 5: CRUST · PART ${k} OF 3`:`LAYER ${NUM[L.g]} OF 5`;
+  return `<span class="tag">${tag}</span><h2>${L.name}</h2>
   <p class="sub">📏 ${L.depth} · 🌡️ ${L.temp}</p><p>${L.fact}</p>
   <p class="sub">Heads up: this slice is squished so it fits on screen. In real life the mantle alone is about 2,900 km thick!</p>
   <button class="btn">Got it!</button>`;
 }
-function layerCard(k){if(!cardOpen)showCard(layerHTML(k))}
-function guideHTML(){
-  return `<span class="tag">INSIDE EARTH</span><h2>The layers of the Earth</h2>
-  <p class="sub">From where you're standing to the center is about 6,371 km. Tap a layer to learn more.</p>
-  ${LAYERS.map((L,k)=>`<div class="layer" data-layer="${k}"><span class="sw" style="background:${L.col}"></span><div><b>${L.name}</b> <small>· ${L.depth} · ${L.temp}</small></div></div>`).join('')}
-  <button class="btn">Back to exploring</button>`;
+function crustHTML(){
+  return `<span class="tag">LAYER ① OF 5</span><h2>Crust</h2>
+  <p class="sub">📏 ${CRUST.depth} · 🌡️ ${CRUST.temp}</p><p>${CRUST.fact}</p>
+  <p>In this game the crust has three parts. Tap one to learn more:</p>
+  ${[1,2,3].map(k=>`<div class="layer" data-layer="${k}"><span class="sw" style="background:${LAYERS[k].col}"></span><div><b>${LAYERS[k].name}</b> <small>· ${LAYERS[k].depth}</small></div></div>`).join('')}
+  <button class="btn">Got it!</button>`;
 }
-function missionsHTML(){
-  const done=MISSIONS.filter(m=>save.missions[m.id]).length;
-  const slot=it=>{const n=save.found[it.id]||0;return `<div class="slot" data-open="${it.id}" title="${n?it.name:'???'}"><canvas data-item="${it.id}" data-lock="${n?0:1}"></canvas>${n?`<b>${n}</b>`:''}</div>`};
-  return `<span class="tag">EXPLORER LOG</span><h2>Missions ⭐ ${done}/10</h2>
-  ${MISSIONS.map(m=>`<div class="mission ${save.missions[m.id]?'done':''}"><span class="ck">${save.missions[m.id]?'✓':''}</span><span class="t">${m.text}</span></div>`).join('')}
-  <h3>Fossils (${ITEMS.filter(i=>i.kind==='fossil'&&save.found[i.id]).length}/6)</h3><div class="grid">${ITEMS.filter(i=>i.kind==='fossil').map(slot).join('')}</div>
-  <h3>Minerals (${ITEMS.filter(i=>i.kind==='mineral'&&save.found[i.id]).length}/6)</h3><div class="grid">${ITEMS.filter(i=>i.kind==='mineral').map(slot).join('')}</div>
-  <p class="sub">Tip: tap 🔍 Scan to spot buried treasure for a few seconds.</p>
-  <button class="btn">Back to digging</button>`;
+function guideHTML(){
+  const row=(k,inner)=>{const L=LAYERS[k];return `<div class="layer${inner?' inner':''}" data-layer="${k}"><span class="sw" style="background:${L.col}"></span><div><b>${inner?'':NUM[L.g]+' '}${L.name}</b> <small>· ${L.depth} · ${L.temp}</small></div></div>`};
+  return `<span class="tag">INSIDE EARTH</span><h2>The 5 layers of the Earth</h2>
+  <p class="sub">From the surface to the center is about 6,371 km. Tap a layer to learn more.</p>
+  <div class="layer" data-crust="1"><span class="sw" style="background:${CRUST.col}"></span><div><b>① Crust</b> <small>· ${CRUST.depth} · the layer we live on</small></div></div>
+  ${row(1,1)}${row(2,1)}${row(3,1)}${row(4)}${row(5)}${row(6)}${row(7)}
+  <button class="btn">Back to exploring</button>`;
 }
 function introHTML(){
   return `<span class="tag">WELCOME, EXPLORER!</span><h2>Earth Layers Lab 🌍</h2>
@@ -705,6 +955,8 @@ function introHTML(){
   <li>🔍 <b>Scan</b> to peek at buried treasure</li>
   <li>💧 Pour water on lava, 🌱 grow plants, 🧨 blast craters</li>
   <li>🌋 Build volcanoes and watch them erupt</li>
+  <li>📱 Tap <b>Tilt</b> and tip your phone to pour everything around (on a computer, hold the arrow keys)</li>
+  <li>📖 Every fossil, mineral and rock you find gets a page in your <b>Field Guide</b> (tap ⭐)</li>
   <li>Tap the <b>layer labels</b> or the 🌍 to learn about each layer</li>
   </ul>
   <button class="btn">Let's dig!</button>`;
@@ -712,11 +964,12 @@ function introHTML(){
 function mission(id){
   if(save.missions[id])return;
   save.missions[id]=true;persist();renderStars();sfx.star();
+  if(id==='obsidian'||id==='glass'||id==='steam')discover(id);
   const m=MISSIONS.find(x=>x.id===id);
   banner('⭐ Mission complete!');
   if(m.fact)setTimeout(()=>showCard(`<span class="tag">⭐ MISSION COMPLETE</span><h2>${m.text}</h2><p>${m.fact}</p><button class="btn">Awesome!</button>`),1600);
 }
-function renderStars(){$('starBtn').textContent='⭐ '+MISSIONS.filter(m=>save.missions[m.id]).length+'/10'}
+function renderStars(){$('starBtn').innerHTML='⭐ '+MISSIONS.filter(m=>save.missions[m.id]).length+'/10'+(save.newGuide?'<span class="newdot"></span>':'')}
 function checkCollection(){
   const fos=ITEMS.filter(i=>i.kind==='fossil'&&save.found[i.id]).length;
   const min=ITEMS.filter(i=>i.kind==='mineral'&&save.found[i.id]).length;
@@ -729,7 +982,7 @@ function collect(id){
   if(n===1)showCard(itemHTML(it,true));else banner(`+1 ${it.name}! You have ${n} now.`);
   checkCollection();
 }
-$('starBtn').onclick=()=>{audioInit();sfx.pop();if(!cardOpen)showCard(missionsHTML())};
+$('starBtn').onclick=()=>{audioInit();sfx.pop();if(!cardOpen)showCard(logHTML('missions'))};
 $('orbBtn').onclick=()=>{audioInit();sfx.pop();if(!cardOpen)showCard(guideHTML())};
 
 // ---------- action buttons ----------
@@ -737,8 +990,9 @@ let running=true;
 $('pauseBtn').onclick=()=>{running=!running;$('pauseE').textContent=running?'⏸️':'▶️';$('pauseL').textContent=running?'Pause':'Play'};
 $('soundBtn').onclick=()=>{audioInit();save.sound=!save.sound;persist();$('soundE').textContent=save.sound?'🔊':'🔇';sfx.pop()};
 $('soundE').textContent=save.sound?'🔊':'🔇';
-$('quakeBtn').onclick=()=>{audioInit();quakeT=70;shakeFor(70);sfx.rumble();
-  if(!save.quakeTip){save.quakeTip=true;persist();showCard(`<span class="tag">EARTHQUAKE!</span><h2>Why does the ground shake?</h2><p>The crust is broken into giant pieces called tectonic plates. When two plates get stuck and then suddenly slip, the shaking spreads out as an earthquake. Watch loose sand slide and caves crumble!</p><button class="btn">Shake it!</button>`)}};
+$('quakeBtn').onclick=()=>{audioInit();doQuake()};
+function doQuake(){quakeT=70;shakeFor(70);sfx.rumble();
+  if(!save.quakeTip){save.quakeTip=true;persist();showCard(`<span class="tag">EARTHQUAKE!</span><h2>Why does the ground shake?</h2><p>The crust is broken into giant pieces called tectonic plates. When two plates get stuck and then suddenly slip, the shaking spreads out as an earthquake. Watch loose sand slide and caves crumble!</p><button class="btn">Shake it!</button>`)}}
 $('eruptBtn').onclick=()=>{audioInit();
   if(!volcanoes.length){banner('Build a volcano first! Pick 🌋 and tap the ground.');selectTool('volcano');return}
   volcanoes.forEach(v=>{if(v.erupt<=0){startErupt(v)}});mission('erupt')};
@@ -749,6 +1003,70 @@ $('resetBtn').onclick=()=>{
   resetArm=0;$('resetBtn').classList.remove('warn');$('resetL').textContent='Reset';initWorld();banner('A fresh new Earth! 🌍 Your collection is saved.')};
 function selectTool(id){const t=TOOLS.find(x=>x.id===id);if(t)t.el.click()}
 function updateScanBtn(){$('scanL').textContent=scanCD>0?Math.ceil(scanCD/60)+'s':'Scan';$('scanBtn').classList.toggle('dim',scanCD>0)}
+
+// ---------- tilt mode ----------
+// deviceorientation gives the phone's tilt (beta = front/back, gamma = left/right). From those we work out
+// which way gravity points across the screen, then turn that for landscape screens.
+let gotSensor=false,lastShake=0;
+function onOrient(e){
+  if(e.beta==null||e.gamma==null)return;
+  gotSensor=true;
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
+  const x=Math.sin(g)*Math.cos(b),y=Math.sin(b);
+  const a=((screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0))*Math.PI/180;
+  if(!keyTilt){tgx=x*Math.cos(a)+y*Math.sin(a);tgy=-x*Math.sin(a)+y*Math.cos(a)}
+}
+function onMotion(e){
+  let m=0;const a=e.acceleration;
+  if(a&&a.x!=null)m=Math.hypot(a.x,a.y,a.z);
+  else{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;m=Math.abs(Math.hypot(g.x,g.y,g.z)-9.81)}
+  const now=performance.now();
+  if(m>15&&now-lastShake>2500&&!cardOpen){lastShake=now;doQuake();banner('〰️ Shake! Earthquake!',1500)}
+}
+function tiltUI(){$('tiltBtn').classList.toggle('on',tiltOn)}
+function tiltOff(msg){
+  tiltOn=false;window.removeEventListener('deviceorientation',onOrient);window.removeEventListener('devicemotion',onMotion);
+  if(!keyTilt){tgx=0;tgy=1}tiltUI();if(msg)banner(msg,3200);
+}
+async function toggleTilt(){
+  audioInit();
+  if(tiltOn){tiltOff('Tilt is off. Gravity points down again.');return}
+  try{
+    // iPhones and iPads only share motion after the player says yes
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=='granted'){banner('Motion access was not allowed, so tilt is off. You can allow it in your browser settings.',4000);return}
+      if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){try{await DeviceMotionEvent.requestPermission()}catch(_){}}
+    }
+  }catch(_){banner('This browser would not share motion, so tilt can\'t turn on.',3500);return}
+  gotSensor=false;tiltOn=true;tiltUI();
+  window.addEventListener('deviceorientation',onOrient);window.addEventListener('devicemotion',onMotion);
+  sfx.pop();banner('📱 Tilt to pour! Shake for an earthquake.',3000);
+  setTimeout(()=>{if(tiltOn&&!gotSensor)tiltOff('No tilt sensor found here. On a computer, hold the arrow keys to tilt!')},1800);
+  if(!save.tiltTip){save.tiltTip=true;persist();showCard(`<span class="tag">📱 TILT MODE</span><h2>You control gravity!</h2>
+  <p>Tilt your phone and the water, lava, sand and smoke all flow the new way. Water sloshes back and forth, just like in a real bottle.</p>
+  <p>Gravity always pulls toward the center of the Earth. Here, the arrow in the corner shows which way it's pulling in the game.</p>
+  <p class="sub">Tip: turn on your phone's rotation lock so the screen doesn't spin. Give the phone a quick shake to start an earthquake! Tap 📱 again to turn tilt off.</p>
+  <button class="btn">Let's pour!</button>`)}
+}
+$('tiltBtn').onclick=toggleTilt;
+// computer: hold the arrow keys to tilt
+const KEY_ANGLE={ArrowLeft:150,ArrowRight:30,ArrowUp:270,ArrowDown:90};
+const keysDown=new Set();
+function keyUpdate(){
+  const k=[...keysDown].pop();
+  if(k){keyTilt=k;const a=KEY_ANGLE[k]*Math.PI/180;tgx=Math.cos(a);tgy=Math.sin(a)}
+  else{keyTilt=null;if(!tiltOn){tgx=0;tgy=1}}
+}
+window.addEventListener('keydown',e=>{if(KEY_ANGLE[e.key]==null||cardOpen)return;e.preventDefault();keysDown.delete(e.key);keysDown.add(e.key);keyUpdate()});
+window.addEventListener('keyup',e=>{if(KEY_ANGLE[e.key]==null)return;keysDown.delete(e.key);keyUpdate()});
+window.addEventListener('blur',()=>{keysDown.clear();keyUpdate()});
+const gravEl=$('grav'),gravArrow=gravEl.firstElementChild;
+function drawGrav(){
+  const on=tiltOn||!!keyTilt||Math.abs(gvx)>.08||gvy<.92;
+  gravEl.classList.toggle('show',on);
+  if(on)gravArrow.style.transform=`rotate(${Math.atan2(gvy,gvx)*180/Math.PI-90}deg)`;
+}
 
 // ---------- pointer / painting ----------
 let down=false,px=0,py=0,lastX=0,lastY=0,hoverZone=-1,reachCoreTip=false;
@@ -785,7 +1103,7 @@ function brush(cx,cy){
         if(t===E||t===CORE){if(t===CORE&&!reachCoreTip){reachCoreTip=true;banner('The inner core is solid iron. Too tough to dig!')}continue}
         if(t===FOSSIL||t===GEM){collect(aux[i]);continue}
         const hard=t===GRANITE?.2:t===MANTLE?.4:t===STRATA?.55:t===OBSID?.3:1;
-        if(R()<hard){type[i]=E;aux[i]=0;if(y>=LM_END)mission('core')}
+        if(R()<hard){type[i]=E;aux[i]=0;if(y>=LM_END)mission('core');if(t===STRATA)discover('sedimentary');else if(t===GRANITE)discover('granite')}
       }else if(tool.id==='fire'){
         if(t===PLANT||t===OIL||t===SEED||t===TNT)ignite(i);
         else if((t===E||KIND[t]===GS)&&R()<tool.d)set(i,FIRE,15+(R()*25|0));
@@ -815,10 +1133,11 @@ function matName(x,y){
 }
 function updateReadout(x,y){
   const z=zoneAt(x,y),L=LAYERS[z];
-  readout.innerHTML=`📍 <b>${L.name}</b> · ${L.depth} · ${L.temp} · <i>${matName(x,y)}</i>`;
+  const nm=L.g===0?L.name:L.g===1?`① Crust › ${L.name}`:`${NUM[L.g]} ${L.name}`;
+  readout.innerHTML=`📍 <b>${nm}</b> · ${L.depth} · ${L.temp} · <i>${matName(x,y)}</i>`;
   if(z!==hoverZone){hoverZone=z;highlight(z)}
 }
-function highlight(z){LAYERS.forEach((L,k)=>L.el.classList.toggle('on',k===z));drawOrb(z)}
+function highlight(z){LABELS.forEach(l=>l.el.classList.toggle('on',l.z.includes(z)));drawOrb(z)}
 
 // ---------- orb (real proportions) ----------
 const orb=$('orb'),og=orb.getContext('2d');
@@ -862,6 +1181,7 @@ function loop(ts){
     if(running){acc+=dt;let n=0;while(acc>=STEP&&n<3){tick();acc-=STEP;n++}if(n===3)acc=0}
     else frame++;
     if(shakeT>0&&--shakeT===0)stage.classList.remove('shake');
+    drawGrav();
   }
   render();
 }
