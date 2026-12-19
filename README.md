@@ -2,7 +2,7 @@
 
 Brain Blasters is a free, comic-book-themed practice site that introduces young children to the question formats used on the Cognitive Abilities Test (CogAT), Level 8. Many school districts give this test in 2nd grade when screening for gifted and talented programs.
 
-The site is a single self-contained HTML file, plus the small Science Quest game in its own folder. It needs no account, no server and no installation, and it works without an internet connection.
+The site is a single self-contained HTML file, plus two small games in their own folders: Science Quest and Earth Layers Lab. It needs no account, no server and no installation, and it works without an internet connection.
 
 Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts, hands-on science, engineering and music, plus a co-op area for playing with a younger sibling:
 
@@ -16,6 +16,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 | [Circuit Lab](#circuit-lab-free-bonus-game) | 8 electric circuits that build a robot, then a Free Build sandbox | Free |
 | [Build Lab](#build-lab-free-bonus-game) | 8 tower and bridge builds with live gravity that build a town, then a Free Build sandbox | Free |
 | [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions | Free |
+| [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the layers of the Earth, with fossils, minerals and volcanoes | Free |
 | [Beat Lab](#beat-lab-free-music-maker) | A chiptune music maker with DJ tools and Music Missions | Free |
 | [Team Up](#team-up-two-player-co-op) | Co-op puzzles and games for an older and a younger child | Mostly free |
 
@@ -23,6 +24,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 
 ## Recent updates
 
+- **Earth Layers Lab.** A free falling-sand sandbox set in a slice of the Earth, from the sky to the inner core. Pour sand, water and lava, plant TNT, call down meteors and build volcanoes that erupt; dig up fossils and minerals hidden in the right layers; and complete 10 missions. It lives in the `earth-lab/` folder and opens from the home screen. See [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) below.
 - **Hardstyle in Beat Lab.** A 🔥 Hardstyle drum kit (distorted kick, big clap, open hat), a 🎸 Hard Lead sound, four new samples (reverse bass, screech, hard kick, air horn) and a 150 BPM Hardstyle example song. See [Beat Lab](#beat-lab-free-music-maker) below.
 - **Science Quest.** A free 3D science lab game: walk through the lab, answer 12 second-grade science questions to open the doors, and zap silly germs on the way out. Wrong answers cost nothing, and a Read it to me button reads each question aloud. It lives in the `science-quest/` folder and opens from the home screen. See [Science Quest](#science-quest-free-3d-science-game) below.
 - **Build Lab.** A free structures game inspired by World of Goo: build towers and bridges from wobbly blobs while gravity pulls on everything, then predict whether they'll survive an earthquake shake, a bird landing, or a truck crossing. Eight builds teach triangles, wide bases, cantilevers, supports and deep bridges, and each adds a building to Blob Town. See [Build Lab](#build-lab-free-bonus-game) below.
@@ -270,6 +272,16 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 - Controls: W / A / S / D to walk, the mouse or arrow keys to look, E to answer a question or open a door, and 1–4 to pick an answer. On a tablet, a left stick walks and dragging looks around.
 - Unlike the rest of the site, Science Quest is a separate page in the `science-quest/` folder. It opens in the same tab, doesn't save progress, and has a **Back to Brain Blasters** link on its start screen.
 
+## Earth Layers Lab (free Earth science sandbox)
+
+- Earth Layers Lab is a falling-sand sandbox set in a slice of the Earth: surface, soil, sedimentary rock, crust bedrock, upper and lower mantle, outer core and inner core. The slice is squished to fit the screen, and the game says so. It isn't CogAT content.
+- Materials: sand, water, lava, soil, seeds, rock, ice, oil, fire and TNT, plus meteors and volcanoes. They react: water on lava makes obsidian and steam, lava and the liquid outer core melt sand into glass, seeds grow in soil when watered, fire spreads through plants and oil and sets off TNT, and digging into the mantle releases magma.
+- Volcanoes: the Volcano tool builds a cone with a pipe down to a magma chamber in the mantle. Pressure builds until it erupts (or press **Erupt**), and cooled lava builds up the cone. **Quake** shakes loose material and collapses caves.
+- Treasure: six fossils are hidden in the sedimentary rock, five minerals in the crust bedrock, and diamonds in the upper mantle. **Scan** shows them for a few seconds. Digging one up shows a fact card and adds it to the collection.
+- Learning: tapping a layer's label, or the globe at the top, shows its depth, temperature and a fact. The line under the game names the layer and material under the pointer, and melted rock shows as magma underground and lava on the surface.
+- Ten missions earn stars (make obsidian, grow a plant, erupt a volcano, dig to the outer core, complete the fossil collection, and more). Missions and the collection are saved in the browser.
+- Like Science Quest, it's a separate page, in the `earth-lab/` folder. It opens in the same tab and has a **Back to Brain Blasters** link at the top.
+
 ## Team Up (two-player co-op)
 
 Team Up is for an older child and a younger sibling to play together on one device. It is reached from the "Team Up" button on the home screen (and from the arcade). Everything in it is cooperative: the two players share a score and win together.
@@ -353,9 +365,9 @@ Progress doesn't sync between devices or browsers, and clearing the browser's da
 
 ## Running it offline on Linux
 
-The main site is one file, `index.html`, and it runs without an internet connection. Science Quest is in the `science-quest/` folder next to it.
+The main site is one file, `index.html`, and it runs without an internet connection. Science Quest and Earth Layers Lab are in the `science-quest/` and `earth-lab/` folders next to it.
 
-**Quickest:** download `index.html` and open it in any browser. (To include Science Quest, download the whole repository as a ZIP instead.)
+**Quickest:** download `index.html` and open it in any browser. (To include Science Quest and Earth Layers Lab, download the whole repository as a ZIP instead.)
 
 **As an app in the menu** (no sudo needed):
 
@@ -366,7 +378,7 @@ The main site is one file, `index.html`, and it runs without an internet connect
    ```
 3. "Brain Blasters" now appears in the app menu with its own icon. It opens in its own app window in Brave, Chrome, Chromium, Edge or Vivaldi, or in a new window in Firefox.
 
-The installer copies the game (and the `science-quest/` folder) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
+The installer copies the game (and the `science-quest/` and `earth-lab/` folders) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
 
 Notes:
 
@@ -380,7 +392,7 @@ Download `index.html` and open it in any modern browser, or fork this repository
 
 **Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder `/ (root)`**
 
-The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, which is in the `science-quest/` folder.
+The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest and Earth Layers Lab, which are in the `science-quest/` and `earth-lab/` folders.
 
 ## Credits
 

@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Earth Layers Lab · Brain Blasters</title>
+<meta name="description" content="A falling-sand Earth science sandbox: dig through the layers of the Earth, find fossils and minerals, and make volcanoes erupt.">
+<style>
+:root{--bg:#0d1330;--panel:#172150;--panel2:#22307a;--ink:#f4f6ff;--muted:#a4b3ea;--yellow:#ffd23f;--orange:#ff7a1a;--green:#5be37d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 0%,#1b2660,#0d1330 60%);color:var(--ink);font-family:ui-rounded,"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100%;max-width:620px;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom));gap:6px}
+header{display:flex;align-items:center;gap:10px}
+#orbBtn{width:46px;height:46px;border:none;background:none;padding:0;cursor:pointer;flex:none;border-radius:50%;box-shadow:0 0 16px #3aa0ff66}
+#orb{width:46px;height:46px;display:block}
+.title{flex:1;min-width:0}
+.title h1{margin:0;font-size:19px;letter-spacing:.3px;line-height:1.1}
+.title h1 span{color:var(--yellow)}
+.title p{margin:1px 0 0;font-size:11.5px;color:var(--muted)}
+.back{color:var(--muted);text-decoration:none;font-weight:700}.back:hover{color:var(--yellow)}
+.pill{border:none;background:var(--panel2);color:var(--ink);font:inherit;font-weight:800;font-size:14px;border-radius:999px;padding:8px 12px;cursor:pointer;flex:none;box-shadow:inset 0 0 0 2px #ffd23f55}
+#stageWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #2d3c88,0 10px 30px #0008;touch-action:none}
+#c{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:crosshair}
+#labels{position:absolute;inset:0;pointer-events:none}
+#labels.hide{display:none}
+.lbl{position:absolute;left:4px;transform:translateY(-50%);pointer-events:auto;cursor:pointer;font-size:10px;font-weight:800;background:#000a;color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap;border:1px solid #fff3}
+.lbl.on{background:var(--yellow);color:#221;border-color:var(--yellow)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
+#banner{position:absolute;left:50%;top:8px;transform:translate(-50%,-160%);background:var(--yellow);color:#221;font-weight:800;font-size:13px;padding:7px 12px;border-radius:12px;box-shadow:0 6px 18px #0007;transition:transform .35s cubic-bezier(.2,1.4,.4,1);width:max-content;max-width:90%;text-align:center;pointer-events:none}
+#banner.show{transform:translate(-50%,0)}
+#readout{font-size:12.5px;color:var(--muted);min-height:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#readout b{color:var(--ink)}
+#readout i{font-style:normal;color:var(--yellow)}
+#tools{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#tools::-webkit-scrollbar{display:none}
+.tool{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px;padding:6px 4px 5px;border-radius:12px;border:2px solid transparent;background:var(--panel);color:var(--ink);font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
+.tool .e{font-size:20px;line-height:24px;height:24px}
+.tool .dot{display:inline-block;width:20px;height:20px;margin:2px 0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe07a,#ff6a00 55%,#b31800);box-shadow:0 0 8px #ff6a00}
+.tool.on{border-color:var(--yellow);background:var(--panel2);box-shadow:0 0 12px #ffd23f55}
+#actions{display:flex;gap:5px}
+.act{flex:1;min-width:0;border:none;border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-weight:800;font-size:10px;padding:6px 1px 5px;cursor:pointer;position:relative;overflow:hidden;white-space:nowrap}
+.act .e{display:block;font-size:17px;line-height:21px}
+.act.dim{opacity:.5}
+.act.warn{background:#a8232f}
+#eruptBtn::before{content:"";position:absolute;left:0;bottom:0;height:100%;width:calc(var(--p,0)*100%);background:linear-gradient(90deg,#ff7a1a44,#ff3b1aaa);transition:width .25s}
+.act>span{position:relative}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:10px}
+#modal.show{display:flex}
+.sheet{background:linear-gradient(#22307a,#172150);border-radius:20px;max-width:560px;width:100%;max-height:88%;overflow:auto;padding:18px 18px 16px;box-shadow:0 -10px 40px #0009;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:translateY(40px) scale(.95);opacity:0}}
+.sheet h2{margin:6px 0 4px;font-size:22px}
+.sheet h3{margin:16px 0 4px;font-size:15px;color:var(--yellow)}
+.tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:1px;color:#221;background:var(--yellow);border-radius:6px;padding:2px 7px}
+.sheet p{font-size:15px;line-height:1.45;margin:8px 0}
+.sheet .sub{font-size:13px;color:var(--muted);margin-top:0}
+.big{display:block;margin:8px auto 4px;width:112px;height:112px;image-rendering:pixelated;background:#0003;border-radius:16px;padding:8px}
+.btn{display:block;width:100%;border:none;border-radius:14px;background:var(--yellow);color:#221;font:inherit;font-weight:900;font-size:16px;padding:12px;margin-top:14px;cursor:pointer}
+.mission{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff14;font-size:14px}
+.mission .ck{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;background:#ffffff18;font-size:13px;font-weight:900}
+.mission.done .ck{background:var(--green);color:#063}
+.mission.done .t{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.slot{aspect-ratio:1;background:#0004;border-radius:10px;display:grid;place-items:center;cursor:pointer;border:1px solid #ffffff18;position:relative}
+.slot canvas{width:72%;height:72%;image-rendering:pixelated}
+.slot b{position:absolute;right:3px;bottom:1px;font-size:10px;color:var(--yellow)}
+.layer{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #ffffff14;font-size:13.5px;line-height:1.35;cursor:pointer}
+.sw{width:22px;height:22px;border-radius:6px;flex:none;margin-top:2px}
+.layer small{color:var(--muted)}
+.tips{padding-left:18px;margin:6px 0;font-size:14.5px;line-height:1.5}
+@media (min-width:700px){#tools{flex-wrap:wrap;justify-content:center;overflow:visible}}
+.shake{animation:shake .1s infinite}
+@keyframes shake{0%{transform:translate(2px,1px)}25%{transform:translate(-2px,-1px)}50%{transform:translate(1px,-2px)}75%{transform:translate(-1px,2px)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="orbBtn" title="Layers of the Earth"><canvas id="orb" width="92" height="92"></canvas></button>
+    <div class="title"><h1>Earth Layers <span>Lab</span></h1><p><a class="back" href="../index.html">← Back to Brain Blasters</a></p></div>
+    <button class="pill" id="starBtn">⭐ 0/10</button>
+  </header>
+  <div id="stageWrap"><div id="stage">
+    <canvas id="c" width="180" height="280"></canvas>
+    <div id="labels"></div>
+    <div id="flash"></div>
+    <div id="banner"></div>
+  </div></div>
+  <div id="readout">Pick a tool and draw on the Earth!</div>
+  <div id="tools"></div>
+  <div id="actions">
+    <button class="act" id="sizeBtn"><span><span class="e" id="sizeE">●</span>Brush</span></button>
+    <button class="act" id="scanBtn"><span><span class="e">🔍</span><span id="scanL">Scan</span></span></button>
+    <button class="act" id="quakeBtn"><span><span class="e">〰️</span>Quake</span></button>
+    <button class="act" id="eruptBtn"><span><span class="e">🌋</span>Erupt</span></button>
+    <button class="act" id="pauseBtn"><span><span class="e" id="pauseE">⏸️</span><span id="pauseL">Pause</span></span></button>
+    <button class="act" id="labelBtn"><span><span class="e">🏷️</span>Labels</span></button>
+    <button class="act" id="soundBtn"><span><span class="e" id="soundE">🔊</span>Sound</span></button>
+    <button class="act" id="resetBtn"><span><span class="e">↺</span><span id="resetL">Reset</span></span></button>
+  </div>
+</div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+(()=>{
+'use strict';
+// ---------- world size & layer rows (squished, not to scale) ----------
+const W=180,H=280,N=W*H;
+const SOIL_END=62,STRATA_END=110,CRUST_END=150,UM_END=200,LM_END=232,OC_END=258;
+
+// ---------- element types ----------
+const E=0,SAND=1,WATER=2,LAVA=3,STONE=4,SOIL=5,TNT=6,FIRE=7,STEAM=8,OBSID=9,GLASS=10,PLANT=11,SEED=12,ICE=13,
+      STRATA=14,GRANITE=15,MANTLE=16,IRON=17,CORE=18,FOSSIL=19,GEM=20,SMOKE=21,VENT=22,OIL=23,METEOR=24;
+const ST=1,PW=2,LQ=3,GS=4;
+const KIND=new Uint8Array(32),DENS=new Float32Array(32);
+[STONE,TNT,OBSID,GLASS,PLANT,ICE,STRATA,GRANITE,MANTLE,CORE,FOSSIL,GEM,VENT].forEach(t=>KIND[t]=ST);
+[[SAND,3],[SOIL,3],[SEED,1.5]].forEach(([t,d])=>{KIND[t]=PW;DENS[t]=d});
+[[WATER,2],[OIL,1],[LAVA,5],[IRON,9]].forEach(([t,d])=>{KIND[t]=LQ;DENS[t]=d});
+[STEAM,SMOKE,FIRE].forEach(t=>KIND[t]=GS);
+KIND[METEOR]=5;
+const HOST=new Uint8Array(32);[STRATA,GRANITE,MANTLE,FOSSIL,GEM,SOIL,STONE].forEach(t=>HOST[t]=1);
+
+const type=new Uint8Array(N),shade=new Uint8Array(N),aux=new Int16Array(N),stamp=new Uint8Array(N);
+const skyLimit=new Int16Array(W);
+let frame=0,fs=1;
+const R=Math.random;
+function set(i,t,a){type[i]=t;shade[i]=(R()*240)|0;aux[i]=a||0}
+function swap(i,j){let t=type[i];type[i]=type[j];type[j]=t;t=shade[i];shade[i]=shade[j];shade[j]=t;t=aux[i];aux[i]=aux[j];aux[j]=t;stamp[i]=stamp[j]=fs}
+const DX=[0,0,-1,1],DY=[-1,1,0,0];
+function nbi(x,y,k){const nx=x+DX[k],ny=y+DY[k];return(nx<0||nx>=W||ny<0||ny>=H)?-1:ny*W+nx}
+
+// ---------- layers ----------
+const LAYERS=[
+ {name:'Surface',label:'Surface',ly:24,col:'#5fb6ff',depth:'0 km',temp:'air temperature',
+  fact:'We live on the very top of the crust. Everything below your feet is a giant stack of layers, all the way down to a super-hot metal ball in the middle!'},
+ {name:'Soil',label:'Soil 🌱',ly:56,col:'#6b4a2e',depth:'top 1–2 meters',temp:'cool',
+  fact:'Soil is a mix of broken-down rock, water, air and rotted plants. One teaspoon of healthy soil can hold more tiny living things than there are people on Earth!'},
+ {name:'Sedimentary rock',label:'Sedimentary rock 🦴',ly:86,col:'#c9a46a',depth:'a few km',temp:'warm',
+  fact:'These stripes are layers of sand, mud and shells that were pressed into rock over millions of years. Deeper layers are usually older. This is where most fossils are found!'},
+ {name:'Crust bedrock',label:'Crust bedrock 💎',ly:130,col:'#8f8279',depth:'5–70 km thick',temp:'hotter the deeper you go',
+  fact:'The crust is Earth\'s thinnest layer. Compared to the whole planet, it\'s thinner than the skin on an apple! It\'s made of hard rocks like granite and basalt, where many minerals and gems form.'},
+ {name:'Upper mantle',label:'Upper mantle',ly:175,col:'#b4532a',depth:'down to ~660 km',temp:'around 1,000°C',
+  fact:'The mantle is Earth\'s thickest layer. Its rock is mostly solid but flows super slowly, like very thick putty. Pockets of melted rock called magma rise up to feed volcanoes. Diamonds form down here!'},
+ {name:'Lower mantle',label:'Lower mantle',ly:216,col:'#d2552a',depth:'660–2,900 km',temp:'over 3,000°C near the bottom',
+  fact:'Down here the rock is hot enough to melt, but the weight of everything above squeezes it so hard that it stays solid.'},
+ {name:'Outer core',label:'Outer core 🧲',ly:245,col:'#ff9a2a',depth:'2,900–5,150 km',temp:'about 4,000–5,000°C',
+  fact:'An ocean of liquid iron and nickel! As it swirls, it makes Earth\'s magnetic field. That\'s what makes compasses point north, and it shields us from harmful particles from the Sun.'},
+ {name:'Inner core',label:'Inner core ☀️',ly:269,col:'#ffe27a',depth:'5,150–6,371 km',temp:'about 5,200°C',
+  fact:'A solid ball of iron and nickel about 70% as wide as the Moon. It\'s about as hot as the surface of the Sun, but the pressure is so huge that it stays solid.'}
+];
+function zoneAt(x,y){if(y<skyLimit[x])return 0;if(y<SOIL_END)return 1;if(y<STRATA_END)return 2;if(y<CRUST_END)return 3;if(y<UM_END)return 4;if(y<LM_END)return 5;if(y<OC_END)return 6;return 7}
+
+// ---------- hidden treasures ----------
+const ITEMS=[
+ {id:'trilobite',kind:'fossil',name:'Trilobite',a:'#4a3a2c',b:'#a5845e',age:'about 520–250 million years old',
+  tpl:['..aaa..','.abbba.','aabbbaa','.abbba.','aabbbaa','.abbba.','..a.a..'],
+  fact:'Trilobites were sea creatures with hard, segmented shells. They lived for nearly 300 million years, long before the dinosaurs, and were some of the first animals with complex eyes.'},
+ {id:'ammonite',kind:'fossil',name:'Ammonite',a:'#6b4a2a',b:'#dcb57c',age:'died out 66 million years ago',
+  tpl:['..aaa..','.abbba.','abaaaba','ababbba','abaabab','.abbba.','..aaa..'],
+  fact:'Ammonites had coiled shells and were relatives of squid and octopuses. They died out at the same time as the dinosaurs, 66 million years ago.'},
+ {id:'fern',kind:'fossil',name:'Fern Leaf',a:'#3f6b35',b:'#6ea35a',age:'ferns are 350+ million years old',
+  tpl:['...a...','.b.a.b.','..bab..','.b.a.b.','..bab..','.b.a.b.','...a...'],
+  fact:'This fern pressed its print into mud that slowly turned to stone. Ferns have grown on Earth for more than 350 million years, so they\'re older than the dinosaurs!'},
+ {id:'shark',kind:'fossil',name:'Shark Tooth',a:'#24242e',b:'#62627a',age:'sharks are 400+ million years old',
+  tpl:['aaaaaaa','.abbba.','.abbba.','..aba..','..aba..','...a...','.......'],
+  fact:'Sharks lose and regrow teeth all their lives, and some go through thousands! That\'s why fossil shark teeth are some of the most common fossils people find.'},
+ {id:'bone',kind:'fossil',name:'Dinosaur Bone',a:'#bfa47c',b:'#f1e4c6',age:'about 230–66 million years old',
+  tpl:['.......','a.....a','aabbbaa','.bbbbb.','aabbbaa','a.....a','.......'],
+  fact:'Over millions of years, minerals in groundwater slowly replaced the bone and turned it to stone. Scientists study fossil bones to learn how dinosaurs moved and grew.'},
+ {id:'amber',kind:'fossil',name:'Amber Bug',a:'#e08b1a',b:'#3a2410',age:'can be millions of years old',
+  tpl:['..aaa..','.aaaaa.','aabaaba','aaabaaa','aabaaba','.aaaaa.','..aaa..'],
+  fact:'Amber is fossilized tree sap. Sticky sap can trap insects, which stay preserved inside for millions of years.'},
+ {id:'quartz',kind:'mineral',name:'Quartz',a:'#b9c4d6',b:'#ffffff',age:'forms in cooling magma',
+  tpl:['...a...','..aba..','..aba..','.aabaa.','.aabaa.','.aabaa.','.aaaaa.'],
+  fact:'Quartz is one of the most common minerals in Earth\'s crust. Tiny quartz crystals keep time inside many watches and clocks!'},
+ {id:'amethyst',kind:'mineral',name:'Amethyst',a:'#7a3fb0',b:'#c99cf2',age:'grows in rock cavities',
+  tpl:['.......','.a...a.','.aa.aa.','aabaaba','aabaaba','.aaaaa.','..aaa..'],
+  fact:'Amethyst is purple quartz. It gets its color from tiny amounts of iron plus natural radiation in the rock.'},
+ {id:'pyrite',kind:'mineral',name:'Pyrite',a:'#9c8424',b:'#ead66c',age:'"fool\'s gold"',
+  tpl:['.......','.aaaaa.','.abbba.','.abaaa.','.abbba.','.aaaaa.','.......'],
+  fact:'Pyrite is nicknamed "fool\'s gold" because its shiny color tricked miners. Its crystals often grow as almost perfect cubes!'},
+ {id:'gold',kind:'mineral',name:'Gold Nugget',a:'#d4a017',b:'#fff1a0',age:'carried by hot water in cracks',
+  tpl:['.......','..aa...','.abaa..','aaaaba.','.abaaaa','..aaab.','...aa..'],
+  fact:'Gold never rusts, which is why ancient gold jewelry still shines today. Scientists think most of Earth\'s gold sank down to the core long ago!'},
+ {id:'ruby',kind:'mineral',name:'Ruby',a:'#a0102a',b:'#ff4f6e',age:'made by heat and pressure',
+  tpl:['.......','.aaaaa.','abbbbba','.abbba.','..aba..','...a...','.......'],
+  fact:'Rubies are a red form of the mineral corundum. They\'re among the hardest natural minerals; only diamond is a lot harder.'},
+ {id:'diamond',kind:'mineral',name:'Diamond',a:'#7fcfff',b:'#f2fdff',age:'formed ~150 km deep',
+  tpl:['.......','..aaa..','.abbba.','aaaaaaa','.abbba.','..aba..','...a...'],
+  fact:'Diamonds are pure carbon squeezed by huge heat and pressure about 150 km down in the mantle. Volcanic eruptions carried them up toward the surface. Diamond is the hardest natural mineral!'}
+];
+const ZONE_OF={trilobite:'s',ammonite:'s',fern:'s',shark:'s',bone:'s',amber:'s',quartz:'c',amethyst:'c',pyrite:'c',gold:'c',ruby:'c',diamond:'m'};
+let clusters=[null];
+
+const MISSIONS=[
+ {id:'fossil',text:'Dig up a fossil 🦴'},
+ {id:'mineral3',text:'Find 3 different minerals 💎',fact:'Minerals are natural crystals. Rocks are made of mixtures of minerals, kind of like cookies are made of mixed ingredients.'},
+ {id:'obsidian',text:'Make obsidian: pour water on lava',fact:'Obsidian is natural volcanic glass. Lava cooled so fast that crystals had no time to grow. Ancient people chipped it into super-sharp tools!'},
+ {id:'steam',text:'Make steam with something hot ♨️',fact:'Hot rock underground can boil water into steam. That\'s what powers geysers like Old Faithful, and geothermal power plants too.'},
+ {id:'glass',text:'Melt sand into glass',fact:'Glass is made by melting sand at over 1,500°C. When lightning strikes sand, it can make natural glass tubes called fulgurites!'},
+ {id:'plant',text:'Grow a plant: seed + soil + water 🌱',fact:'Soil feeds plants water and nutrients. Nature can take hundreds of years to make just a couple of centimeters of new soil!'},
+ {id:'erupt',text:'Build a volcano and make it erupt 🌋',fact:'Melted rock underground is called magma. Once it bursts out onto the surface, we call it lava! Cooled lava builds new land, which is how islands like Hawaii formed.'},
+ {id:'boom',text:'Blast a crater with TNT or a meteor 💥',fact:'Space rocks have left craters all over Earth. Meteor Crater in Arizona is more than 1 km wide!'},
+ {id:'core',text:'Dig all the way to the outer core',fact:'No person has ever dug this deep! The deepest hole ever drilled, the Kola Superdeep Borehole, reached only about 12 km. That\'s barely into the crust.'},
+ {id:'allfossils',text:'Complete the fossil collection 🏆',fact:'You\'re a real paleontologist, a scientist who studies fossils! Fossils help us learn what life on Earth was like millions of years ago.'}
+];
+
+// ---------- save data ----------
+let save={found:{},missions:{},intro:false,sound:true};
+try{const s=JSON.parse(localStorage.getItem('bb-earth-lab-v1')||'null');if(s)save=Object.assign(save,s)}catch(e){}
+function persist(){try{localStorage.setItem('bb-earth-lab-v1',JSON.stringify(save))}catch(e){}}
+
+// ---------- sound ----------
+let AC=null;
+function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function noise(dur,freq,vol){if(!AC||!save.sound)return;try{const n=AC.sampleRate*dur|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,2.2);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;const g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+function tone(fr,dur,wave,vol,delay,slide){if(!AC||!save.sound)return;try{const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=wave||'sine';o.frequency.setValueAtTime(fr,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+const sfx={
+ boom:()=>noise(.7,700,.9), big:()=>noise(1.3,420,1.1), rumble:()=>noise(1.8,160,.9),
+ pop:()=>tone(520,.07,'square',.04), chime:()=>{tone(880,.15,'triangle',.15);tone(1320,.3,'triangle',.15,.12)},
+ star:()=>[523,659,784,1047].forEach((f,k)=>tone(f,.2,'triangle',.13,k*.09)),
+ whistle:()=>tone(1400,1.1,'sine',.06,0,300)
+};
+
+// ---------- world generation ----------
+const volcanoes=[];
+function stoneShade(i,lo,hi){shade[i]=lo+(R()*(hi-lo))|0}
+function surfaceY(x){for(let y=0;y<STRATA_END;y++){const t=type[y*W+x];if(t!==E&&KIND[t]!==GS&&KIND[t]!==LQ)return y}return STRATA_END}
+function initWorld(){
+  type.fill(0);aux.fill(0);stamp.fill(0);volcanoes.length=0;clusters=[null];
+  const pond=x=>(x>=12&&x<=52)?Math.round(9*Math.sin(Math.PI*(x-12)/40)):0;
+  for(let x=0;x<W;x++){
+    const top=Math.round(50+4*Math.sin(x/17+1)+2*Math.sin(x/6.3));
+    const d=pond(x), floor=top+d;
+    skyLimit[x]=floor;
+    for(let y=0;y<H;y++){
+      const i=y*W+x;
+      if(y<top){continue}
+      if(y<floor){set(i,WATER);continue}
+      if(y<SOIL_END){set(i,SOIL);continue}
+      if(y<STRATA_END){
+        const band=(((y-SOIL_END+Math.round(2.5*Math.sin(x/13)+1.5*Math.sin(x/5.1)+4))/6)|0)&7;
+        type[i]=STRATA;shade[i]=(band<<5)|((R()*32)|0);aux[i]=0;continue}
+      if(y<CRUST_END){set(i,GRANITE);shade[i]=(R()*256)|0;continue}
+      if(y<LM_END){set(i,MANTLE);continue}
+      if(y<OC_END){set(i,IRON);continue}
+      set(i,CORE);
+    }
+  }
+  // grass & a few bushes
+  for(let x=2;x<W-2;x++){
+    if(pond(x)>0)continue;
+    const y=skyLimit[x]-1;if(y<1)continue;
+    if(R()<.35){set(y*W+x,PLANT,R()<.18?5+(R()*6|0):0)}
+  }
+  // magma pockets in the upper mantle
+  for(let k=0;k<5;k++){
+    const cx=10+R()*(W-20),cy=CRUST_END+14+R()*36,rx=4+R()*8,ry=2+R()*4;
+    for(let y=cy-ry|0;y<=cy+ry;y++)for(let x=cx-rx|0;x<=cx+rx;x++){
+      if(x<0||x>=W||y<=CRUST_END+2||y>=UM_END)continue;
+      if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)set(y*W+x,LAVA)}
+  }
+  // hidden fossils and minerals (2 of each)
+  ITEMS.forEach((it,idx)=>{
+    const z=ZONE_OF[it.id];
+    const host=z==='s'?STRATA:z==='c'?GRANITE:MANTLE;
+    const y0=z==='s'?SOIL_END+2:z==='c'?STRATA_END+2:CRUST_END+5;
+    const y1=z==='s'?STRATA_END-9:z==='c'?CRUST_END-9:CRUST_END+34;
+    for(let copy=0;copy<2;copy++){
+      for(let tries=0;tries<300;tries++){
+        const px=3+(R()*(W-10))|0,py=y0+(R()*(y1-y0))|0;
+        let ok=true;
+        for(let dy=-1;dy<8&&ok;dy++)for(let dx=-1;dx<8;dx++){const t=type[(py+dy)*W+px+dx];if(t!==host){ok=false;break}}
+        if(!ok)continue;
+        const id=clusters.length;clusters.push({item:idx,x:px,y:py,seen:false,got:false});
+        it.tpl.forEach((row,dy)=>{for(let dx=0;dx<7;dx++){const ch=row[dx];if(ch==='.')continue;const i=(py+dy)*W+px+dx;type[i]=it.kind==='fossil'?FOSSIL:GEM;shade[i]=ch==='a'?0:1;aux[i]=id}});
+        break;
+      }
+    }
+  });
+  buildVolcano(138,false);
+  volcanoes[0].max=420;
+  // anything already touching open space at the start doesn't trigger the "peeking out" hint
+  for(let i=0;i<N;i++){const t=type[i];if((t===FOSSIL||t===GEM)&&exposed(i%W,(i/W)|0))clusters[aux[i]].seen=true}
+}
+function buildVolcano(cx,player){
+  cx=Math.max(8,Math.min(W-9,cx|0));
+  const sy=surfaceY(cx),h=24,apex=Math.max(4,sy-h);
+  for(let y=apex;y<=sy+2;y++){
+    const hw=Math.floor(1.5+(y-apex)*1.35);
+    for(let x=cx-hw;x<=cx+hw;x++){
+      if(x<0||x>=W)continue;const i=y*W+x,t=type[i];
+      if(t===E||KIND[t]===GS||t===WATER||t===OIL||t===SAND||t===SOIL||t===SEED||t===PLANT){set(i,STONE);stoneShade(i,40,120)}
+    }
+  }
+  // any buried treasure in the pipe's path melts back into plain rock
+  for(let y=apex;y<CRUST_END;y++)for(let x=cx-1;x<=cx+1;x++){const t=type[y*W+x];if(t===FOSSIL||t===GEM){const cid=aux[y*W+x],cl=clusters[cid];if(cl&&!cl.got){cl.got=true;
+    for(let dy=0;dy<7;dy++)for(let dx=0;dx<7;dx++){const j=(cl.y+dy)*W+cl.x+dx;if((type[j]===FOSSIL||type[j]===GEM)&&aux[j]===cid){const yy=cl.y+dy;set(j,yy<STRATA_END?STRATA:yy<CRUST_END?GRANITE:MANTLE);if(yy<STRATA_END)shade[j]=shade[j-1]}}}}}
+  for(let y=apex;y<CRUST_END;y++)for(let x=cx-1;x<=cx+1;x++){const i=y*W+x,t=type[i];if(t===CORE||t===VENT)continue;type[i]=E;aux[i]=0}
+  const v={cells:[],p:0,max:500+R()*500,erupt:0,player:!!player,x:cx};
+  for(let x=cx-1;x<=cx+1;x++){const i=CRUST_END*W+x;set(i,VENT);v.cells.push(i)}
+  for(let dy=-6;dy<=6;dy++)for(let dx=-10;dx<=10;dx++){
+    if(dx*dx/100+dy*dy/36>1)continue;const y=CRUST_END+7+dy,x=cx+dx;
+    if(x<0||x>=W||y<=CRUST_END)continue;const i=y*W+x;if(type[i]===MANTLE)set(i,LAVA)}
+  volcanoes.push(v);
+  return v;
+}
+
+// ---------- simulation ----------
+function canEnter(m,t){
+  if(t===E)return true;const kt=KIND[t];
+  if(kt===GS)return KIND[m]!==GS;
+  if(kt===LQ)return(KIND[m]===PW||KIND[m]===LQ)&&DENS[m]>DENS[t];
+  return false;
+}
+function powder(i,x,y,t){
+  if(y>=H-1)return false;
+  let j=i+W,tt=type[j];
+  if(canEnter(t,tt)&&(KIND[tt]!==LQ||R()<.5)){swap(i,j);return true}
+  const d=R()<.5?-1:1;
+  for(let s=0;s<2;s++){const dx=s?-d:d,nx=x+dx;if(nx<0||nx>=W)continue;j=i+W+dx;tt=type[j];if(canEnter(t,tt)&&(KIND[tt]!==LQ||R()<.5)){swap(i,j);return true}}
+  return false;
+}
+function liquid(i,x,y,t,disp){
+  if(y<H-1){
+    const j=i+W;
+    if(canEnter(t,type[j])){swap(i,j);return}
+    const d=R()<.5?-1:1;
+    if(x+d>=0&&x+d<W&&canEnter(t,type[j+d])){swap(i,j+d);return}
+    if(x-d>=0&&x-d<W&&canEnter(t,type[j-d])){swap(i,j-d);return}
+  }
+  const d=R()<.5?-1:1;
+  for(let s=0;s<2;s++){
+    const dir=s?-d:d;let best=-1;
+    for(let k=1;k<=disp;k++){const nx=x+dir*k;if(nx<0||nx>=W)break;const j=i+dir*k;if(canEnter(t,type[j]))best=j;else break}
+    if(best>=0){swap(i,best);return}
+  }
+}
+function gas(i,x,y){
+  if(y>0){
+    const r=R(),dx=r<.33?-1:(r<.66?0:1);let nx=x+dx;
+    let j=(nx<0||nx>=W)?i-W:i-W+dx;let tt=type[j];
+    if(tt===E){swap(i,j);return}
+    if(KIND[tt]===LQ&&R()<.3){swap(i,j);return}
+    j=i-W;if(type[j]===E){swap(i,j);return}
+  }
+  const d=R()<.5?-1:1;if(x+d>=0&&x+d<W&&type[i+d]===E)swap(i,i+d);
+}
+function ignite(j){const t=type[j];if(t===TNT){light(j);return}set(j,FIRE,t===OIL?40+(R()*40|0):15+(R()*25|0));stamp[j]=fs}
+function light(j){if(aux[j]<=0)aux[j]=3+(R()*7|0)}
+function lavaUpdate(i,x,y){
+  if(aux[i]>0){eruptMove(i,x,y);return}
+  for(let k=0;k<4;k++){
+    const j=nbi(x,y,k);if(j<0)continue;const t=type[j];
+    if(t===WATER){set(i,OBSID);set(j,STEAM,80+(R()*80|0));stamp[i]=stamp[j]=fs;mission('obsidian');mission('steam');return}
+    if(t===ICE){set(j,WATER);stamp[j]=fs}
+    else if(t===SAND&&R()<.03){set(j,GLASS);mission('glass')}
+    else if((t===PLANT||t===SEED||t===OIL)&&R()<.3)ignite(j);
+    else if(t===TNT)light(j);
+    else if(t===E&&k===0&&R()<.002){set(j,SMOKE,30);stamp[j]=fs}
+  }
+  if(y<STRATA_END&&R()<.0012){set(i,STONE);stoneShade(i,0,70);return}
+  if(R()<.5)liquid(i,x,y,LAVA,2);
+}
+function eruptMove(i,x,y){
+  let ci=i,cx=x,cy=y,vy=aux[i];
+  for(let s=0;s<3;s++){
+    if(cy<=0){vy=0;break}
+    let dx=0;if(cy<skyLimit[cx]-2&&R()<.55)dx=R()<.5?-1:1;
+    let nx=cx+dx;if(nx<0||nx>=W){dx=0;nx=cx}
+    let j=ci-W+dx,tt=type[j];
+    let free=tt===E||(KIND[tt]>=PW&&KIND[tt]<=GS&&!(tt===LAVA&&aux[j]>0));
+    const ok=j=>{const q=type[j];return q===E||(KIND[q]>=PW&&KIND[q]<=GS&&!(q===LAVA&&aux[j]>0))};
+    if(!free&&dx!==0){j=ci-W;nx=cx;tt=type[j];free=ok(j)}
+    if(!free&&!(tt===LAVA&&aux[j]>0)){ // squeeze around obstacles
+      const d=R()<.5?-1:1;
+      for(const s2 of[d,-d]){const n2=cx+s2;if(n2>=0&&n2<W&&ok(ci-W+s2)){j=ci-W+s2;nx=n2;tt=type[j];free=true;break}}
+    }
+    if(!free){
+      if(tt===LAVA&&aux[j]>0){aux[ci]=vy;return} // wait behind the lava ahead
+      if((tt===STONE||tt===OBSID||tt===GLASS)&&R()<.5)set(j,LAVA);
+      vy=Math.min(vy,9);break;
+    }
+    swap(ci,j);ci=j;cx=nx;cy--;
+  }
+  vy-=3;aux[ci]=vy>0?vy:0;stamp[ci]=fs;
+}
+function ironUpdate(i,x,y){
+  for(let k=0;k<4;k++){
+    const j=nbi(x,y,k);if(j<0)continue;const t=type[j];
+    if(t===WATER){set(j,STEAM,80+(R()*60|0));stamp[j]=fs;mission('steam')}
+    else if(t===ICE)set(j,WATER);
+    else if(t===SAND&&R()<.03){set(j,GLASS);mission('glass')}
+    else if(t===PLANT||t===SEED||t===OIL)ignite(j);
+    else if(t===TNT)light(j);
+  }
+  if(R()<.25)liquid(i,x,y,IRON,1);
+}
+function waterUpdate(i,x,y){
+  for(let k=0;k<4;k++){
+    const j=nbi(x,y,k);if(j<0)continue;const t=type[j];
+    if((t===MANTLE||t===CORE||t===VENT||t===METEOR)&&R()<.05){set(i,STEAM,80+(R()*80|0));stamp[i]=fs;mission('steam');return}
+  }
+  liquid(i,x,y,WATER,4);
+}
+function fireUpdate(i,x,y){
+  for(let k=0;k<4;k++){
+    const j=nbi(x,y,k);if(j<0)continue;const t=type[j];
+    if(t===WATER){set(j,STEAM,60+(R()*60|0));stamp[j]=fs;type[i]=E;mission('steam');return}
+    if(t===ICE){set(j,WATER);stamp[j]=fs}
+    else if((t===PLANT||t===SEED)&&R()<.12)ignite(j);
+    else if(t===OIL&&R()<.3)ignite(j);
+    else if(t===TNT)light(j);
+  }
+  if(--aux[i]<=0){if(R()<.35)set(i,SMOKE,30+(R()*40|0));else type[i]=E;return}
+  if(R()<.75)gas(i,x,y);
+}
+function steamUpdate(i,x,y){
+  if(--aux[i]<=0){if(R()<.45)set(i,WATER);else type[i]=E;return}
+  gas(i,x,y);
+}
+function plantUpdate(i,x,y){
+  if(aux[i]>0&&R()<.06&&y>0){
+    const r=R(),dx=r<.6?0:(r<.8?-1:1),nx=x+dx;
+    if(nx>=0&&nx<W){const j=(y-1)*W+nx;if(type[j]===E){const a=aux[i]-1;set(j,PLANT,a);if(a===0&&R()<.45)shade[j]=255;aux[i]=0;stamp[j]=fs}else if(R()<.1)aux[i]=0}
+  }
+  if(((i+frame)&15)===0){for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j>=0&&type[j]===WATER&&R()<.3){type[j]=E;aux[i]=Math.min(aux[i]+3,12);break}}}
+}
+function seedRest(i,x,y){
+  if(((i+frame)%6)!==0||y>=H-1)return;
+  const b=type[i+W];if(b!==SOIL&&b!==SAND)return;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+    const nx=x+dx,ny=y+dy;if(nx<0||nx>=W||ny<0||ny>=H)continue;const j=ny*W+nx;
+    if(type[j]===WATER){type[j]=E;set(i,PLANT,9+(R()*10|0));mission('plant');return}
+  }
+}
+function iceUpdate(i,x,y){
+  for(let k=0;k<4;k++){
+    const j=nbi(x,y,k);if(j<0)continue;const t=type[j];
+    if(t===LAVA||t===FIRE||t===IRON||t===METEOR||t===MANTLE){set(i,WATER);return}
+    if(t===WATER&&R()<.015){set(j,ICE);stamp[j]=fs}
+  }
+}
+function mantleUpdate(i,x,y){
+  for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j<0)continue;const t=type[j];if((t===E||KIND[t]===GS)&&R()<.35){set(i,LAVA);return}}
+}
+function meteorUpdate(i,x,y){
+  const dx=aux[i];let ci=i,cx=x,cy=y;
+  for(let s=0;s<2;s++){
+    const nx=cx+(((frame+s)&1)?dx:0),ny=cy+1;
+    if(ny>=H||nx<0||nx>=W){meteorImpact(cx,cy);return}
+    const j=ny*W+nx,t=type[j];
+    if(t===E||KIND[t]===GS){type[j]=METEOR;aux[j]=dx;shade[j]=shade[ci];stamp[j]=fs;set(ci,FIRE,10+(R()*12|0));stamp[ci]=fs;ci=j;cx=nx;cy=ny}
+    else{meteorImpact(cx,cy);return}
+  }
+}
+function meteorImpact(x,y){
+  explode(x,y,14,true);
+  for(let k=0;k<70;k++){const a=R()*6.283,r=7+R()*9,px=(x+Math.cos(a)*r)|0,py=(y+Math.sin(a)*r)|0;if(px>=0&&px<W&&py>=0&&py<H){const j=py*W+px;if(type[j]===E||KIND[type[j]]===GS)set(j,LAVA)}}
+}
+let lastBoom=-99;
+function explode(cx,cy,r,big){
+  const r2=r*r;
+  for(let dy=-r;dy<=r;dy++){const y=cy+dy;if(y<0||y>=H)continue;
+    for(let dx=-r;dx<=r;dx++){const x=cx+dx;if(x<0||x>=W)continue;const d2=dx*dx+dy*dy;if(d2>r2)continue;
+      const i=y*W+x,t=type[i];
+      if(t===CORE||t===FOSSIL||t===GEM||t===IRON||t===VENT)continue;
+      if(t===TNT){light(i);continue}
+      if(t===GRANITE&&R()<.5)continue;
+      if(t===MANTLE&&R()<.5){set(i,LAVA);continue}
+      const f=d2/r2;
+      if(f<.55){if(R()<.22)set(i,FIRE,8+(R()*22|0));else{type[i]=E;aux[i]=0}}
+      else if(KIND[t]!==ST||R()<.6){const q=R();if(q<.25)set(i,FIRE,6+(R()*16|0));else if(q<.5)set(i,SMOKE,20+(R()*30|0));else{type[i]=E;aux[i]=0}}
+    }}
+  if(frame-lastBoom>5){lastBoom=frame;(big?sfx.big:sfx.boom)();flashIt(big?.75:.35);shakeFor(big?30:12)}
+  mission('boom');
+}
+function step(){
+  fs=fs===255?1:fs+1;
+  const ltr=(frame&1)===0;
+  for(let y=H-1;y>=0;y--){
+    const row=y*W;
+    for(let k=0;k<W;k++){
+      const x=ltr?k:W-1-k,i=row+x,t=type[i];
+      if(t===E||stamp[i]===fs)continue;
+      switch(t){
+        case SAND:case SOIL:powder(i,x,y,t);break;
+        case SEED:if(!powder(i,x,y,t))seedRest(i,x,y);break;
+        case WATER:waterUpdate(i,x,y);break;
+        case OIL:liquid(i,x,y,OIL,3);break;
+        case LAVA:lavaUpdate(i,x,y);break;
+        case IRON:ironUpdate(i,x,y);break;
+        case FIRE:fireUpdate(i,x,y);break;
+        case STEAM:steamUpdate(i,x,y);break;
+        case SMOKE:if(--aux[i]<=0)type[i]=E;else if(R()<.8)gas(i,x,y);break;
+        case PLANT:plantUpdate(i,x,y);break;
+        case TNT:if(aux[i]>0&&--aux[i]===0)explode(x,y,8,false);break;
+        case ICE:if(((i+frame)&3)===0)iceUpdate(i,x,y);break;
+        case MANTLE:if(((i+frame)%11)===0)mantleUpdate(i,x,y);break;
+        case METEOR:meteorUpdate(i,x,y);break;
+      }
+    }
+  }
+}
+function startErupt(v){
+  v.erupt=110;v.p=0;v.max=900+R()*900;sfx.rumble();shakeFor(40);
+  if(v.player)mission('erupt');
+}
+function updateVolcanoes(){
+  let maxP=0;
+  for(let k=volcanoes.length-1;k>=0;k--){
+    const v=volcanoes[k];
+    v.cells=v.cells.filter(i=>type[i]===VENT);
+    if(!v.cells.length){volcanoes.splice(k,1);continue}
+    if(v.erupt>0){
+      v.erupt--;
+      for(const i of v.cells){const j=i-W,t=type[j];
+        if(R()<.85&&(t===E||(KIND[t]>=PW&&KIND[t]<=GS)||t===STONE||t===OBSID)){set(j,LAVA,130+(R()*95|0));stamp[j]=fs}}
+    }else{
+      v.p++;
+      if(R()<.02){const i=v.cells[(R()*v.cells.length)|0],j=i-W;if(type[j]===E)set(j,LAVA,15+(R()*40|0))}
+      if(v.p>=v.max)startErupt(v);
+    }
+    maxP=Math.max(maxP,v.erupt>0?1:v.p/v.max);
+  }
+  eruptBtn.style.setProperty('--p',maxP.toFixed(3));
+}
+let quakeT=0;
+function quakeStep(){
+  for(let k=0;k<600;k++){
+    const i=(R()*N)|0,t=type[i],x=i%W,kd=KIND[t];
+    if(kd===PW||kd===LQ){const d=R()<.5?-1:1,nx=x+d;if(nx>=0&&nx<W){const tt=type[i+d];if(tt===E||KIND[tt]===LQ||KIND[tt]===GS)swap(i,i+d)}}
+    else if((t===STRATA||t===STONE||t===SOIL)&&i+W<N&&type[i+W]===E&&R()<.3){set(i,SAND);shade[i]=(R()*120)|0}
+  }
+}
+
+// ---------- rendering ----------
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const img=ctx.createImageData(W,H),buf=new Uint32Array(img.data.buffer);
+function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return[f(0)*255|0,f(8)*255|0,f(4)*255|0]}
+const pack=(c)=>((255<<24)|(c[2]<<16)|(c[1]<<8)|c[0])>>>0;
+const hex=h=>pack([parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+function mk(fn){const a=new Uint32Array(16);for(let s=0;s<16;s++)a[s]=pack(fn(s/15));return a}
+const PAL=[];
+PAL[SAND]=mk(v=>hsl(44,72,58+v*14));PAL[WATER]=mk(v=>hsl(206,85,42+v*9));PAL[LAVA]=mk(v=>hsl(6+v*34,100,47+v*15));
+PAL[STONE]=mk(v=>hsl(26,9,18+v*36));PAL[SOIL]=mk(v=>hsl(24,42,21+v*12));PAL[TNT]=mk(v=>hsl(358,78,40+v*10));
+PAL[FIRE]=mk(v=>hsl(8+v*44,100,52+v*16));PAL[STEAM]=mk(v=>hsl(205,25,78+v*12));PAL[OBSID]=mk(v=>hsl(268,32,8+v*11));
+PAL[GLASS]=mk(v=>hsl(185,65,74+v*14));PAL[PLANT]=mk(v=>hsl(100+v*30,58,27+v*16));PAL[SEED]=mk(v=>hsl(34,55,30+v*14));
+PAL[ICE]=mk(v=>hsl(195,85,82+v*10));PAL[GRANITE]=mk(v=>hsl(18,9,36+v*24));PAL[IRON]=mk(v=>hsl(26+v*24,100,50+v*14));
+PAL[CORE]=mk(v=>hsl(46+v*12,100,68+v*18));PAL[SMOKE]=mk(v=>hsl(220,8,32+v*22));PAL[VENT]=mk(v=>hsl(5,90,20+v*26));
+PAL[OIL]=mk(v=>hsl(32,45,11+v*9));PAL[METEOR]=mk(v=>hsl(48,100,82+v*14));
+const BANDS=[[36,45,55],[25,30,40],[45,28,70],[14,45,45],[210,8,44],[38,52,62],[20,35,34],[42,22,57]];
+const BAND_NAMES=['sandstone','mudstone','limestone','red sandstone','shale','sandstone','mudstone','limestone'];
+const STRATA_PAL=new Uint32Array(256);
+for(let s=0;s<256;s++){const b=BANDS[s>>5],v=(s&31)/31;STRATA_PAL[s]=pack(hsl(b[0],b[1],b[2]-5+v*9))}
+const MANTLE_PAL=new Uint32Array(H*16);
+for(let y=CRUST_END;y<LM_END;y++){const t=(y-CRUST_END)/(LM_END-CRUST_END);for(let s=0;s<16;s++)MANTLE_PAL[y*16+s]=pack(hsl(22-14*t,48+30*t,24+12*t+(s/15)*8))}
+const SKY=new Uint32Array(H),CAVE=new Uint32Array(H);
+for(let y=0;y<H;y++){const t=Math.min(1,y/64);SKY[y]=pack(hsl(214-18*t,70,40+34*t));const d=y/H;CAVE[y]=pack(hsl(25-15*d,25+35*d,7+5*d))}
+const PINK=pack(hsl(350,45,68)),DARKS=pack(hsl(0,0,14)),WHITE=pack([255,255,255]),TNTD=pack(hsl(358,70,28)),SCANC=pack(hsl(170,100,60));
+const FLOWER=[pack(hsl(330,90,70)),pack(hsl(50,100,62)),pack(hsl(275,80,72))];
+ITEMS.forEach(it=>{it.ca=hex(it.a);it.cb=hex(it.b)});
+const NOISE=new Uint8Array(4096);for(let k=0;k<4096;k++)NOISE[k]=(R()*96)|0;
+function exposed(x,y){
+  for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j<0)continue;if(!HOST[type[j]])return true}
+  return false;
+}
+let scanT=0,scanCD=0;
+function render(){
+  const scanning=scanT>0;
+  for(let y=0;y<H;y++){
+    const row=y*W;
+    for(let x=0;x<W;x++){
+      const i=row+x,t=type[i],s=shade[i];let c;
+      switch(t){
+        case E:c=y<skyLimit[x]?SKY[y]:CAVE[y];break;
+        case LAVA:case IRON:case FIRE:c=PAL[t][((s+NOISE[(i+frame*37)&4095])>>4)&15];break;
+        case CORE:c=PAL[CORE][((s+(NOISE[(i*3+frame*5)&4095]>>1))>>4)&15];break;
+        case STRATA:c=STRATA_PAL[s];break;
+        case MANTLE:c=MANTLE_PAL[y*16+(s>>4)];break;
+        case GRANITE:c=s>238?PINK:(s<10?DARKS:PAL[GRANITE][s>>4]);break;
+        case PLANT:c=s===255?FLOWER[i%3]:PAL[PLANT][s>>4];break;
+        case TNT:c=(aux[i]>0&&(frame&2))?WHITE:(y%3===0?TNTD:PAL[TNT][s>>4]);break;
+        case VENT:c=PAL[VENT][((s>>4)+(frame>>2))&15];break;
+        case FOSSIL:case GEM:{
+          const cl=clusters[aux[i]],it=ITEMS[cl.item],ex=exposed(x,y);
+          if(ex||scanning){
+            c=s===0?it.ca:it.cb;
+            if(t===GEM&&((frame+i*7)%36===0))c=WHITE;
+            if(!ex&&((frame>>3)&1))c=SCANC;
+            if(ex&&!cl.seen){cl.seen=true;banner('✨ Something is peeking out of the rock! Dig it with ⛏️')}
+          }else c=x>0?buf[i-1]:STRATA_PAL[0];
+          break}
+        default:c=PAL[t]?PAL[t][s>>4]:WHITE;
+      }
+      buf[i]=c;
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const stage=$('stage'),stageWrap=$('stageWrap'),readout=$('readout'),eruptBtn=$('eruptBtn'),labelsEl=$('labels');
+const TOOLS=[
+ {id:'dig',e:'⛏️',n:'Dig'},
+ {id:'sand',e:'🏖️',n:'Sand',t:SAND,d:.5},
+ {id:'water',e:'💧',n:'Water',t:WATER,d:.6},
+ {id:'lava',dot:1,n:'Lava',t:LAVA,d:.5},
+ {id:'soil',e:'🟫',n:'Soil',t:SOIL,d:.5},
+ {id:'seed',e:'🌱',n:'Seeds',t:SEED,d:.1},
+ {id:'stone',e:'🪨',n:'Rock',t:STONE,d:1},
+ {id:'ice',e:'🧊',n:'Ice',t:ICE,d:1},
+ {id:'oil',e:'🛢️',n:'Oil',t:OIL,d:.5},
+ {id:'fire',e:'🔥',n:'Fire',t:FIRE,d:.5},
+ {id:'tnt',e:'🧨',n:'TNT',t:TNT,d:1},
+ {id:'meteor',e:'☄️',n:'Meteor',tap:1},
+ {id:'volcano',e:'🌋',n:'Volcano',tap:1}
+];
+let tool=TOOLS[0];
+const toolsEl=$('tools');
+toolsEl.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){toolsEl.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+TOOLS.forEach(t=>{
+  const b=document.createElement('button');b.className='tool'+(t===tool?' on':'');
+  b.innerHTML=(t.dot?'<span class="dot"></span>':'<span class="e">'+t.e+'</span>')+t.n;
+  b.onclick=()=>{audioInit();tool=t;[...toolsEl.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');sfx.pop();
+    if(t.id==='volcano')banner('Tap the ground to build a volcano 🌋');
+    else if(t.id==='meteor')banner('Tap anywhere to call down a meteor ☄️');
+    else if(t.id==='dig')banner('Dig to uncover fossils and minerals!');};
+  t.el=b;toolsEl.appendChild(b);
+});
+const BRUSH=[2,4,7],BRUSH_E=['•','●','⬤'];let brushI=1;
+$('sizeBtn').onclick=()=>{brushI=(brushI+1)%3;$('sizeE').textContent=BRUSH_E[brushI];sfx.pop()};
+$('sizeE').textContent=BRUSH_E[brushI];
+
+// labels
+LAYERS.forEach((L,k)=>{
+  const d=document.createElement('div');d.className='lbl';d.textContent=L.label;d.style.top=(L.ly/H*100)+'%';
+  d.addEventListener('pointerdown',e=>{e.stopPropagation();audioInit();layerCard(k)});
+  L.el=d;labelsEl.appendChild(d);
+});
+$('labelBtn').onclick=()=>{labelsEl.classList.toggle('hide');$('labelBtn').classList.toggle('dim',labelsEl.classList.contains('hide'))};
+
+// banner / flash / shake
+let bannerTimer=0;
+function banner(txt,ms){const b=$('banner');b.textContent=txt;b.classList.add('show');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),ms||2400)}
+function flashIt(o){const f=$('flash');f.style.transition='none';f.style.opacity=o;requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0})}
+let shakeT=0;
+function shakeFor(n){shakeT=Math.max(shakeT,n);stage.classList.add('shake')}
+
+// cards
+const modal=$('modal'),sheet=$('sheet');const queue=[];let cardOpen=false;
+function showCard(html,front){front?queue.unshift(html):queue.push(html);if(!cardOpen)nextCard()}
+function nextCard(){
+  const h=queue.shift();
+  if(!h){cardOpen=false;modal.classList.remove('show');return}
+  cardOpen=true;sheet.innerHTML=h;modal.classList.add('show');sheet.scrollTop=0;
+  sheet.querySelectorAll('canvas[data-item]').forEach(c=>drawSprite(c,ITEMS.find(it=>it.id===c.dataset.item),c.dataset.lock!=='1'));
+  sheet.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>{const it=ITEMS.find(x=>x.id===el.dataset.open);if(it&&save.found[it.id]){showCard(itemHTML(it,false),true);nextCard()}});
+  sheet.querySelectorAll('[data-layer]').forEach(el=>el.onclick=()=>{showCard(layerHTML(+el.dataset.layer),true);nextCard()});
+  const b=sheet.querySelector('.btn');if(b)b.onclick=()=>{sfx.pop();nextCard()};
+}
+modal.addEventListener('pointerdown',e=>{if(e.target===modal)nextCard()});
+function drawSprite(c,it,found){
+  c.width=7;c.height=7;const g=c.getContext('2d');
+  it.tpl.forEach((row,y)=>{for(let x=0;x<7;x++){const ch=row[x];if(ch==='.')continue;g.fillStyle=found?(ch==='a'?it.a:it.b):(ch==='a'?'#ffffff30':'#ffffff18');g.fillRect(x,y,1,1)}});
+}
+function itemHTML(it,isNew){
+  const zone=ZONE_OF[it.id]==='s'?'Sedimentary rock':ZONE_OF[it.id]==='c'?'Crust bedrock':'Upper mantle';
+  return `<span class="tag">${isNew?(it.kind==='fossil'?'NEW FOSSIL!':'NEW MINERAL!'):(it.kind==='fossil'?'FOSSIL':'MINERAL')}</span>
+  <canvas class="big" data-item="${it.id}"></canvas><h2>${it.name}</h2>
+  <p class="sub">Found in: ${zone} · ${it.age}</p><p>${it.fact}</p>
+  <button class="btn">${isNew?'Add to my collection!':'Cool!'}</button>`;
+}
+function layerHTML(k){
+  const L=LAYERS[k];
+  return `<span class="tag">LAYER ${k+1} OF 8</span><h2>${L.name}</h2>
+  <p class="sub">📏 ${L.depth} · 🌡️ ${L.temp}</p><p>${L.fact}</p>
+  <p class="sub">Heads up: this slice is squished so it fits on screen. In real life the mantle alone is about 2,900 km thick!</p>
+  <button class="btn">Got it!</button>`;
+}
+function layerCard(k){if(!cardOpen)showCard(layerHTML(k))}
+function guideHTML(){
+  return `<span class="tag">INSIDE EARTH</span><h2>The layers of the Earth</h2>
+  <p class="sub">From where you're standing to the center is about 6,371 km. Tap a layer to learn more.</p>
+  ${LAYERS.map((L,k)=>`<div class="layer" data-layer="${k}"><span class="sw" style="background:${L.col}"></span><div><b>${L.name}</b> <small>· ${L.depth} · ${L.temp}</small></div></div>`).join('')}
+  <button class="btn">Back to exploring</button>`;
+}
+function missionsHTML(){
+  const done=MISSIONS.filter(m=>save.missions[m.id]).length;
+  const slot=it=>{const n=save.found[it.id]||0;return `<div class="slot" data-open="${it.id}" title="${n?it.name:'???'}"><canvas data-item="${it.id}" data-lock="${n?0:1}"></canvas>${n?`<b>${n}</b>`:''}</div>`};
+  return `<span class="tag">EXPLORER LOG</span><h2>Missions ⭐ ${done}/10</h2>
+  ${MISSIONS.map(m=>`<div class="mission ${save.missions[m.id]?'done':''}"><span class="ck">${save.missions[m.id]?'✓':''}</span><span class="t">${m.text}</span></div>`).join('')}
+  <h3>Fossils (${ITEMS.filter(i=>i.kind==='fossil'&&save.found[i.id]).length}/6)</h3><div class="grid">${ITEMS.filter(i=>i.kind==='fossil').map(slot).join('')}</div>
+  <h3>Minerals (${ITEMS.filter(i=>i.kind==='mineral'&&save.found[i.id]).length}/6)</h3><div class="grid">${ITEMS.filter(i=>i.kind==='mineral').map(slot).join('')}</div>
+  <p class="sub">Tip: tap 🔍 Scan to spot buried treasure for a few seconds.</p>
+  <button class="btn">Back to digging</button>`;
+}
+function introHTML(){
+  return `<span class="tag">WELCOME, EXPLORER!</span><h2>Earth Layers Lab 🌍</h2>
+  <p>This is a slice of our planet, from the sky all the way down to the red-hot core.</p>
+  <ul class="tips">
+  <li>⛏️ <b>Dig</b> to find fossils and minerals hidden in the rock</li>
+  <li>🔍 <b>Scan</b> to peek at buried treasure</li>
+  <li>💧 Pour water on lava, 🌱 grow plants, 🧨 blast craters</li>
+  <li>🌋 Build volcanoes and watch them erupt</li>
+  <li>Tap the <b>layer labels</b> or the 🌍 to learn about each layer</li>
+  </ul>
+  <button class="btn">Let's dig!</button>`;
+}
+function mission(id){
+  if(save.missions[id])return;
+  save.missions[id]=true;persist();renderStars();sfx.star();
+  const m=MISSIONS.find(x=>x.id===id);
+  banner('⭐ Mission complete!');
+  if(m.fact)setTimeout(()=>showCard(`<span class="tag">⭐ MISSION COMPLETE</span><h2>${m.text}</h2><p>${m.fact}</p><button class="btn">Awesome!</button>`),1600);
+}
+function renderStars(){$('starBtn').textContent='⭐ '+MISSIONS.filter(m=>save.missions[m.id]).length+'/10'}
+function checkCollection(){
+  const fos=ITEMS.filter(i=>i.kind==='fossil'&&save.found[i.id]).length;
+  const min=ITEMS.filter(i=>i.kind==='mineral'&&save.found[i.id]).length;
+  if(fos>=1)mission('fossil');if(min>=3)mission('mineral3');if(fos>=6)mission('allfossils');
+}
+function collect(id){
+  const c=clusters[id];if(!c||c.got)return;c.got=true;
+  for(let dy=0;dy<7;dy++)for(let dx=0;dx<7;dx++){const x=c.x+dx,y=c.y+dy;if(x<0||x>=W||y<0||y>=H)continue;const i=y*W+x;if((type[i]===FOSSIL||type[i]===GEM)&&aux[i]===id){type[i]=E;aux[i]=0}}
+  const it=ITEMS[c.item],n=(save.found[it.id]||0)+1;save.found[it.id]=n;persist();sfx.chime();
+  if(n===1)showCard(itemHTML(it,true));else banner(`+1 ${it.name}! You have ${n} now.`);
+  checkCollection();
+}
+$('starBtn').onclick=()=>{audioInit();sfx.pop();if(!cardOpen)showCard(missionsHTML())};
+$('orbBtn').onclick=()=>{audioInit();sfx.pop();if(!cardOpen)showCard(guideHTML())};
+
+// ---------- action buttons ----------
+let running=true;
+$('pauseBtn').onclick=()=>{running=!running;$('pauseE').textContent=running?'⏸️':'▶️';$('pauseL').textContent=running?'Pause':'Play'};
+$('soundBtn').onclick=()=>{audioInit();save.sound=!save.sound;persist();$('soundE').textContent=save.sound?'🔊':'🔇';sfx.pop()};
+$('soundE').textContent=save.sound?'🔊':'🔇';
+$('quakeBtn').onclick=()=>{audioInit();quakeT=70;shakeFor(70);sfx.rumble();
+  if(!save.quakeTip){save.quakeTip=true;persist();showCard(`<span class="tag">EARTHQUAKE!</span><h2>Why does the ground shake?</h2><p>The crust is broken into giant pieces called tectonic plates. When two plates get stuck and then suddenly slip, the shaking spreads out as an earthquake. Watch loose sand slide and caves crumble!</p><button class="btn">Shake it!</button>`)}};
+$('eruptBtn').onclick=()=>{audioInit();
+  if(!volcanoes.length){banner('Build a volcano first! Pick 🌋 and tap the ground.');selectTool('volcano');return}
+  volcanoes.forEach(v=>{if(v.erupt<=0){startErupt(v)}});mission('erupt')};
+$('scanBtn').onclick=()=>{audioInit();if(scanCD>0)return;scanT=150;scanCD=600;tone(300,.5,'sine',.08,0,1200);banner('🔍 Scanning for buried treasure...',1800)};
+let resetArm=0;
+$('resetBtn').onclick=()=>{
+  if(!resetArm){resetArm=1;$('resetBtn').classList.add('warn');$('resetL').textContent='Sure?';setTimeout(()=>{resetArm=0;$('resetBtn').classList.remove('warn');$('resetL').textContent='Reset'},2500);return}
+  resetArm=0;$('resetBtn').classList.remove('warn');$('resetL').textContent='Reset';initWorld();banner('A fresh new Earth! 🌍 Your collection is saved.')};
+function selectTool(id){const t=TOOLS.find(x=>x.id===id);if(t)t.el.click()}
+function updateScanBtn(){$('scanL').textContent=scanCD>0?Math.ceil(scanCD/60)+'s':'Scan';$('scanBtn').classList.toggle('dim',scanCD>0)}
+
+// ---------- pointer / painting ----------
+let down=false,px=0,py=0,lastX=0,lastY=0,hoverZone=-1,reachCoreTip=false;
+function toGrid(e){const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(W-1,Math.floor((e.clientX-r.left)/r.width*W))),Math.max(0,Math.min(H-1,Math.floor((e.clientY-r.top)/r.height*H)))]}
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();audioInit();down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  [px,py]=toGrid(e);lastX=px;lastY=py;updateReadout(px,py);onTap(px,py);
+});
+cv.addEventListener('pointermove',e=>{const g=toGrid(e);px=g[0];py=g[1];updateReadout(px,py)});
+const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{if(!down){hoverZone=-1;highlight(-1)}});
+function onTap(x,y){
+  if(tool.id==='volcano'){
+    if(y>=STRATA_END){banner('Volcanoes grow on the surface. Tap up near the ground!');return}
+    if(volcanoes.length>=4){banner('That\'s a lot of volcanoes! Blast one with TNT to make room.');return}
+    buildVolcano(x,true);sfx.rumble();shakeFor(15);banner('🌋 Volcano built! Pressure is building... or press Erupt!');
+  }else if(tool.id==='meteor'){
+    const dx=R()<.33?-1:(R()<.5?0:1);const sx=Math.max(1,Math.min(W-2,x-dx*28));const i=sx;
+    if(type[i]===E||KIND[type[i]]===GS){set(i,METEOR,dx);sfx.whistle()}
+  }
+}
+function paint(){
+  if(tool.tap)return;
+  const dx=px-lastX,dy=py-lastY,steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/2));
+  for(let s=1;s<=steps;s++)brush(Math.round(lastX+dx*s/steps),Math.round(lastY+dy*s/steps));
+  lastX=px;lastY=py;
+}
+function brush(cx,cy){
+  const r=BRUSH[brushI],r2=r*r+r;
+  for(let dy=-r;dy<=r;dy++){const y=cy+dy;if(y<0||y>=H)continue;
+    for(let dx=-r;dx<=r;dx++){const x=cx+dx;if(x<0||x>=W||dx*dx+dy*dy>r2)continue;
+      const i=y*W+x,t=type[i];
+      if(tool.id==='dig'){
+        if(t===E||t===CORE){if(t===CORE&&!reachCoreTip){reachCoreTip=true;banner('The inner core is solid iron. Too tough to dig!')}continue}
+        if(t===FOSSIL||t===GEM){collect(aux[i]);continue}
+        const hard=t===GRANITE?.2:t===MANTLE?.4:t===STRATA?.55:t===OBSID?.3:1;
+        if(R()<hard){type[i]=E;aux[i]=0;if(y>=LM_END)mission('core')}
+      }else if(tool.id==='fire'){
+        if(t===PLANT||t===OIL||t===SEED||t===TNT)ignite(i);
+        else if((t===E||KIND[t]===GS)&&R()<tool.d)set(i,FIRE,15+(R()*25|0));
+      }else if(tool.id==='tnt'){
+        // TNT can be planted inside rock and dirt, too
+        if(t===E||KIND[t]===GS||KIND[t]===PW||t===STRATA||t===GRANITE||t===STONE||t===MANTLE||t===OBSID||t===GLASS||t===ICE||t===PLANT)set(i,TNT);
+      }else{
+        if((t===E||KIND[t]===GS)&&R()<tool.d)set(i,tool.t);
+      }
+    }}
+}
+function matName(x,y){
+  const i=y*W+x,t=type[i];
+  switch(t){
+    case E:return y<skyLimit[x]?'air':'empty cave';
+    case LAVA:return y<skyLimit[x]?'lava':'magma (melted rock underground)';
+    case STRATA:return BAND_NAMES[shade[i]>>5];
+    case FOSSIL:case GEM:return exposed(x,y)?'something buried here! ⛏️':(LAYERS[zoneAt(x,y)]===LAYERS[2]?'rock':'granite');
+    case STONE:return 'rock (basalt)';case SOIL:return 'soil';case SAND:return 'sand';case WATER:return 'water';
+    case TNT:return 'TNT';case FIRE:return 'fire';case STEAM:return 'steam';case OBSID:return 'obsidian';case GLASS:return 'glass';
+    case PLANT:return shade[i]===255?'flower':'plant';case SEED:return 'seeds';case ICE:return 'ice';
+    case GRANITE:return shade[i]>238?'granite (pink feldspar)':'granite';case MANTLE:return 'mantle rock (peridotite)';
+    case IRON:return 'liquid iron & nickel';case CORE:return 'solid iron & nickel';case SMOKE:return 'smoke';
+    case VENT:return 'volcano vent';case OIL:return 'oil';case METEOR:return 'meteor!';
+  }
+  return '';
+}
+function updateReadout(x,y){
+  const z=zoneAt(x,y),L=LAYERS[z];
+  readout.innerHTML=`📍 <b>${L.name}</b> · ${L.depth} · ${L.temp} · <i>${matName(x,y)}</i>`;
+  if(z!==hoverZone){hoverZone=z;highlight(z)}
+}
+function highlight(z){LAYERS.forEach((L,k)=>L.el.classList.toggle('on',k===z));drawOrb(z)}
+
+// ---------- orb (real proportions) ----------
+const orb=$('orb'),og=orb.getContext('2d');
+function drawOrb(z){
+  const c=46,R0=44;og.clearRect(0,0,92,92);
+  og.save();og.beginPath();og.arc(c,c,R0,0,7);og.clip();
+  og.fillStyle='#2f7fd8';og.fillRect(0,0,92,92);
+  og.fillStyle='#4cb860';[[22,30,14,9],[30,62,10,14],[62,70,12,7],[16,50,6,5]].forEach(([x,y,a,b])=>{og.beginPath();og.ellipse(x,y,a,b,.4,0,7);og.fill()});
+  og.restore();
+  const rings=[[1,'#8a6a4a'],[.97,'#b4532a'],[.896,'#d2552a'],[.546,'#ff9a2a'],[.19,'#ffe27a']];
+  rings.forEach(([f,col])=>{og.beginPath();og.moveTo(c,c);og.arc(c,c,R0*f,-Math.PI/2,0);og.closePath();og.fillStyle=col;og.fill()});
+  const map=[0,0,0,0,1,2,3,4],sel=z<0?-1:map[z];
+  if(sel>=0){const o=rings[sel][0]*R0,inn=(rings[sel+1]?rings[sel+1][0]:0)*R0;
+    og.beginPath();og.arc(c,c,o,-Math.PI/2,0);og.lineTo(c+inn,c);if(inn>0)og.arc(c,c,inn,0,-Math.PI/2,true);og.lineTo(c,c-o);
+    og.lineWidth=3;og.strokeStyle='#fff';og.stroke()}
+  og.beginPath();og.arc(c,c,R0,0,7);og.lineWidth=2;og.strokeStyle='#ffffff55';og.stroke();
+}
+
+// ---------- layout ----------
+function fit(){
+  const r=stageWrap.getBoundingClientRect();let w=r.width,h=w*H/W;
+  if(h>r.height){h=r.height;w=h*W/H}
+  stage.style.width=Math.floor(w)+'px';stage.style.height=Math.floor(h)+'px';
+}
+window.addEventListener('resize',fit);
+if(window.ResizeObserver)new ResizeObserver(fit).observe(stageWrap);
+
+// ---------- loop ----------
+let last=0,acc=0;const STEP=1000/60;
+function tick(){
+  frame++;step();updateVolcanoes();
+  if(quakeT>0){quakeT--;quakeStep()}
+  if(scanT>0)scanT--;
+  if(scanCD>0){scanCD--;if(scanCD%30===0)updateScanBtn()}
+}
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last)last=ts;let dt=ts-last;last=ts;if(dt>100)dt=100;
+  if(!cardOpen){
+    if(down)paint();
+    if(running){acc+=dt;let n=0;while(acc>=STEP&&n<3){tick();acc-=STEP;n++}if(n===3)acc=0}
+    else frame++;
+    if(shakeT>0&&--shakeT===0)stage.classList.remove('shake');
+  }
+  render();
+}
+initWorld();fit();renderStars();drawOrb(-1);updateScanBtn();
+if(!save.intro){save.intro=true;persist();showCard(introHTML())}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
