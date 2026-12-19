@@ -509,6 +509,7 @@ body.noscroll{overflow:hidden}
 .circhead{background:linear-gradient(135deg,#F0EBFF,#FFF3D6)}
 .buildbtn{background:linear-gradient(135deg,#7BD389,#2BB673);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .sciencebtn{background:linear-gradient(135deg,#FFB86B,#FF6B6B);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.earthbtn{background:linear-gradient(135deg,#5FB6FF,#B4532A 70%,#FF9A2A);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .buildhead{background:linear-gradient(135deg,#E8FBE6,#E3F6FF)}
 .sttown{flex:0 0 110px}.sttown .stsvg{width:110px;height:auto;display:block;border:2px solid var(--ink);border-radius:8px}
 .sttown.hub{flex:0 0 150px}.sttown.hub .stsvg{width:150px}
@@ -1511,6 +1512,7 @@ function arcade(){
   <button class="btn big circbtn" style="margin:12px 0 0;width:100%" onclick="go('circuits')">⚡ CIRCUIT LAB: build a robot · FREE</button>
   <button class="btn big buildbtn" style="margin:12px 0 0;width:100%" onclick="go('builds')">🏗️ BUILD LAB: towers and bridges · FREE</button>
   <button class="btn big sciencebtn" style="margin:12px 0 0;width:100%" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST: escape the 3D lab · FREE</button>
+  <button class="btn big earthbtn" style="margin:12px 0 0;width:100%" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB: dig, blast &amp; erupt · FREE</button>
   <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">🏠 Home</button>`;
 }
 function pickHero(i){P.hero=P.stickers[i];save();arcade();}
@@ -4642,6 +4644,7 @@ function home(){
   <button class="btn big circbtn catchbtn" onclick="go('circuits')">⚡ CIRCUIT LAB <span class="freepill">FREE!</span><br><small>Build a robot with electric circuits!</small></button>
   <button class="btn big buildbtn catchbtn" onclick="go('builds')">🏗️ BUILD LAB <span class="freepill">FREE!</span><br><small>Build wobbly towers and bridges that hold!</small></button>
   <button class="btn big sciencebtn catchbtn" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST <span class="freepill">FREE!</span><br><small>Explore a 3D lab and answer science questions to escape!</small></button>
+  <button class="btn big earthbtn catchbtn" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB <span class="freepill">FREE!</span><br><small>Dig for fossils, blast craters and make volcanoes erupt!</small></button>
   ${checklist()}
   <section class="panel" style="padding:6px">
     <div class="strip">
@@ -4855,6 +4858,12 @@ function grown(){
       <li>Science Quest is a free bonus game: a 3D science lab to walk around in, with 12 second-grade science questions about solids, liquids and gases, melting, what plants need, animal homes, bees and seeds, the five senses, magnets, weather, landforms, the butterfly life cycle, sorting by how things feel, and the Sun. It isn’t CogAT content.</li>
       <li>Each question opens a locked door. A wrong answer costs nothing: it gets crossed out and he picks again. A <b>Read it to me</b> button reads the question and answers aloud. Silly germs wander the halls and can be zapped with Space or the ZAP button; bumping into one costs a little energy. There’s also a hidden bonus room somewhere in the Big Lab, with waves of germs that get trickier each round. Losing there never ends the game: he’s sent back to the lab with full energy.</li>
       <li>It opens in the same browser tab and doesn’t save progress. Use the <b>Back to Brain Blasters</b> link on its start screen to come back. It uses the keyboard and mouse on a computer, or an on-screen stick and buttons on a tablet.</li>
+    </ul>
+    <h3>🌍 Earth Layers Lab</h3>
+    <ul>
+      <li>Earth Layers Lab is a free sandbox game about the layers of the Earth: a slice of the planet from the sky down to the inner core. He can pour sand, water, lava, oil and seeds, set fires, plant TNT, call down meteors and build volcanoes that erupt. Materials react: water on lava makes obsidian and steam, lava melts sand into glass, and seeds grow in soil when watered. It isn’t CogAT content.</li>
+      <li>Fossils are hidden in the sedimentary rock, minerals in the crust, and diamonds in the mantle. Digging one up shows a short fact card. Tapping a layer’s label explains its depth and temperature. The slice is squished to fit the screen, and the game says so.</li>
+      <li>Ten missions earn stars, and the fossil and mineral collection is saved in the browser. It opens in the same tab; use the <b>Back to Brain Blasters</b> link at the top to come back. It works with a mouse or a finger.</li>
     </ul>
     <h3>👫 Team Up (for a younger sibling)</h3>
     <ul>
