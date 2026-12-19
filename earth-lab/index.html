@@ -20,7 +20,7 @@ header{display:flex;align-items:center;gap:10px}
 .back{color:var(--muted);text-decoration:none;font-weight:700}.back:hover{color:var(--yellow)}
 .pill.icon{padding:8px 10px;font-size:17px}
 .pill.on{background:var(--yellow);color:#221}
-#grav{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#000a;border:2px solid #fff6;display:none;place-items:center;pointer-events:none}
+#grav{position:absolute;right:17px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#000a;border:2px solid #fff6;display:none;place-items:center;pointer-events:none}
 #grav.show{display:grid}
 #grav span{display:block;font-size:18px;line-height:1;color:var(--yellow);font-weight:900}
 .pill{border:none;background:var(--panel2);color:var(--ink);font:inherit;font-weight:800;font-size:14px;border-radius:999px;padding:8px 12px;cursor:pointer;flex:none;box-shadow:inset 0 0 0 2px #ffd23f55}
@@ -31,6 +31,10 @@ header{display:flex;align-items:center;gap:10px}
 #labels.hide{display:none}
 .lbl{position:absolute;left:4px;transform:translateY(-50%);pointer-events:auto;cursor:pointer;font-size:10px;font-weight:800;background:#000a;color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap;border:1px solid #fff3}
 .lbl.on{background:var(--yellow);color:#221;border-color:var(--yellow)}
+.lbl.sub{left:16px;font-size:9px;font-weight:700;background:#0008;border-color:#fff2;padding:1px 5px}
+.lbl.sub.on{background:#ffe9a0;color:#221}
+.seg{position:absolute;right:0;width:11px;color:#000;font-size:8px;font-weight:900;display:flex;align-items:center;justify-content:center;pointer-events:none;border-top:1px solid #0006;opacity:.9}
+.layer.inner{padding-left:26px}.layer.inner .sw{width:16px;height:16px}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
 #banner{position:absolute;left:50%;top:8px;transform:translate(-50%,-160%);background:var(--yellow);color:#221;font-weight:800;font-size:13px;padding:7px 12px;border-radius:12px;box-shadow:0 6px 18px #0007;transition:transform .35s cubic-bezier(.2,1.4,.4,1);width:max-content;max-width:90%;text-align:center;pointer-events:none}
 #banner.show{transform:translate(-50%,0)}
@@ -132,7 +136,7 @@ header{display:flex;align-items:center;gap:10px}
 'use strict';
 // ---------- world size & layer rows (squished, not to scale) ----------
 const W=180,H=280,N=W*H;
-const SOIL_END=62,STRATA_END=110,CRUST_END=150,UM_END=200,LM_END=232,OC_END=258;
+const SURF=34,SOIL_END=46,STRATA_END=76,CRUST_END=102,UM_END=152,LM_END=200,OC_END=244;
 
 // ---------- element types ----------
 const E=0,SAND=1,WATER=2,LAVA=3,STONE=4,SOIL=5,TNT=6,FIRE=7,STEAM=8,OBSID=9,GLASS=10,PLANT=11,SEED=12,ICE=13,
@@ -158,23 +162,27 @@ function nbi(x,y,k){const nx=x+DX[k],ny=y+DY[k];return(nx<0||nx>=W||ny<0||ny>=H)
 
 // ---------- layers ----------
 const LAYERS=[
- {name:'Surface',label:'Surface',ly:24,col:'#5fb6ff',depth:'0 km',temp:'air temperature',
+ {name:'Surface',g:0,col:'#5fb6ff',depth:'0 km',temp:'air temperature',
   fact:'We live on the very top of the crust. Everything below your feet is a giant stack of layers, all the way down to a super-hot metal ball in the middle!'},
- {name:'Soil',label:'Soil 🌱',ly:56,col:'#6b4a2e',depth:'top 1–2 meters',temp:'cool',
-  fact:'Soil is a mix of broken-down rock, water, air and rotted plants. One teaspoon of healthy soil can hold more tiny living things than there are people on Earth!'},
- {name:'Sedimentary rock',label:'Sedimentary rock 🦴',ly:86,col:'#c9a46a',depth:'a few km',temp:'warm',
+ {name:'Soil',g:1,col:'#6b4a2e',depth:'top 1–2 meters',temp:'cool',
+  fact:'Soil is the very top of the crust: a mix of broken-down rock, water, air and rotted plants. One teaspoon of healthy soil can hold more tiny living things than there are people on Earth!'},
+ {name:'Sedimentary rock',g:1,col:'#c9a46a',depth:'a few km',temp:'warm',
   fact:'These stripes are layers of sand, mud and shells that were pressed into rock over millions of years. Deeper layers are usually older. This is where most fossils are found!'},
- {name:'Crust bedrock',label:'Crust bedrock 💎',ly:130,col:'#8f8279',depth:'5–70 km thick',temp:'hotter the deeper you go',
-  fact:'The crust is Earth\'s thinnest layer. Compared to the whole planet, it\'s thinner than the skin on an apple! It\'s made of hard rocks like granite and basalt, where many minerals and gems form.'},
- {name:'Upper mantle',label:'Upper mantle',ly:175,col:'#b4532a',depth:'down to ~660 km',temp:'around 1,000°C',
+ {name:'Bedrock',g:1,col:'#8f8279',depth:'down to the bottom of the crust',temp:'hotter the deeper you go',
+  fact:'Below the sedimentary layers is solid bedrock: hard rocks like granite and basalt that formed from cooled magma. Many minerals and gems form here.'},
+ {name:'Upper mantle',g:2,col:'#b4532a',depth:'down to ~660 km',temp:'around 1,000°C',
   fact:'The mantle is Earth\'s thickest layer. Its rock is mostly solid but flows super slowly, like very thick putty. Pockets of melted rock called magma rise up to feed volcanoes. Diamonds form down here!'},
- {name:'Lower mantle',label:'Lower mantle',ly:216,col:'#d2552a',depth:'660–2,900 km',temp:'over 3,000°C near the bottom',
+ {name:'Lower mantle',g:3,col:'#d2552a',depth:'660–2,900 km',temp:'over 3,000°C near the bottom',
   fact:'Down here the rock is hot enough to melt, but the weight of everything above squeezes it so hard that it stays solid.'},
- {name:'Outer core',label:'Outer core 🧲',ly:245,col:'#ff9a2a',depth:'2,900–5,150 km',temp:'about 4,000–5,000°C',
+ {name:'Outer core',g:4,col:'#ff9a2a',depth:'2,900–5,150 km',temp:'about 4,000–5,000°C',
   fact:'An ocean of liquid iron and nickel! As it swirls, it makes Earth\'s magnetic field. That\'s what makes compasses point north, and it shields us from harmful particles from the Sun.'},
- {name:'Inner core',label:'Inner core ☀️',ly:269,col:'#ffe27a',depth:'5,150–6,371 km',temp:'about 5,200°C',
+ {name:'Inner core',g:5,col:'#ffe27a',depth:'5,150–6,371 km',temp:'about 5,200°C',
   fact:'A solid ball of iron and nickel about 70% as wide as the Moon. It\'s about as hot as the surface of the Sun, but the pressure is so huge that it stays solid.'}
 ];
+const NUM=['','①','②','③','④','⑤'];
+const CRUST={name:'Crust',col:'#8f8279',depth:'5–70 km thick',temp:'gets hotter the deeper you go',
+  fact:'The crust is Earth\'s thin, rocky outer shell, and it\'s the layer we live on. Compared to the whole planet, it\'s thinner than the skin on an apple! Under the oceans it\'s only about 5–10 km thick. Under the continents it\'s about 30–70 km thick.'};
+
 function zoneAt(x,y){if(y<skyLimit[x])return 0;if(y<SOIL_END)return 1;if(y<STRATA_END)return 2;if(y<CRUST_END)return 3;if(y<UM_END)return 4;if(y<LM_END)return 5;if(y<OC_END)return 6;return 7}
 
 // ---------- hidden treasures ----------
@@ -257,7 +265,7 @@ function initWorld(){
   type.fill(0);aux.fill(0);stamp.fill(0);volcanoes.length=0;clusters=[null];
   const pond=x=>(x>=12&&x<=52)?Math.round(9*Math.sin(Math.PI*(x-12)/40)):0;
   for(let x=0;x<W;x++){
-    const top=Math.round(50+4*Math.sin(x/17+1)+2*Math.sin(x/6.3));
+    const top=Math.round(SURF+4*Math.sin(x/17+1)+2*Math.sin(x/6.3));
     const d=pond(x), floor=top+d;
     skyLimit[x]=floor;
     for(let y=0;y<H;y++){
@@ -287,6 +295,9 @@ function initWorld(){
       if(x<0||x>=W||y<=CRUST_END+2||y>=UM_END)continue;
       if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)set(y*W+x,LAVA)}
   }
+  // the starting volcano goes in first, so no treasure is hidden in its pipe
+  buildVolcano(138,false);
+  volcanoes[0].max=420;
   // hidden fossils and minerals (2 of each)
   ITEMS.forEach((it,idx)=>{
     const z=ZONE_OF[it.id];
@@ -305,8 +316,6 @@ function initWorld(){
       }
     }
   });
-  buildVolcano(138,false);
-  volcanoes[0].max=420;
   // anything already touching open space at the start doesn't trigger the "peeking out" hint
   for(let i=0;i<N;i++){const t=type[i];if((t===FOSSIL||t===GEM)&&exposed(i%W,(i/W)|0))clusters[aux[i]].seen=true}
 }
@@ -618,7 +627,7 @@ for(let s=0;s<256;s++){const b=BANDS[s>>5],v=(s&31)/31;STRATA_PAL[s]=pack(hsl(b[
 const MANTLE_PAL=new Uint32Array(H*16);
 for(let y=CRUST_END;y<LM_END;y++){const t=(y-CRUST_END)/(LM_END-CRUST_END);for(let s=0;s<16;s++)MANTLE_PAL[y*16+s]=pack(hsl(22-14*t,48+30*t,24+12*t+(s/15)*8))}
 const SKY=new Uint32Array(H),CAVE=new Uint32Array(H);
-for(let y=0;y<H;y++){const t=Math.min(1,y/64);SKY[y]=pack(hsl(214-18*t,70,40+34*t));const d=y/H;CAVE[y]=pack(hsl(25-15*d,25+35*d,7+5*d))}
+for(let y=0;y<H;y++){const t=Math.min(1,y/(SURF+8));SKY[y]=pack(hsl(214-18*t,70,40+34*t));const d=y/H;CAVE[y]=pack(hsl(25-15*d,25+35*d,7+5*d))}
 const PINK=pack(hsl(350,45,68)),DARKS=pack(hsl(0,0,14)),WHITE=pack([255,255,255]),TNTD=pack(hsl(358,70,28)),SCANC=pack(hsl(170,100,60));
 const FLOWER=[pack(hsl(330,90,70)),pack(hsl(50,100,62)),pack(hsl(275,80,72))];
 ITEMS.forEach(it=>{it.ca=hex(it.a);it.cb=hex(it.b)});
@@ -696,10 +705,24 @@ $('sizeBtn').onclick=()=>{brushI=(brushI+1)%3;$('sizeE').textContent=BRUSH_E[bru
 $('sizeE').textContent=BRUSH_E[brushI];
 
 // labels
-LAYERS.forEach((L,k)=>{
-  const d=document.createElement('div');d.className='lbl';d.textContent=L.label;d.style.top=(L.ly/H*100)+'%';
-  d.addEventListener('pointerdown',e=>{e.stopPropagation();audioInit();layerCard(k)});
-  L.el=d;labelsEl.appendChild(d);
+const LABELS=[
+ {t:'Surface',y:14,z:[0],sub:1,card:()=>layerHTML(0)},
+ {t:'① Crust',y:50,z:[1,2,3],card:()=>crustHTML()},
+ {t:'sedimentary rock 🦴',y:63,z:[2],sub:1,card:()=>layerHTML(2)},
+ {t:'bedrock 💎',y:90,z:[3],sub:1,card:()=>layerHTML(3)},
+ {t:'② Upper mantle',y:(CRUST_END+UM_END)/2,z:[4],card:()=>layerHTML(4)},
+ {t:'③ Lower mantle',y:(UM_END+LM_END)/2,z:[5],card:()=>layerHTML(5)},
+ {t:'④ Outer core 🧲',y:(LM_END+OC_END)/2,z:[6],card:()=>layerHTML(6)},
+ {t:'⑤ Inner core ☀️',y:(OC_END+H)/2,z:[7],card:()=>layerHTML(7)}
+];
+LABELS.forEach(l=>{
+  const d=document.createElement('div');d.className='lbl'+(l.sub?' sub':'');d.textContent=l.t;d.style.top=(l.y/H*100)+'%';
+  d.addEventListener('pointerdown',e=>{e.stopPropagation();audioInit();if(!cardOpen)showCard(l.card())});
+  l.el=d;labelsEl.appendChild(d);
+});
+// numbered depth bar down the right edge: the 5 classic layers at a glance
+[[SURF,CRUST_END,1,CRUST.col],[CRUST_END,UM_END,2,LAYERS[4].col],[UM_END,LM_END,3,LAYERS[5].col],[LM_END,OC_END,4,LAYERS[6].col],[OC_END,H,5,LAYERS[7].col]].forEach(([a,b,n,c])=>{
+  const d=document.createElement('div');d.className='seg';d.style.top=(a/H*100)+'%';d.style.height=((b-a)/H*100)+'%';d.style.background=c;d.textContent=n;labelsEl.appendChild(d);
 });
 $('labelBtn').onclick=()=>{labelsEl.classList.toggle('hide');$('labelBtn').classList.toggle('dim',labelsEl.classList.contains('hide'))};
 
@@ -721,7 +744,7 @@ const ROCKS=[
   tip:'Use the readout under the game to name each stripe while you dig: sandstone, mudstone, limestone or shale.'},
  {id:'granite',kind:'rock',name:'Granite',cols:['#9a8f88','#d79aa6','#2a2a2a','#c9c3bd'],
   hint:'Dig down into the speckled crust bedrock.',
-  info:[['Found in','Crust bedrock'],['Type','Igneous rock (from magma)'],['Made of','Quartz, feldspar and mica']],
+  info:[['Found in','Bedrock'],['Type','Igneous rock (from magma)'],['Made of','Quartz, feldspar and mica']],
   how:'Granite forms when magma cools very slowly deep underground. Because it cools slowly, its crystals have time to grow big enough to see.',
   facts:['The pink flecks are feldspar, the glassy bits are quartz and the black flecks are often mica.','Mount Rushmore is carved into granite.','Granite is so tough that many kitchen counters and buildings are made of it.'],
   tip:'Granite is hard: notice how much slower the ⛏️ Dig tool goes here than in the sedimentary rock.'},
@@ -810,7 +833,7 @@ const GUIDE_TABS=[['fossil','🦴','Fossils'],['mineral','💎','Minerals'],['ro
 function guideList(tab){return tab==='rock'?ROCKS:ITEMS.filter(i=>i.kind===tab)}
 function guideFind(id){return ITEMS.find(i=>i.id===id)||ROCKS.find(r=>r.id===id)}
 function isFound(e){return e.kind==='rock'?!!save.seen[e.id]:!!save.found[e.id]}
-function zoneName(e){return ZONE_OF[e.id]==='s'?'Sedimentary rock':ZONE_OF[e.id]==='c'?'Crust bedrock':'Upper mantle'}
+function zoneName(e){return ZONE_OF[e.id]==='s'?'Sedimentary rock':ZONE_OF[e.id]==='c'?'Bedrock':'Upper mantle'}
 function discover(id){
   if(!save.seen)save.seen={};if(save.seen[id])return;
   save.seen[id]=true;save.newGuide=true;persist();renderStars();
@@ -885,6 +908,7 @@ function bindSheet(h){
   sheet.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{sfx.pop();openSheet(logHTML(el.dataset.tab))});
   sheet.querySelectorAll('[data-entry]').forEach(el=>el.onclick=()=>{sfx.pop();openSheet(entryHTML(el.dataset.entry))});
   sheet.querySelectorAll('[data-layer]').forEach(el=>el.onclick=()=>{openSheet(layerHTML(+el.dataset.layer))});
+  sheet.querySelectorAll('[data-crust]').forEach(el=>el.onclick=()=>{openSheet(crustHTML())});
   sheet.querySelectorAll('.btn:not([data-entry]):not([data-tab])').forEach(b=>b.onclick=()=>{sfx.pop();nextCard()});
 }
 modal.addEventListener('pointerdown',e=>{if(e.target===modal)nextCard()});
@@ -893,7 +917,7 @@ function drawSprite(c,it,found){
   it.tpl.forEach((row,y)=>{for(let x=0;x<7;x++){const ch=row[x];if(ch==='.')continue;g.fillStyle=found?(ch==='a'?it.a:it.b):(ch==='a'?'#ffffff30':'#ffffff18');g.fillRect(x,y,1,1)}});
 }
 function itemHTML(it,isNew){
-  const zone=ZONE_OF[it.id]==='s'?'Sedimentary rock':ZONE_OF[it.id]==='c'?'Crust bedrock':'Upper mantle';
+  const zone=ZONE_OF[it.id]==='s'?'Sedimentary rock':ZONE_OF[it.id]==='c'?'Bedrock':'Upper mantle';
   return `<span class="tag">${isNew?(it.kind==='fossil'?'NEW FOSSIL!':'NEW MINERAL!'):(it.kind==='fossil'?'FOSSIL':'MINERAL')}</span>
   <canvas class="big" data-item="${it.id}"></canvas><h2>${it.name}</h2>
   <p class="sub">Found in: ${zone} · ${it.age}</p><p>${it.fact}</p>
@@ -902,16 +926,25 @@ function itemHTML(it,isNew){
 }
 function layerHTML(k){
   const L=LAYERS[k];
-  return `<span class="tag">LAYER ${k+1} OF 8</span><h2>${L.name}</h2>
+  const tag=L.g===0?'THE SURFACE':L.g===1?`LAYER ① OF 5: CRUST · PART ${k} OF 3`:`LAYER ${NUM[L.g]} OF 5`;
+  return `<span class="tag">${tag}</span><h2>${L.name}</h2>
   <p class="sub">📏 ${L.depth} · 🌡️ ${L.temp}</p><p>${L.fact}</p>
   <p class="sub">Heads up: this slice is squished so it fits on screen. In real life the mantle alone is about 2,900 km thick!</p>
   <button class="btn">Got it!</button>`;
 }
-function layerCard(k){if(!cardOpen)showCard(layerHTML(k))}
+function crustHTML(){
+  return `<span class="tag">LAYER ① OF 5</span><h2>Crust</h2>
+  <p class="sub">📏 ${CRUST.depth} · 🌡️ ${CRUST.temp}</p><p>${CRUST.fact}</p>
+  <p>In this game the crust has three parts. Tap one to learn more:</p>
+  ${[1,2,3].map(k=>`<div class="layer" data-layer="${k}"><span class="sw" style="background:${LAYERS[k].col}"></span><div><b>${LAYERS[k].name}</b> <small>· ${LAYERS[k].depth}</small></div></div>`).join('')}
+  <button class="btn">Got it!</button>`;
+}
 function guideHTML(){
-  return `<span class="tag">INSIDE EARTH</span><h2>The layers of the Earth</h2>
-  <p class="sub">From where you're standing to the center is about 6,371 km. Tap a layer to learn more.</p>
-  ${LAYERS.map((L,k)=>`<div class="layer" data-layer="${k}"><span class="sw" style="background:${L.col}"></span><div><b>${L.name}</b> <small>· ${L.depth} · ${L.temp}</small></div></div>`).join('')}
+  const row=(k,inner)=>{const L=LAYERS[k];return `<div class="layer${inner?' inner':''}" data-layer="${k}"><span class="sw" style="background:${L.col}"></span><div><b>${inner?'':NUM[L.g]+' '}${L.name}</b> <small>· ${L.depth} · ${L.temp}</small></div></div>`};
+  return `<span class="tag">INSIDE EARTH</span><h2>The 5 layers of the Earth</h2>
+  <p class="sub">From the surface to the center is about 6,371 km. Tap a layer to learn more.</p>
+  <div class="layer" data-crust="1"><span class="sw" style="background:${CRUST.col}"></span><div><b>① Crust</b> <small>· ${CRUST.depth} · the layer we live on</small></div></div>
+  ${row(1,1)}${row(2,1)}${row(3,1)}${row(4)}${row(5)}${row(6)}${row(7)}
   <button class="btn">Back to exploring</button>`;
 }
 function introHTML(){
@@ -1100,10 +1133,11 @@ function matName(x,y){
 }
 function updateReadout(x,y){
   const z=zoneAt(x,y),L=LAYERS[z];
-  readout.innerHTML=`📍 <b>${L.name}</b> · ${L.depth} · ${L.temp} · <i>${matName(x,y)}</i>`;
+  const nm=L.g===0?L.name:L.g===1?`① Crust › ${L.name}`:`${NUM[L.g]} ${L.name}`;
+  readout.innerHTML=`📍 <b>${nm}</b> · ${L.depth} · ${L.temp} · <i>${matName(x,y)}</i>`;
   if(z!==hoverZone){hoverZone=z;highlight(z)}
 }
-function highlight(z){LAYERS.forEach((L,k)=>L.el.classList.toggle('on',k===z));drawOrb(z)}
+function highlight(z){LABELS.forEach(l=>l.el.classList.toggle('on',l.z.includes(z)));drawOrb(z)}
 
 // ---------- orb (real proportions) ----------
 const orb=$('orb'),og=orb.getContext('2d');
