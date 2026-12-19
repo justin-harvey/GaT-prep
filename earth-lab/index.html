@@ -459,13 +459,14 @@ function meteorImpact(x,y){
   for(let k=0;k<70;k++){const a=R()*6.283,r=7+R()*9,px=(x+Math.cos(a)*r)|0,py=(y+Math.sin(a)*r)|0;if(px>=0&&px<W&&py>=0&&py<H){const j=py*W+px;if(type[j]===E||KIND[type[j]]===GS)set(j,LAVA)}}
 }
 let lastBoom=-99;
+const f0=(d2,r2)=>d2<r2*.3;
 function explode(cx,cy,r,big){
   const r2=r*r;
   for(let dy=-r;dy<=r;dy++){const y=cy+dy;if(y<0||y>=H)continue;
     for(let dx=-r;dx<=r;dx++){const x=cx+dx;if(x<0||x>=W)continue;const d2=dx*dx+dy*dy;if(d2>r2)continue;
       const i=y*W+x,t=type[i];
       if(t===CORE||t===FOSSIL||t===GEM||t===IRON||t===VENT)continue;
-      if(t===TNT){light(i);continue}
+      if(t===TNT){if(f0(d2,r2)){type[i]=E;aux[i]=0}else light(i);continue} // nearby TNT joins this blast; farther TNT gets a short fuse
       if(t===GRANITE&&R()<.5)continue;
       if(t===MANTLE&&R()<.5){set(i,LAVA);continue}
       const f=d2/r2;
@@ -494,7 +495,7 @@ function step(){
         case STEAM:steamUpdate(i,x,y);break;
         case SMOKE:if(--aux[i]<=0)type[i]=E;else if(R()<.8)gas(i,x,y);break;
         case PLANT:plantUpdate(i,x,y);break;
-        case TNT:if(aux[i]>0&&--aux[i]===0)explode(x,y,8,false);break;
+        case TNT:if(aux[i]>0&&--aux[i]===0){type[i]=E;aux[i]=0;explode(x,y,8,false)}break; // the block is used up by its own blast
         case ICE:if(((i+frame)&3)===0)iceUpdate(i,x,y);break;
         case MANTLE:if(((i+frame)%11)===0)mantleUpdate(i,x,y);break;
         case METEOR:meteorUpdate(i,x,y);break;
