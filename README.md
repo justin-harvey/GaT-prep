@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Number Catcher and Word Detective: new art.** Number Catcher is now an apple orchard: the numbers are apples, and Captain Waffle runs along with the basket on his head. In the first two rounds the partner number is a golden apple. Word Detective is a detective agency, with Captain Waffle in a fedora, Gizmo with a mustache and a notebook, cases pinned to a corkboard, and a badge that shows how many words are left until the next rank. The numbers, clues, ranks and saved words are unchanged.
 - **Team Up: new art.** Captain Waffle and Gizmo share a high-five on the menu and every time the team wins, with confetti. Each player's sticker sits on a red or blue hero badge, so it's clear whose turn it is. Team Invaders has flying saucers and friendly aliens, Team Catcher is in a sunny meadow, and Team Match has our own characters on the cards. The puzzles, rules, scores and saved puzzles are unchanged.
 - **Beat Lab: a band on stage.** Gizmo plays the keyboard, Circuit Lab's robot is on drums and Captain Waffle is the DJ, and each one moves when their notes play. The grid is now a glowing pad machine right under the stage, every sound has its own picture, each scene button shows a small map of its notes, and the next Music Mission is shown beside PLAY. All the sounds, songs, missions and saved music are unchanged.
 - **Gear Lab: Orbit Lab's rocket and a rocket factory.** The rocket he builds now has the same shape and colors as the one in Orbit Lab. It stands outside the factory window while he builds a machine: parts he hasn't earned yet show as a blueprint, and each one fills in when its machine works. The gears, fans, pumps, cranes and robot arms are redrawn on a pegboard wall, and Captain Waffle helps in a hard hat. The machines, stars and saved progress are unchanged.
@@ -452,10 +453,10 @@ Number Catcher is a math game that never costs tokens. It's meant to encourage e
 
 - Numbers fall from the top of the screen, and the child catches two that add up to a target.
 - The target starts at 10 and changes after every five correct pairs, eventually reaching 20.
-- In the first two rounds, the correct partner number is highlighted to support learning.
+- In the first two rounds, the correct partner number is a golden apple to support learning.
 - Three incorrect pairs end the game.
 
-It has a button on the home screen and stays available even when the arcade is turned off.
+It has a button on the home screen and stays available even when the arcade is turned off. The art for this game and Word Detective is made by `tools/characters/catch_words.py`, and `catch_embed.py` puts it inside `index.html`.
 
 ## Parent settings
 
