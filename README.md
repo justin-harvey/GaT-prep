@@ -6,7 +6,7 @@ The main site is a single self-contained HTML file. Three bigger games, Science 
 
 ## Games and labs
 
-Everything opens from the home screen or the arcade, except Puzzle Maker and the team games, which are inside Team Up.
+Everything opens from the home screen. Puzzle Maker, the team games and the "Together" labs are inside Team Up.
 
 **CogAT practice**
 
@@ -32,7 +32,7 @@ Everything opens from the home screen or the arcade, except Puzzle Maker and the
 | [Beat Lab](#beat-lab-free-music-maker) | A chiptune music maker with DJ tools and 12 Music Missions | Free |
 | [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions and three lab sizes | Free |
 | [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the five layers of the Earth, with 10 missions, fossils, minerals and volcanoes | Free |
-| [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator with nine missions, including landings on the Moon and Mars, plus Free Flight, a tour of all eight planets and a Space Academy | Free |
+| [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator with 11 missions, including landings on the Moon, Mars and Venus and a gravity assist to Mercury, plus Free Flight, a tour of all eight planets and a Space Academy | Free |
 
 **Arcade and team play**
 
