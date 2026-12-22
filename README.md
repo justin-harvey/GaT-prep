@@ -2,7 +2,7 @@
 
 Brain Blasters is a free, comic-book-themed practice site that introduces young children to the question formats used on the Cognitive Abilities Test (CogAT), Level 8. Many school districts give this test in 2nd grade when screening for gifted and talented programs.
 
-The main site is a single self-contained HTML file. Three bigger games, Science Quest, Earth Layers Lab and Orbit Lab, have their own folders. It needs no account, no server and no installation, and it works without an internet connection.
+The main site is a single self-contained HTML file. Four bigger games, Waffle Works, Science Quest, Earth Layers Lab and Orbit Lab, have their own folders. It needs no account, no server and no installation, and it works without an internet connection.
 
 ## Games and labs
 
@@ -19,6 +19,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 | Game | What it is | Cost |
 |---|---|---|
+| [Waffle Works](#waffle-works-free-times-tables-game) | Memorize the times tables up to 10 × 10, one waffle at a time | Free, and earns arcade tokens |
 | [Word Detective](#word-detective-free-vocabulary-game) | 98 vocabulary puzzles of five kinds, with a Word Notebook | Free, and earns arcade tokens |
 | [Number Catcher](#number-catcher-free-math-game) | Catch two falling numbers that add up to the target | Free |
 
@@ -46,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Waffle Works.** A free times tables game. Every multiplication fact is a waffle (6 rows of 7 pockets is 42), and hard facts are sliced into easy ones. It spaces out practice so facts stick, tells stories that need two steps, and earns arcade tokens for right first tries. It lives in the `waffle-works/` folder. See [Waffle Works](#waffle-works-free-times-tables-game) below.
 - **Earth Layers Lab: fossils alive, and two explorers.** Each fossil's Field Guide page now shows the plant or animal when it was alive, with a note on what scientists know and what is a guess. Captain Waffle welcomes new players in a hard hat with a rock hammer, and he and Gizmo explain the science when a mission is finished. `node tools/earth_alive.js` draws the scenes, and `tools/characters/explorers.py` dresses the characters.
 - **Captain Waffle and Gizmo in 3D.** The two heroes have been redrawn as 3D models. On the cover they are live: drag to spin them, tap to make them wave or jump. They also celebrate when a mission is finished. The models, stills, comic ink and pixel art versions are in the `characters/` folder for every game to use. See [Characters](#characters) below.
 - **Earth Layers Lab: treasures you can recognize.** All 12 fossils and minerals have new drawings, a detailed one in the Field Guide and a bigger one in the ground, and the 7 rock pages have pictures too. When something is dug out, the dust clears and it lifts out before its card opens. Worlds saved earlier get the new drawings wherever there is room around a treasure. `node tools/earth_art.js` rebuilds the pictures.
@@ -155,7 +157,7 @@ Most tokens come from Challenge Mode. Regular missions don't earn any:
 | Bonus mission | 2 tokens | 4 tokens |
 | Surprise Challenge | 2 tokens | 4 tokens |
 
-While the arcade is on, each closed Word Detective case and each finished round of Team Puzzles also earns 1 token.
+While the arcade is on, each closed Word Detective case and each finished round of Team Puzzles also earns 1 token. [Waffle Works](#waffle-works-free-times-tables-game) earns up to 3 tokens a shift, plus 3 for each times table learned.
 
 Bonus missions are the four question types with the child's lowest first-try accuracy. They're marked on the mission map, and the list updates automatically as the child improves. This steers rewards toward the areas where practice helps most.
 
@@ -172,6 +174,29 @@ Each game costs 2 tokens by default. Parents can set this to 1, 2 or 3. Every ga
 All games work with a mouse, keyboard or touchscreen.
 
 **Two-player Pong.** On the Pong start screen, players choose one player (against the computer) or two players. In a two-player match, the left player uses W and S and the right player uses the up and down arrow keys. On a touchscreen, each player drags on their own half of the screen. The second player picks their own sticker, both paddles are the same size, and the first to 5 points wins. Two-player results don't affect the one-player best score.
+
+## Waffle Works (free times tables game)
+
+Waffle Works helps a child memorize the multiplication facts up to 10 × 10. Captain Waffle and Gizmo run a waffle kitchen, and every waffle is a fact: 6 rows of 7 pockets is 42. It isn't CogAT content. It opens from the home screen or the arcade.
+
+- **A shift** is 12 orders and a Big Order, about 5 minutes. The child types each answer from memory instead of picking from a list.
+- **Show me the waffle** slices a hard fact into easy ones. 7 × 8 becomes 5 rows (40) and 2 rows (16), and the child adds them up. A wrong answer shows the same picture.
+- **Turned waffles.** 6 × 7 and 7 × 6 count as one fact, so there are 55 to learn, not 100. Tables come in the order 2, 10, 5, 1, 3, 4, 9, 6, 7, 8, and each one brings one fact fewer than the last. The 8s have only one new fact, 8 × 8.
+- **The Mega Waffle** is a times table chart that fills in: batter for facts being learned, syrup for facts he knows, and a topping for facts he has memorized. Tapping a pocket explains that fact. Knowing a whole table wins its topping.
+- **Mystery orders** ask a memorized fact backwards (? × 7 = 42), which leads into division.
+- **Big Orders** are story problems built from facts he has met. Most take two steps, and some are division stories.
+- **Waffle Rush** is a 60-second game with facts he has already met. It opens after 8 facts and has no effect on tokens.
+
+**How the practice is planned.** Only a few new facts are in play at a time, and a missed fact returns after three other orders. A known fact comes back the next day, then after about 3, 8 and 30 days. A fact counts as memorized only after quick right answers (about 4 seconds) on at least two different days. No timer is shown during a shift.
+
+| Tokens | Earned for |
+|---|---|
+| 1 | 6 to 9 of 12 right on the first try |
+| 2 | 10 or more of 12 right on the first try |
+| +1 | The Big Order right on the first try |
+| +3 | Knowing a whole table for the first time |
+
+It's a separate page in the `waffle-works/` folder and saves its progress in the browser. Tokens are added on the next visit to the home screen. `facts.js` decides what to ask and how to explain it, and `game.js` draws the kitchen. `node waffle-works/tests.js` checks every explanation and story, then has pretend children play for up to 60 days. The chef pictures are made by `tools/characters/chefs.py`.
 
 ## Word Detective (free vocabulary game)
 
@@ -431,9 +456,9 @@ A "Grown-Up Corner" (linked from the home screen) explains each question type an
 - **Number Catcher on/off.**
 - **Picture names on/off.** A short name appears under each puzzle picture by default. The real test uses unlabeled pictures, so this can be turned off for test-style practice.
 - **Sound effects on/off** (the 🔔 button). This also silences Beat Lab, which shows a button to turn sound back on.
-- **Progress report.** For each question type, the report shows questions answered, first-try accuracy, and missions completed without errors, for both standard and Challenge Mode. It also shows arcade scores, Number Catcher results, Team Up rounds, Word Detective cases and words mastered, Gear Lab, Circuit Lab and Build Lab stars and prediction accuracy, and Beat Lab missions completed.
-- **Backup.** "Save a backup file" downloads one small file with everything: missions, stickers, tokens, stats, Team Up, every lab (with the worlds saved in Earth Layers Lab and the satellites in Orbit Lab), and Beat Lab songs, loops and recordings. "Load a backup" restores it, after showing what's in it and asking before replacing anything. Use it to keep a safe copy or to move progress to another device or browser.
-- **Reset all progress.** Starts the learning over: clears missions, stickers, tokens, scores, Team Up rounds and team stickers, Word Detective, Gear Lab, Circuit Lab and Build Lab stars, and Beat Lab's Music Missions. It keeps the things the child made: Beat Lab songs, loops and recordings, the Circuit Lab and Build Lab Free Build creations, and the Team Up Puzzle Book. The confirmation suggests saving a backup first.
+- **Progress report.** For each question type, the report shows questions answered, first-try accuracy, and missions completed without errors, for both standard and Challenge Mode. It also shows arcade scores, Number Catcher results, Team Up rounds, Word Detective cases and words mastered, Waffle Works facts memorized, Gear Lab, Circuit Lab and Build Lab stars and prediction accuracy, and Beat Lab missions completed.
+- **Backup.** "Save a backup file" downloads one small file with everything: missions, stickers, tokens, stats, Team Up, every lab (with the worlds saved in Earth Layers Lab and the satellites in Orbit Lab), Waffle Works, and Beat Lab songs, loops and recordings. "Load a backup" restores it, after showing what's in it and asking before replacing anything. Use it to keep a safe copy or to move progress to another device or browser.
+- **Reset all progress.** Starts the learning over: clears missions, stickers, tokens, scores, Team Up rounds and team stickers, Word Detective, Gear Lab, Circuit Lab and Build Lab stars, and Beat Lab's Music Missions. It keeps the things the child made: Beat Lab songs, loops and recordings, the Circuit Lab and Build Lab Free Build creations, and the Team Up Puzzle Book. Waffle Works, Earth Layers Lab and Orbit Lab keep their own progress too. The confirmation suggests saving a backup first.
 
 ## Suggested use
 
@@ -454,9 +479,9 @@ Progress doesn't sync between devices or browsers, and clearing the browser's da
 
 ## Running it offline on Linux
 
-The main site is one file, `index.html`, and it runs without an internet connection. Science Quest, Earth Layers Lab and Orbit Lab are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders next to it, and the live 3D heroes are in `characters/`.
+The main site is one file, `index.html`, and it runs without an internet connection. Waffle Works, Science Quest, Earth Layers Lab and Orbit Lab are in the `waffle-works/`, `science-quest/`, `earth-lab/` and `orbit-lab/` folders next to it, and the live 3D heroes are in `characters/`.
 
-**Quickest:** download `index.html` and open it in any browser. (To include Science Quest, Earth Layers Lab, Orbit Lab and the live 3D heroes, download the whole repository as a ZIP instead.)
+**Quickest:** download `index.html` and open it in any browser. (To include Waffle Works, Science Quest, Earth Layers Lab, Orbit Lab and the live 3D heroes, download the whole repository as a ZIP instead.)
 
 **As an app in the menu** (no sudo needed):
 
@@ -467,7 +492,7 @@ The main site is one file, `index.html`, and it runs without an internet connect
    ```
 3. "Brain Blasters" now appears in the app menu with its own icon. It opens in its own app window in Brave, Chrome, Chromium, Edge or Vivaldi, or in a new window in Firefox.
 
-The installer copies the game (and the `science-quest/`, `earth-lab/`, `orbit-lab/` and `characters/` folders) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
+The installer copies the game (and the `waffle-works/`, `science-quest/`, `earth-lab/`, `orbit-lab/` and `characters/` folders) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
 
 Notes:
 
@@ -480,6 +505,7 @@ Notes:
 | Path | What it is |
 |---|---|
 | `index.html` | The main site: missions, Challenge Mode, the arcade, Word Detective, Number Catcher, Gear Lab, Circuit Lab, Build Lab, Beat Lab and Team Up |
+| `waffle-works/` | Waffle Works |
 | `science-quest/` | Science Quest |
 | `earth-lab/` | Earth Layers Lab |
 | `orbit-lab/` | Orbit Lab |
@@ -491,11 +517,11 @@ Notes:
 
 ## Using or hosting your own copy
 
-Download `index.html` and open it in any modern browser (or the whole repository, to include Science Quest, Earth Layers Lab, Orbit Lab and the live 3D heroes), or fork this repository and turn on GitHub Pages:
+Download `index.html` and open it in any modern browser (or the whole repository, to include Waffle Works, Science Quest, Earth Layers Lab, Orbit Lab and the live 3D heroes), or fork this repository and turn on GitHub Pages:
 
 **Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder `/ (root)`**
 
-The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, Earth Layers Lab and Orbit Lab, which are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders. Orbit Lab's planet pictures are generated by `tools/orbit_art.py` and `tools/orbit_planets.py`. The 3D heroes are in `characters/` and are built by the scripts in `tools/characters/`.
+The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Waffle Works, Science Quest, Earth Layers Lab and Orbit Lab, which are in the `waffle-works/`, `science-quest/`, `earth-lab/` and `orbit-lab/` folders. Orbit Lab's planet pictures are generated by `tools/orbit_art.py` and `tools/orbit_planets.py`. The 3D heroes are in `characters/` and are built by the scripts in `tools/characters/`.
 
 ## Credits
 

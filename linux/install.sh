@@ -15,7 +15,7 @@ DESKDIR="$DATA/applications"
 ICONDIR="$DATA/icons/hicolor/scalable/apps"
 
 if [ "${1:-}" = "--uninstall" ]; then
-  rm -rf "$APPDIR/science-quest" "$APPDIR/earth-lab" "$APPDIR/orbit-lab" "$APPDIR/characters"
+  rm -rf "$APPDIR/science-quest" "$APPDIR/earth-lab" "$APPDIR/orbit-lab" "$APPDIR/waffle-works" "$APPDIR/characters"
   rm -f "$APPDIR/index.html" "$BINDIR/brain-blasters" "$DESKDIR/brain-blasters.desktop" "$ICONDIR/brain-blasters.svg"
   rmdir "$APPDIR" 2>/dev/null || true
   command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$DESKDIR" >/dev/null 2>&1 || true
@@ -44,6 +44,11 @@ fi
 if [ -d "$HERE/../orbit-lab" ]; then
   rm -rf "$APPDIR/orbit-lab"
   cp -R "$HERE/../orbit-lab" "$APPDIR/orbit-lab"
+fi
+# And Waffle Works.
+if [ -d "$HERE/../waffle-works" ]; then
+  rm -rf "$APPDIR/waffle-works"
+  cp -R "$HERE/../waffle-works" "$APPDIR/waffle-works"
 fi
 # The live 3D Captain Waffle and Gizmo on the cover, without the Blender files.
 if [ -d "$HERE/../characters" ]; then

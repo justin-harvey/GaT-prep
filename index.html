@@ -517,6 +517,7 @@ body.noscroll{overflow:hidden}
 .buildbtn{background:linear-gradient(135deg,#7BD389,#2BB673);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .sciencebtn{background:linear-gradient(135deg,#FFB86B,#FF6B6B);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .orbitbtn{background:linear-gradient(135deg,#1b1145,#3f3bb8 60%,#FF7A5C);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.wafflebtn{background:linear-gradient(135deg,#1FB5B0,#17807C 55%,#F6A93C);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .earthbtn{background:linear-gradient(135deg,#5FB6FF,#B4532A 70%,#FF9A2A);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .buildhead{background:linear-gradient(135deg,#E8FBE6,#E3F6FF)}
 .sttown{flex:0 0 110px}.sttown .stsvg{width:110px;height:auto;display:block;border:2px solid var(--ink);border-radius:8px}
@@ -1474,6 +1475,7 @@ function arcade(){
       <button class="btn green" onclick="playGame('catch','arcade')">PLAY · FREE!</button></section>`:''}
   </div>
   ${toks>=gameCost()?'':`<button class="btn big" onclick="P.challenge=true;save();go('map')">⚡ GO EARN TOKENS!</button>`}
+  <button class="btn big wafflebtn" style="margin:12px 0 0;width:100%" onclick="location.href='waffle-works/index.html'">🧇 WAFFLE WORKS: earn tokens with times tables</button>
   <button class="btn big beatbtn" style="margin:12px 0 0;width:100%" onclick="go('beats')">🎛️ BEAT LAB: make music · FREE</button>
   <button class="btn big teambtn" style="margin:12px 0 0" onclick="go('team')">👫 TEAM UP: play with a teammate</button>
   <button class="btn big gearbtn" style="margin:12px 0 0;width:100%" onclick="go('gears')">⚙️ GEAR LAB: build a rocket · FREE</button>
@@ -4591,9 +4593,20 @@ function checklist(){
     ${g===9?'<div class="allaced">🌟 ALL 9 GOLD — GALACTIC GENIUS! 🌟</div>':n===9?'<div class="allaced">🏆 ALL 9 ACED! Now try for ★ GOLD in Challenge Mode! 🏆</div>':''}
   </section>`;
 }
+// ---- Waffle Works is its own page (see waffle-works/). It leaves the tokens it earns under WAFFLE_PAY, and they are added here. ----
+const WAFFLE_KEY='bb-waffle-works-v1',WAFFLE_PAY='bb-waffle-tokens';
+function waffleTokens(){
+  try{const n=Math.min(200,Math.floor(+localStorage.getItem(WAFFLE_PAY)||0));localStorage.removeItem(WAFFLE_PAY);
+    if(n>0){P.tokens=(P.tokens||0)+n;save();return n;}}catch(e){}
+  return 0;
+}
+function waffleOut(){try{return localStorage.getItem(WAFFLE_KEY);}catch(e){return null;}}
+function waffleIn(o){try{const v=JSON.parse(o.waffleWorks);return v&&typeof v.f==='object'&&v.f&&!Array.isArray(v.f)?o.waffleWorks:null;}catch(e){return null;}} // null for older backup files
+function waffleCounts(s){const c={known:0,memorized:0,shifts:0};try{const v=JSON.parse(s||'{}');Object.values(v.f||{}).forEach(r=>{if(r.b>=4) c.memorized++;else if(r.b===3) c.known++;});c.shifts=+v.shifts||0;}catch(e){}return c;}
+addEventListener('pageshow',e=>{if(e.persisted&&document.getElementById('heroes')) home();}); // coming back with the browser's Back button
 function home(){
-  const toks=P.tokens||0;
-  app.innerHTML=`
+  const won=waffleTokens(),toks=P.tokens||0;
+  app.innerHTML=`${won&&P.arcadeOn?`<div class="panel center" role="status" style="padding:8px 14px;margin-bottom:14px;background:#FFF0B0"><b>🎟️ +${won} token${won===1?'':'s'} from Waffle Works!</b></div>`:''}
   <section class="panel cover">
     <div class="issue">ISSUE #${P.total+1}</div>
     <div class="price">FREE<br>FOR<br>BRAINS</div>
@@ -4606,6 +4619,7 @@ function home(){
     <button class="btn big red" style="flex:2;min-width:200px" onclick="go('map')">🚀 START A MISSION!</button>
     ${P.arcadeOn?`<button class="btn big arcbtn" style="flex:1;min-width:130px;font-size:24px;padding:10px 6px" onclick="go('arcade')">🕹️ ARCADE<br><small>🎟️ × ${toks}</small></button>`:''}
   </div>
+  <button class="btn big wafflebtn catchbtn" onclick="location.href='waffle-works/index.html'">🧇 WAFFLE WORKS <span class="freepill">NEW!</span><br><small>Learn your times tables one waffle at a time, and earn tokens!</small></button>
   ${P.catchOn?`<button class="btn big green catchbtn" onclick="playGame('catch','home')">🧺 NUMBER CATCHER <span class="freepill">FREE GAME!</span><br><small>Catch two numbers that make 10!</small></button>`:''}
   <button class="btn big beatbtn catchbtn" onclick="go('beats')">🎛️ BEAT LAB <span class="freepill">FREE!</span><br><small>Make your own beats and songs!</small></button>
   <button class="btn big wordbtn catchbtn" onclick="go('words')">🔍 WORD DETECTIVE <span class="freepill">FREE!</span><br><small>Crack word cases and fill your Word Notebook</small></button>
@@ -4811,6 +4825,13 @@ function grown(){
       <li>Any clue he misses comes back in a later case (marked “Second look”) until he gets it right on the first try. A word counts as mastered after 2 first-try answers, and mastered words get a star in his Word Notebook, where he can tap a word to hear it with its definition.</li>
       <li>Questions are read aloud when Auto-read is on, and there’s always a 🔊 button.${P.arcadeOn?' Each closed case earns 1 Arcade token.':''}</li>
     </ul>
+    <h3>🧇 Waffle Works (times tables)</h3>
+    <ul>
+      <li>Waffle Works helps him memorize the multiplication facts up to 10 × 10. Every fact is a waffle: 6 rows of 7 pockets is 42. He types each answer from memory, and “Show me the waffle” slices a hard fact into easy ones (7 × 8 is 40 + 16).</li>
+      <li>It brings in a few new facts at a time and repeats a missed fact after three other orders. Facts he knows come back after a day, then after about 3, 8 and 30 days. A fact only counts as <b>memorized</b> after quick right answers on at least two different days.</li>
+      <li>A shift is 12 facts and a Big Order, a story problem that often takes two steps. One or two shifts a day is plenty. Days apart matter more than long sessions.</li>
+      <li>${P.arcadeOn?'Tokens pay for right first tries, not for finishing: 6 of 12 earns 1, 10 of 12 earns 2, the Big Order adds 1, and knowing a whole table adds 3. ':''}It isn’t CogAT content, though quick facts help with the number puzzles.</li>
+    </ul>
     <h3>🎛️ Beat Lab</h3>
     <ul>
       <li>Beat Lab is a free music maker in the style of a chiptune step sequencer. He taps squares on a 16-step grid to place melody notes and drums (boom, clap, hi-hat), then changes the tempo, key, octave, scale (happy major, spooky minor or space pentatonic), sound and drum kit while it loops. The 🔥 Hardstyle kit, 🎸 Hard Lead sound and hardstyle samples (reverse bass, screech, hard kick, air horn) give it a loud dance-music style. Because every row is a note from the chosen scale, whatever he taps sounds musical.</li>
@@ -4887,6 +4908,7 @@ function grown(){
     <h3>Progress <span class="note">(saved on this device only)</span></h3>
     <p>Missions finished: <b>${P.total}</b> · Stickers: <b>${P.stickers.length}</b> · Arcade tokens: <b>${P.tokens||0}</b> · Best Pong: <b>${(P.best&&P.best.pong)||0}</b> · Best Invaders: <b>${(P.best&&P.best.inv)||0}</b> · Best Dash: <b>${(P.best&&P.best.run)||0}</b> · Best Smash: <b>${(P.best&&P.best.brick)||0}</b> · Best Match: <b>${(P.best&&P.best.mem)||0}</b></p>
     <p>🔍 Word Detective: <b>${wData().done}</b> cases closed · <b>${Object.values(wWords()).filter(v=>v.right>=2).length}</b> of ${Object.keys(wWords()).length} words mastered · <b>${wData().miss.length}</b> clues waiting for a second look${(()=>{const g=wData(),r=WKEYS.map(t=>{let s=0,f=0;WTY[t].items.forEach((_,i)=>{s+=g.seen[wId(t,i)]||0;f+=g.right[wId(t,i)]||0;});return s?`${WTY[t].name} ${Math.round(100*f/s)}%`:null;}).filter(Boolean);return r.length?` · First-try rate: ${r.join(', ')}`:'';})()}</p>
+    <p>🧇 Waffle Works: ${(c=>`<b>${c.memorized}</b> of 55 times facts memorized, <b>${c.known}</b> more known · <b>${c.shifts}</b> shift${c.shifts===1?'':'s'}`)(waffleCounts(waffleOut()))}</p>
     <p>🎛️ Beat Lab: <b>${Object.keys(beatData().done).length}</b> of ${BMISS.length} Music Missions done</p>
     <p>⚙️ Gear Lab: <b>${GEARLV.reduce((s,_,i)=>s+(gearData().stars[i]||0),0)}</b> of ${GEARLV.length*3} stars · <b>${GEARLV.filter((_,i)=>gearData().stars[i]).length}</b> of ${GEARLV.length} machines built · Predictions right: <b>${gearData().guessRight}</b> of ${gearData().guess}</p>
     <p>⚡ Circuit Lab: <b>${CIRLV.reduce((s,_,i)=>s+(circData().stars[i]||0),0)}</b> of ${CIRLV.length*3} stars · <b>${CIRLV.filter((_,i)=>circData().stars[i]).length}</b> of ${CIRLV.length} circuits built · Predictions right: <b>${circData().guessRight}</b> of ${circData().guess}</p>
@@ -4932,7 +4954,7 @@ function orbitIn(o){try{const v=JSON.parse(o.orbitLab);return v&&typeof v==='obj
 function putKeys(o){Object.keys(o).forEach(k=>{if(o[k]===null) localStorage.removeItem(k);});Object.keys(o).forEach(k=>{if(o[k]!==null) localStorage.setItem(k,o[k]);});}
 function exportBackup(){
   const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const blob=new Blob([JSON.stringify({app:'brainblasters',version:1,saved:d.toISOString(),data:P,earthLab:earthOut(),orbitLab:orbitOut()})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'brainblasters',version:1,saved:d.toISOString(),data:P,earthLab:earthOut(),orbitLab:orbitOut(),waffleWorks:waffleOut()})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`brain-blasters-backup-${day}.json`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
   const m=document.getElementById('bkMsg');if(m) m.textContent=`✅ Saved ${a.download} (${Math.max(1,Math.round(blob.size/1024))} KB). Keep it somewhere safe, like your Downloads folder or cloud storage.`;
@@ -4952,10 +4974,11 @@ function readBackup(inp){
       earthLine=`Earth Layers Lab: <b>${n(e.missions)}</b> stars, <b>${n(e.found)}</b> kinds of treasure, <b>${w}</b> saved world${w===1?'':'s'}.`;}
     const orbit=orbitIn(o);let orbitLine='';
     if(orbit){const v=JSON.parse(orbit),st=Object.values(v.stars||{}).reduce((a,x)=>a+(Array.isArray(x)?x.filter(Boolean).length:0),0);orbitLine=`<p>Orbit Lab: <b>${st}</b> stars, <b>${Array.isArray(v.sats)?v.sats.length:0}</b> satellites.</p>`;}
+    const waffle=waffleIn(o),wc=waffleCounts(waffle),waffleLine=waffle?`<p>Waffle Works: <b>${wc.memorized}</b> times facts memorized, <b>${wc.known}</b> more known.</p>`:'';
     const m=document.createElement('div');m.className='modal';
     m.innerHTML=`<div class="panel center"><h3 style="font-size:26px">Load this backup?</h3>
       <p>Saved ${esc(when)}: <b>${+data.total||0}</b> missions, <b>${(data.stickers||[]).length}</b> stickers, <b>${+data.tokens||0}</b> tokens.</p>
-      <p>${earthLine}</p>${orbitLine}
+      <p>${earthLine}</p>${orbitLine}${waffleLine}
       <p class="note">This replaces all progress on this device.</p>
       <div class="row" style="justify-content:center"><button class="btn small red" id="yesB">Yes, load it</button><button class="btn small" style="background:#fff" id="noB">Cancel</button></div></div>`;
     document.body.appendChild(m);
@@ -4965,6 +4988,7 @@ function readBackup(inp){
       const put={[KEY]:JSON.stringify(next)},was={};
       if(earth){EARTH_KEYS.forEach(k=>{put[k]=k in earth?earth[k]:null;});put['bb-earth-lab-restored']=String(Date.now());} // tells an open Lab page to reload
       if(orbit) put[ORBIT_KEY]=orbit;
+      if(waffle) put[WAFFLE_KEY]=waffle;
       try{Object.keys(put).forEach(k=>{was[k]=localStorage.getItem(k);});putKeys(put);}
       catch(e){try{Object.keys(put).forEach(k=>localStorage.removeItem(k));putKeys(was);}catch(x){}m.remove();msg('❌ This device doesn’t have room to store that backup.');return;}
       Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,next);
