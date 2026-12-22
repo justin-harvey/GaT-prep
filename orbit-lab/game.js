@@ -254,7 +254,7 @@ function win(){
  <p><b>Your guess: ${esc(m.opts[G.guess]||'none')}.</b> ${right?'You were right!':`The answer was: ${esc(m.opts[m.ans])}.`}</p><p>${esc(m.why)}</p>
  <p>${s.headStart?'Start from the launch pad to try for the fuel star.':`You used ${s.fuel0.toFixed(1)} tonnes of fuel. ${thrift?'That’s a thrifty rocket!':`Can you do it with ${m.thrift} or less?`}`}</p>
  <div class="more"><button class="btn y" id="nx">Next: ${nx.icon} ${nx.name}</button>${lv?`<button class="btn" id="tq">${lv.icon} Test: ${lv.name}</button>`:''}<button class="btn" id="ag">🔧 Change my rocket</button><button class="btn" id="st">Stay here</button><button class="btn" id="rd">🔈 Read it to me</button></div>`);
- $('nx').onclick=()=>{shut();build(nx)};$('ag').onclick=()=>{shut();build(m)};$('st').onclick=shut;if($('tq'))$('tq').onclick=()=>level(lv);$('rd').onclick=()=>speak(m.why)},TEST?0:2600);
+ $('nx').onclick=()=>{shut();build(nx)};$('ag').onclick=()=>{shut();build(m)};$('st').onclick=shut;if($('tq'))$('tq').onclick=()=>level(lv);$('rd').onclick=()=>speak(m.why)},TEST?0:m.steps[m.steps.length-1].id==='photo'?4800:2600);
 }
 function trips(){const s=G.s,b=$('vP'),t=s&&(world(s.body)?s.body:s.body==='sun'&&s.trip?s.trip.b:G.m.to);b.hidden=!t;if(t){b.dataset.f=t;b.innerHTML={mars:'🔴',venus:'🟡',mercury:'⚫'}[t]+` <span>${S.BODY[t].name}</span>`}}
 function keepSats(){const s=G.s;for(let i=G.rel||0;i<s.sats.length;i++){const x=s.sats[i],o=S.orbit(x.r,x.v,S.BODY[x.body].mu,x.t);if(o.rp>S.BODY[x.body].R+(x.body==='earth'?6e4:2e3)&&o.e<1)P.sats.push({kind:x.kind,body:x.body,r:x.r,v:x.v,t:x.t})}G.rel=s.sats.length;P.sats=P.sats.slice(-14)}
