@@ -14,12 +14,12 @@ PAL=dict(waffle=('FFC64D','D9801F',None),blue=('2F80ED','1A4FB8','8CC0FF'),glove
  rubber=('3A3D46','1E2026',None),cyan=('5CE1E6','5CE1E6',None),glowy=('FFD93D','F2A81C','FFF6C0'),green=('2BD07F','179A58','C9FFE2'),redb=('FF4B57','C62232','FFC4C0'))
 def ink(mask,r):
     r=int(round(r)); return cv2.dilate(mask.astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)))>0
-def toon(c,halftone=True,out=None):
+def toon(c,halftone=True,out=None,ink_scale=None):   # ink_scale: bolder lines for pictures shown small
     D,M=load(c); inv={v:k for k,v in M.items()}
     a=D['Combined'][...,3]; mid=np.rint(D['Material Index.X']).astype(int); oid=np.rint(D['Object Index.X']).astype(int); z=D['Depth.Z']; z=np.where(z>50,50,z)
     N=np.dstack([D['Normal.X'],D['Normal.Y'],D['Normal.Z']]); N/=np.linalg.norm(N,axis=2,keepdims=True)+1e-6
     l=D['Diffuse Direct'][...,:3].mean(2); l=cv2.GaussianBlur(np.clip(l,0,1.5).astype(np.float32),(0,0),3)
-    h,w=l.shape; S=h/2200
+    h,w=l.shape; S=ink_scale or h/2200
     img=np.zeros((h,w,3),np.float32); solid=a>.5
     yy,xx=np.mgrid[0:h,0:w]; p=15*S; u=(xx+yy)/1.41421; v=(xx-yy)/1.41421
     dot=np.hypot((u%p)-p/2,(v%p)-p/2)/p

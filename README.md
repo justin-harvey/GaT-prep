@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Circuit Lab: new art.** The robot he builds is a new character in the same style as Gizmo. Parts he hasn't earned yet show as a blueprint, and each one fills in with color when its circuit works. He now stands beside the board while a circuit is being built, and dances in Free Build. Gizmo helps in lab goggles. The battery, light, motor, buzzer, switch, LED and toy box items are all redrawn, on a blueprint workbench. The circuits, stars and saved progress are unchanged.
 - **Waffle Works.** A free times tables game. Every multiplication fact is a waffle (6 rows of 7 pockets is 42), and hard facts are sliced into easy ones. It spaces out practice so facts stick, tells stories that need two steps, and earns arcade tokens for right first tries. It lives in the `waffle-works/` folder. See [Waffle Works](#waffle-works-free-times-tables-game) below.
 - **Earth Layers Lab: fossils alive, and two explorers.** Each fossil's Field Guide page now shows the plant or animal when it was alive, with a note on what scientists know and what is a guess. Captain Waffle welcomes new players in a hard hat with a rock hammer, and he and Gizmo explain the science when a mission is finished. `node tools/earth_alive.js` draws the scenes, and `tools/characters/explorers.py` dresses the characters.
 - **Captain Waffle and Gizmo in 3D.** The two heroes have been redrawn as 3D models. On the cover they are live: drag to spin them, tap to make them wave or jump. They also celebrate when a mission is finished. The models, stills, comic ink and pixel art versions are in the `characters/` folder for every game to use. See [Characters](#characters) below.
@@ -263,6 +264,8 @@ Each circuit earns up to 3 stars: it works, the prediction was right, and it use
 | 6 | Double Power | Wheels | Two batteries pointing the same way give more power; opposite ways cancel |
 | 7 | Which Way? | Arms | Flipping the battery reverses the flow, so a motor spins the other way |
 | 8 | One-Way Heart | Heart | An LED only lets electricity through one way; one backwards LED stops the loop |
+
+The robot, Gizmo in goggles and the circuit parts are drawn by `tools/characters/circuit_lab.py`, and `circuit_embed.py` puts the pictures inside `index.html` so the game still works as one file with no internet.
 
 The currents come from a small circuit simulator (it solves the circuit the way an engineer would, with Ohm's law at every junction), so lights in series really are dimmer and a short circuit really does draw too much current. Every circuit was checked by trying every way to fill its gaps, so each one can be solved and the "fewest parts" star is accurate.
 
