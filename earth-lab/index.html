@@ -63,7 +63,7 @@ header{display:flex;align-items:center;gap:10px}
 .tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:1px;color:#221;background:var(--yellow);border-radius:6px;padding:2px 7px}
 .sheet p{font-size:15px;line-height:1.45;margin:8px 0}
 .sheet .sub{font-size:13px;color:var(--muted);margin-top:0}
-.big{display:block;margin:8px auto 4px;width:112px;height:112px;image-rendering:pixelated;background:#0003;border-radius:16px;padding:8px}
+.big{display:block;margin:8px auto 4px;width:144px;height:144px;image-rendering:pixelated;background:#0003;border-radius:16px;padding:8px}
 .btn{display:block;width:100%;border:none;border-radius:14px;background:var(--yellow);color:#221;font:inherit;font-weight:900;font-size:16px;padding:12px;margin-top:14px;cursor:pointer}
 .mission{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff14;font-size:14px}
 .mission .ck{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;background:#ffffff18;font-size:13px;font-weight:900}
@@ -108,6 +108,11 @@ header{display:flex;align-items:center;gap:10px}
 .sheet h2 small{font-size:13px;font-weight:700}
 .shake{animation:shake .1s infinite}
 @keyframes shake{0%{transform:translate(2px,1px)}25%{transform:translate(-2px,-1px)}50%{transform:translate(1px,-2px)}75%{transform:translate(-1px,2px)}}
+.lift{position:absolute;width:0;height:0;z-index:6;pointer-events:none}
+.lift img{position:absolute;left:-64px;top:-64px;width:128px;height:128px;image-rendering:pixelated;filter:drop-shadow(0 6px 10px #0008);animation:lift .95s cubic-bezier(.2,.8,.3,1) both}
+.lift i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;animation:dust .7s ease-out both}
+@keyframes lift{0%{transform:translateY(14px) scale(.35);opacity:0}25%{opacity:1}60%{transform:translateY(-26px) scale(1.08)}100%{transform:translateY(-22px) scale(1);opacity:1}}
+@keyframes dust{0%{transform:translate(0,0) scale(1);opacity:.95}100%{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -141,6 +146,7 @@ header{display:flex;align-items:center;gap:10px}
 </div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
 
+<script src="art.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -236,6 +242,11 @@ const ITEMS=[
   fact:'Diamonds are pure carbon squeezed by huge heat and pressure about 150 km down in the mantle. Volcanic eruptions carried them up toward the surface. Diamond is the hardest natural mineral!'}
 ];
 const ZONE_OF={trilobite:'s',ammonite:'s',fern:'s',shark:'s',bone:'s',amber:'s',quartz:'c',amethyst:'c',pyrite:'c',gold:'c',ruby:'c',diamond:'m'};
+// The drawings come from art.js. Each treasure covers 12 x 12 cells in the ground (BIG); worlds saved before the new
+// drawings hold 7 x 7 ones, which are swapped for the big ones when there is room around them.
+const ART=window.EARTH_ART||{small:{},large:{}},BIG=12;
+ITEMS.forEach(it=>{const a=ART.small[it.id];it.mask=a?[...a.px].map(q=>q!=='.'):null});
+const sizeOf=c=>c.big?BIG:7;
 let clusters=[null];
 function hostOf(cl){const z=ZONE_OF[ITEMS[cl.item].id];return z==='s'?STRATA:z==='c'?GRANITE:MANTLE}
 
@@ -343,25 +354,36 @@ function initWorld(){
   buildVolcano(138,false);
   volcanoes[0].max=420;
   // hidden fossils and minerals (2 of each)
-  ITEMS.forEach((it,idx)=>{
-    const z=ZONE_OF[it.id];
-    const host=z==='s'?STRATA:z==='c'?GRANITE:MANTLE;
-    const y0=z==='s'?SOIL_END+2:z==='c'?STRATA_END+2:CRUST_END+5;
-    const y1=z==='s'?STRATA_END-9:z==='c'?CRUST_END-9:CRUST_END+34;
-    for(let copy=0;copy<2;copy++){
-      for(let tries=0;tries<300;tries++){
-        const px=3+(R()*(W-10))|0,py=y0+(R()*(y1-y0))|0;
-        let ok=true;
-        for(let dy=-1;dy<8&&ok;dy++)for(let dx=-1;dx<8;dx++){const t=type[(py+dy)*W+px+dx];if(t!==host){ok=false;break}}
-        if(!ok)continue;
-        const id=clusters.length;clusters.push({item:idx,x:px,y:py,seen:false,got:false});
-        it.tpl.forEach((row,dy)=>{for(let dx=0;dx<7;dx++){const ch=row[dx];if(ch==='.')continue;const i=(py+dy)*W+px+dx;under[i]=shade[i];type[i]=it.kind==='fossil'?FOSSIL:GEM;shade[i]=ch==='a'?0:1;aux[i]=id}});
-        break;
-      }
-    }
+  // one of each first, then a second of each where there's still elbow room
+  for(let copy=0;copy<2;copy++)ITEMS.forEach((it,idx)=>{
+    const z=ZONE_OF[it.id],n=it.mask?BIG:7,gap=copy?2:1;
+    const y0=z==='s'?SOIL_END+2:z==='c'?STRATA_END+1:CRUST_END+5,y1=(z==='s'?STRATA_END:z==='c'?CRUST_END:CRUST_END+43)-n-1;
+    let spot=null;const fits=(x,y)=>roomFor(idx,x,y,n,gap,0);
+    for(let t=0;t<60&&!spot;t++){const x=2+(R()*(W-n-4))|0,y=y0+(R()*(y1-y0+1))|0;if(fits(x,y))spot=[x,y]}
+    if(!spot){const all=[];for(let y=y0;y<=y1;y++)for(let x=2;x<W-n-1;x++)if(fits(x,y))all.push([x,y]);if(all.length)spot=all[(R()*all.length)|0]}
+    if(spot)bury(clusters.push({item:idx,x:spot[0],y:spot[1],big:n===BIG,seen:false,got:false})-1);
   });
   // anything already touching open space at the start doesn't trigger the "peeking out" hint
   for(let i=0;i<N;i++){const t=type[i];if((t===FOSSIL||t===GEM)&&exposed(i%W,(i/W)|0))clusters[aux[i]].seen=true}
+}
+const partOf=(it,n,dx,dy)=>n===BIG?it.mask[dy*BIG+dx]:it.tpl[dy][dx]!=='.';
+// Is there solid host rock (or this treasure's own old cells, own) for item idx at x,y, with a rim of gap cells around it?
+function roomFor(idx,x,y,n,gap,own){
+  const it=ITEMS[idx],host=hostOf({item:idx});
+  for(let dy=0;dy<n;dy++)for(let dx=0;dx<n;dx++)if(partOf(it,n,dx,dy))for(let b=-gap;b<=gap;b++)for(let a=-gap;a<=gap;a++){
+    const X=x+dx+a,Y=y+dy+b;if(X<0||X>=W||Y<0||Y>=H)return false;const i=Y*W+X,t=type[i];if(t!==host&&!(own&&(t===FOSSIL||t===GEM)&&aux[i]===own))return false}
+  return true;
+}
+function bury(id){
+  const c=clusters[id],it=ITEMS[c.item],n=sizeOf(c);
+  for(let dy=0;dy<n;dy++)for(let dx=0;dx<n;dx++)if(partOf(it,n,dx,dy)){const i=(c.y+dy)*W+c.x+dx;under[i]=shade[i];type[i]=it.kind==='fossil'?FOSSIL:GEM;shade[i]=n===BIG?0:it.tpl[dy][dx]==='a'?0:1;aux[i]=id}
+}
+// turn a treasure's cells back into the rock around it
+function unbury(id){const c=clusters[id],n=sizeOf(c);for(let dy=0;dy<n;dy++)for(let dx=0;dx<n;dx++){const i=(c.y+dy)*W+c.x+dx;if((type[i]===FOSSIL||type[i]===GEM)&&aux[i]===id){set(i,hostOf(c));shade[i]=under[i]}}}
+function enlargeOld(){
+  clusters.forEach((c,id)=>{if(!c||c.big||c.got||!ITEMS[c.item].mask)return;
+    for(let k=0;k<36;k++){const x=c.x-[2,3,1,4,0,5][k%6],y=c.y-[2,3,1,4,0,5][(k/6)|0];if(x<1||y<1||x>W-BIG-1||!roomFor(c.item,x,y,BIG,c.seen?0:1,id))continue;
+      unbury(id);c.x=x;c.y=y;c.big=true;bury(id);return}});
 }
 function buildVolcano(cx,player){
   cx=Math.max(8,Math.min(W-9,cx|0));
@@ -378,7 +400,7 @@ function buildVolcano(cx,player){
   }
   // any buried treasure in the pipe's path melts back into plain rock
   for(let y=apex;y<CRUST_END;y++)for(let x=cx-1;x<=cx+1;x++){const t=type[y*W+x];if(t===FOSSIL||t===GEM){const cid=aux[y*W+x],cl=clusters[cid];if(cl&&!cl.got){cl.got=true;
-    for(let dy=0;dy<7;dy++)for(let dx=0;dx<7;dx++){const j=(cl.y+dy)*W+cl.x+dx;if((type[j]===FOSSIL||type[j]===GEM)&&aux[j]===cid){set(j,hostOf(cl));shade[j]=under[j]}}}}}
+    unbury(cid);}}}
   for(let y=apex;y<CRUST_END;y++)for(let x=cx-1;x<=cx+1;x++){const i=y*W+x,t=type[i];if(t===CORE||t===VENT)continue;type[i]=E;aux[i]=0}
   const v={cells:[],p:0,max:500+R()*500,erupt:0,player:!!player,x:cx};
   for(let x=cx-1;x<=cx+1;x++){const i=CRUST_END*W+x;set(i,VENT);v.cells.push(i)}
@@ -685,7 +707,7 @@ function quakeStep(){
 
 // ---------- saving worlds ----------
 // A world is packed into one string: runs of equal cells for the materials, one byte per cell for the shades.
-const clusterCopy=c=>c&&{item:c.item,x:c.x,y:c.y,seen:!!c.seen,got:!!c.got,dug:!!c.dug,again:!!c.again};
+const clusterCopy=c=>c&&{item:c.item,x:c.x,y:c.y,seen:!!c.seen,got:!!c.got,dug:!!c.dug,again:!!c.again,big:!!c.big};
 const volcanoCopy=v=>({cells:[...v.cells],p:v.p,max:v.max,erupt:v.erupt,player:!!v.player,x:v.x,n:v.n||0});
 function toText(bytes){let t='';for(let k=0;k<bytes.length;k+=8192)t+=String.fromCharCode.apply(null,bytes.slice(k,k+8192));return btoa(t)}
 function runs(a){const o=[];for(let i=0;i<N;){let n=1;while(n<255&&i+n<N&&a[i+n]===a[i])n++;o.push(n,a[i]&255,(a[i]>>8)&255);i+=n}return toText(o)}
@@ -699,10 +721,10 @@ function unpackWorld(text){
     if(!unrun(o.type,t)||!unrun(o.aux,a)||!unrun(o.under,u)||raw.length!==N)return false;
     for(let i=0;i<N;i++)s[i]=raw.charCodeAt(i);
     const whole=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
-    if(!Array.isArray(o.clusters)||o.clusters[0]!==null||!o.clusters.every((c,k)=>k===0||(c&&whole(c.item,0,ITEMS.length-1)&&whole(c.x,0,W-7)&&whole(c.y,0,H-7))))return false;
+    if(!Array.isArray(o.clusters)||o.clusters[0]!==null||!o.clusters.every((c,k)=>k===0||(c&&whole(c.item,0,ITEMS.length-1)&&whole(c.x,0,W-sizeOf(c))&&whole(c.y,0,H-sizeOf(c)))))return false;
     if(!Array.isArray(o.volcanoes)||o.volcanoes.length>8||!o.volcanoes.every(v=>v&&Array.isArray(v.cells)&&v.cells.every(i=>whole(i,W,N-1))&&[v.p,v.max,v.erupt,v.x,v.n].every(Number.isFinite)&&v.max>0))return false;
-    for(let i=0;i<N;i++){if(t[i]>METEOR)return false;if((t[i]===FOSSIL||t[i]===GEM)&&!(a[i]>0&&a[i]<o.clusters.length))return false}
-    putWorld({type:t,aux:a,under:u,shade:s,clusters:o.clusters,volcanoes:o.volcanoes});worldId++;return true;
+    for(let i=0;i<N;i++){if(t[i]>METEOR)return false;if(t[i]===FOSSIL||t[i]===GEM){const c=o.clusters[a[i]],n=c?sizeOf(c):0,dx=c?i%W-c.x:0,dy=c?((i/W)|0)-c.y:0;if(!c||dx<0||dy<0||dx>=n||dy>=n)return false}}
+    putWorld({type:t,aux:a,under:u,shade:s,clusters:o.clusters,volcanoes:o.volcanoes});worldId++;enlargeOld();return true;
   }catch(e){return false}
 }
 function putWorld(w){
@@ -769,7 +791,11 @@ const RID={},LUT=new Uint32Array(256*48);let ramps=0;
 for(const k in RAMP){const p=RAMP[k].map(hex),n=p.length-1,id=ramps++;RID[k]=id;for(let v=0;v<256;v++)LUT[(id<<8)|v]=p[(v/255*n+.5)|0]}
 const steps=id=>RAMP[Object.keys(RAMP)[id]].length-1;
 const WHITE=hex('#ffffff'),TNTHOT=hex('#ff8a2a'),SCANC=hex('#3dffdc'),FLOWER=['#ff8fb4','#ffd95e','#c79bf0'].map(hex);
-ITEMS.forEach(it=>{it.ca=hex(it.a);it.cb=hex(it.b);it.la=pack(blend(rgb(it.a),[255,255,255],.24));it.lb=pack(blend(rgb(it.b),[255,255,255],.24))});
+ITEMS.forEach(it=>{ // a color for every cell of each treasure, at both sizes
+  const a=ART.small[it.id],pal=a?a.pal.map(hex):0;it.pixBig=new Uint32Array(BIG*BIG);it.pixOld=new Uint32Array(49);
+  if(a)for(let k=0;k<BIG*BIG;k++)it.pixBig[k]=a.px[k]==='.'?0:pal[parseInt(a.px[k],36)];
+  for(let y=0;y<7;y++)for(let x=0;x<7;x++)it.pixOld[y*7+x]=it.pixBig[Math.floor((y+.5)*BIG/7)*BIG+Math.floor((x+.5)*BIG/7)]||hex(it.tpl[y][x]==='b'?it.b:it.a);
+});
 const NOISE=new Uint8Array(4096);for(let k=0;k<4096;k++)NOISE[k]=(R()*96)|0;
 
 // ---- noise helpers, fixed so every world shares the same painted textures ----
@@ -953,8 +979,8 @@ function render(){
         case FOSSIL:case GEM:{
           const cl=clusters[aux[i]],it=ITEMS[cl.item],ex=cl.seen||exposed(x,y); // once any part is uncovered, the whole piece shows
           if(ex||scanning){
-            const lit=y&&x&&(clear[i-W]||clear[i-1]);c=shade[i]===0?(lit?it.la:it.ca):(lit?it.lb:it.cb);
-            if(t===GEM&&((frame+i*7)%36===0))c=WHITE;
+            const n=sizeOf(cl);c=(n===BIG?it.pixBig:it.pixOld)[(y-cl.y)*n+x-cl.x]||WHITE;
+            if(t===GEM&&!calm.matches&&((frame+i*7)%140===0))c=WHITE;
             if(!ex&&((frame>>4)&1))c=SCANC;
             if(ex&&!cl.seen){cl.seen=true;banner('✨ Something is peeking out of the rock! Dig it with ⛏️')}
           }else c=rockColor(hostOf(cl),i,roll);
@@ -1045,43 +1071,43 @@ function shakeFor(n){if(!calm.matches)shakeT=Math.max(shakeT,n)} // the main loo
 // ---------- Field Guide ----------
 // Longer pages for every treasure, plus rocks and reactions that unlock when the player makes or digs them.
 const ROCKS=[
- {id:'sedimentary',kind:'rock',name:'Sedimentary Rock',cols:['#c9a46a','#8a6a4a','#e3d3a8','#b0603e'],stripes:1,
+ {id:'sedimentary',kind:'rock',name:'Sedimentary Rock',
   hint:'Dig into the striped layers under the soil.',
   info:[['Found in','Sedimentary rock layer'],['Made of','Sand, mud and shells'],['Takes','Thousands to millions of years']],
   how:'Rivers, wind and waves carry bits of sand and mud and drop them in layers. Shells pile up on the sea floor. Over a very long time, new layers press down on old ones and natural minerals glue the bits together into rock.',
   facts:['Sandstone is made of sand, shale is made of mud, and limestone is often made of shells.','Deeper layers are usually older, like a stack of newspapers with the oldest at the bottom.','The Grand Canyon shows layers of rock that built up over hundreds of millions of years.'],
   tip:'Use the readout under the game to name each stripe while you dig: sandstone, mudstone, limestone or shale.'},
- {id:'granite',kind:'rock',name:'Granite',cols:['#9a8f88','#d79aa6','#2a2a2a','#c9c3bd'],
+ {id:'granite',kind:'rock',name:'Granite',
   hint:'Dig down into the speckled crust bedrock.',
   info:[['Found in','Bedrock'],['Type','Igneous rock (from magma)'],['Made of','Quartz, feldspar and mica']],
   how:'Granite forms when magma cools very slowly deep underground. Because it cools slowly, its crystals have time to grow big enough to see.',
   facts:['The pink flecks are feldspar, the glassy bits are quartz and the black flecks are often mica.','Mount Rushmore is carved into granite.','Granite is so tough that many kitchen counters and buildings are made of it.'],
   tip:'Granite is hard: notice how much slower the ⛏️ Dig tool goes here than in the sedimentary rock.'},
- {id:'basalt',kind:'rock',name:'Basalt',cols:['#3a3632','#57514b','#2a2724','#6b645c'],
+ {id:'basalt',kind:'rock',name:'Basalt',
   hint:'Let lava cool down on the surface.',
   info:[['Found in','Volcanoes and the ocean floor'],['Type','Igneous rock (from lava)'],['Cools','Fast, at the surface']],
   how:'Basalt forms when runny lava pours out onto the surface and cools quickly. The crystals have very little time to grow, so they stay tiny.',
   facts:['Most of the ocean floor is made of basalt.','The Hawaiian Islands were built by layer after layer of basalt lava.','When thick basalt cools slowly it can crack into tall six-sided columns, like at the Giant\'s Causeway in Northern Ireland.'],
   tip:'Erupt a volcano and watch the lava turn into dark rock. Every eruption makes the volcano a little bigger!'},
- {id:'obsidian',kind:'rock',name:'Obsidian',cols:['#140c1e','#2b1d3f','#0a0610','#5a4a7a'],
+ {id:'obsidian',kind:'rock',name:'Obsidian',
   hint:'Pour water onto lava.',
   info:[['Found in','Near volcanoes'],['Type','Volcanic glass'],['Cools','Super fast']],
   how:'When lava cools so fast that crystals can\'t form at all, it hardens into smooth, shiny glass called obsidian.',
   facts:['A broken edge of obsidian can be sharper than a steel knife.','Ancient people chipped obsidian into arrowheads, knives and mirrors.','It\'s usually black, but some obsidian has a rainbow or golden shine.'],
   tip:'In the lab, water + lava = obsidian + steam. Try making an obsidian bridge across a lava lake!'},
- {id:'glass',kind:'rock',name:'Glass',cols:['#bfeef2','#e8fbfc','#8fd6de','#ffffff'],
+ {id:'glass',kind:'rock',name:'Glass',
   hint:'Get lava or the liquid outer core to touch sand.',
   info:[['Made from','Sand (silica)'],['Melts at','Over 1,500°C'],['Natural kinds','Fulgurites, obsidian']],
   how:'Sand is mostly made of the mineral quartz. Heat it hot enough and it melts. When it cools quickly, it becomes clear glass instead of turning back into crystals.',
   facts:['Lightning striking sand can melt it into glass tubes called fulgurites.','Glass can be recycled again and again without wearing out.','Giant meteorite impacts have melted the ground into natural glass.'],
   tip:'Pour sand onto lava and watch for clear, shiny bits.'},
- {id:'magma',kind:'rock',name:'Magma & Lava',cols:['#ff6a00','#ffb020','#d42a00','#ffe27a'],
+ {id:'magma',kind:'rock',name:'Magma & Lava',
   hint:'Watch a volcano erupt, or dig into the mantle.',
   info:[['Found in','Mantle pockets and volcanoes'],['Temperature','About 700–1,200°C'],['Name','Magma underground, lava above']],
   how:'Deep in the mantle, hot rock partly melts into magma. Magma is lighter than the solid rock around it, so it slowly rises. When it bursts out of a volcano, we call it lava.',
   facts:['There are about 1,350 volcanoes on land that could erupt again.','Most volcanoes are hidden under the ocean.','Runny lava makes gentle, wide volcanoes; thick, sticky lava makes steep, explosive ones.'],
   tip:'Point at lava underground and the readout says "magma." Point at it on the surface and it says "lava."'},
- {id:'steam',kind:'rock',name:'Steam',cols:['#dfe9f0','#ffffff','#c3d3df','#eef4f8'],
+ {id:'steam',kind:'rock',name:'Steam',
   hint:'Make water touch something hot.',
   info:[['Boils at','100°C (at sea level)'],['Expands','About 1,700 times'],['Turns back into','Water (rain!)']],
   how:'When water gets hot enough, it boils and turns into a gas called water vapor. When steam cools, it turns back into tiny water drops, which is how clouds and rain form.',
@@ -1193,13 +1219,6 @@ function entryHTML(id){
   <p class="sub">🔬 Try it: ${m.tip}</p>
   ${nav}<button class="btn">Back to digging</button>`;
 }
-function drawRock(c,r,found){
-  c.width=7;c.height=7;const g=c.getContext('2d');
-  for(let y=0;y<7;y++)for(let x=0;x<7;x++){
-    if((x===0||x===6)&&(y===0||y===6))continue;
-    const h=(x*7+y*13+x*y*3+r.id.length*5)%r.cols.length,idx=r.stripes?((y+(x>3?1:0))>>1)%r.cols.length:h;
-    g.fillStyle=found?r.cols[idx]:'#ffffff'+(idx%2?'18':'30');g.fillRect(x,y,1,1)}
-}
 
 // cards
 const modal=$('modal'),sheet=$('sheet');const queue=[];let cardOpen=false;
@@ -1213,7 +1232,7 @@ function openSheet(h){if(cardOpen)bindSheet(h);else showCard(h)}
 function bindSheet(h){
   sheet.innerHTML=h;sheet.scrollTop=0;
   sheet.querySelectorAll('canvas[data-item]').forEach(c=>drawSprite(c,ITEMS.find(it=>it.id===c.dataset.item),c.dataset.lock!=='1'));
-  sheet.querySelectorAll('canvas[data-sprite]').forEach(c=>{const e=guideFind(c.dataset.sprite),f=c.dataset.lock!=='1';e.kind==='rock'?drawRock(c,e,f):drawSprite(c,e,f)});
+  sheet.querySelectorAll('canvas[data-sprite]').forEach(c=>{const e=guideFind(c.dataset.sprite),f=c.dataset.lock!=='1';drawSprite(c,e,f)});
   sheet.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{sfx.pop();openSheet(logHTML(el.dataset.tab))});
   sheet.querySelectorAll('[data-entry]').forEach(el=>el.onclick=()=>{sfx.pop();openSheet(entryHTML(el.dataset.entry))});
   sheet.querySelectorAll('[data-layer]').forEach(el=>el.onclick=()=>{openSheet(layerHTML(+el.dataset.layer))});
@@ -1221,9 +1240,13 @@ function bindSheet(h){
   sheet.querySelectorAll('.btn:not([data-entry]):not([data-tab]):not([data-do])').forEach(b=>b.onclick=()=>{sfx.pop();nextCard()});
 }
 modal.addEventListener('pointerdown',e=>{if(e.target===modal)nextCard()});
+// a Field Guide picture, or its pale shape if it hasn't been found yet
+const pictures={};
 function drawSprite(c,it,found){
-  c.width=7;c.height=7;const g=c.getContext('2d');
-  it.tpl.forEach((row,y)=>{for(let x=0;x<7;x++){const ch=row[x];if(ch==='.')continue;g.fillStyle=found?(ch==='a'?it.a:it.b):(ch==='a'?'#ffffff30':'#ffffff18');g.fillRect(x,y,1,1)}});
+  const src=ART.large[it.id];if(!src)return;c.width=c.height=64;const g=c.getContext('2d');
+  const im=pictures[it.id]||(pictures[it.id]=Object.assign(new Image(),{src}));
+  const draw=()=>{g.clearRect(0,0,64,64);g.drawImage(im,0,0);if(!found){g.globalCompositeOperation='source-in';g.fillStyle='#ffffff2a';g.fillRect(0,0,64,64);g.globalCompositeOperation='source-over'}};
+  im.complete&&im.naturalWidth?draw():im.addEventListener('load',draw);
 }
 function itemHTML(it,isNew){
   const zone=ZONE_OF[it.id]==='s'?'Sedimentary rock':ZONE_OF[it.id]==='c'?'Bedrock':'Upper mantle';
@@ -1287,11 +1310,19 @@ function checkCollection(){
 }
 function collect(id){
   const c=clusters[id];if(!c||c.got)return;c.got=c.dug=true;changed++;
-  for(let dy=0;dy<7;dy++)for(let dx=0;dx<7;dx++){const x=c.x+dx,y=c.y+dy;if(x<0||x>=W||y<0||y>=H)continue;const i=y*W+x;if((type[i]===FOSSIL||type[i]===GEM)&&aux[i]===id){type[i]=E;aux[i]=0}}
+  const size=sizeOf(c);for(let dy=0;dy<size;dy++)for(let dx=0;dx<size;dx++){const i=(c.y+dy)*W+c.x+dx;if((type[i]===FOSSIL||type[i]===GEM)&&aux[i]===id){type[i]=E;aux[i]=0}}
   const it=ITEMS[c.item];if(c.again){sfx.chime();banner(`This ${it.name} is already in your collection!`);return}
   const n=(save.found[it.id]||0)+1;save.found[it.id]=n;persist();sfx.chime();
-  if(n===1)showCard(itemHTML(it,true));else banner(`+1 ${it.name}! You have ${n} now.`);
-  checkCollection();
+  // the dust clears, the treasure lifts out, and then its card opens
+  liftOut(it,c.x+size/2,c.y+size/2,()=>{if(n===1)showCard(itemHTML(it,true));else banner(`+1 ${it.name}! You have ${n} now.`);checkCollection()});
+}
+function liftOut(it,x,y,then){
+  if(calm.matches||!ART.large[it.id]){then();return}
+  const box=document.createElement('div');box.className='lift';box.style.left=clamp(x/W*100,18,82)+'%';box.style.top=clamp(y/H*100,14,88)+'%';
+  const dust=it.kind==='fossil'?['#e3dabd','#a0785c','#d3a55f']:['#b1a8ab','#77707a','#cbc2c0'];
+  for(let k=0;k<12;k++){const p=document.createElement('i'),a=k/12*6.283+R()*.4,d=34+R()*34;p.style.cssText=`background:${dust[k%3]};--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d*.8).toFixed(0)}px`;box.appendChild(p)}
+  const im=new Image();im.alt='';im.src=ART.large[it.id];box.appendChild(im);stage.appendChild(box);
+  setTimeout(()=>{box.remove();then()},950);
 }
 $('starBtn').onclick=()=>{audioInit();sfx.pop();if(!cardOpen)showCard(logHTML('missions'))};
 $('orbBtn').onclick=()=>{audioInit();sfx.pop();if(!cardOpen)showCard(guideHTML())};
@@ -1559,7 +1590,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave();
 window.addEventListener('pageshow',()=>{if(outdated())location.reload()});
 if(TEST){
   window.__lab={W,H,N,type,aux,shade,KIND,save,volcanoes,MISSIONS,ITEMS,skyLimit,set,tick,render,initWorld,selectTool,exposed,matName,flashIt,shakeFor,startErupt,memory,packWorld,unpackWorld,undo,past,saveSlot,openSlot,readSlot,autosave,
-    HOST,STRATA,GRANITE,MANTLE,hostOf,under,get frame(){return frame},set frame(v){frame=v},get clusters(){return clusters},get cardOpen(){return cardOpen},closeCards(){queue.length=0;nextCard()},run(on){running=on}};
+    HOST,STRATA,GRANITE,MANTLE,hostOf,under,ART,BIG,sizeOf,get frame(){return frame},set frame(v){frame=v},get clusters(){return clusters},get cardOpen(){return cardOpen},closeCards(){queue.length=0;nextCard()},run(on){running=on}};
   const s=document.createElement('script');s.src='tests.js';document.body.appendChild(s);
 }
 requestAnimationFrame(loop);

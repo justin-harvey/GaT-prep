@@ -13,6 +13,13 @@ Soft daylight on painted rock, in chunky pixels. Follow this page when adding a 
 7. **Movement means something.** The mantle creeps because its rock really does flow, very slowly. The outer core swirls because it is liquid. The inner core holds still because it is solid.
 8. **Quiet by default.** No flicker, and no flashes beyond the one soft flash per blast. Everything decorative stops when the device asks for reduced motion.
 
+## Treasures and rock samples
+
+- They are drawn by `tools/earth_art.js`, which writes `art.js`. Change a drawing there and run `node tools/earth_art.js`; don't edit `art.js` by hand.
+- Each treasure has two pictures: 64 × 64 for the Field Guide, and 12 × 12 for the ground, where one pixel is one cell.
+- Show things as they come out of the ground: natural crystals, not cut jewels, and fossils the color of stone.
+- Check a small picture against every rock it can sit in. If it fades into limestone or granite, give it darker shadows, not an outline.
+
 ## Main colors
 
 | Where | Dark | Middle | Light |
