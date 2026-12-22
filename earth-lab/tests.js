@@ -133,12 +133,33 @@ L.run(true);
 
 // ---------- hidden treasure ----------
 await fresh();L.run(false);L.initWorld();L.render();
-{const px=new Uint32Array(cv.getContext('2d').getImageData(0,0,W,H).data.buffer);let named=0,streaks=0,hidden=0;
- for(let y=0;y<H;y++)for(let x=1;x<W;x++){const i=y*W+x;if((type[i]!==FOSSIL&&type[i]!==GEM)||L.exposed(x,y))continue;hidden++;
-   const n=L.matName(x,y),deep=y>102;if(n==='rock'||/buried/.test(n)||(deep&&!/mantle/.test(n)))named++;
-   if(y>=76&&px[i]===px[i-1])streaks++}
- report('The readout doesn\'t give hidden treasure away',hidden>0&&named===0,named+' of '+hidden+' cells');
- report('Hidden treasure leaves no streaks in the rock',streaks/hidden<.2,Math.round(streaks/hidden*100)+'% repeat their neighbor')}
+{const hidden=[];for(let i=0;i<N;i++)if((type[i]===FOSSIL||type[i]===GEM)&&!L.clusters[aux[i]].seen)hidden.push(i);
+ const named=hidden.filter(i=>{const n=L.matName(i%W,(i/W)|0);return n==='rock'||/buried/.test(n)||((i/W)>102&&!/mantle/.test(n))}).length;
+ report('The readout doesn\'t give hidden treasure away',hidden.length>0&&named===0,named+' of '+hidden.length+' cells');
+ // swap every hidden treasure for the plain rock around it: the picture must not change at all
+ const shot=()=>{L.render();return new Uint32Array(cv.getContext('2d').getImageData(0,0,W,H).data.buffer)};
+ for(let k=0;k<30;k++)L.render();
+ const with_=shot();const kept=hidden.map(i=>[i,type[i],aux[i]]);hidden.forEach(i=>{type[i]=L.hostOf(L.clusters[aux[i]])});
+ const without=shot();kept.forEach(([i,t,a])=>{type[i]=t;aux[i]=a});
+ const differ=hidden.filter(i=>with_[i]!==without[i]).length;
+ report('Hidden treasure can\'t be seen in the rock',differ===0,differ+' of '+hidden.length+' cells look different')}
+
+// ---------- the look ----------
+await fresh();L.run(false);
+{L.initWorld();const at=(x,y)=>y*W+x;let tops=[];for(let x=0;x<56;x++){let y=0;while(y<60&&type[at(x,y)]!==WATER&&type[at(x,y)]!==5)y++;if(type[at(x,y)]===WATER)tops.push(y)}
+ report('The pond starts out level',tops.length>20&&Math.max(...tops)===Math.min(...tops));
+ let gaps=0;for(let x=104;x<172;x++)for(let y=30;y<46;y++)if(type[at(x,y)]===E&&Math.abs(x-138)>1){for(let q=1;q<9;q++)if(type[at(x,y-q)]===STONE){gaps++;break}}
+ report('No sky shows under the volcano',gaps===0,gaps+' cells');
+ const PLANT=11,tree=()=>{let n=0;for(let i=0;i<46*W;i++)if(type[i]===PLANT)n++;return n};
+ const quiet=L.volcanoes.splice(0),grown=tree();for(let k=0;k<1200;k++)L.tick();let later=tree();
+ report('Trees stand on their own',grown>40&&later>=grown,grown+' leaves, '+later+' after 20 seconds');
+ for(let i=0;i<46*W;i++)if(type[i]===PLANT)type[i]=E;for(let k=0;k<7200;k++)L.tick();const back=tree();
+ report('Trees grow back after a fire',back>60,back+' leaves two minutes later');later=back;
+ for(let y=26;y<46;y++)for(let x=0;x<W;x++)if(type[at(x,y)]===5)type[at(x,y)]=E;for(let k=0;k<900;k++)L.tick();
+ report('Plants wither when their ground is gone',tree()<later*.25,later+' leaves, then '+tree())}
+{L.initWorld();for(let k=0;k<200;k++)L.tick();L.startErupt(L.volcanoes[0]);for(let k=0;k<60;k++){L.tick();L.render()}
+ let t=performance.now();for(let k=0;k<120;k++)L.render();cv.getContext('2d').getImageData(0,0,1,1);t=(performance.now()-t)/120;report('Drawing an eruption is quick',t<8,t.toFixed(1)+' ms of the 16.7 available')}
+L.run(true);
 
 // ---------- half an hour with nobody playing ----------
 const line=document.createElement('div');box.appendChild(line);

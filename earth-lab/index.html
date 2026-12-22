@@ -252,6 +252,9 @@ const MISSIONS=[
  {id:'allfossils',text:'Complete the fossil collection 🏆',fact:'You\'re a real paleontologist, a scientist who studies fossils! Fossils help us learn what life on Earth was like millions of years ago.'}
 ];
 
+// true when the device asks for reduced motion
+const calm=window.matchMedia?matchMedia('(prefers-reduced-motion:reduce)'):{matches:false};
+
 // ---------- save data ----------
 // index.html?test runs tests.js on a throwaway save, so real progress is never touched
 const TEST=/[?&]test\b/.test(location.search);
@@ -287,9 +290,18 @@ const sfx={
 const volcanoes=[];
 let worldId=0; // tells one Earth from the next, so Undo knows which treasures belong to it
 function stoneShade(i,lo,hi){shade[i]=lo+(R()*(hi-lo))|0}
-function surfaceY(x){for(let y=0;y<STRATA_END;y++){const t=type[y*W+x];if(t!==E&&KIND[t]!==GS&&KIND[t]!==LQ)return y}return STRATA_END}
+function surfaceY(x){for(let y=0;y<STRATA_END;y++){const t=type[y*W+x];if(t!==E&&t!==PLANT&&KIND[t]!==GS&&KIND[t]!==LQ)return y}return STRATA_END} // the ground, ignoring anything growing on it
+// the cells of one tree or bush standing on ground row g, from the roots up
+function treeCells(x,g){
+  const big=R()<.6,r=big?3+(R()*2|0):2,h=big?3+(R()*3|0):0,top=g-h-r,o=[];
+  for(let y=g-1;y>=g-h&&h;y--)o.push(y*W+x);
+  for(let dy=r;dy>=-r;dy--)for(let dx=-r;dx<=r;dx++){const X=x+dx,Y=top+dy;if(dx*dx+dy*dy<=r*r+1&&X>=0&&X<W&&Y>=1&&!o.includes(Y*W+X))o.push(Y*W+X)}
+  return o;
+}
+function addLeaf(i){set(i,PLANT);if(R()<.04)shade[i]=255;else if(shade[i]===255)shade[i]=200}
+const POND_TOP=36; // a level pond, below both of its banks
 function initWorld(){
-  worldId++;type.fill(0);aux.fill(0);stamp.fill(0);under.fill(0);cooled=0;volcanoes.length=0;clusters=[null];
+  worldId++;type.fill(0);aux.fill(0);stamp.fill(0);under.fill(0);cooled=0;sprouts.length=0;volcanoes.length=0;clusters=[null];
   const pond=x=>(x>=12&&x<=52)?Math.round(9*Math.sin(Math.PI*(x-12)/40)):0;
   for(let x=0;x<W;x++){
     const top=Math.round(SURF+4*Math.sin(x/17+1)+2*Math.sin(x/6.3));
@@ -297,8 +309,8 @@ function initWorld(){
     skyLimit[x]=floor;
     for(let y=0;y<H;y++){
       const i=y*W+x;
-      if(y<top){continue}
-      if(y<floor){set(i,WATER);continue}
+      if(y<top){if(x<56&&y>=POND_TOP)set(i,WATER);continue}
+      if(y<floor){if(y>=POND_TOP)set(i,WATER);continue}
       if(y<SOIL_END){set(i,SOIL,1);continue} // aux 1 = packed ground that stays put until shaken or blasted loose
       if(y<STRATA_END){
         const band=(((y-SOIL_END+Math.round(2.5*Math.sin(x/13)+1.5*Math.sin(x/5.1)+4))/6)|0)&7;
@@ -311,9 +323,14 @@ function initWorld(){
   }
   // grass & a few bushes
   for(let x=2;x<W-2;x++){
-    if(pond(x)>0)continue;
+    if(pond(x)>0||(x<56&&skyLimit[x]>POND_TOP))continue;
     const y=skyLimit[x]-1;if(y<1)continue;
     if(R()<.35){set(y*W+x,PLANT,R()<.18?5+(R()*6|0):0)}
+  }
+  // trees and bushes, clear of the pond and the volcano
+  for(let k=0,placed=[];k<60&&placed.length<6;k++){
+    const x=4+(R()*(W-8))|0;if(skyLimit[x]>=POND_TOP-1&&x<56||Math.abs(x-138)<37&&x<172||placed.some(p=>Math.abs(p-x)<11))continue;placed.push(x);
+    for(const i of treeCells(x,skyLimit[x]))if(type[i]===E)addLeaf(i);
   }
   // magma pockets in the upper mantle
   for(let k=0;k<5;k++){
@@ -350,11 +367,14 @@ function buildVolcano(cx,player){
   cx=Math.max(8,Math.min(W-9,cx|0));
   const sy=surfaceY(cx),h=24,apex=Math.max(4,sy-h);
   for(let y=apex;y<=sy+2;y++){
-    const hw=Math.floor(1.5+(y-apex)*1.35);
+    const hw=Math.floor(3.5+(y-apex)*1.35);
     for(let x=cx-hw;x<=cx+hw;x++){
       if(x<0||x>=W)continue;const i=y*W+x,t=type[i];
       if(t===E||KIND[t]===GS||t===WATER||t===OIL||t===SAND||t===SOIL||t===SEED||t===PLANT){set(i,STONE);stoneShade(i,40,120)}
     }
+  }
+  for(let x=Math.max(0,cx-37);x<=Math.min(W-1,cx+37);x++){ // fill down to the ground under the slopes
+    for(let y=sy+3;y<sy+14&&y<STRATA_END;y++){const i=y*W+x,t=type[i];if(type[i-W]!==STONE||!(t===E||KIND[t]===GS||t===WATER||t===PLANT||t===OIL))break;set(i,STONE);stoneShade(i,40,120)}
   }
   // any buried treasure in the pipe's path melts back into plain rock
   for(let y=apex;y<CRUST_END;y++)for(let x=cx-1;x<=cx+1;x++){const t=type[y*W+x];if(t===FOSSIL||t===GEM){const cid=aux[y*W+x],cl=clusters[cid];if(cl&&!cl.got){cl.got=true;
@@ -458,7 +478,25 @@ function rests(x,y){for(let k=1;k<4;k++){const j=nbi(x,y,k);if(j>=0&&KIND[type[j
 // Weathering: once a lot of cooled lava (aux 1) has piled up, wind and rain slowly wear the top of it away, so volcanoes
 // build land without burying the world. Rock the player draws, and the volcano cones themselves, never wear away.
 const COOLED_MAX=420;let cooled=0;
+// A plant needs something to hold it up. If its ground is dug or blasted away, it withers leaf by leaf.
+function wither(){
+  const held=new Uint8Array(STRATA_END*W),todo=[];
+  for(let i=W;i<held.length-W;i++)if(type[i]===PLANT){const b=type[i+W];if(b!==PLANT&&(KIND[b]===ST||KIND[b]===PW)){held[i]=1;todo.push(i)}}
+  while(todo.length){const i=todo.pop(),x=i%W;for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const j=i+dy*W+dx;if(x+dx<0||x+dx>=W||j<0||j>=held.length||held[j]||type[j]!==PLANT)continue;held[j]=1;todo.push(j)}}
+  let leaves=0;for(let i=0;i<held.length;i++)if(type[i]===PLANT){leaves++;if(!held[i]&&R()<.2){type[i]=E;aux[i]=0}}
+  return leaves;
+}
+// After a fire or an eruption, trees slowly come back on open soil and on old, cooled lava.
+const sprouts=[];
+function regrow(leaves){
+  if(leaves<150&&sprouts.length<2&&R()<.06){
+    const x=4+(R()*(W-8))|0,g=surfaceY(x);
+    if(g<=skyLimit[x]+1&&(type[g*W+x]===SOIL||type[g*W+x]===STONE&&aux[g*W+x]===1)&&!volcanoes.some(v=>Math.abs(v.x-x)<37)){const c=treeCells(x,g);if(c.every(i=>type[i]===E||type[i]===PLANT))sprouts.push(c)}
+  }
+  for(let k=sprouts.length-1;k>=0;k--){const c=sprouts[k];for(let q=0;q<2&&c.length;q++){const i=c.shift();if(type[i]===E)addLeaf(i);else if(type[i]!==PLANT){c.length=0}}if(!c.length)sprouts.splice(k,1)}
+}
 function weather(){
+  if(frame%20===0)regrow(wither());
   if(frame%120===0){cooled=0;for(let i=0;i<SOIL_END*W;i++)if(type[i]===STONE&&aux[i]===1)cooled++}
   if(cooled<=COOLED_MAX||R()>(cooled-COOLED_MAX)/200)return;
   const x=(R()*W)|0,i=surfaceY(x)*W+x;
@@ -668,7 +706,7 @@ function unpackWorld(text){
   }catch(e){return false}
 }
 function putWorld(w){
-  type.set(w.type);aux.set(w.aux);under.set(w.under);shade.set(w.shade);mom.fill(0);stamp.fill(0);cooled=0;
+  type.set(w.type);aux.set(w.aux);under.set(w.under);shade.set(w.shade);mom.fill(0);stamp.fill(0);cooled=0;sprouts.length=0;
   clusters=w.clusters.map(clusterCopy);volcanoes.length=0;volcanoes.push(...w.volcanoes.map(volcanoCopy));
   quakeT=0;shakeT=0;scanT=0;
 }
@@ -704,68 +742,239 @@ function undo(){
 }
 function undoUI(){$('undoBtn').classList.toggle('dim',!past.length)}
 
-// ---------- rendering ----------
+// ---------- rendering: the "Storybook" look (rules and palette in ART.md) ----------
+// Rock textures are painted once when the page loads. While playing, only cheap things change:
+// which cell shows which texture, the light, the sky, and the slow currents deep down.
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const img=ctx.createImageData(W,H),buf=new Uint32Array(img.data.buffer);
-function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return[f(0)*255|0,f(8)*255|0,f(4)*255|0]}
-const pack=(c)=>((255<<24)|(c[2]<<16)|(c[1]<<8)|c[0])>>>0;
-const hex=h=>pack([parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
-function mk(fn){const a=new Uint32Array(16);for(let s=0;s<16;s++)a[s]=pack(fn(s/15));return a}
-const PAL=[];
-PAL[SAND]=mk(v=>hsl(44,72,58+v*14));PAL[WATER]=mk(v=>hsl(206,85,42+v*9));PAL[LAVA]=mk(v=>hsl(6+v*34,100,47+v*15));
-PAL[STONE]=mk(v=>hsl(26,9,18+v*36));PAL[SOIL]=mk(v=>hsl(24,42,21+v*12));PAL[TNT]=mk(v=>hsl(358,78,40+v*10));
-PAL[FIRE]=mk(v=>hsl(8+v*44,100,52+v*16));PAL[STEAM]=mk(v=>hsl(205,25,78+v*12));PAL[OBSID]=mk(v=>hsl(268,32,8+v*11));
-PAL[GLASS]=mk(v=>hsl(185,65,74+v*14));PAL[PLANT]=mk(v=>hsl(100+v*30,58,27+v*16));PAL[SEED]=mk(v=>hsl(34,55,30+v*14));
-PAL[ICE]=mk(v=>hsl(195,85,82+v*10));PAL[GRANITE]=mk(v=>hsl(18,9,36+v*24));PAL[IRON]=mk(v=>hsl(26+v*24,100,50+v*14));
-PAL[CORE]=mk(v=>hsl(46+v*12,100,68+v*18));PAL[SMOKE]=mk(v=>hsl(220,8,32+v*22));PAL[VENT]=mk(v=>hsl(5,90,20+v*26));
-PAL[OIL]=mk(v=>hsl(32,45,11+v*9));PAL[METEOR]=mk(v=>hsl(48,100,82+v*14));
-const BANDS=[[36,45,55],[25,30,40],[45,28,70],[14,45,45],[210,8,44],[38,52,62],[20,35,34],[42,22,57]];
 const BAND_NAMES=['sandstone','mudstone','limestone','red sandstone','shale','sandstone','mudstone','limestone'];
-const STRATA_PAL=new Uint32Array(256);
-for(let s=0;s<256;s++){const b=BANDS[s>>5],v=(s&31)/31;STRATA_PAL[s]=pack(hsl(b[0],b[1],b[2]-5+v*9))}
-const MANTLE_PAL=new Uint32Array(H*16);
-for(let y=CRUST_END;y<LM_END;y++){const t=(y-CRUST_END)/(LM_END-CRUST_END);for(let s=0;s<16;s++)MANTLE_PAL[y*16+s]=pack(hsl(22-14*t,48+30*t,24+12*t+(s/15)*8))}
-const SKY=new Uint32Array(H),CAVE=new Uint32Array(H);
-for(let y=0;y<H;y++){const t=Math.min(1,y/(SURF+8));SKY[y]=pack(hsl(214-18*t,70,40+34*t));const d=y/H;CAVE[y]=pack(hsl(25-15*d,25+35*d,7+5*d))}
-const PINK=pack(hsl(350,45,68)),DARKS=pack(hsl(0,0,14)),WHITE=pack([255,255,255]),TNTD=pack(hsl(358,70,28)),TNTHOT=pack(hsl(24,95,52)),SCANC=pack(hsl(170,100,60));
-const FLOWER=[pack(hsl(330,90,70)),pack(hsl(50,100,62)),pack(hsl(275,80,72))];
-ITEMS.forEach(it=>{it.ca=hex(it.a);it.cb=hex(it.b)});
+const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+const pack=c=>((255<<24)|(c[2]<<16)|(c[1]<<8)|c[0])>>>0,hex=h=>pack(rgb(h));
+const blend=(a,b,k)=>[0,1,2].map(q=>a[q]+(b[q]-a[q])*k),clamp=(v,a,b)=>v<a?a:v>b?b:v;
+// every material is a short ramp from dark to light; LUT turns (ramp, brightness 0-255) into a color
+const RAMP={
+ soil:['#3a2519','#4e3222','#65432c','#7d5638','#96704a'],grass:['#2f6b34','#47903d','#6db54a','#9ed65f'],
+ band0:['#c08f4c','#d3a55f','#e4bd78','#f1d397'],band1:['#7a5541','#8d664e','#a0785c','#b28b6d'],band2:['#c2b798','#d4caab','#e3dabd','#f1ead2'],band3:['#9c4a35','#b15a41','#c56d50','#d88766'],
+ band4:['#4e5b6b','#5d6b7c','#6e7d8e','#8493a2'],band5:['#c79a5b','#d9ae6d','#e8c487','#f4d9a4'],band6:['#6b4a39','#7d5945','#8f6a53','#a27d64'],band7:['#b98a44','#cc9f56','#deb66d','#eecb8b'],
+ granite:['#5d555c','#77707a','#958d94','#b1a8ab','#cbc2c0'],feldspar:['#9d6a71','#b0797f','#c9939a','#dfb0b3'],mica:['#2c2831','#3a363f','#4b4650','#5d555c'],
+ upper:['#4a2419','#5f2e1d','#783a20','#924823','#ab5826','#c46c2c'],lower:['#6d1f1a','#87281c','#a1341e','#ba4520','#d15a24','#e4752c'],
+ outer:['#c9420f','#e05f12','#f07f1a','#f99f2b','#fdbd45','#ffd96b'],inner:['#f0b63c','#f7cb58','#fcdd7c','#ffeca3','#fff6cc','#fffdf0'],
+ cone:['#38302f','#4a403d','#5f534d','#776960','#908074','#aa9a8b'],basalt:['#2b2628','#3a3335','#4b4244','#5f5555'],
+ water:['#1c5f9c','#2676b4','#348fca','#52aadb','#86cbea','#d8f2fb'],lava:['#c02a0a','#e2470c','#f66d14','#ff9626','#ffc04a','#ffe88c'],
+ ash:['#6a6470','#867f8a','#a59ea6','#c4bdc0','#e0dad6'],sand:['#c79a4e','#dcb566','#ecca80','#f8e0a2'],wetsand:['#8d6a3a','#a37e48','#b89158','#c9a368'],
+ ice:['#8fcfe6','#b3e2f1','#d3f1f9','#f6fdff'],glass:['#8fd3da','#b2e6ea','#d2f4f5','#ffffff'],obsidian:['#150f20','#241a35','#3a2c55','#8d7ab8'],
+ oil:['#1d1512','#2c211a','#413225','#6b5640'],seed:['#6b4524','#8a5c30','#a87440','#c89358'],tnt:['#8f1f24','#b82c2f','#d5443f','#e8695a'],
+ bark:['#4a2f1f','#5d3d28','#74503a'],vent:['#4a1210','#7a1e12','#b53a14','#f07f1a'],meteor:['#ffc04a','#ffe08a','#fff3c4','#ffffff']};
+const RID={},LUT=new Uint32Array(256*48);let ramps=0;
+for(const k in RAMP){const p=RAMP[k].map(hex),n=p.length-1,id=ramps++;RID[k]=id;for(let v=0;v<256;v++)LUT[(id<<8)|v]=p[(v/255*n+.5)|0]}
+const steps=id=>RAMP[Object.keys(RAMP)[id]].length-1;
+const WHITE=hex('#ffffff'),TNTHOT=hex('#ff8a2a'),SCANC=hex('#3dffdc'),FLOWER=['#ff8fb4','#ffd95e','#c79bf0'].map(hex);
+ITEMS.forEach(it=>{it.ca=hex(it.a);it.cb=hex(it.b);it.la=pack(blend(rgb(it.a),[255,255,255],.24));it.lb=pack(blend(rgb(it.b),[255,255,255],.24))});
 const NOISE=new Uint8Array(4096);for(let k=0;k<4096;k++)NOISE[k]=(R()*96)|0;
+
+// ---- noise helpers, fixed so every world shares the same painted textures ----
+const h2=(x,y,s)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+const smooth=(x,y,s)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,a=u*u*(3-2*u),b=v*v*(3-2*v);return(h2(X,Y,s)*(1-a)+h2(X+1,Y,s)*a)*(1-b)+(h2(X,Y+1,s)*(1-a)+h2(X+1,Y+1,s)*a)*b};
+const cloudy=(x,y,s)=>(smooth(x,y,s)*4+smooth(x*2.03,y*2.03,s+1)*2+smooth(x*4.1,y*4.1,s+2))/7;
+const facet=[0,0,0]; // nearest crystal: distance, distance to the next one, crystal id
+function crystal(x,y,s){const X=Math.floor(x),Y=Math.floor(y);let a=9,b=9,id=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const dx=x-X-i-h2(X+i,Y+j,s),dy=y-Y-j-h2(X+i,Y+j,s+9),d=dx*dx+dy*dy;if(d<a){b=a;a=d;id=h2(X+i,Y+j,s+5)}else if(d<b)b=d}facet[0]=Math.sqrt(a);facet[1]=Math.sqrt(b);facet[2]=id;return facet}
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16-.5);
+// brightness 0-1 to a byte, with a light checker so ramps melt into each other
+const level=(v,id,x,y,d)=>clamp(Math.round((v+BAYER[(y&3)*4+(x&3)]*(d===undefined?.6:d)/steps(id))*255),0,255);
+
+// ---- textures painted once ----
+const soilV=new Uint8Array(N),coarseV=new Uint8Array(N),lavaQ=new Uint8Array(N),ironQ=new Uint8Array(N),ironV=new Uint8Array(N);
+const rockId=new Uint8Array(N),rockV=new Uint8Array(N),rockQ=new Uint8Array(N),wall=new Uint32Array(N*3);
+{
+  const bandF=(x,y)=>{const v=(y-SOIL_END+2.5*Math.sin(x/13)+1.5*Math.sin(x/5.1)+4)/6;return v-Math.floor(v)};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=y*W+x,n=h2(x,y,3);
+    soilV[i]=level(.62-Math.max(0,y-SURF)*.022+(cloudy(x/6,y/3.5,1)-.5)*.8,RID.soil,x,y);
+    if(y>SURF+4){const c=crystal(x/4.2,y/3.4,4);if(c[2]>.87&&c[0]<.32)soilV[i]=c[0]<.2?250:225}
+    coarseV[i]=level(.42+(cloudy(x/3.5,y/3,9)-.5)*.9,RID.basalt,x,y);
+    lavaQ[i]=(cloudy(x/6+smooth(x/9,y/9,3)*2,y/4.5,21)*400)&255;
+    {const w=cloudy(x/40,y/26,31)*3;ironQ[i]=((smooth(x/36+w,y/14+w*.8,32)*2+smooth(x/18+w*2,y/7+w*1.6,33))/3*5*256)&255;ironV[i]=clamp(96+(y<LM_END+3?-50:0)+(y>OC_END-5?40:0)+BAYER[(y&3)*4+(x&3)]*30,0,255)}
+    // the rock that belongs at this depth
+    let id=RID.soil,v=soilV[i];
+    if(y>=SOIL_END&&y<STRATA_END){const b=(((y-SOIL_END+Math.round(2.5*Math.sin(x/13)+1.5*Math.sin(x/5.1)+4))/6)|0)&7,f=bandF(x,y);id=RID['band'+b];
+      let q=.55+(cloudy(x/9,y/2.2,40+b)-.5)*.8;if(f<.17)q+=.3;else if(f>.84)q-=.42;
+      if(b===4||b===1||b===6){if((y*2+Math.round(2*Math.sin(x/9)))%5===0&&smooth(x/5,y,3)>.4)q-=.28}else if(n>.93)q-=.35; // thin lines in mud rocks, grains in sandy ones
+      if((b===2||b===7)&&crystal(x/8,y/6,2)[0]<.11)q+=.4; // bits of shell in limestone
+      v=level(q,id,x,y,.5)}
+    else if(y>=STRATA_END&&y<CRUST_END){const c=crystal(x/3.1+cloudy(x/9,y/9,1)*1.3,y/2.7,7),e=c[1]-c[0];id=c[2]>.9?RID.mica:c[2]<.22?RID.feldspar:RID.granite;v=level((c[2]*7%1)*.42+.36+(e<.13?-.22:e>.6?.16:0)-(y-STRATA_END)*.004,id,x,y,.28)}
+    else if(y>=CRUST_END&&y<LM_END){const lo=y>=UM_END-4+4*Math.sin(x/15),w=cloudy(x/44,y/34,11)*2.6;id=lo?RID.lower:RID.upper;
+      rockQ[i]=((smooth(x/40+w,y/20+w,12)*2+smooth(x/20+w*2,y/10+w*2,13))/3*5*256)&255;
+      v=level(.12+(smooth(x/9,y/7,4)-.5)*.14+(lo?(y-UM_END)/(LM_END-UM_END)*.36:(y-CRUST_END)/(UM_END-CRUST_END)*.3),id,x,y,.55)}
+    else if(y>=LM_END){const c=crystal(x/15,y/11,41);id=RID.inner;v=c[1]-c[0]<.07?255:level(.12+c[2]*.55+(1-c[0])*.18,id,x,y,.5)}
+    rockId[i]=id;rockV[i]=v;
+    // cave walls: the same rock, dimmer and cooler, in three depths of shadow
+    const deep=y>=CRUST_END&&y<LM_END?LUT[(id<<8)|120]:LUT[(id<<8)|clamp(v,60,170)],base=blend([deep&255,deep>>8&255,deep>>16&255],[62,44,78],.40).map(q=>q*(.50+.28*cloudy(x/4,y/4,8)));
+    wall[i*3]=pack(base);wall[i*3+1]=pack(base.map(q=>q*.76));wall[i*3+2]=pack(base.map(q=>q*.56));
+  }
+}
+const isPink=i=>rockId[i]===RID.feldspar;
+// how bright a current looks at each point of its slow roll
+const ROLL=new Uint8Array(256);for(let q=0;q<256;q++)ROLL[q]=Math.pow(Math.abs(q/256-.5)*2,1.4)*117;
+const ROLL2=new Uint8Array(256);for(let q=0;q<256;q++)ROLL2[q]=Math.abs(q/256-.5)*2*150;
+
+// ---- light on edges: sun from the upper left, refreshed a few times a second ----
+const relief=new Int8Array(N),clear=new Uint8Array(N);
+function updateRelief(){
+  for(let i=0;i<N;i++){const t=type[i],k=KIND[t];clear[i]=t===E||k===GS||k===LQ||t===PLANT?1:0}
+  for(let y=2;y<H-2;y++)for(let x=2,i=y*W+2;x<W-2;x++,i++){
+    if(clear[i]){relief[i]=0;continue}
+    relief[i]=clear[i-W]*34+clear[i-W-W]*14+clear[i-1]*22+clear[i-2]*9-clear[i+W]*34-clear[i+W+W]*12-clear[i+1]*24-clear[i+2]*10;
+  }
+}
+
+// ---- volcanoes: sloping ash layers, and cracks that glow further down as pressure builds ----
+const coneV=new Uint8Array(N),crackAt=new Uint8Array(N),crackOf=new Uint8Array(N);let coneKey='';
+function coneTop(v){for(let y=0;y<SOIL_END;y++)for(const d of[-3,3,-2,2]){const x=v.x+d;if(x<0||x>=W)continue;const i=y*W+x;if(type[i]===STONE&&aux[i]!==1)return y}return -1}
+function updateCones(){
+  const tops=volcanoes.map(coneTop),key=volcanoes.map((v,k)=>v.x+':'+tops[k]).join();if(key===coneKey)return;coneKey=key;
+  coneV.fill(0);crackAt.fill(0);
+  volcanoes.forEach((v,n)=>{const top=tops[n];if(top<0)return;
+    for(let y=top;y<SOIL_END+10;y++)for(let x=Math.max(0,v.x-48);x<Math.min(W,v.x+49);x++){
+      const q=(y-top)-Math.max(0,Math.abs(x-v.x)-3)/1.35;if(q<-3)continue;
+      coneV[y*W+x]=Math.max(1,level(.36+(x<v.x?.17:-.1)+(Math.floor(q/3.2+cloudy(x/8,y/8,5)*.9)&1?.1:-.04)+(cloudy(x/4,y/3,5)-.5)*.5+(q<1.4?.12:0),RID.cone,x,y,.5))}
+    const walk=(x,y,dir,len,from)=>{for(let k=0;k<len;k++){const X=Math.round(x);if(y>top+26||X<1||X>=W-1||(y-top)-(Math.abs(X-v.x)-3)/1.35<1.5)break;const i=y*W+X;crackAt[i]=clamp(from+k*6,1,250);crackOf[i]=n;
+      const s=h2(X,y,91);x+=dir*(s>.72?1:s>.4?.55:-.15);if(h2(X,y,92)>.86&&len-k>7)walk(x,y+1,dir*(h2(X,y,93)>.5?1.7:.2),(len-k)*.55|0,from+k*6+20);y++}};
+    walk(v.x-4,top+4,-1,22,70);walk(v.x+4,top+3,1,24,60);walk(v.x-3,top+12,-.55,15,150);walk(v.x+4,top+13,.5,14,140);
+  });
+}
+
+// ---- sky, drawn on its own small layer: sun, moon, clouds, hills and volcano ash ----
+const SKY_H=48,sky=new Uint32Array(W*SKY_H),DAY=480; // one full day lasts 8 minutes
+const SKIES={day:['#4f9fd6','#6fb8e2','#93cdea','#b8dfec','#dcebe0','#f7ecc9'],dusk:['#4a5a9c','#7a68a4','#b87592','#e8926f','#f6b970','#ffe0a0'],night:['#0f1540','#17205a','#202e73','#2c3f88','#3d549c','#5a74b0']};
+for(const k in SKIES)SKIES[k]=SKIES[k].map(rgb);
+const TINT={day:[1,1,1],dusk:[1,.84,.76],night:[.44,.52,.82]};
+let night=0,dusk=0,sunX=0,sunY=0,moonX=0,moonY=0;const tint=[1,1,1];
+function skyClock(){
+  const u=((frame/60/DAY)+.13)%1,ease=(a,b)=>{const k=clamp((u-a)/(b-a),0,1);return k*k*(3-2*k)};
+  night=ease(.64,.72)*(1-ease(.92,1));dusk=Math.max(ease(.56,.64)*(1-ease(.66,.72)),ease(.91,.95)*(1-ease(.96,1)));
+  const s=u/.68,m=(u-.66)/.32;sunX=s*W;sunY=34-26*Math.sin(Math.PI*clamp(s,0,1));if(s>1)sunY=99;moonX=m*W;moonY=m<0?99:32-22*Math.sin(Math.PI*clamp(m,0,1));
+  for(let q=0;q<3;q++){tint[q]=1+(TINT.night[q]-1)*night;tint[q]*=1+(TINT.dusk[q]-1)*dusk}
+}
+const PUFF=[]; // three painted clouds, as brightness maps (0 = nothing)
+for(const s of[1,.68,.8]){const w=Math.ceil(34*s),h=Math.ceil(17*s),a=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let lit=9;for(const[ox,oy,r]of[[-9,1,4],[-4,-2,5.5],[2,-3,6],[8,0,4.6],[0,2,5]]){const dx=x-w*.5-ox*s,dy=(y-h*.6-oy*s)*1.15;if(dx*dx+dy*dy<r*r*s*s&&y<h*.6+3.2*s)lit=Math.min(lit,-dy/(r*s))}a[y*w+x]=lit===9?0:lit>.35?3:lit>-.15?2:1}PUFF.push({w,h,a})}
+const CLOUDS=[[0,40,2,1.3],[1,104,9,.9],[2,150,4,1.1],[1,-6,13,.7]];
+const hillA=new Uint8Array(W),hillB=new Uint8Array(W);for(let x=0;x<W;x++){hillA[x]=27+4*Math.sin(x/21+1)+2.5*Math.sin(x/8+2);hillB[x]=32+3*Math.sin(x/15+3)+1.6*Math.sin(x/6)}
+const PALE=['#d3dfe6','#f1f1ea','#ffffff'].map(rgb),HILLS=['#8fbfc9','#7fb2bd','#6ba39a','#5b9488'].map(rgb),ASH=RAMP.ash.map(rgb);
+const tinted=(c,m)=>pack([c[0]*tint[0]*m,c[1]*tint[1]*m,c[2]*tint[2]*m]);
+function updateSky(){
+  skyClock();
+  const ramp=[];for(let k=0;k<6;k++)ramp.push(pack(blend(blend(SKIES.day[k],SKIES.dusk[k],dusk),SKIES.night[k],night)));
+  const pale=PALE.map(c=>tinted(c,1)),hills=HILLS.map(c=>tinted(c,1)),sunC=pack(blend([255,246,208],[255,190,110],dusk)),haloC=pack(blend([255,234,166],[255,150,90],dusk));
+  for(let y=0;y<SKY_H;y++)for(let x=0;x<W;x++){
+    const dx=x-sunX,dy=y-sunY,sd=Math.sqrt(dx*dx+dy*dy);let k=(y/42+(sd<26?(26-sd)/70:0))*5+BAYER[(y&3)*4+(x&3)]*.62,c=ramp[clamp((k+.5)|0,0,5)];
+    if(night>.25&&y<34){const st=h2(x,y,77);if(st>1-.014*night)c=st>.996?WHITE:0xffeec0a8}
+    if(sd<8.5)c=sd<6?sunC:haloC;
+    if(night>0){const mx=x-moonX,my=y-moonY;if(mx*mx+my*my<30)c=(mx+2)*(mx+2)+(my-1)*(my-1)<2.4||(mx-2)*(mx-2)+(my+2)*(my+2)<1.6?0xffb4d3de:0xffdcf6fd}
+    if(y>hillA[x])c=hills[y>hillA[x]+3?1:0];if(y>hillB[x])c=hills[h2(x>>1,y>>1,5)>.6?3:2];
+    sky[y*W+x]=c}
+  for(const[n,x0,y0,sp]of CLOUDS){const p=PUFF[n],X=((x0+(calm.matches?0:frame/60*sp*.55)+40)%(W+80)|0)-40;
+    for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++){const v=p.a[y*p.w+x],q=X+x;if(v&&q>=0&&q<W&&y0+y<SKY_H)sky[(y0+y)*W+q]=pale[v-1]}}
+  // ash cloud: puffs that swell while a volcano erupts, then drift off and thin out
+  for(const v of volcanoes){
+    v.ash=clamp((v.ash||0)+(v.erupt>0?.05:-.006),0,1);if(v.ash<=.02)continue;
+    const top=coneTop(v);if(top<0)continue;const drift=frame/60*1.6,side=v.x>W/2?-1:1;
+    for(let k=25;k>=0;k--){const u=((k+drift)%26)/25;if(u>v.ash*1.05)continue;
+      const cx=v.x+side*(3+u*u*58)+(h2(k,1,0)-.5)*10*(.4+u),cy=top-3-u*9+(h2(k,2,0)-.5)*9*(.4+u),r=(3+u*8+h2(k,3,0)*3)*Math.min(1,v.ash*1.4)*Math.min(1,(1-u)*5+.15);if(r<1)continue;
+      const warm=u<.35?(.35-u)*(v.erupt>0?.9:.3):0;
+      for(let y=Math.max(0,Math.ceil(cy-r));y<=cy+r&&y<SKY_H;y++)for(let x=Math.max(0,Math.ceil(cx-r));x<=cx+r&&x<W;x++){
+        const nx=(x-cx)/r,ny=(y-cy)*1.12/r;if(nx*nx+ny*ny>1)continue;
+        const c=ASH[clamp((.52-nx*.28-ny*.42+(smooth(x/3-drift,y/3,6)-.5)*.35)*4+BAYER[(y&3)*4+(x&3)]*.5+.5|0,0,4)];
+        sky[y*W+x]=pack([Math.min(255,c[0]*tint[0]+255*warm),Math.min(255,c[1]*tint[1]+90*warm),Math.min(255,c[2]*tint[2]+20*warm)])}
+    }
+  }
+}
+
+// ---- warm light around lava and fire, worked out on a grid 4 times coarser and laid over the picture ----
+const GW=45,GH=70,heat=new Float32Array(GW*GH),near=new Float32Array(GW*GH),far=new Float32Array(GW*GH),tmpG=new Float32Array(GW*GH);
+const glowCv=document.createElement('canvas');glowCv.width=GW;glowCv.height=GH;const glowCtx=glowCv.getContext('2d'),glowImg=glowCtx.createImageData(GW,GH);
+function spread(a,out,times){out.set(a);for(let k=0;k<times;k++){for(let y=0;y<GH;y++)for(let x=0,i=y*GW;x<GW;x++,i++)tmpG[i]=(out[x?i-1:i]+out[i]*2+out[x<GW-1?i+1:i])/4;for(let y=0;y<GH;y++)for(let x=0,i=y*GW;x<GW;x++,i++)out[i]=(tmpG[y?i-GW:i]+tmpG[i]*2+tmpG[y<GH-1?i+GW:i])/4}}
+function updateGlow(){
+  spread(heat,near,1);spread(near,far,6);const d=glowImg.data,pulse=calm.matches?1:.94+.06*Math.sin(frame/23);
+  for(let i=0;i<GW*GH;i++){const g=clamp(near[i]/16*.45+far[i]/16*1.5,0,1)*pulse*(.42+.16*night);d[i*4]=255*g;d[i*4+1]=104*g;d[i*4+2]=30*g;d[i*4+3]=255}
+  glowCtx.putImageData(glowImg,0,0);
+}
+
 function exposed(x,y){
   for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j<0)continue;if(!HOST[type[j]])return true}
   return false;
 }
-function rockColor(t,s,y){return t===STRATA?STRATA_PAL[s]:t===MANTLE?MANTLE_PAL[y*16+(s>>4)]:s>238?PINK:s<10?DARKS:PAL[GRANITE][s>>4]}
-let scanT=0,scanCD=0;
+const airy=t=>t===E||KIND[t]===GS;
+// plain rock at a cell, moving currents included; buried treasure uses the very same call, so it can't be told apart
+function rockColor(t,i,roll){return t===MANTLE?LUT[(rockId[i]<<8)|Math.min(255,rockV[i]+ROLL[(rockQ[i]+roll)&255])]:LUT[(rockId[i]<<8)|clamp(rockV[i]+relief[i],0,255)]}
+// inside a volcano's pipe, with cone on both sides: dark, not sky
+function inPipe(i,x){let l=false,q=false;for(let k=1;k<4;k++){if(x>=k&&type[i-k]===STONE)l=true;if(x+k<W&&type[i+k]===STONE)q=true}return l&&q}
+const waterDeep=new Uint8Array(W);
+let scanT=0,scanCD=0,drawn=0;
 function render(){
-  const scanning=scanT>0;
+  const scanning=scanT>0,still=calm.matches,roll=still?0:(frame/22)|0,swirl=still?0:(frame/5)|0,flow=still?0:(frame/3)|0;
+  if(drawn%8===0)updateRelief();if(drawn%30===0)updateCones();if(drawn%4===0)updateSky();
+  const light=drawn%2===0;if(light)heat.fill(0);drawn++;waterDeep.fill(0);
+  const dim=night>.01||dusk>.01;
   for(let y=0;y<H;y++){
-    const row=y*W;
+    const row=y*W,gy=(y>>2)*GW,fade=dim?clamp((60-y)/16,0,1):0,tr=256*(1+(tint[0]-1)*fade)|0,tg=256*(1+(tint[1]-1)*fade)|0,tb=256*(1+(tint[2]-1)*fade)|0;
     for(let x=0;x<W;x++){
-      const i=row+x,t=type[i],s=shade[i];let c;
+      const i=row+x,t=type[i];let c,hot=false;
+      if(t!==WATER)waterDeep[x]=0;
       switch(t){
-        case E:c=y<skyLimit[x]?SKY[y]:CAVE[y];break;
-        case LAVA:case IRON:case FIRE:c=PAL[t][((s+NOISE[(i+frame*37)&4095])>>4)&15];break;
-        case CORE:c=PAL[CORE][((s+(NOISE[(i*3+frame*5)&4095]>>1))>>4)&15];break;
-        case STRATA:case MANTLE:case GRANITE:c=rockColor(t,s,y);break;
-        case PLANT:c=s===255?FLOWER[i%3]:PAL[PLANT][s>>4];break;
-        case TNT:c=aux[i]>0?TNTHOT:(y%3===0?TNTD:PAL[TNT][s>>4]);break;
-        case VENT:c=PAL[VENT][((s>>4)+(frame>>2))&15];break;
+        case E:
+          if(y<skyLimit[x]&&!(coneV[i]&&inPipe(i,x))){buf[i]=sky[i];continue}
+          c=wall[i*3+(y&&!clear[i-W]?2:y>1&&!clear[i-W-W]?1:0)];break;
+        case SOIL:{
+          let g=0;if(y<SOIL_END)for(let q=1;q<5&&q<=y;q++){const u=type[i-q*W];if(airy(u)||u===PLANT){if(y-q<skyLimit[x])g=q;break}if(u!==SOIL)break}
+          const n=soilV[(i*7+x)%N]; // grass on any soil that meets the sky, with uneven roots
+          c=g&&g<=2+(x*7%5===0?1:0)+(n>150?1:0)?LUT[(RID.grass<<8)|(g===1?(n>120?255:170):g===2?(n>110?170:85):0)]:LUT[(RID.soil<<8)|clamp(soilV[i]+relief[i],0,255)];break}
+        case STRATA:case GRANITE:case MANTLE:c=rockColor(t,i,roll);break;
+        case CORE:c=LUT[(RID.inner<<8)|rockV[i]];if(!still&&((i*31+(frame>>4))%2311)===0)c=WHITE;break;
+        case IRON:c=LUT[(RID.outer<<8)|clamp(ironV[i]-50+ROLL2[(ironQ[i]+swirl)&255],0,255)];break;
+        case LAVA:{hot=true;const q=(lavaQ[i]+flow)&255;let v=70+(q<128?q:255-q)*1.35;
+          if(y>SOIL_END&&aux[i]<=0&&x&&x<W-1&&(HOST[type[i-1]]||HOST[type[i+1]]||HOST[type[i-W]]||(y<H-1&&HOST[type[i+W]])))v=45;c=LUT[(RID.lava<<8)|clamp(v,0,255)];break}
+        case FIRE:hot=true;c=LUT[(RID.lava<<8)|clamp(90+((shade[i]+NOISE[(i+frame*37)&4095])&255)*.7,0,255)];break;
+        case METEOR:hot=true;c=LUT[(RID.meteor<<8)|shade[i]];break;
+        case WATER:{const d=waterDeep[x]=Math.min(30,waterDeep[x]+1),open=d===1&&(y===0||airy(type[i-W]));
+          let v=d===1?(open?((x+(frame>>4))%7<3?255:204):170):d===2?166:158-d*7+Math.sin(x/3+y*1.7+(still?0:frame/40))*14;
+          if(!open&&d>2&&type[i-1]!==WATER&&x)v+=22;c=LUT[(RID.water<<8)|clamp(v,0,255)];break}
+        case STONE:{const k=crackAt[i];
+          if(aux[i]===1)c=LUT[(RID.basalt<<8)|clamp(coarseV[i]+relief[i],0,255)];
+          else{const v=volcanoes[crackOf[i]];
+            if(k&&v&&(v.erupt>0||v.p/v.max*250>k)){hot=true;const q=(lavaQ[i]+flow)&255;c=LUT[(RID.lava<<8)|(130+(q<128?q:255-q)*.9|0)]}
+            else c=LUT[(RID.cone<<8)|clamp((coneV[i]||coarseV[i])+relief[i],0,255)]}
+          break}
+        case PLANT:{const s=shade[i],up=y?type[i-W]:E,dn=y<H-1?type[i+W]:E,lf=x?type[i-1]:E,rt=x<W-1?type[i+1]:E;
+          if(s===255)c=FLOWER[i%3];
+          else if(lf!==PLANT&&rt!==PLANT&&up===PLANT&&y>2&&type[i-3*W]===PLANT&&(dn===PLANT||KIND[dn]===PW)&&(type[i-3*W-1]===PLANT||type[i-2*W-1]===PLANT||type[i-4*W-1]===PLANT))c=LUT[(RID.bark<<8)|(s>120?255:128)];
+          else c=LUT[(RID.grass<<8)|(up!==PLANT||lf!==PLANT&&dn===PLANT?(s>90?255:170):dn!==PLANT?0:s>150?170:85)];break}
+        case TNT:c=aux[i]>0?TNTHOT:LUT[(RID.tnt<<8)|(y%4===0?0:y%4===1?230:150)];break;
+        case VENT:hot=true;c=LUT[(RID.vent<<8)|((shade[i]+frame*2)&255)];break;
         case FOSSIL:case GEM:{
-          const cl=clusters[aux[i]],it=ITEMS[cl.item],ex=exposed(x,y);
+          const cl=clusters[aux[i]],it=ITEMS[cl.item],ex=cl.seen||exposed(x,y); // once any part is uncovered, the whole piece shows
           if(ex||scanning){
-            c=s===0?it.ca:it.cb;
+            const lit=y&&x&&(clear[i-W]||clear[i-1]);c=shade[i]===0?(lit?it.la:it.ca):(lit?it.lb:it.cb);
             if(t===GEM&&((frame+i*7)%36===0))c=WHITE;
             if(!ex&&((frame>>4)&1))c=SCANC;
             if(ex&&!cl.seen){cl.seen=true;banner('✨ Something is peeking out of the rock! Dig it with ⛏️')}
-          }else c=rockColor(hostOf(cl),under[i],y);
+          }else c=rockColor(hostOf(cl),i,roll);
           break}
-        default:c=PAL[t]?PAL[t][s>>4]:WHITE;
+        case SAND:{const wet=type[i-1]===WATER||type[i+1]===WATER||(y&&type[i-W]===WATER)||(y<H-1&&type[i+W]===WATER);c=LUT[((wet?RID.wetsand:RID.sand)<<8)|clamp(shade[i]*.8+30+relief[i]*.7,0,255)];break}
+        case ICE:case GLASS:{const id=t===ICE?RID.ice:RID.glass,d=(x+y)%11;c=LUT[(id<<8)|((y&&type[i-W]!==t)||(x&&type[i-1]!==t)?255:d<2?215:d===5?170:shade[i]>200?150:90)];break}
+        case OBSID:{const d=(x*2+y)%13;c=LUT[(RID.obsidian<<8)|((y&&airy(type[i-W]))?(shade[i]>140?255:170):d<2?190:shade[i]>>2)];break}
+        case OIL:c=LUT[(RID.oil<<8)|(y&&type[i-W]!==OIL?230:((x+y*2+(frame>>4))%17<2?170:shade[i]>>1))];break;
+        case SEED:c=LUT[(RID.seed<<8)|shade[i]];break;
+        case STEAM:case SMOKE:{const b=y<skyLimit[x]?sky[i]:wall[i*3],g=LUT[(RID.ash<<8)|(t===STEAM?235:shade[i]>>1)];c=(((b&0xfefefe)>>>1)+((g&0xfefefe)>>>1)|0xff000000)>>>0;break}
+        default:c=WHITE;
       }
+      if(hot){if(light)heat[gy+(x>>2)]++}
+      else if(fade>0)c=(0xff000000|((c>>>16&255)*tb>>8)<<16|((c>>>8&255)*tg>>8)<<8|((c&255)*tr>>8))>>>0;
       buf[i]=c;
     }
   }
   ctx.putImageData(img,0,0);
+  if(light)updateGlow();
+  ctx.globalCompositeOperation='lighter';ctx.drawImage(glowCv,0,0,W,H);ctx.globalCompositeOperation='source-over';
 }
 
 // ---------- UI ----------
@@ -828,7 +1037,6 @@ let bannerTimer=0;
 function banner(txt,ms){const b=$('banner');b.textContent=txt;b.classList.add('show');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),ms||2400)}
 // Safety: one soft flash per chain of blasts. A new flash needs a quiet gap first, so the screen can never strobe
 // (guidelines allow at most 3 flashes a second), and there is none at all when the device asks for reduced motion.
-const calm=window.matchMedia?matchMedia('(prefers-reduced-motion:reduce)'):{matches:false};
 const FLASH_QUIET=700;let lastBlast=-1e9;
 function flashIt(o){const now=performance.now(),quiet=now-lastBlast>FLASH_QUIET;lastBlast=now;if(!quiet||calm.matches)return;const f=$('flash');f.style.transition='none';f.style.opacity=o;requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0})}
 let shakeT=0;
@@ -1267,7 +1475,7 @@ function brush(cx,cy){
 }
 function matName(x,y){
   const i=y*W+x;let t=type[i],s=shade[i];
-  if(t===FOSSIL||t===GEM){if(exposed(x,y))return 'something buried here! ⛏️';t=hostOf(clusters[aux[i]]);s=under[i]} // still hidden: read as plain rock
+  if(t===FOSSIL||t===GEM){if(clusters[aux[i]].seen||exposed(x,y))return 'something buried here! ⛏️';t=hostOf(clusters[aux[i]]);s=under[i]} // still hidden: read as plain rock
   switch(t){
     case E:return y<skyLimit[x]?'air':'empty cave';
     case LAVA:return y<skyLimit[x]?'lava':'magma (melted rock underground)';
@@ -1275,7 +1483,7 @@ function matName(x,y){
     case STONE:return 'rock (basalt)';case SOIL:return 'soil';case SAND:return 'sand';case WATER:return 'water';
     case TNT:return 'TNT';case FIRE:return 'fire';case STEAM:return 'steam';case OBSID:return 'obsidian';case GLASS:return 'glass';
     case PLANT:return s===255?'flower':'plant';case SEED:return 'seeds';case ICE:return 'ice';
-    case GRANITE:return s>238?'granite (pink feldspar)':'granite';case MANTLE:return 'mantle rock (peridotite)';
+    case GRANITE:return isPink(i)?'granite (pink feldspar)':'granite';case MANTLE:return 'mantle rock (peridotite)';
     case IRON:return 'liquid iron & nickel';case CORE:return 'solid iron & nickel';case SMOKE:return 'smoke';
     case VENT:return 'volcano vent';case OIL:return 'oil';case METEOR:return 'meteor!';
   }
@@ -1316,7 +1524,7 @@ window.addEventListener('resize',fit);
 if(window.ResizeObserver)new ResizeObserver(fit).observe(stageWrap);
 
 // ---------- loop ----------
-let last=0,acc=0;const STEP=1000/60;
+let last=0,acc=0,moveMs=0,drawMs=0,turn=0;const STEP=1000/60;
 function tick(){
   frame++;step();updateVolcanoes();weather();
   if(quakeT>0){quakeT--;quakeStep()}
@@ -1326,6 +1534,7 @@ function tick(){
 function loop(ts){
   requestAnimationFrame(loop);
   if(!last)last=ts;let dt=ts-last;last=ts;if(dt>100)dt=100;
+  const t0=performance.now();
   if(!cardOpen){
     if(down)paint();
     if(running){acc+=dt;let n=0;while(acc>=STEP&&n<3){tick();acc-=STEP;n++}if(n===3)acc=0}
@@ -1335,7 +1544,9 @@ function loop(ts){
   }
   stage.classList.toggle('shake',shakeT>0&&!cardOpen);
   if(running&&!cardOpen&&!down&&performance.now()-lastSave>5000)autosave();
-  render();
+  // If a slow device can't move and draw the world in time, draw every second frame, so the world itself doesn't slow down.
+  const t1=performance.now();moveMs+=(t1-t0-moveMs)*.05;
+  if(moveMs+drawMs<14||(turn^=1)){render();drawMs+=(performance.now()-t1-drawMs)*.05}
 }
 initWorld(); // also sets up the ground line, so it runs even when a saved world is about to replace it
 const cameBack=unpackWorld(store.get(KEY_WORLD)||'');
@@ -1348,7 +1559,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave();
 window.addEventListener('pageshow',()=>{if(outdated())location.reload()});
 if(TEST){
   window.__lab={W,H,N,type,aux,shade,KIND,save,volcanoes,MISSIONS,ITEMS,skyLimit,set,tick,render,initWorld,selectTool,exposed,matName,flashIt,shakeFor,startErupt,memory,packWorld,unpackWorld,undo,past,saveSlot,openSlot,readSlot,autosave,
-    get clusters(){return clusters},get cardOpen(){return cardOpen},closeCards(){queue.length=0;nextCard()},run(on){running=on}};
+    HOST,STRATA,GRANITE,MANTLE,hostOf,under,get frame(){return frame},set frame(v){frame=v},get clusters(){return clusters},get cardOpen(){return cardOpen},closeCards(){queue.length=0;nextCard()},run(on){running=on}};
   const s=document.createElement('script');s.src='tests.js';document.body.appendChild(s);
 }
 requestAnimationFrame(loop);
