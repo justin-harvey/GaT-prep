@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Gear Lab: Orbit Lab's rocket and a rocket factory.** The rocket he builds now has the same shape and colors as the one in Orbit Lab. It stands outside the factory window while he builds a machine: parts he hasn't earned yet show as a blueprint, and each one fills in when its machine works. The gears, fans, pumps, cranes and robot arms are redrawn on a pegboard wall, and Captain Waffle helps in a hard hat. The machines, stars and saved progress are unchanged.
 - **Circuit Lab: new art.** The robot he builds is a new character in the same style as Gizmo. Parts he hasn't earned yet show as a blueprint, and each one fills in with color when its circuit works. He now stands beside the board while a circuit is being built, and dances in Free Build. Gizmo helps in lab goggles. The battery, light, motor, buzzer, switch, LED and toy box items are all redrawn, on a blueprint workbench. The circuits, stars and saved progress are unchanged.
 - **Waffle Works.** A free times tables game. Every multiplication fact is a waffle (6 rows of 7 pockets is 42), and hard facts are sliced into easy ones. It spaces out practice so facts stick, tells stories that need two steps, and earns arcade tokens for right first tries. It lives in the `waffle-works/` folder. See [Waffle Works](#waffle-works-free-times-tables-game) below.
 - **Earth Layers Lab: fossils alive, and two explorers.** Each fossil's Field Guide page now shows the plant or animal when it was alive, with a note on what scientists know and what is a guess. Captain Waffle welcomes new players in a hard hat with a rock hammer, and he and Gizmo explain the science when a mission is finished. `node tools/earth_alive.js` draws the scenes, and `tools/characters/explorers.py` dresses the characters.
@@ -227,7 +228,7 @@ Each machine has a motor, one or two goals (a fan, a pump, a robot arm or a cran
 
 Before each run, the player predicts which way the goal will turn (this way, that way, or not at all). Each machine earns up to 3 stars: it works, the prediction was right, and it used the fewest possible gears. Machines unlock in order, and each solved machine adds its rule to a Gear Rule Book.
 
-The machines are a rocket factory: each one builds a part of a rocket, and the crane machines lift their part (the fuel tank, the nose cone) on the rope. The Gear Lab screen shows the rocket filling in, with dashed outlines for the parts still to build. Solving the last machine runs a countdown and the rocket takes off, and the finished rocket can be launched again from the Gear Lab screen.
+The machines are a rocket factory: each one builds a part of a rocket, and the crane machines lift their part (the fuel tank, the nose cone) on the rope. The Gear Lab screen shows the rocket filling in, with a blueprint of the parts still to build. Solving the last machine runs a countdown and the rocket takes off, and the finished rocket can be launched again from the Gear Lab screen.
 
 | # | Machine | Rocket part | Idea it teaches |
 |---|---|---|---|
@@ -243,6 +244,8 @@ The machines are a rocket factory: each one builds a part of a rocket, and the c
 | 10 | Launch Day | Launch tower, then blast-off | One motor driving two machines with different goals |
 
 After the speed machines, the results screen shows the arithmetic (for example, 16 teeth turning 8 teeth is 16 ÷ 8 = 2, so twice as fast) and points out that gears in the middle don't change the speed. Every machine was checked by a brute-force solver so that each one can be solved and the "fewest gears" star is accurate.
+
+The rocket, Captain Waffle in his hard hat and the machine parts are drawn by `tools/characters/gear_lab.py`, using the shapes and colors of Orbit Lab's rocket (`buildShip` in `orbit-lab/world.js`). `gear_embed.py` puts the pictures inside `index.html`, so the game still works as one file with no internet.
 
 In Team Up, "Gear Lab Together" has the older child build the machine while the younger child makes the prediction.
 
