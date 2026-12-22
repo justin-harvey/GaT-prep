@@ -126,6 +126,8 @@ await fresh();L.run(false);drain();
  report('A world slot saves and opens',saved&&moved&&opened&&matches(was));
  const before=copy();document.getElementById('worldsBtn').click();document.querySelector('[data-do=new]').click();const fresh2=!matches(before);L.undo();
  report('Undo brings back your world after New Earth',fresh2&&matches(before));
+ const reset=document.getElementById('resetBtn');reset.click();const waits=matches(before)&&/Sure/.test(reset.textContent);reset.click();const wiped=!matches(before);L.undo();
+ report('Reset asks first, then starts over, and Undo brings the world back',waits&&wiped&&matches(before)&&/Reset/.test(reset.textContent));
  L.memory['bb-earth-lab-slot3']=JSON.stringify({when:'x',thumb:'javascript:1',world:'{}'});drain();const ok=L.openSlot(3);
  report('A damaged slot doesn\'t open or harm the world',!ok&&matches(before)&&L.past.length===0)}
 {let t=performance.now();for(let k=0;k<20;k++)L.autosave();t=(performance.now()-t)/20;report('Saving is too quick to notice',t<16,t.toFixed(1)+' ms')}

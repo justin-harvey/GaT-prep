@@ -47,10 +47,12 @@ header{display:flex;align-items:center;gap:10px}
 .tool .e{font-size:20px;line-height:24px;height:24px}
 .tool .dot{display:inline-block;width:20px;height:20px;margin:2px 0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe07a,#ff6a00 55%,#b31800);box-shadow:0 0 8px #ff6a00}
 .tool.on{border-color:var(--yellow);background:var(--panel2);box-shadow:0 0 12px #ffd23f55}
-#actions{display:flex;gap:5px}
+#actions{display:flex;gap:4px}
 .act{flex:1;min-width:0;border:none;border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-weight:800;font-size:10px;padding:6px 1px 5px;cursor:pointer;position:relative;overflow:hidden;white-space:nowrap}
 .act .e{display:block;font-size:17px;line-height:21px}
 .act.dim{opacity:.5}
+@media (max-width:374px){#actions{gap:3px}.act{font-size:9px}}
+@media (max-width:339px){.act{font-size:8px;letter-spacing:-.1px}}
 .act.warn{background:#a8232f}
 #eruptBtn::before{content:"";position:absolute;left:0;bottom:0;height:100%;width:calc(var(--p,0)*100%);background:linear-gradient(90deg,#ff7a1a44,#ff3b1aaa);transition:width .25s}
 .act>span{position:relative}
@@ -142,6 +144,7 @@ header{display:flex;align-items:center;gap:10px}
     <button class="act dim" id="undoBtn"><span><span class="e">↩️</span>Undo</span></button>
     <button class="act" id="worldsBtn"><span><span class="e">🗺️</span>Worlds</span></button>
     <button class="act" id="soundBtn"><span><span class="e" id="soundE">🔊</span>Sound</span></button>
+    <button class="act" id="resetBtn"><span><span class="e">🔄</span><span id="resetL">Reset</span></span></button>
   </div>
 </div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
@@ -1343,6 +1346,14 @@ $('scanBtn').onclick=()=>{audioInit();if(scanCD>0)return;scanT=150;scanCD=600;to
 $('undoBtn').onclick=()=>{audioInit();undo()};
 window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
 
+// Reset asks once before it starts over, and Undo can still bring the old world back
+function newEarth(){remember('🌱 New Earth',true);initWorld();autosave();banner('A fresh new Earth! 🌍 Tap Undo to get your old one back.',3600)}
+let resetArm=0;
+function resetCalm(){clearTimeout(resetArm);resetArm=0;$('resetBtn').classList.remove('warn');$('resetL').textContent='Reset'}
+$('resetBtn').onclick=()=>{audioInit();
+  if(!resetArm){resetArm=setTimeout(resetCalm,2500);$('resetBtn').classList.add('warn');$('resetL').textContent='Sure?';sfx.pop();return}
+  resetCalm();newEarth()};
+
 // ---------- My Worlds ----------
 $('worldsBtn').onclick=()=>{audioInit();sfx.pop();if(!cardOpen)showWorlds()};
 function showWorlds(note){
@@ -1365,7 +1376,7 @@ function showWorlds(note){
   });
   const act={picture:()=>{savePicture();$('worldNote').textContent='📷 Your picture is in your downloads!'},
     labels:()=>{labelsEl.classList.toggle('hide');nextCard()},
-    new:()=>{remember('🌱 New Earth',true);initWorld();autosave();nextCard();banner('A fresh new Earth! 🌍 Tap Undo to get your old one back.',3600)}};
+    new:()=>{nextCard();newEarth()}};
   sheet.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{sfx.pop();act[b.dataset.do]()});
 }
 function savePicture(){
