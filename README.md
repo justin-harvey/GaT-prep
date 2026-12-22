@@ -26,7 +26,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 ## Recent updates
 
 - **Earth Layers Lab: new world art.** The world now has a painted "Storybook" look: a sun, clouds and hills with a slow day and night, trees and grass, textured rock, a volcano whose cracks glow as pressure builds, ash clouds, slow currents in the mantle, a swirling outer core, a crystal inner core, and warm light around lava. Trees grow back after a fire, and plants wither if their ground is dug away. The rules and colors are in `earth-lab/ART.md`.
-- **Orbit Lab.** A free 3D rocket simulator inspired by Kerbal Space Program. Choose engines, fuel, boosters and launch angles, then fly eight missions, from a first hop into space to a Moon landing, plus Free Flight. It lives in the `orbit-lab/` folder and opens from the home screen. See [Orbit Lab](#orbit-lab-free-3d-rocket-lab) below.
+- **Orbit Lab.** A free 3D rocket simulator inspired by Kerbal Space Program. Choose engines, fuel, boosters and launch angles, then fly nine missions, from a first hop into space to landings on the Moon and Mars, plus Free Flight. Tour all eight planets in 3D. It lives in the `orbit-lab/` folder and opens from the home screen. See [Orbit Lab](#orbit-lab-free-3d-rocket-lab) below.
 - **Earth Layers Lab: saved worlds and Undo.** The world now saves by itself and is still there after closing the page. ↩️ Undo takes back up to 15 steps, including meteors, eruptions and a brand-new Earth. 🗺️ Worlds keeps three more Earths, saves a picture, and holds the Labels and New Earth buttons (New Earth replaces Reset). The Brain Blasters backup file now includes the Lab's stars, treasures and worlds; older backup files still load and leave the Lab as it is.
 - **Earth Layers Lab: safety and fixes.** Blasts now give one soft flash instead of a rapid string of them, and the device's reduced-motion setting turns off flashing and shaking. Quick taps always draw, two fingers no longer draw a bar, and hidden treasure stays hidden until it's dug out or scanned. The volcano and core missions now need a volcano the player built and a real tunnel from the surface. Old lava slowly weathers away, so volcanoes no longer bury the world. Opening `earth-lab/index.html?test` runs a set of checks on a throwaway save.
 - **Earth Layers Lab: tilt mode and Field Guide.** Tap 📱 and tilt a phone or tablet to change which way gravity pulls: water, lava, sand and smoke flow the new way and liquids slosh. A quick shake starts an earthquake, and on a computer the arrow keys tilt. The new 📖 Field Guide (under ⭐) has a full page for every fossil, mineral and rock found, with quick facts, how it forms, fun facts and a hint for anything not found yet. See [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) below.
@@ -308,7 +308,8 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 | 6 | Goodbye, Earth | Never come back | Escape speed |
 | 7 | Moon Loop | Satellite around the Moon | Aiming ahead, aim fixes, catch burns |
 | 8 | Moon Landing | Touch down gently | Landing on engine power |
-| 9 | Free Flight | Anything | Anything |
+| 9 | Mission to Mars | Land on another planet | Launch windows, phase angle, orbits around the Sun, landing with thin air |
+| 10 | Free Flight | Anything | Anything |
 
 - Each mission starts with a guess, and the end screen explains the answer. Missions earn up to 3 stars: finish it, guess right, and use a small amount of fuel. All missions are open from the start, and most can skip the launch and begin in orbit.
 - **Help:** a coach explains each step in short sentences, reads them aloud, and can fly any step. Highlighted words open cards from a book of 70 space words. **Go back a step** rewinds, so a crash never costs much. Nobody is ever on board.
@@ -325,10 +326,11 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 | 7. Deep Space Captain (advanced) | Launch windows, phase angle, gravity assists, aerobraking, rendezvous, hyperbolic paths, Lagrange points, aphelion and perihelion |
 
 - **Real words on the dials:** a switch in the Academy changes the kid words to engineering terms: High point becomes Apogee (Apolune at the Moon), Forward becomes Prograde, and so on. It also adds semi-major axis and true anomaly to the Orbit panel.
-- **What's real:** the laws of motion, the burns and the words. **What's changed:** the Earth, the Moon and the distance between them are 1/10 of real size with real surface gravity, so orbits are about 3.2 times slower and quicker to finish. The air ends at 60 km, the Moon circles above the Equator, and mountains, trees and clouds are drawn far too big. The game explains the size change too.
+- **Visit the planets:** a tour of the Sun and all eight planets as 3D models in the same comic style, with real landmarks (Olympus Mons and Valles Marineris on Mars, Jupiter's Great Red Spot, Saturn's six-sided storm, Uranus tipped on its side), the biggest moons, facts, and how long a thrifty trip from Earth takes. "Put Earth beside it" shows the true size difference. **Mystery planet** hides the name and asks which one it is.
+- **What's real:** the laws of motion, the burns and the words. **What's changed:** the Earth, the Moon and the distance between them are 1/10 of real size with real surface gravity, so orbits are about 3.2 times slower and quicker to finish. The air ends at 60 km, the Moon and planets move in circles in one flat plane above the Equator, and mountains, trees and clouds are drawn far too big. The game explains the size change too.
 - Stars, badges, words to practise, satellites and rockets are saved in the browser and included in the Brain Blasters backup file. A flight in progress can be picked up again from the lab's start screen.
 - Opening `orbit-lab/index.html?test` flies every mission automatically and runs other checks on a throwaway save.
-- It's a separate page in the `orbit-lab/` folder. It loads nothing from the internet and needs a browser with 3D graphics (WebGL 2). `sim.js` is the physics, `missions.js` the missions and words, `academy.js` the milestones and tests, `world.js` the drawing and `game.js` the controls.
+- It's a separate page in the `orbit-lab/` folder. It loads nothing from the internet and needs a browser with 3D graphics (WebGL 2). `sim.js` is the physics, `missions.js` the missions and words, `academy.js` the milestones and tests, `world.js` the drawing, `planets.js` the planet pictures (loaded only when needed, and made by `tools/orbit_planets.py`) and `game.js` the controls.
 
 ## Team Up (two-player co-op)
 
@@ -440,7 +442,7 @@ Download `index.html` and open it in any modern browser, or fork this repository
 
 **Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder `/ (root)`**
 
-The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, Earth Layers Lab and Orbit Lab, which are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders. Orbit Lab's planet pictures are generated by `tools/orbit_art.py`.
+The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, Earth Layers Lab and Orbit Lab, which are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders. Orbit Lab's planet pictures are generated by `tools/orbit_art.py` and `tools/orbit_planets.py`.
 
 ## Credits
 

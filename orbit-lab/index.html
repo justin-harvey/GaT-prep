@@ -48,7 +48,7 @@ button,input,select{font:inherit;color:inherit}
  <p>Build a rocket. Circle the Earth. Land on the Moon!</p>
  <button class="btn y" id="resume" hidden>▶ Keep flying</button>
  <div class="gap"></div>
- <button class="btn mis acad" id="hAcad"></button>
+ <div class="two"><button class="btn mis acad" id="hAcad"></button><button class="btn mis acad plan" id="hTour"><span class="i">🪐</span><span><b>Visit the planets</b><small>Tour all eight in 3D</small></span></button></div>
  <div id="list"></div>
  <p id="skyNote" style="font-size:14px;opacity:.85"></p>
 </div></section>
@@ -105,14 +105,14 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 #views{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#views .btn{min-height:44px;padding:3px 9px;font-size:14px;justify-content:flex-start;box-shadow:2px 2px 0 var(--ink)}
 @media(min-width:900px){#sideBtn{display:none}}
 @media(max-width:899px){#side{top:auto;bottom:282px;right:8px;left:auto;max-height:calc(100% - 350px);width:min(330px,calc(100vw - 16px));z-index:4}#side:not(.open){display:none}#views{bottom:auto;top:66px;left:auto;right:10px}#coach{top:66px;width:min(330px,calc(100vw - 180px))}#toast{top:45%}}
-@media(max-width:640px){#tbar{left:8px;right:8px;top:8px;justify-content:space-between;gap:5px;flex-wrap:nowrap}#tbar .btn{padding:3px 7px}#tbar .long{display:none}#time{padding:0}#time span{min-width:66px}#time button{width:33px;padding:0;font-size:15px}#coach{top:62px;left:8px;width:calc(100vw - 16px);max-height:33%;padding:8px 10px;gap:6px}#coach p{font-size:15.5px}
+@media(max-width:640px){#tbar{left:8px;right:8px;top:8px;justify-content:space-between;gap:5px;flex-wrap:nowrap}#tbar .btn{padding:3px 7px}#tbar .long{display:none}#time{padding:0}#time span{min-width:66px}#time button{width:33px;padding:0;font-size:15px}#coach{top:62px;left:8px;width:calc(100vw - 16px);max-height:33%;padding:8px 10px;gap:6px}#coach p{font-size:15.5px}#coach header::after{content:'▴';font-size:18px;order:3}#coach header h3{flex:1}#coach.mini p,#coach.mini #dots{display:none}#coach.mini header::after{content:'▾'}
  #nums{grid-template-columns:1fr 1fr;padding:0;border:0;box-shadow:none;align-content:space-between}#nums div+div{border-left:0}#nums div:nth-child(even){border-left:2px solid #e3ddf5}#nums b{font-size:15px}#pan{grid-template-columns:54px 122px 1fr;gap:7px;padding:7px}#ball{width:122px;height:122px}#aims{grid-column:1/-1;gap:5px}#aims .btn{min-height:40px;flex-direction:row;gap:3px;font-size:13px}#aims .btn canvas{width:16px;height:16px}#stageBtn{font-size:19px!important;min-height:44px!important}#steer{padding:5px 10px 0}#steer input{height:28px}#views{top:auto;bottom:312px;left:8px;right:auto;flex-direction:row}#views .btn{padding:3px 7px}#views .btn span{display:none}#side{bottom:8px;top:62px;max-height:none;width:calc(100vw - 16px);left:8px;right:8px}}
 #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,0) rotate(-2deg);background:var(--yellow);padding:8px 18px;font:400 27px/1.1 'Bangers';letter-spacing:.6px;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;width:max-content;max-width:88vw}#toast.show{opacity:1}@media(max-width:899px){#toast{top:45%}}@media(min-width:900px){#toast{top:14px}}
 #labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;line-height:1.1;color:#fff;text-shadow:0 0 4px #000,0 0 3px #000;display:flex;align-items:center;gap:5px;will-change:transform}.lb::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c,#6fe3ff);border:2px solid var(--ink);box-shadow:0 0 0 2px #fff;flex:none}.lb.ship::before{border-radius:2px;transform:rotate(45deg);background:var(--red)}.lb.pt::before{width:8px;height:8px}
 .fine input[type=range]{grid-column:auto}
 </style>
 <section id="fly" hidden>
- <div id="views"><button class="btn" data-f="ship">🚀 <span>Rocket</span></button><button class="btn" data-f="earth">🌍 <span>Earth</span></button><button class="btn" data-f="moon">🌙 <span>Moon</span></button><button class="btn" data-f="all">🔭 <span>Whole trip</span></button></div>
+ <div id="views"><button class="btn" data-f="ship">🚀 <span>Rocket</span></button><button class="btn" data-f="earth">🌍 <span>Earth</span></button><button class="btn" data-f="moon">🌙 <span>Moon</span></button><button class="btn" data-f="mars" hidden>🔴 <span>Mars</span></button><button class="btn" data-f="all">🔭 <span>Whole trip</span></button></div>
  <div id="coach" class="card"><header><h3 id="cT"></h3><button class="btn" id="readBtn" style="min-height:36px;padding:2px 8px;box-shadow:none;border-width:2px" aria-label="Read it to me">🔈</button></header><div id="dots"></div><p id="cS"></p><p id="cH" class="hand"></p><p id="cB" class="tell bad"></p><div class="acts" id="cA"></div></div>
  <div id="tbar"><div id="time" class="card"><button id="slower" aria-label="Slower time">◀◀</button><span><b id="wx">1×</b><small id="clock">0:00</small></span><button id="faster" aria-label="Faster time">▶▶</button></div><button class="btn y" id="mapBtn">🗺️ Map</button><button class="btn" id="sideBtn">📐<span class="long"> Tools</span></button><button class="btn" id="menuBtn" aria-label="Menu">☰</button></div>
  <div id="side" class="card"><div class="tabs" id="tabs"></div><div id="sIn" style="display:grid;gap:9px"></div></div>
@@ -122,13 +122,25 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   <div id="pan"><div id="thr"><button class="btn" id="tFull">Full</button><div id="tube" role="slider" aria-label="Throttle" tabindex="0"><i></i><b></b></div><button class="btn" id="tCut">Off</button></div><canvas id="ball" width="312" height="312" aria-label="Ball compass"></canvas><div id="aims"></div></div></div>
  </div>
 </section>
+<style>
+#tour{position:absolute;inset:0;pointer-events:none}#tour>*{pointer-events:auto}
+#tCard{position:absolute;left:12px;top:12px;width:min(340px,calc(100vw - 24px));padding:12px 14px;display:grid;gap:8px;max-height:calc(100% - 120px);overflow:auto}
+#tCard h2{font-size:38px}#tCard p{margin:0;font-size:16px;line-height:1.35}#tCard .tag{display:inline-block;border:2px solid var(--ink);border-radius:20px;padding:1px 10px;font-size:14px;background:var(--yellow)}
+#tCard .quick .btn.on{color:#fff}
+#tRow{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:flex;gap:7px;overflow-x:auto;padding:6px 12px 8px;scrollbar-width:none;justify-content:safe center}#tRow::-webkit-scrollbar{display:none}
+#tRow .btn{flex:none;min-width:84px;padding:5px 10px;font-size:15px;gap:7px}#tRow i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);flex:none}
+#tTop{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+@media(max-width:640px){#tTop{left:12px;right:auto}#tCard{top:auto;bottom:74px;max-height:44%;padding:10px 12px;gap:6px}#tCard h2{font-size:30px}#tCard p{font-size:15px}}
+</style>
+<section id="tour" hidden><div id="tCard" class="card"></div><div id="tTop"><button class="btn" id="tBack">← Orbit Lab</button></div><div id="tRow"></div></section>
 <div id="toast" class="card" role="status"></div>
 <style>
 #modal{position:absolute;inset:0;background:#0d0726b8;display:grid;place-items:center;padding:14px;z-index:20;overflow:auto}
 #sheet{width:min(560px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:18px;display:grid;gap:12px}#sheet h2{font-size:34px}#sheet p{margin:0;font-size:17px;line-height:1.42}#sheet .stars{font-size:44px;line-height:1}
 #sheet dl{margin:0;display:grid;gap:9px}#sheet dt{font:400 19px 'Bangers';letter-spacing:.4px}#sheet dd{margin:0;font-size:16px}
 .more{display:flex;gap:8px;flex-wrap:wrap}
-.acad{background:#2F80ED;color:#fff;flex:none}.acad small{color:#fff}
+.acad{background:#2F80ED;color:#fff;flex:none}.acad small{color:#fff}.plan{background:#7c4dff}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:none}.two .mis{grid-template-columns:34px 1fr;padding:8px}.two .mis .s{display:none}
+@media(max-width:380px){.two{grid-template-columns:1fr}}
 .pic{width:100%;height:auto;display:block;border:3px solid var(--ink);border-radius:12px}.pic text{font-family:'Comic Neue','Comic Sans MS',sans-serif}.pic.tap [data-pick]{cursor:pointer}
 .lv{display:grid;gap:8px}.lv .btn{display:grid;grid-template-columns:40px 1fr auto;gap:10px;text-align:left;justify-content:stretch;width:100%;padding:8px 12px}.lv b{font:400 21px/1.1 'Bangers';letter-spacing:.5px;display:block}.lv small{font-size:14px;line-height:1.2;color:var(--dim)}.lv .i{font-size:27px;text-align:center}.lv .won{background:#d6f8e4}.lv .next{background:var(--yellow)}.lv .next small{color:#4b3d00}
 .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}.wl .btn{box-shadow:none;border-width:2px;justify-content:flex-start;text-align:left;font-size:15px}.wl .know{background:#d6f8e4}.wl .again{background:#ffe0de}

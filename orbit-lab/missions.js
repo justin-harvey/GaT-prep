@@ -41,7 +41,7 @@ const WORDS={
  capture:['Catch burn (orbit insertion)','Slowing down near the Moon so its gravity can catch you. If you don’t slow down, you fly right past.'],
  lander:['Lander','A small ship with legs. The Moon has no air, so parachutes don’t work. It must land on its engine.'],
  kepler:['Speed rule (Kepler’s second law)','Things in orbit speed up when they’re low and slow down when they’re high.'],
- navball:['Ball compass (navball)','The ball that shows which way your rocket points. Blue is sky, green is ground.']
+ navball:['Ball compass (navball)','The ball that shows which way your rocket points. Blue is sky. The other color is the ground.']
 };
 const km=x=>Math.round(x/1e3);
 const I=s=>S.info(s);
@@ -112,6 +112,17 @@ const MISSIONS=[
   steps:[...launch(80000),...round1,...moonTrip,
    {id:'undock',say:'Time for the {lander|lander}. Let go of Stage 2. The lander has its own small engine and four legs.',act:['✂️ Let go of Stage 2',s=>{while(s.stages.length>1)S.pressStage(s);s.thr=0}],ok:s=>s.stages.length===1&&s.stages[0].lander},
    {id:'land',say:'Burn backward to drop out of orbit. Then keep pointing backward and burn to slow down. Touch the ground at less than 8 m/s!',hand:'Flying by hand: pick “Backward”. Keep your speed under about 1/20 of your height. At 1,000 m, go slower than 50 m/s.',act:['✨ Helper, land for me',s=>{s.node=null;s.auto='land';s.warp=4}],ok:s=>s.status==='landed'&&s.body==='moon'}]},
+ {id:'mars',name:'Mission to Mars',icon:'🔴',line:'Fly to another planet and land.',goal:'Touch down on Mars slower than 8 m/s.',teach:'Launch windows, planet trips and landing with air',
+  design:{...base,b:2,f1:27,f2:12,pay:'lander'},plan:{head:90,start:800,end:42000,ap:80000},need:[['Reach orbit',3500],['Mars burn',1120],['Aim fixes',120],['Catch burn',650],['Landing',250]],thrift:32,start:1,
+  ask:'Can we leave for Mars any day we like?',opts:['Yes, any day','No, Earth and Mars must line up','Only at night'],ans:1,why:'Both planets keep moving, so you had to wait for the launch window. A real one opens about every 26 months!',
+  steps:[...launch(80000),...round1,
+   {id:'win',say:'Mars is moving too, so we must wait for a {window|launch window}. That’s when the {phaseangle|phase angle} is right: Mars needs to be about 44° ahead of us. Then one long burn sends us on a {hohmann|Hohmann transfer} around the Sun!',map:1,view:'solar',act:['✨ Wait for the window, then go',s=>{const n=S.plans.planet(s);if(n)s.trip={b:'mars',T:n.T};return fly(s,n)}],ok:s=>!s.burn&&!s.node&&(s.body==='sun'||s.body==='earth'&&I(s).e>1)},
+   {id:'leave',say:'We are leaving Earth’s {soi|gravity zone}. Soon the Sun will be in charge, and we’ll be a tiny planet of our own!',map:1,view:'solar',act:['⏩ Skip to the edge',s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'},
+   {id:'fix',say:'Now we go around the Sun. Mars is very far away, so let’s do an {trim|aim fix}. A tiny push now moves us thousands of kilometres by the time we get there.',map:1,view:'solar',act:['✨ Fix our aim',s=>fly(s,S.plans.fix(s))],ok:s=>{const g=near(s).find(x=>x.body==='mars');return s.body==='mars'||g&&!s.burn&&!s.node&&g.o.rp-S.BODY.mars.R>65e3&&g.o.rp-S.BODY.mars.R<4e5}},
+   {id:'cruise',say:'Settle in! A real trip takes about 8 or 9 months. In this smaller lab it is about 82 days. Good thing we can skip ahead.',map:1,view:'solar',act:['⏩ Skip ahead to Mars',s=>skip(s,near(s)[0].t1+4)],ok:s=>s.body==='mars'},
+   {id:'mcatch',say:'Hello, Mars! Its gravity is pulling us in. At the {periapsis|low point}, burn {retrograde|backward} so Mars can {capture|catch us}.',map:1,view:'mars',act:['✨ Fly the catch burn',s=>fly(s,S.plans.capture(s))],ok:s=>s.body==='mars'&&!s.burn&&I(s).e<.6&&I(s).pe>52e3},
+   {id:'undock',say:'We are in orbit around Mars! Let go of Stage 2. The {lander|lander} has a heat shield, a parachute and a small engine.',act:['✂️ Let go of Stage 2',s=>{while(s.stages.length>1)S.pressStage(s);s.thr=0}],ok:s=>s.stages.length===1&&s.stages[0].lander},
+   {id:'land',say:'Mars has thin air. {aerobraking|The air slows us} first, then a parachute opens. But the air is too thin to land on a parachute alone, so the engine does the last part!',hand:'Flying by hand: burn backward to dip into the air, then turn the engine off. The parachute opens by itself below 9 km. It lets go near 900 m. Then burn to slow down.',act:['✨ Helper, land for me',s=>{s.node=null;s.auto='land';s.warp=4}],ok:s=>s.status==='landed'&&s.body==='mars'}]},
  {id:'free',name:'Free Flight',icon:'🧪',line:'Build any rocket. Go anywhere.',goal:'No goal. Try things!',teach:'Whatever you like',free:1,
   design:{...base,f1:24,f2:9,b:2,pay:'weather'},plan:{head:90,start:800,end:42000,ap:80000},need:[['Reach orbit',3450]],start:1,steps:[{...launch(80000)[0]},{id:'free',say:'It’s all yours! Open 📐 Plan to try burns. Release satellites anywhere you like. They stay in your sky.',ok:()=>false}]}
 ];

@@ -144,7 +144,7 @@ const LEVELS=[
   ['Where is a plane change cheapest?',['Where you move slowly','Where you move fast','On the launch pad'],'Turning a slow ship takes less delta-v than turning a fast one.',0,'planechange'],
   ['You double your fuel. Does your delta-v double?',['No, it goes up by less than that','Yes, exactly double','No, it goes down'],'Some of the new fuel is used up just pushing the rest of the fuel.',0,'rocketeq'],
   ['Neptune’s path is much bigger than Earth’s. What does Kepler’s third law tell you?',['Neptune’s year is much longer','Neptune’s year is shorter','Their years are the same'],'One Neptune year is about 165 Earth years!',0,'kepler3']]},
- {id:'deep',icon:'🌌',name:'Deep Space Captain',about:'Advanced: how to reach other planets',adv:1,fly:['probe','orbiter'],words:['phaseangle','window','assist','aerobraking','rendezvous','hyperbola','lagrange','aphelion','perihelion','maxq'],ask:[
+ {id:'deep',icon:'🌌',name:'Deep Space Captain',about:'Advanced: how to reach other planets',adv:1,fly:['mars','probe'],words:['phaseangle','window','assist','aerobraking','rendezvous','hyperbola','lagrange','aphelion','perihelion','maxq'],ask:[
   ['What is the marked angle called?',['Phase angle','Inclination','True anomaly'],'It tells you when to start chasing.','chase','phaseangle'],
   ['Which path is hyperbolic?',pick('C','A','B'),'It is open and never closes into a loop. Its eccentricity is more than 1.','shapes','hyperbola',1],
   ['This planet goes around the Sun. Which letter is the aphelion?',pick('C','A','B','D'),'The aphelion is the spot farthest from the Sun.','sunpoints','aphelion',1],
@@ -169,6 +169,18 @@ function makeTest(l,missed=[],r=Math.random){
   else out.push({q:l.id==='planets'?`What is ${Q[w].n} known for?`:`What does “${Q[w].n}” mean?`,opts:shuffle([w,...o],r).map(x=>Q[x].c),a:Q[w].c,why:L.WORDS[w][1],pic:'',w});flip=!flip}
  return shuffle(out,r);
 }
-const api={LEVELS,Q,pics,CARD,CAP,makeTest,COUNT,PASS,cap,pic:k=>pics[k]?pics[k]():''};
+// facts for the planet tour. Sizes and gravity are from NASA's planetary fact sheet, rounded.
+// w: how much 50 pounds on Earth would weigh there. trip: the thriftiest one-way trip from Earth (a Hohmann transfer).
+const TOUR=[
+ {id:'sun',n:'The Sun',tag:'A star, not a planet',size:'109 Earths wide',day:'About 25 days at its middle',year:'',w:1354,kind:'Star',fact:'The Sun holds more than 99% of everything in the solar system. All eight planets go around it.'},
+ {id:'mercury',n:'Mercury',tag:'Planet 1',size:'About a third as wide as Earth',day:'176 Earth days, noon to noon',year:'88 Earth days',trip:'3½ months',w:19,kind:'Rocky',fact:'One day here is longer than one year! The big tan circle is Caloris Basin, a giant crater.'},
+ {id:'venus',n:'Venus',tag:'Planet 2',size:'Almost as wide as Earth',day:'117 Earth days, noon to noon',year:'225 Earth days',trip:'5 months',w:45,kind:'Rocky',fact:'It’s hot enough to melt lead, and it spins backward. Thick clouds hide the ground.'},
+ {id:'earth',n:'Earth',tag:'Planet 3',size:'12,756 km wide',day:'24 hours',year:'365 days',w:50,kind:'Rocky',fact:'Home! It is the only place we know of with oceans on top and living things.'},
+ {id:'mars',n:'Mars',tag:'Planet 4',size:'About half as wide as Earth',day:'24 hours 40 minutes',year:'687 Earth days',trip:'8½ months',w:19,kind:'Rocky',fact:'The long dark crack is Valles Marineris, a canyon as long as the United States is wide. Look for the rovers!'},
+ {id:'jupiter',n:'Jupiter',tag:'Planet 5',size:'11 Earths wide',day:'About 10 hours',year:'12 Earth years',trip:'2¾ years',w:118,kind:'Gas giant',fact:'The Great Red Spot is a storm wider than Earth. The four big moons were first seen by Galileo in 1610.'},
+ {id:'saturn',n:'Saturn',tag:'Planet 6',size:'9 Earths wide, without the rings',day:'About 11 hours',year:'29 Earth years',trip:'6 years',w:46,kind:'Gas giant',fact:'The rings are countless chunks of ice and rock, and very thin. There is a six-sided storm at the north pole!'},
+ {id:'uranus',n:'Uranus',tag:'Planet 7',size:'4 Earths wide',day:'About 17 hours',year:'84 Earth years',trip:'16 years',w:44,kind:'Ice giant',fact:'It’s tipped on its side, so its thin rings go up and over. Only Voyager 2 has ever visited.'},
+ {id:'neptune',n:'Neptune',tag:'Planet 8',size:'Almost 4 Earths wide',day:'About 16 hours',year:'165 Earth years',trip:'31 years',w:56,kind:'Ice giant',fact:'It has the fastest winds in the solar system. People worked out where it was with math before they saw it!'}];
+const api={LEVELS,TOUR,Q,pics,CARD,CAP,makeTest,COUNT,PASS,cap,pic:k=>pics[k]?pics[k]():''};
 if(typeof module!=='undefined')module.exports=api;else root.ACADEMY=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -16,13 +16,15 @@ const near=(a,b,p)=>Math.abs(a-b)<=Math.abs(b)*p,E=S.BODY.earth,M=S.BODY.moon,D=
  // the step-by-step engine and the exact orbit must agree
  const s=S.orbitState(D,plan),a=S.info(s);s.boost=null;const t=s.t+500,want=S.at(S.orbit(s.r,s.v,E.mu,s.t),t);s.warp=50;while(s.t<t-1e-6)S.step(s,Math.min(.03,(t-s.t)/50));report('Skipping time lands in exactly the right place',V.len(V.sub(s.r,want.r))<1);}
 function num(x){return Math.round(x).toLocaleString()}
+{const w=S.plans.window('mars',0),real=x=>x*S.REAL/86400,n=S.plans.window('mars',w.t+1e5);report('A thrifty trip to Mars takes about 259 real days',near(real(w.tof),259,.01),Math.round(real(w.tof))+' days');report('Mars must be about 44° ahead at launch',near(w.lead*57.3,44.3,.02),(w.lead*57.3).toFixed(1)+'°');report('Launch windows to Mars open about every 26 months',near(real(n.t-w.t)/30.44,25.6,.01),(real(n.t-w.t)/30.44).toFixed(1)+' months');
+ const o=ACADEMY.LEVELS.find(l=>l.id==='planets').words;report('The planets are in order from the Sun',o.length===8&&o.every((p,i)=>!i||S.BODY[p].D>S.BODY[o[i-1]].D));report('Every planet has a tour card',ACADEMY.TOUR.length===9&&ACADEMY.TOUR.slice(1).every((p,i)=>p.id===o[i]))}
 // every mission, flown by pressing the coach's button at each step
 function fly(m,head,design){const p={...m.plan};if(m.pick)p.head=356;const d=design||m.design,s=head?S.orbitState(d,p):S.launchState(d,p);s.helper=true;if(!head)S.hold(s);let k=0,acted=-1,t0=0;
  for(let f=0;f<120000;f++){const st=m.steps[k];if(!st)return{ok:true,s};if(st.ok(s)){k++;t0=f;continue}if(s.status==='crash'||f-t0>9000)return{ok:false,s,at:st.id+' '+s.why};
   if(acted!==k&&st.act&&!s.auto){st.act[1](s);acted=k}if(!st.act)s.warp=S.airAlt(s)>60000?10:4;S.step(s,1/30)}return{ok:false,s,at:'time'}}
 for(const m of L.MISSIONS){if(m.free)continue;for(const h of m.start?[0,1]:[0]){const r=fly(m,h);report(`${m.name}${h?' (starting in orbit)':''} can be finished`,r.ok,r.at||(r.s.touch?`touched down at ${r.s.touch.vv.toFixed(1)} m/s`:''));await rest()}
  const have=S.budget({stages:S.stagesOf(m.design),pay:m.design.pay,boost:m.design.b?{n:m.design.b,fuel:S.BOOST.fuel}:null}).reduce((a,x)=>a+x.dv,0),need=m.need.reduce((a,x)=>a+x[1],0);report(`${m.name}: starting rocket has enough speed budget`,have*.985>need,`${num(have)} of ${num(need)} m/s`)}
-{const T={hop:[5,2],orbit:[8,5],weather:[11,7],mapper:[11,7],relay:[14,10],probe:[12,8],orbiter:[14,8],lander:[15,10]};
+{const T={hop:[5,2],orbit:[8,5],weather:[11,7],mapper:[11,7],relay:[14,10],probe:[12,8],orbiter:[14,8],lander:[15,10],mars:[15,14]};
  for(const m of L.MISSIONS)if(!m.free){const[f1,f2]=T[m.id],r=fly(m,0,{...m.design,f1,f2,b:0});report(`${m.name}: the fuel star can be won`,r.ok&&f1+f2<=m.thrift,`${f1+f2} of ${m.thrift} tonnes`);await rest()}}
 // things that should go wrong
 {const heavy={...D,e1:'puffin',f1:45,f2:16},s=S.launchState(heavy,plan);S.hold(s);S.pressStage(s);for(let i=0;i<150;i++)S.step(s,1/30);report('A rocket that is too heavy stays on the pad',s.status==='pad'&&S.liftoffPush(heavy)<1);
@@ -33,6 +35,9 @@ for(const m of L.MISSIONS){if(m.free)continue;for(const h of m.start?[0,1]:[0]){
  report('The launch pad opens',o.G.screen==='fly'&&o.G.s.status==='pad');const dr=WORLD.draw;WORLD.draw=()=>{};let n=0,act=-1;for(;n<9000&&!o.G.done;n++){const b=document.getElementById('act');if(b&&act!==o.G.step&&!o.G.s.auto){b.click();act=o.G.step}o.loop(1/30,n*33)}WORLD.draw=dr;await new Promise(r=>setTimeout(r,60));
  report('Pressing the real buttons wins the mission',o.G.done&&/Mission complete/.test(document.getElementById('sheet').textContent));report('A right guess earns its star',(o.P.stars.orbit||[])[1]===1);
  const ids=new Set(Object.keys(L.WORDS)),bad=[];for(const x of L.MISSIONS)for(const st of x.steps)for(const w of st.say.matchAll(/\{(\w+)\|/g))if(!ids.has(w[1]))bad.push(w[1]);report('Every highlighted word has a card',!bad.length,bad.join());}
+// the planet tour
+{const o=__orbit;try{await WORLD.planets();WORLD.ready=true;await o.tour();let ok=true;for(const p of ACADEMY.TOUR){o.visit(p.id);o.loop(.03,0);if(!document.getElementById('tCard').textContent.includes(p.n))ok=false}report('All eight planets and the Sun can be visited',ok);
+ o.mystery(0);const n=document.querySelectorAll('#tCard [data-o]');n[0].click();report('The mystery planet game gives an answer',n.length===4&&/Yes!|Not quite/.test(document.getElementById('tCard').textContent));o.home()}catch(e){report('The planet tour works',false,String(e))}}
 // the academy
 {const A=ACADEMY,o=__orbit,bad=[];for(const l of A.LEVELS){for(const w of l.words)if(!L.WORDS[w]||!A.Q[w]||A.Q[w].c.toLowerCase().includes(A.Q[w].n.toLowerCase()))bad.push(w);
   for(let i=0;i<150;i++)for(const q of A.makeTest(l))if(q.opts.filter(x=>x===q.a).length!==1||new Set(q.opts).size!==q.opts.length||q.pic&&!A.pics[q.pic])bad.push(q.q);if(A.makeTest(l).length!==A.COUNT)bad.push(l.id)}
