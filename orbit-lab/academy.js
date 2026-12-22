@@ -135,7 +135,7 @@ const LEVELS=[
   ['You reach the Moon but never slow down. What happens?',['You fly right past','You land softly','You start to orbit'],'You need an orbit insertion burn to be caught.',0,'capture'],
   ['Which orbit is best for a satellite that must see the whole Earth?',['Polar orbit','Geostationary orbit','An orbit around the Equator'],'Earth turns underneath a polar orbit, so the satellite sees everything.',0,'polar'],
   ['Why does a geostationary satellite seem to stand still?',['Its lap takes as long as Earth’s spin','Its engine holds it there','There is no gravity up there'],'It turns with the ground below it.',0,'geo']]},
- {id:'science',icon:'🔭',name:'Orbit Scientist',about:'Advanced: the laws and math of orbits',adv:1,fly:['weather','relay','mapper'],words:['kepler1','kepler','kepler3','semimajor','trueanomaly','ascnode','planechange','oberth','rocketeq','visviva'],ask:[
+ {id:'science',icon:'🔭',name:'Orbit Scientist',about:'Advanced: the laws and math of orbits',adv:1,fly:['jupiter','relay','mapper'],words:['kepler1','kepler','kepler3','semimajor','trueanomaly','ascnode','planechange','oberth','rocketeq','visviva'],ask:[
   ['Which letter is the ascending node?',pick('A','B'),'At the ascending node the ship crosses the Equator going north.','nodes','ascnode',1],
   ['What is the yellow line called?',['Semi-major axis','True anomaly','Ascending node'],'It is half of the longest line across the orbit.','axis','semimajor'],
   ['What is the marked angle called?',['True anomaly','Inclination','Semi-major axis'],'It goes from the low point to the ship.','angle','trueanomaly'],
@@ -144,7 +144,7 @@ const LEVELS=[
   ['Where is a plane change cheapest?',['Where you move slowly','Where you move fast','On the launch pad'],'Turning a slow ship takes less delta-v than turning a fast one.',0,'planechange'],
   ['You double your fuel. Does your delta-v double?',['No, it goes up by less than that','Yes, exactly double','No, it goes down'],'Some of the new fuel is used up just pushing the rest of the fuel.',0,'rocketeq'],
   ['Neptune’s path is much bigger than Earth’s. What does Kepler’s third law tell you?',['Neptune’s year is much longer','Neptune’s year is shorter','Their years are the same'],'One Neptune year is about 165 Earth years!',0,'kepler3']]},
- {id:'deep',icon:'🌌',name:'Deep Space Captain',about:'Advanced: how to reach other planets',adv:1,fly:['mars','venus','mercury'],words:['phaseangle','window','assist','aerobraking','rendezvous','hyperbola','lagrange','aphelion','perihelion','maxq'],ask:[
+ {id:'deep',icon:'🌌',name:'Deep Space Captain',about:'Advanced: how to reach other planets',adv:1,fly:['mars','venus','mercury','saturn'],words:['phaseangle','window','assist','aerobraking','rendezvous','hyperbola','lagrange','aphelion','perihelion','maxq'],ask:[
   ['What is the marked angle called?',['Phase angle','Inclination','True anomaly'],'It tells you when to start chasing.','chase','phaseangle'],
   ['Which path is hyperbolic?',pick('C','A','B'),'It is open and never closes into a loop. Its eccentricity is more than 1.','shapes','hyperbola',1],
   ['This planet goes around the Sun. Which letter is the aphelion?',pick('C','A','B','D'),'The aphelion is the spot farthest from the Sun.','sunpoints','aphelion',1],

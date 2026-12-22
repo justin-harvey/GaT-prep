@@ -197,22 +197,22 @@ $('launchBtn').onclick=async()=>{
 
 // ---------- Flight ----------
 function begin(s,step){
- G.s=s;G.step=step;G.drag=null;G.path='';G.done=false;W.resetShip();show('fly');G.said='';G.bad='';G.sure=0;G.low=G.sunT=0;
+ G.s=s;G.step=step;G.drag=null;G.path='';G.done=false;W.resetShip();show('fly');G.said='';G.bad='';G.sure=0;G.low=G.sunT=0;G.lit='';shoot(false);
  if(s.status==='fly')while(G.m.steps[G.step]&&G.step<G.m.steps.length-1&&G.m.steps[G.step].ok(s)){G.step++}
  W.setSats(P.sats);W.setGoal(G.m.target||0,G.m.inc||0);G.rel=0;W.view.shift=null;
  if(s.status==='pad'){flyCam();W.view.yaw=.35;W.view.pitch=.1}else mapCam();
  G.tab=G.tab||'plan';drawSide(true);mark();coach();hud();trips()
 }
-function flyCam(){Object.assign(W.view,{mode:'fly',yaw:.35,pitch:.18});G.zoom=1;$('mapBtn').innerHTML='🗺️ Map'}
-function mapCam(f){W.view.mode='map';$('mapBtn').innerHTML='🚀 Rocket';look(f||(G.s.body==='sun'?'solar':G.s.body))}
+function flyCam(){Object.assign(W.view,{fov:40,mode:'fly',yaw:.35,pitch:.18});G.zoom=1;$('mapBtn').innerHTML='🗺️ Map'}
+function mapCam(f){W.view.mode='map';W.view.fov=40;$('mapBtn').innerHTML='🚀 Rocket';look(f||(G.s.body==='sun'?'solar':G.s.body))}
 function look(f){
  const v=W.view,s=G.s,k=1/Math.tan(.349)/Math.min(1,W.w/W.h*1.15)*(W.w<=640?1.25:1.7);G.look=f;
  if(f==='ship'&&v.mode!=='map'){flyCam();return}
  v.mode='map';$('mapBtn').innerHTML='🚀 Rocket';if(f==='all'&&(far(s.body)||G.m.to&&S.path(s).some(g=>g.body==='sun')))f='solar';v.focus=f==='all'?'earth':f==='solar'?'sun':f;if(!W.ready&&far(v.focus)&&f!=='ship')planets();
  const segs=[...S.path(s),...(s.node?S.nodePath(s):[])];
  if(f==='all'){v.dist=41000*k;v.pitch=.95}
- else if(f==='solar'){v.dist=2.5e7*k;v.pitch=1.05}
- else if(f==='moon'||world(f)&&f!=='ship'&&f!=='solar'&&f!=='all'){let r=S.BODY[f].R/1e3*(f==='moon'?2.6:2.05);for(const g of segs)if(g.body===f&&g.o.e<1)r=Math.max(r,g.o.ra/1e3);v.dist=Math.min(r,11000)*k*1.05;v.pitch=.5}
+ else if(f==='solar'){const out=Math.max(1.52,...segs.filter(g=>world(g.body)).map(g=>S.BODY[g.body].D/S.AU),G.m.to?S.BODY[s.trip?s.trip.b:G.m.to].D/S.AU:0,Math.min(12,S.V.len(S.V.add(s.r,s.body==='sun'?[0,0,0]:S.fromSun(s.body,s.t)))/S.AU));v.dist=1.66e7*out*k;v.pitch=1.05}
+ else if(f==='moon'||world(f)&&f!=='ship'&&f!=='solar'&&f!=='all'){let r=S.BODY[f].R/1e3*(f==='moon'?2.6:2.05);for(const g of segs)if(g.body===f&&g.o.e<1)r=Math.max(r,g.o.ra/1e3);v.dist=Math.min(r,S.BODY[f].giant?1.3e6:11000)*k*1.05;if(world(f)&&G.lit!==f){G.lit=f;const q=S.fromSun(f,s.t);v.yaw=Math.atan2(q[2],-q[0])+.75}v.pitch=.5}
  else if(f==='earth'){let r=790;for(const g of segs)if(g.body==='earth')r=Math.max(r,g.o.e<1?g.o.ra/1e3:9000);if(G.m.target&&G.step>2)r=Math.max(r,637+G.m.target/1e3);v.dist=Math.min(r,41000)*k;v.pitch=.62;const o=G.s.r;v.yaw=Math.atan2(-o[2],o[0])+.5}
  else{v.dist=Math.max(60,v.dist*.2);v.pitch=.5}
 }
@@ -242,21 +242,22 @@ function advance(){
  if(st&&s.pay===null&&!st.id.startsWith('release')&&!m.free&&s.sats.length&&G.bad!=='early'){G.bad='early';warn('Oops, the satellite is out already! Go back a step to try again.')}
  while(st&&st.ok(s)&&s.status!=='crash'){moved=true;G.step++;st=m.steps[G.step]}
  if(!moved)return;tune([523,659,784]);
- if(!st){if(m.steps[m.steps.length-1].id==='photo'){flyCam();W.view.pitch=.95;toast('📸 Click! What a picture!')}win();return}
+ if(!st){if(m.steps[m.steps.length-1].id.endsWith('photo')){if(s.body==='saturn'){look('saturn');{const q=S.fromSun('saturn',s.t);W.view.yaw=Math.atan2(q[2],-q[0])+.55}W.view.pitch=.2;W.view.dist=8.2*S.BODY.saturn.R/1e3*(W.w<=640?1.6:1);G.path=''}else{flyCam();W.view.pitch=.95;if(s.body==='jupiter'){W.view.fov=62;G.zoom=.6;W.view.yaw=2.85}}shoot(true);toast('📸 Click! What a picture!')}win();return}
  mark();coach();s.warp=Math.min(s.warp,s.status==='fly'&&S.physical(s)?s.warp:1);toast(['Nice!','You did it!','Great flying!','Yes!'][G.step%4]);
  if(st.view)setTimeout(()=>{if(G.s===s&&G.screen==='fly'&&m.steps[G.step]===st)look(st.view)},60);else if(st.map&&W.view.mode!=='map')mapCam();else if(st.id==='land'||st.id==='sep')flyCam();
 }
+const shoot=on=>{$('fly').classList.toggle('shoot',on);$('labels').classList.toggle('shoot',on)}; // hide the controls while a picture is taken
 function win(){
  G.done=true;store.set(FKEY,null);const m=G.m,s=G.s,a=P.stars[m.id]||[0,0,0],right=G.guess===m.ans,thrift=!s.headStart&&s.fuel0<=m.thrift;
  const now=[1,right?1:0,thrift?1:0];P.stars[m.id]=a.map((x,i)=>x||now[i]);keepSats();save();s.warp=1;s.warpTo=null;W.setSats(P.sats);
  const nx=L.MISSIONS[L.MISSIONS.indexOf(m)+1],lv=A.LEVELS.find(l=>l.fly.includes(m.id)&&!(P.acad[l.id]||{}).pass);tune([523,659,784,1047,784,1047]);
- setTimeout(()=>{if(G.s!==s)return;sheet(`<h2>Mission complete!</h2><div class="stars" aria-label="${now.filter(Boolean).length} of 3 stars">${now.map(x=>x?'⭐':'☆').join('')}</div>
+ setTimeout(()=>{shoot(false);if(G.s!==s)return;sheet(`<h2>Mission complete!</h2><div class="stars" aria-label="${now.filter(Boolean).length} of 3 stars">${now.map(x=>x?'⭐':'☆').join('')}</div>
  <p><b>Your guess: ${esc(m.opts[G.guess]||'none')}.</b> ${right?'You were right!':`The answer was: ${esc(m.opts[m.ans])}.`}</p><p>${esc(m.why)}</p>
  <p>${s.headStart?'Start from the launch pad to try for the fuel star.':`You used ${s.fuel0.toFixed(1)} tonnes of fuel. ${thrift?'That’s a thrifty rocket!':`Can you do it with ${m.thrift} or less?`}`}</p>
  <div class="more"><button class="btn y" id="nx">Next: ${nx.icon} ${nx.name}</button>${lv?`<button class="btn" id="tq">${lv.icon} Test: ${lv.name}</button>`:''}<button class="btn" id="ag">🔧 Change my rocket</button><button class="btn" id="st">Stay here</button><button class="btn" id="rd">🔈 Read it to me</button></div>`);
- $('nx').onclick=()=>{shut();build(nx)};$('ag').onclick=()=>{shut();build(m)};$('st').onclick=shut;if($('tq'))$('tq').onclick=()=>level(lv);$('rd').onclick=()=>speak(m.why)},TEST?0:m.steps[m.steps.length-1].id==='photo'?4800:2600);
+ $('nx').onclick=()=>{shut();build(nx)};$('ag').onclick=()=>{shut();build(m)};$('st').onclick=shut;if($('tq'))$('tq').onclick=()=>level(lv);$('rd').onclick=()=>speak(m.why)},TEST?0:m.steps[m.steps.length-1].id.endsWith('photo')?4800:2600);
 }
-function trips(){const s=G.s,b=$('vP'),t=s&&(world(s.body)?s.body:s.body==='sun'&&s.trip?s.trip.b:G.m.to);b.hidden=!t;if(t){b.dataset.f=t;b.innerHTML={mars:'🔴',venus:'🟡',mercury:'⚫'}[t]+` <span>${S.BODY[t].name}</span>`}}
+function trips(){const s=G.s,b=$('vP'),t=s&&(world(s.body)?s.body:s.body==='sun'&&s.trip?s.trip.b:G.m.to);b.hidden=!t;if(t){b.dataset.f=t;b.innerHTML={mars:'🔴',venus:'🟡',mercury:'⚫',jupiter:'🟠',saturn:'🪐'}[t]+` <span>${S.BODY[t].name}</span>`}}
 function keepSats(){const s=G.s;for(let i=G.rel||0;i<s.sats.length;i++){const x=s.sats[i],o=S.orbit(x.r,x.v,S.BODY[x.body].mu,x.t);if(o.rp>S.BODY[x.body].R+(x.body==='earth'?6e4:2e3)&&o.e<1)P.sats.push({kind:x.kind,body:x.body,r:x.r,v:x.v,t:x.t})}G.rel=s.sats.length;P.sats=P.sats.slice(-14)}
 function crashed(){
  const w=L.WHY[G.s.why]||['Crash!',''];keep();roar(null,false);if(W.view.mode==='fly')W.boom();beep(90,.6,'sawtooth',.16);
@@ -275,7 +276,7 @@ function drain(){ // things that happened in the simulation
   else if(e.k==='ascentDone'){toast('Out of the air!')}
   else if(e.k==='nodeDone'){toast('Burn done!');tune([659,880])}
   else if(e.k==='empty'){toast('Out of fuel!');warn('Out of fuel! Go back a step, or build a rocket with more speed budget.')}
-  else if(e.k==='zone'){const{from,to}=e.x;toast(to==='sun'?(from==='earth'?'Now you orbit the Sun!':'Leaving '+S.BODY[from].name):to==='earth'?(from==='moon'?'Leaving the Moon':'Hello again, Earth!'):`Hello, ${S.BODY[to].name}!`);tune([440,554,659]);trips();if(!W.ready&&far(to))planets();if(W.view.mode==='map'&&far(to))setTimeout(()=>{if(G.s===s&&G.screen==='fly'&&W.view.mode==='map')look(to==='sun'?'solar':to)},80)}
+  else if(e.k==='zone'){const{from,to}=e.x;toast(to==='sun'?(from==='earth'?'Now you orbit the Sun!':'Leaving '+S.BODY[from].name):to==='earth'?(from==='moon'?'Leaving the Moon':'Hello again, Earth!'):`Hello, ${S.BODY[to].name}!`);tune([440,554,659]);trips();if(e.x.gain)setTimeout(()=>{if(G.s===s)toast(`Slingshot! ${num(Math.abs(e.x.gain))} m/s ${e.x.gain>0?'faster':'slower'} for free!`)},500);if(!W.ready&&far(to))planets();if(world(to))W.pose(s);if(W.view.mode==='map'&&far(to))setTimeout(()=>{if(G.s===s&&G.screen==='fly'&&W.view.mode==='map')look(to==='sun'?'solar':to)},80)}
   else if(e.k==='dip'){toast(`Dip ${e.x.n}! High point now ${dist(e.x.ap)}`);tune([392,494]);if(W.view.mode==='map')look(s.body)}
   else if(e.k==='cut'){toast('Parachute away! Engine on!');beep(300,.2)}
   else if(e.k==='nodeSoon')toast('Burn coming up!');
@@ -318,7 +319,7 @@ addEventListener('keyup',e=>{held[e.key.toLowerCase()]=0});addEventListener('blu
   else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0)zoom(d0/d);d0=d}});
  const up=e=>{const p=down;if(e.type==='pointerup'&&G.screen==='tour'&&!TR.mystery&&W.view.focus==='sun'&&p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<8){let b=null;for(const k of W.ORDER){const q=W.project(W.tourPos(k,G.t),false),d=q?Math.hypot(q[0]-e.clientX,q[1]-e.clientY):99;if(d<34&&(!b||d<b[1]))b=[k,d]}if(b)visit(b[0])}pts.delete(e.pointerId);d0=0};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
  c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0045))},{passive:false})}
-function zoom(k){const v=W.view;if(v.mode==='fly'){if(G.screen==='build')v.dist=Math.max(.02,Math.min(.4,v.dist*k));else G.zoom=Math.max(.3,Math.min(12,(G.zoom||1)*k))}else {const lim=v.mode==='tour'?[v.focus==='sun'&&!v.compare?9000:W.tourR(v.focus)*2,v.focus==='sun'?2.6e5:W.tourR(v.focus)*16]:{earth:[850,2.4e5],moon:[230,2.4e5],mars:[450,2.4e5],venus:[800,2.4e5],mercury:[330,2.4e5],sun:[4e6,3e9],ship:[5,2.4e5]}[v.focus];v.dist=Math.max(lim[0],Math.min(lim[1],v.dist*k))}}
+function zoom(k){const v=W.view;if(v.mode==='fly'){if(G.screen==='build')v.dist=Math.max(.02,Math.min(.4,v.dist*k));else G.zoom=Math.max(.3,Math.min(12,(G.zoom||1)*k))}else {const lim=v.mode==='tour'?[v.focus==='sun'&&!v.compare?9000:W.tourR(v.focus)*2,v.focus==='sun'?2.6e5:W.tourR(v.focus)*16]:{earth:[850,2.4e5],moon:[230,2.4e5],mars:[450,2.4e5],venus:[800,2.4e5],mercury:[330,2.4e5],jupiter:[9000,2e7],saturn:[8000,2e7],uranus:[3500,2e7],neptune:[3500,2e7],sun:[4e6,6e9],ship:[5,2.4e5]}[v.focus];v.dist=Math.max(lim[0],Math.min(lim[1],v.dist*k))}}
 
 // ---------- Tools panel: plan a burn, rocket, orbit ----------
 $('sideBtn').onclick=()=>{$('side').classList.toggle('open');beep(500,.05)};
@@ -332,7 +333,7 @@ function drawSide(full){
   const can=s.status==='fly'&&!S.inAir(s)||s.status==='fly'&&i.ap>62e3,kind=!can?'no':s.node?'node':'none';
   if(full||G.sk!==kind+s.body){G.sk=kind+s.body;
    if(kind==='no')el.innerHTML=`<h3>Plan a burn</h3><p>${rich('Once you’re headed for space, you can plan a {node|burn} here and see your new path before you use any fuel.')}</p>`;
-   else el.innerHTML=`<h3>Plan a burn</h3>${kind==='none'?`<p>${rich('Pick a move. You’ll see a dashed path on the map.')}</p>`:''}<div class="quick">${(s.body==='earth'?[['ap','Round at high point'],['pe','Round at low point'],['hi','Go to a height'],['moon','To the Moon'],['trim','Fix Moon aim'],['esc','Escape'],['to:mars','To Mars'],['to:venus','To Venus']]:s.body==='sun'?[['fix','Fix my aim']]:[['cap','Catch orbit here'],...(s.body==='venus'||s.body==='mars'?[['aero','Aerobrake']]:[]),['ap','Round at high point'],['pe','Round at low point'],['hi','Go to a height']]).concat([['own','My own burn']]).map(x=>`<button class="btn" data-q="${x[0]}">${x[1]}</button>`).join('')}</div>
+   else el.innerHTML=`<h3>Plan a burn</h3>${kind==='none'?`<p>${rich('Pick a move. You’ll see a dashed path on the map.')}</p>`:''}<div class="quick">${(s.body==='earth'?[['ap','Round at high point'],['pe','Round at low point'],['hi','Go to a height'],['moon','To the Moon'],['trim','Fix Moon aim'],['esc','Escape'],['to:mars','To Mars'],['to:venus','To Venus'],['to:jupiter','To Jupiter']]:s.body==='sun'?[['fix','Fix my aim']]:[['cap','Catch orbit here'],...(s.body==='venus'||s.body==='mars'?[['aero','Aerobrake']]:[]),['ap','Round at high point'],['pe','Round at low point'],['hi','Go to a height']]).concat([['own','My own burn']]).map(x=>`<button class="btn" data-q="${x[0]}">${x[1]}</button>`).join('')}</div>
    <label class="row" id="hiRow" hidden><span>Height in km</span><input id="hiKm" type="number" inputmode="numeric" min="1" max="30000" value="${s.body==='earth'?Math.round((G.m.target||3e5)/1e3):30}" style="width:96px;padding:6px;border:2px solid var(--ink);border-radius:8px"><button class="btn y" id="hiGo" style="grid-column:1/-1;margin-top:6px">Show me</button></label>
    ${kind==='node'?`${sl('nT','When','')}${sl('nP',P.real?'Prograde or retrograde':'Forward or backward','prograde')}${sl('nN',P.real?'Normal or anti-normal':'North or south','normal')}${sl('nR',P.real?'Radial out or in':'Out or in','radial')}<div class="kv" id="nOut"></div><div class="quick"><button class="btn y" id="nGo">✨ Fly it for me</button><button class="btn" id="nWarp">⏩ Skip to it</button><button class="btn" id="nDel">🗑️ Erase</button></div>`:''}`;
    el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>quick(b.dataset.q));if($('hiGo'))$('hiGo').onclick=()=>{const k=+$('hiKm').value;if(k>0)setNode(S.plans.height(s,k*1e3))};
@@ -359,7 +360,7 @@ function nodeOut(){const s=G.s,n=s.node;if(!n||!$('nOut'))return;const k=S.nodeI
  const w=(v,a,b)=>Math.abs(v)<.5?'0':num(Math.abs(v))+' m/s '+(v>0?a:b);$('onT').textContent='in '+dur(n.t-s.t);$('onP').textContent=w(n.pro,P.real?'pro':'forward',P.real?'retro':'back');$('onN').textContent=w(n.nor,'north','south');$('onR').textContent=w(n.rad,'out','in');
  $('nOut').innerHTML=`<span>Speed change</span><b>${num(k.dv)} m/s</b><span>Engine on for</span><b>${dur(k.time)}</b><span>New ${T('high','high point',p[0].body).toLowerCase()}</span><b>${o.e<1?dist(o.ra-R):'Escape!'}</b><span>New ${T('low','low point',p[0].body).toLowerCase()}</span><b>${o.rp<R?'in the ground':dist(o.rp-R)}</b>${mo?`<span>${S.BODY[mo.body].name} fly-by at</span><b>${mo.o.rp<S.BODY[mo.body].R?'Hits it!':dist(mo.o.rp-S.BODY[mo.body].R)}</b>`:''}${k.dv>have?'<span style="grid-column:1/-1;color:#b3131f">Not enough speed budget for this burn.</span>':''}`}
 function setNode(n){const s=G.s;if(!n){toast('No good burn from here');beep(220,.2);return}s.node=n;if(s.auto==='node')s.auto=null;s.next=null;s.burn=null;G.path='';beep(740);drawSide(true);if(W.view.mode!=='map')mapCam();else look(G.look==='ship'?'earth':G.look||'earth')}
-const trip=(s,b)=>{const pe=b==='venus'?1.3e5:1e5,n=S.plans.planet(s,b,pe);if(n)s.trip={b,T:n.T,pe};return n};
+const trip=(s,b)=>{const pe=b==='venus'?1.3e5:b==='jupiter'?3.4e6:1e5,n=S.plans.planet(s,b,pe);if(n)s.trip={b,T:n.T,pe};return n};
 function quick(q){const s=G.s,p=S.plans;$('hiRow').hidden=q!=='hi';if(q==='hi')return;if(q==='aero'){const i=S.info(s);if(i.e>=1){toast('Get caught first: burn backward');return}s.node=null;s.auto='aero';beep(740);look(s.body);return}setNode(q==='ap'?p.circle(s,'ap'):q==='pe'?p.circle(s,'pe'):q==='moon'?p.moon(s):q==='trim'?p.trim(s):q==='esc'?p.escape(s):q==='cap'?p.capture(s):q.startsWith('to:')?trip(s,q.slice(3)):q==='fix'?p.fix(s):{t:s.t+Math.min(300,Math.max(60,(nodeSpan(s)[1]-s.t)*.15)),pro:0,nor:0,rad:0});if(q==='moon'&&s.node)look('all');if(q.startsWith('to:')&&s.node){trips();look('solar')}}
 
 // ---------- Dials ----------
@@ -380,7 +381,7 @@ function ball(){
  const s=G.s,c=bc,R=138,C=156;if(!s)return;const f=S.frame(s),F=s.dir;let U=V.sub(f.up,V.mul(F,V.dot(f.up,F)));if(V.len(U)<.03){const h=s.head*Math.PI/180;U=V.mul(V.add(V.mul(f.north,Math.cos(h)),V.mul(f.east,Math.sin(h))),-1)}U=V.norm(U);const X=V.cross(F,U),pr=d=>[V.dot(d,X),V.dot(d,U),V.dot(d,F)];
  c.clearRect(0,0,312,312);c.save();c.beginPath();c.arc(C,C,R,0,7);c.clip();c.fillStyle='#4fb3f5';c.fillRect(0,0,312,312);
  const n=pr(f.up);// ground half
- const nl=Math.hypot(n[0],n[1]);c.fillStyle={mars:'#c8603a',moon:'#a59fbd',sun:'#e8b93a',venus:'#c98a45',mercury:'#9d8f82'}[s.body]||'#5aa945';if(nl<.02){if(n[2]<0)c.fillRect(0,0,312,312)}else{const an=Math.atan2(n[0],n[1]);c.save();c.translate(C,C);c.rotate(an);c.beginPath();c.arc(0,0,R+1,0,Math.PI);c.ellipse(0,0,R+1,Math.abs(n[2])*(R+1),0,Math.PI,0,n[2]>0);c.fill();c.restore()}
+ const nl=Math.hypot(n[0],n[1]);c.fillStyle={jupiter:'#c08a5d',saturn:'#d4ab5c',mars:'#c8603a',moon:'#a59fbd',sun:'#e8b93a',venus:'#c98a45',mercury:'#9d8f82'}[s.body]||'#5aa945';if(nl<.02){if(n[2]<0)c.fillRect(0,0,312,312)}else{const an=Math.atan2(n[0],n[1]);c.save();c.translate(C,C);c.rotate(an);c.beginPath();c.arc(0,0,R+1,0,Math.PI);c.ellipse(0,0,R+1,Math.abs(n[2])*(R+1),0,Math.PI,0,n[2]>0);c.fill();c.restore()}
  const ring=(p,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();let on=false;const sp=Math.sin(p),cp=Math.cos(p);for(let k=0;k<=72;k++){const h=k/72*6.2832,d=pr(V.add(V.mul(f.up,sp),V.mul(V.add(V.mul(f.north,Math.cos(h)),V.mul(f.east,Math.sin(h))),cp)));if(d[2]>.02){const x=C+d[0]*R,y=C-d[1]*R;on?c.lineTo(x,y):c.moveTo(x,y);on=true}else on=false}c.stroke()};
  for(const p of[-60,-30,30,60])ring(p/57.2958,2,'#ffffffb0');ring(0,5,'#fff');
  for(let h=0;h<360;h+=45){c.strokeStyle='#ffffff80';c.lineWidth=2;c.beginPath();let on=false;for(let p=-80;p<=80;p+=8){const d=pr(S.aim(f,p,h));if(d[2]>.02){on?c.lineTo(C+d[0]*R,C-d[1]*R):c.moveTo(C+d[0]*R,C-d[1]*R);on=true}else on=false}c.stroke()}
@@ -397,11 +398,12 @@ const pool=[];
 function labels(){
  const s=G.s;let out=[];if(G.screen==='tour')out=tourLabels();
  if(s&&W.view.mode==='map'&&G.screen==='fly'){
-  const k=a=>[a[0]/1e3,a[1]/1e3,a[2]/1e3],pos=b=>W.pos(b,s.t),there=(b,t)=>b==='earth'||b==='sun'?pos(b):V.add(pos(S.BODY[b].up),k(S.place(b,t))),at=(g,first)=>first?pos(g.body):there(g.body,g.t0),far_=W.view.dist,wide=far_>2e6;
+  const k=a=>[a[0]/1e3,a[1]/1e3,a[2]/1e3],pos=b=>W.pos(b,s.t),there=(b,t)=>b==='earth'||b==='sun'?pos(b):V.add(pos(S.BODY[b].up),k(S.place(b,t))),at=(g,first)=>first?pos(g.body):there(g.body,g.t0),far_=W.view.dist,wide=W.view.focus==='sun',big=S.BODY[s.body].giant;
   const add=(p,t,c,cls,solid)=>out.push([p,t,c,cls||'pt',solid]);
   add(V.add(k(s.r),pos(s.body)),'You','','ship',false);if(far_>9000)add([0,0,0],'Earth','#4fb3f5','pt',false);if(!wide&&(far_>1500||W.view.focus==='moon')&&!world(s.body))add(pos('moon'),'Moon','#d9d2ff','pt',false);
+  if(big&&!wide&&W.moonTags&&far_<S.BODY[s.body].R/1e3*450)for(const[p,n]of W.moonTags)add(p,n,'#d9d2ff','pt',true);
   if(wide){add(pos('sun'),'Sun','#ffd23f','pt',false);for(const b of W.ORDER)if(b!=='earth')add(pos(b),A.cap(A.Q[b].n),W.TINT[b],'pt',false);const mt=[...S.path(s),...(s.node?S.nodePath(s):[])].find(g=>world(g.body)&&g.t0>s.t+10);if(mt)add(there(mt.body,mt.t0),`Meet ${S.BODY[mt.body].name} here`,W.TINT[mt.body],'pt',false)}else if(world(s.body)&&far_>S.BODY[s.body].R/80)add(pos(s.body),S.BODY[s.body].name,W.TINT[s.body],'pt',false);
-  const spots=(segs,c,tag)=>segs.forEach((g,j)=>{if(wide&&g.body!=='sun')return;const o=g.o,B=S.BODY[g.body],c0=at(g,j===0&&g.body===s.body),z=B.R/1e3;if(far_>z*90)return;
+  const spots=(segs,c,tag)=>segs.forEach((g,j)=>{if(wide&&g.body!=='sun')return;const o=g.o,B=S.BODY[g.body],c0=at(g,j===0&&g.body===s.body),z=B.R/1e3;if(far_>z*(S.BODY[g.body].giant?1200:90))return;
    if(o.e<1&&(g.t1===Infinity||S.nextAp(o,g.t0)<g.t1)&&o.ra-B.R>500&&(o.ra-o.rp)>4e3)add(V.add(c0,k(S.atNu(o,Math.PI).r)),`${tag}${T('high','High',g.body)} ${dist(o.ra-B.R)}`,c);
    if(o.rp>B.R&&(g.t1===Infinity||S.nextPe(o,g.t0)<g.t1)&&(o.e>.004))add(V.add(c0,k(S.atNu(o,0).r)),`${tag}${T('low','Low',g.body)} ${dist(o.rp-B.R)}`,c);else if(o.rp<=B.R&&g.end==='impact'&&g.body!=='earth')add(V.add(c0,k(S.at(o,g.t1).r)),'Hits here!','#ff5d5d')});
   if(s.status!=='pad'&&s.status!=='landed')spots(legs(S.path(s)),'#6fe3ff','');
