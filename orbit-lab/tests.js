@@ -33,5 +33,12 @@ for(const m of L.MISSIONS){if(m.free)continue;for(const h of m.start?[0,1]:[0]){
  report('The launch pad opens',o.G.screen==='fly'&&o.G.s.status==='pad');const dr=WORLD.draw;WORLD.draw=()=>{};let n=0,act=-1;for(;n<9000&&!o.G.done;n++){const b=document.getElementById('act');if(b&&act!==o.G.step&&!o.G.s.auto){b.click();act=o.G.step}o.loop(1/30,n*33)}WORLD.draw=dr;await new Promise(r=>setTimeout(r,60));
  report('Pressing the real buttons wins the mission',o.G.done&&/Mission complete/.test(document.getElementById('sheet').textContent));report('A right guess earns its star',(o.P.stars.orbit||[])[1]===1);
  const ids=new Set(Object.keys(L.WORDS)),bad=[];for(const x of L.MISSIONS)for(const st of x.steps)for(const w of st.say.matchAll(/\{(\w+)\|/g))if(!ids.has(w[1]))bad.push(w[1]);report('Every highlighted word has a card',!bad.length,bad.join());}
+// the academy
+{const A=ACADEMY,o=__orbit,bad=[];for(const l of A.LEVELS){for(const w of l.words)if(!L.WORDS[w]||!A.Q[w]||A.Q[w].c.toLowerCase().includes(A.Q[w].n.toLowerCase()))bad.push(w);
+  for(let i=0;i<150;i++)for(const q of A.makeTest(l))if(q.opts.filter(x=>x===q.a).length!==1||new Set(q.opts).size!==q.opts.length||q.pic&&!A.pics[q.pic])bad.push(q.q);if(A.makeTest(l).length!==A.COUNT)bad.push(l.id)}
+ report('Every test question has one right answer and no clue gives it away',!bad.length,bad.slice(0,3).join());
+ const sit=(l,right)=>{o.test(l);const qs=o.G.test.qs;for(const[i,q]of qs.entries()){const k=q.opts.findIndex(x=>(x===q.a)===(i<right));document.querySelector(`#sheet [data-o="${k}"]`).click();document.getElementById('nq').click()}};
+ const l=A.LEVELS[1];sit(l,A.PASS-1);report('7 of 10 is not a pass, and the missed words are saved',!o.P.acad.orbit.pass&&Object.keys(o.P.miss).length>0);sit(l,A.PASS);report('8 of 10 earns the badge',o.P.acad.orbit.pass&&o.P.acad.orbit.best===8);sit(l,2);report('A worse score later never takes a badge away',o.P.acad.orbit.pass&&o.P.acad.orbit.best===8);
+ const again=A.makeTest(l,['apogee','perigee']).map(q=>q.w);report('Missed words come back in the next test',again.includes('apogee')&&again.includes('perigee'))}
 const f=results.filter(r=>!r.ok).length,d=document.createElement('p');d.innerHTML=`<b>${f?f+' failed':'All '+results.length+' checks passed'}</b>`;box.appendChild(d);box.scrollTop=1e9;window.__done=true;
 })();

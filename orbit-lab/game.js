@@ -1,12 +1,12 @@
 // Orbit Lab: screens, controls, coach, sound and saving.
 (()=>{
 'use strict';
-const S=SIM,W=WORLD,L=LAB,{V}=S,$=i=>document.getElementById(i),TEST=/[?&]test\b/.test(location.search);
+const S=SIM,W=WORLD,L=LAB,A=ACADEMY,{V}=S,$=i=>document.getElementById(i),TEST=/[?&]test\b/.test(location.search);
 const KEY='bb-orbit-lab-v1',FKEY='bb-orbit-lab-flight',memory={};
 const store={get(k){if(TEST)return memory[k]||null;try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){if(TEST){memory[k]=v;return}try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 const read=k=>{try{const v=JSON.parse(store.get(k));return v&&typeof v==='object'?v:null}catch(e){return null}};
 const P=Object.assign({stars:{},sats:[],design:{},mute:false,helper:true},read(KEY));
-if(!Array.isArray(P.sats))P.sats=[];P.stars=P.stars||{};P.design=P.design||{};
+if(!Array.isArray(P.sats))P.sats=[];P.stars=P.stars||{};P.design=P.design||{};P.acad=P.acad||{};P.know=P.know||{};P.miss=P.miss||{};
 const save=()=>store.set(KEY,JSON.stringify(P));
 const G={screen:'home',m:null,s:null,step:0,marks:[],guess:null,tab:'plan',said:''};
 window.__orbit={G,P,S,W,L};
@@ -21,9 +21,14 @@ let back=null;
 function sheet(html,onclose){const was=$('modal').hidden;$('sheet').innerHTML=html;$('modal').hidden=false;if(was)back=document.activeElement;G.paused=true;$('sheet').scrollTop=0;G.onclose=onclose||null;const b=$('sheet').querySelector('.btn');if(b)b.focus({preventScroll:true})}
 function shut(){$('modal').hidden=true;G.paused=false;const f=G.onclose;G.onclose=null;if(back&&back.focus)back.focus({preventScroll:true});if(f)f()}
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!G.sticky)shut()});
-function wordCard(id){const w=L.WORDS[id];if(!w)return;beep(660,.06);const live=liveFact(id);
- sheet(`<h2>${esc(w[0])}</h2><p>${esc(w[1])}</p>${live?`<p class="tell mid">${live}</p>`:''}<div class="more"><button class="btn y" id="x">Got it</button><button class="btn" id="rd">🔈 Read it to me</button><button class="btn" id="aw">📖 All words</button></div>`);
- $('x').onclick=shut;$('rd').onclick=()=>speak(w[0]+'. '+w[1]);$('aw').onclick=allWords}
+// ---------- Real words on the dials ----------
+// kid words first, engineer words when the switch is on. Around Earth and the Moon the high and low points have special names.
+const REALW={high:b=>b==='moon'?'Apolune':'Apogee',low:b=>b==='moon'?'Perilune':'Perigee',tilt:'Inclination',lap:'Orbital period',push:'Thrust/weight',budget:'Delta-v',shape:'Eccentricity',pro:'Prograde',retro:'Retrograde',north:'Normal',south:'Anti-normal',out:'Radial out',in:'Radial in',node:'Maneuver'};
+const T=(k,kid,b)=>P.real&&REALW[k]?(typeof REALW[k]==='function'?REALW[k](b||(G.s&&G.s.body)||'earth'):REALW[k]):kid;
+function relabel(){document.querySelectorAll('#aims [data-a]').forEach(b=>{b.lastChild.textContent=T(b.dataset.a,AIMS.find(a=>a[0]===b.dataset.a)[1])});G.sk='';if(G.s&&G.screen==='fly'){hud();drawSide(true)}}
+function wordCard(id,done){const w=L.WORDS[id];if(!w)return;beep(660,.06);const live=liveFact(id);
+ sheet(`<h2>${esc(w[0])}</h2>${A.CARD[id]?A.pic(A.CARD[id])+(A.CAP[id]?`<p style="font-size:15px">${esc(A.CAP[id])}</p>`:''):''}<p>${esc(w[1])}</p>${live?`<p class="tell mid">${live}</p>`:''}<div class="more"><button class="btn y" id="x">Got it</button><button class="btn" id="rd">🔈 Read it to me</button><button class="btn" id="aw">📖 All words</button></div>`);
+ $('x').onclick=done||shut;$('rd').onclick=()=>speak(w[0]+'. '+w[1]);$('aw').onclick=allWords}
 function allWords(){const o=Object.values(L.WORDS).sort((a,b)=>a[0].localeCompare(b[0]));
  sheet(`<h2>Space words</h2><p>The name in brackets is what real engineers say.</p><button class="btn y" id="x">Close</button><dl>${o.map(w=>`<div><dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd></div>`).join('')}</dl><h2 style="font-size:25px">Real or pretend?</h2><p>This Earth and Moon are 10 times smaller than the real ones, and so is the trip between them. Gravity on the ground is the same as in real life. That makes orbits about 3 times slower and quicker to finish. The air here ends at 60 km. Real space starts at about 100 km. The mountains, trees and clouds are drawn much too big, just for fun!</p><p>Real rockets work the same way: the same laws of motion, the same kinds of burns and the same words.</p>`);$('x').onclick=shut}
 function liveFact(id){const s=G.s;if(!s||G.screen!=='fly'||s.status==='pad')return'';const i=S.info(s),k=S.REAL;
@@ -50,13 +55,63 @@ function home(){
  show('home');G.s=null;G.sticky=false;const next=L.MISSIONS.find(m=>!m.free&&!(P.stars[m.id]||[])[0]);
  $('list').innerHTML=L.MISSIONS.map(m=>`<button class="btn mis ${m===next?'next':''}" data-m="${m.id}"><span class="i">${m.icon}</span><span><b>${m.name}</b><small>${m.line}</small></span><span class="s">${m.free?'':starsOf(m.id)}</span></button>`).join('');
  $('list').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audio();beep(520);build(L.MISSIONS.find(m=>m.id===b.dataset.m))});
+ $('hAcad').innerHTML=`<span class="i">🎓</span><span><b>Space Academy</b><small>Learn the real words and pass the tests</small></span><span class="s" style="letter-spacing:0">🏅 ${badges()}/${A.LEVELS.length}</span>`;
  const f=read(FKEY);$('resume').hidden=!f;if(f)$('resume').textContent='▶ Keep flying: '+(L.MISSIONS.find(m=>m.id===f.m)||{name:''}).name;
  $('skyNote').textContent=P.sats.length?`You have ${P.sats.length} satellite${P.sats.length>1?'s':''} in the sky. Look for ${P.sats.length>1?'them':'it'} going around!`:'';
  W.setSats(P.sats);W.setNow(null);W.setPlan(null);W.setGoal(0);G.t=G.t||0;
  Object.assign(W.view,{mode:'home',focus:'earth',yaw:.75,pitch:.3});frameHome();
 }
 function frameHome(){const n=innerWidth<=640;W.view.shift=n?[0,.31]:[-Math.min(.21,240/innerWidth),0];W.view.dist=n?3300:2500}
-$('hWords').onclick=allWords;
+$('hWords').onclick=allWords;$('hAcad').onclick=()=>{audio();beep(520);academy()};
+
+// ---------- Academy: study cards and terminology tests ----------
+const badges=()=>A.LEVELS.filter(l=>(P.acad[l.id]||{}).pass).length,nextLv=()=>A.LEVELS.find(l=>!(P.acad[l.id]||{}).pass);
+const practise=()=>Object.keys(P.miss).filter(w=>P.miss[w]&&A.Q[w]);
+function academy(){
+ G.sticky=false;const n=badges(),nx=nextLv(),pr=practise();
+ sheet(`<h2>🎓 Space Academy</h2><p>Learn the words, then take the test. Get ${A.PASS} out of ${A.COUNT} right to earn a badge. You can try as many times as you like, and the questions change every time.</p>
+ <p class="tell mid"><b>${n} of ${A.LEVELS.length} badges.</b> ${n===A.LEVELS.length?'You know them all, Captain!':`Next up: ${nx.name}.`}</p>
+ <div class="lv">${A.LEVELS.map(l=>{const a=P.acad[l.id]||{};return`<button class="btn ${a.pass?'won':l===nx?'next':''}" data-l="${l.id}"><span class="i">${l.icon}</span><span><b>${l.name}</b><small>${l.about}</small></span><span>${a.best===A.COUNT?'🏆':a.pass?'🏅':''} ${a.best!=null?a.best+'/'+A.COUNT:''}</span></button>`}).join('')}</div>
+ ${pr.length?`<p><b>Words to practise:</b> ${pr.map(w=>`<button class="w" data-w="${w}">${esc(A.Q[w].n)}</button>`).join(', ')}</p>`:''}
+ <label class="sw"><input type="checkbox" id="real" ${P.real?'checked':''}><span>🧑‍🚀 Use real words on the dials <small style="display:block;color:var(--dim);font-size:14px">“High point” becomes “Apogee”, “Forward” becomes “Prograde”, and so on.</small></span></label>
+ <div class="more"><button class="btn" id="x">Close</button></div>`,()=>{if(G.screen==='home')home()});
+ $('sheet').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{beep(560,.06);level(A.LEVELS.find(l=>l.id===b.dataset.l))});
+ $('real').onchange=e=>{P.real=e.target.checked;save();relabel()};$('x').onclick=shut;
+}
+function level(l){
+ G.sticky=false;const a=P.acad[l.id]||{};
+ sheet(`<h2>${l.icon} ${l.name}</h2>${l.id==='planets'?A.pic('family')+'<p style="font-size:15px">1 Mercury, 2 Venus, 3 Earth, 4 Mars, 5 Jupiter, 6 Saturn, 7 Uranus, 8 Neptune. Sizes and distances are squeezed to fit.</p>':''}
+ <p>Tap a card to learn it. Green means you got it right in a test.</p><div class="wl">${l.words.map(w=>`<button class="btn ${P.miss[w]?'again':P.know[w]?'know':''}" data-c="${w}">${P.miss[w]?'🔁':P.know[w]?'✅':'📇'} ${esc(A.cap(A.Q[w].n))}</button>`).join('')}</div>
+ ${l.fly.length?`<p><b>See it happen:</b> fly ${l.fly.map(f=>{const m=L.MISSIONS.find(x=>x.id===f);return`${m.icon} ${m.name}`}).join(', ')}.</p>`:''}
+ ${a.best!=null?`<p>Your best score: <b>${a.best} of ${A.COUNT}</b></p>`:''}
+ <div class="more"><button class="btn y" id="go">✏️ Take the test</button><button class="btn" id="bk">← All badges</button></div>`,()=>{if(G.screen==='home')home()});
+ $('sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>wordCard(b.dataset.c,()=>level(l)));$('go').onclick=()=>test(l);$('bk').onclick=academy;
+}
+function test(l){
+ const qs=A.makeTest(l,practise()),marks=[];G.sticky=true;let i=0;G.test={l,qs,marks};
+ const ask=()=>{const q=qs[i];
+  sheet(`<div class="track" aria-label="Question ${i+1} of ${qs.length}">${qs.map((_,k)=>`<i class="${k<i?(marks[k]?'yes':'no'):k===i?'now':''}"></i>`).join('')}</div>
+  <h2 style="font-size:24px">${l.icon} Question ${i+1} of ${qs.length}</h2>${q.pic?A.pic(q.pic):''}<p style="font-size:19px"><b>${esc(q.q)}</b></p>
+  <div class="opts ${q.letters?'let':''}">${q.opts.map((o,k)=>`<button class="btn" data-o="${k}">${esc(o)}</button>`).join('')}</div><div id="fb" aria-live="polite"></div>
+  <div class="more"><button class="btn y" id="nq" hidden>${i+1<qs.length?'Next question':'See my score'}</button><button class="btn" id="rd" aria-label="Read it to me">🔈</button><button class="btn" id="qt">Stop the test</button></div>`);
+  const pickd=k=>{if(marks[i]!==undefined)return;const ok=q.opts[k]===q.a;marks[i]=ok;ok?tune([660,880]):beep(200,.25);
+   $('sheet').querySelectorAll('[data-o]').forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.a)b.classList.add('yes');else if(j===k)b.classList.add('no')});
+   if(ok){P.know[q.w]=(P.know[q.w]||0)+1;delete P.miss[q.w]}else P.miss[q.w]=1;save();
+   $('fb').innerHTML=`<p class="tell ${ok?'good':'bad'}"><b>${ok?'Yes!':'Not quite. The answer is '+esc(q.a.replace(/[.?!]$/,''))+'.'}</b> ${esc(q.why)}</p>`;$('nq').hidden=false;$('nq').focus({preventScroll:true});$('nq').scrollIntoView({block:'nearest'})};
+  $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pickd(+b.dataset.o));
+  if(q.letters){const v=$('sheet').querySelector('.pic');v.classList.add('tap');v.querySelectorAll('[data-pick]').forEach(g=>g.onclick=()=>{const k=q.opts.indexOf(g.dataset.pick);if(k>=0)pickd(k)})}
+  if(document.activeElement)document.activeElement.blur();
+  $('rd').onclick=()=>speak(q.q+' '+q.opts.map((o,k)=>(q.letters?'':'Answer '+(k+1)+': ')+o).join('. '));$('qt').onclick=()=>level(l);
+  $('nq').onclick=()=>{i++;i<qs.length?ask():score()}};
+ const score=()=>{const n=marks.filter(Boolean).length,a=P.acad[l.id]||{},ok=n>=A.PASS,first=ok&&!a.pass,wrong=qs.filter((q,k)=>!marks[k]);
+  P.acad[l.id]={best:Math.max(a.best||0,n),pass:!!(a.pass||ok),tries:(a.tries||0)+1};save();G.sticky=false;ok?tune([523,659,784,1047,784,1047]):tune([440,494]);const nx=nextLv();
+  sheet(`<h2>${ok?(n===qs.length?'Perfect score!':'You passed!'):'Almost there!'}</h2><div class="stars">${ok?(n===qs.length?'🏆':'🏅'):'📚'}</div><p style="font-size:20px"><b>${n} of ${qs.length} right.</b> ${first?`You earned the ${l.name} badge!`:ok?'Your badge is safe.':`You need ${A.PASS} for the badge. Look at these cards, then try again.`}</p>
+  ${wrong.length?`<p><b>Practise these:</b></p><div class="wl">${[...new Set(wrong.map(q=>q.w))].map(w=>`<button class="btn again" data-c="${w}">🔁 ${esc(A.cap(A.Q[w].n))}</button>`).join('')}</div>`:''}
+  ${first&&l.id==='orbit'&&!P.real?'<p class="tell mid">You know the real words now! Turn on “Use real words on the dials” in the Academy to fly like an engineer.</p>':''}
+  <div class="more">${ok&&nx?`<button class="btn y" id="nl">Next: ${nx.icon} ${nx.name}</button>`:''}<button class="btn ${ok?'':'y'}" id="ag">${ok?'Try for a new score':'Try again'}</button><button class="btn" id="bk">← All badges</button></div>`,()=>{if(G.screen==='home')home()});
+  $('sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>wordCard(b.dataset.c,()=>level(l)));if($('nl'))$('nl').onclick=()=>level(nx);$('ag').onclick=()=>test(l);$('bk').onclick=academy};
+ ask();
+}
 $('resume').onclick=()=>{const f=read(FKEY);if(!f)return;audio();G.m=L.MISSIONS.find(m=>m.id===f.m);G.guess=f.guess;G.marks=f.marks||[];G.head=f.head;begin(f.s,f.step)};
 
 // ---------- Build ----------
@@ -164,12 +219,12 @@ function advance(){
 function win(){
  G.done=true;store.set(FKEY,null);const m=G.m,s=G.s,a=P.stars[m.id]||[0,0,0],right=G.guess===m.ans,thrift=!s.headStart&&s.fuel0<=m.thrift;
  const now=[1,right?1:0,thrift?1:0];P.stars[m.id]=a.map((x,i)=>x||now[i]);keepSats();save();s.warp=1;s.warpTo=null;W.setSats(P.sats);
- const nx=L.MISSIONS[L.MISSIONS.indexOf(m)+1];tune([523,659,784,1047,784,1047]);
+ const nx=L.MISSIONS[L.MISSIONS.indexOf(m)+1],lv=A.LEVELS.find(l=>l.fly.includes(m.id)&&!(P.acad[l.id]||{}).pass);tune([523,659,784,1047,784,1047]);
  setTimeout(()=>{if(G.s!==s)return;sheet(`<h2>Mission complete!</h2><div class="stars" aria-label="${now.filter(Boolean).length} of 3 stars">${now.map(x=>x?'⭐':'☆').join('')}</div>
  <p><b>Your guess: ${esc(m.opts[G.guess]||'none')}.</b> ${right?'You were right!':`The answer was: ${esc(m.opts[m.ans])}.`}</p><p>${esc(m.why)}</p>
  <p>${s.headStart?'Start from the launch pad to try for the fuel star.':`You used ${s.fuel0.toFixed(1)} tonnes of fuel. ${thrift?'That’s a thrifty rocket!':`Can you do it with ${m.thrift} or less?`}`}</p>
- <div class="more"><button class="btn y" id="nx">Next: ${nx.icon} ${nx.name}</button><button class="btn" id="ag">🔧 Change my rocket</button><button class="btn" id="st">Stay here</button><button class="btn" id="rd">🔈 Read it to me</button></div>`);
- $('nx').onclick=()=>{shut();build(nx)};$('ag').onclick=()=>{shut();build(m)};$('st').onclick=shut;$('rd').onclick=()=>speak(m.why)},TEST?0:2600);
+ <div class="more"><button class="btn y" id="nx">Next: ${nx.icon} ${nx.name}</button>${lv?`<button class="btn" id="tq">${lv.icon} Test: ${lv.name}</button>`:''}<button class="btn" id="ag">🔧 Change my rocket</button><button class="btn" id="st">Stay here</button><button class="btn" id="rd">🔈 Read it to me</button></div>`);
+ $('nx').onclick=()=>{shut();build(nx)};$('ag').onclick=()=>{shut();build(m)};$('st').onclick=shut;if($('tq'))$('tq').onclick=()=>level(lv);$('rd').onclick=()=>speak(m.why)},TEST?0:2600);
 }
 function keepSats(){const s=G.s;for(let i=G.rel||0;i<s.sats.length;i++){const x=s.sats[i],o=S.orbit(x.r,x.v,S.BODY[x.body].mu,x.t);if(o.rp>S.BODY[x.body].R+(x.body==='earth'?6e4:2e3)&&o.e<1)P.sats.push({kind:x.kind,body:x.body,r:x.r,v:x.v,t:x.t})}G.rel=s.sats.length;P.sats=P.sats.slice(-14)}
 function crashed(){
@@ -177,9 +232,9 @@ function crashed(){
  const s=G.s;setTimeout(()=>{if(G.s!==s)return;G.sticky=true;sheet(`<h2>${w[0]}</h2><p>${w[1]}</p><p>Don’t worry, nobody was on board. Rocket builders learn a lot from crashes!</p><div class="more"><button class="btn y" id="a">↩ Try this step again</button><button class="btn" id="b">🚀 Launch again</button><button class="btn" id="c">🔧 Change my rocket</button></div>`);
  const z=f=>()=>{G.sticky=false;shut();f()};$('a').onclick=z(()=>rewind(0));$('b').onclick=z(()=>{const k=G.marks[0];G.marks=[];begin(S.copy(k.s),k.step)});$('c').onclick=z(()=>build(G.m))},900);
 }
-$('menuBtn').onclick=()=>{sheet(`<h2>Paused</h2><div class="more"><button class="btn y" id="x">▶ Keep flying</button><button class="btn" id="a">↩ Go back a step</button><button class="btn" id="b">🔧 Change my rocket</button><button class="btn" id="w">📖 Space words</button><button class="btn" id="n">${P.mute?'🔕 Sound is off':'🔔 Sound is on'}</button><button class="btn" id="q">🏠 All missions</button></div>
+$('menuBtn').onclick=()=>{sheet(`<h2>Paused</h2><div class="more"><button class="btn y" id="x">▶ Keep flying</button><button class="btn" id="a">↩ Go back a step</button><button class="btn" id="b">🔧 Change my rocket</button><button class="btn" id="w">📖 Space words</button><button class="btn" id="ac">🎓 Academy</button><button class="btn" id="n">${P.mute?'🔕 Sound is off':'🔔 Sound is on'}</button><button class="btn" id="q">🏠 All missions</button></div>
  <h2 style="font-size:24px">Keyboard</h2><div class="kv"><span>Launch, or drop a stage</span><b>Space</b><span>Tilt and turn</span><b>W A S D</b><span>More or less power</span><b>R / F</b><span>Full power, engine off</span><b>Z / X</b><span>Faster or slower time</span><b>. / ,</b><span>Map</span><b>M</b><span>Look around</span><b>Drag</b><span>Zoom</span><b>Scroll or pinch</b></div>`);
- $('x').onclick=shut;$('a').onclick=()=>{shut();rewind(1)};$('b').onclick=()=>{shut();build(G.m)};$('w').onclick=allWords;$('n').onclick=()=>{P.mute=!P.mute;save();shut();document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=P.mute?'🔕':'🔔')};$('q').onclick=()=>{keep();shut();home()}};
+ $('x').onclick=shut;$('a').onclick=()=>{shut();rewind(1)};$('b').onclick=()=>{shut();build(G.m)};$('w').onclick=allWords;$('ac').onclick=academy;$('n').onclick=()=>{P.mute=!P.mute;save();shut();document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=P.mute?'🔕':'🔔')};$('q').onclick=()=>{keep();shut();home()}};
 function drain(){ // things that happened in the simulation
  const s=G.s;for(const e of s.ev.splice(0)){
   if(e.k==='ignite'){toast('Liftoff!');if(W.view.mode!=='fly')flyCam()}
@@ -247,7 +302,7 @@ function drawSide(full){
    if(kind==='no')el.innerHTML=`<h3>Plan a burn</h3><p>${rich('Once you’re headed for space, you can plan a {node|burn} here and see your new path before you use any fuel.')}</p>`;
    else el.innerHTML=`<h3>Plan a burn</h3>${kind==='none'?`<p>${rich('Pick a move. You’ll see a dashed path on the map.')}</p>`:''}<div class="quick">${(s.body==='earth'?[['ap','Round at high point'],['pe','Round at low point'],['hi','Go to a height'],['moon','To the Moon'],['trim','Fix Moon aim'],['esc','Escape']]:[['cap','Catch Moon orbit'],['ap','Round at high point'],['pe','Round at low point'],['hi','Go to a height']]).concat([['own','My own burn']]).map(x=>`<button class="btn" data-q="${x[0]}">${x[1]}</button>`).join('')}</div>
    <label class="row" id="hiRow" hidden><span>Height in km</span><input id="hiKm" type="number" inputmode="numeric" min="1" max="30000" value="${s.body==='earth'?Math.round((G.m.target||3e5)/1e3):30}" style="width:96px;padding:6px;border:2px solid var(--ink);border-radius:8px"><button class="btn y" id="hiGo" style="grid-column:1/-1;margin-top:6px">Show me</button></label>
-   ${kind==='node'?`${sl('nT','When','')}${sl('nP','Forward or backward','prograde')}${sl('nN','North or south','normal')}${sl('nR','Out or in','radial')}<div class="kv" id="nOut"></div><div class="quick"><button class="btn y" id="nGo">✨ Fly it for me</button><button class="btn" id="nWarp">⏩ Skip to it</button><button class="btn" id="nDel">🗑️ Erase</button></div>`:''}`;
+   ${kind==='node'?`${sl('nT','When','')}${sl('nP',P.real?'Prograde or retrograde':'Forward or backward','prograde')}${sl('nN',P.real?'Normal or anti-normal':'North or south','normal')}${sl('nR',P.real?'Radial out or in':'Out or in','radial')}<div class="kv" id="nOut"></div><div class="quick"><button class="btn y" id="nGo">✨ Fly it for me</button><button class="btn" id="nWarp">⏩ Skip to it</button><button class="btn" id="nDel">🗑️ Erase</button></div>`:''}`;
    el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>quick(b.dataset.q));if($('hiGo'))$('hiGo').onclick=()=>{const k=+$('hiKm').value;if(k>0)setNode(S.plans.height(s,k*1e3))};
    if(kind==='node'){const n=s.node;$('nT').oninput=e=>{const[a,b]=nodeSpan(s);n.t=a+(b-a)*e.target.value/100;moved()};for(const[k,f]of[['nP','pro'],['nN','nor'],['nR','rad']]){$(k).oninput=e=>{n[f]=PV(+e.target.value);moved()};el.querySelectorAll(`[data-n="${k}"]`).forEach(b=>b.onclick=()=>{n[f]+=+b.dataset.d;moved();setNodeSliders()})}el.querySelectorAll('[data-n="nT"]').forEach(b=>b.onclick=()=>{n.t=Math.max(s.t+20,n.t+(+b.dataset.d)*10);moved();setNodeSliders()});
     $('nGo').onclick=()=>{L.fly(s,s.node);beep(740);if(W.view.mode!=='map')mapCam();G.path=''};$('nWarp').onclick=()=>{const k=S.nodeInfo(s);L.skip(s,k.start-15);s.sas='node'};$('nDel').onclick=()=>{s.node=null;if(s.auto==='node')s.auto=null;s.burn=null;s.warpTo=null;S.invalidate(s);drawSide(true)};setNodeSliders()}
@@ -255,13 +310,13 @@ function drawSide(full){
   if(kind==='node')nodeOut();
  }else if(G.tab==='rocket'){
   const B=S.budget(s),h=`<h3>Your rocket</h3>${s.boost?`<div class="st"><span>Boosters: ${Math.round(s.boost.fuel/S.BOOST.fuel*100)}%</span><div class="bar"><i style="width:${s.boost.fuel/S.BOOST.fuel*100}%"></i></div></div>`:''}${B.map(x=>`<div class="st"><span>${x.name}: ${x.fuel.toFixed(1)} t left, ${num(x.dv)} m/s</span><div class="bar"><i style="width:${x.fuel/x.max*100}%"></i></div></div>`).join('')}
-  <div class="kv"><button class="w" data-w="deltav" style="text-align:left">Speed budget left</button><b>${num(B.reduce((a,x)=>a+x.dv,0))} m/s</b><button class="w" data-w="twr" style="text-align:left">Push power</button><b>${i.push>99?'99+':i.push.toFixed(2)}</b><span>Weight</span><b>${i.mass.toFixed(1)} t</b><span>Carrying</span><b>${s.pay?S.PAY[s.pay].name:s.stages.some(x=>x.lander)?'Moon lander':'Nothing'}</b></div>`;
+  <div class="kv"><button class="w" data-w="deltav" style="text-align:left">${T('budget','Speed budget')} left</button><b>${num(B.reduce((a,x)=>a+x.dv,0))} m/s</b><button class="w" data-w="twr" style="text-align:left">${T('push','Push power')}</button><b>${i.push>99?'99+':i.push.toFixed(2)}</b><span>Weight</span><b>${i.mass.toFixed(1)} t</b><span>Carrying</span><b>${s.pay?S.PAY[s.pay].name:s.stages.some(x=>x.lander)?'Moon lander':'Nothing'}</b></div>`;
   if(full){el.innerHTML=`<div id="rk" style="display:grid;gap:8px"></div><label class="sw"><input type="checkbox" id="as" ${s.autoStage?'checked':''}>Drop empty stages for me</label>`;$('as').onchange=e=>{s.autoStage=e.target.checked}}
   $('rk').innerHTML=h;
  }else{
   const sh=i.o.e<.02?'Round':i.o.e<1?'Stretched':'Open (escaping)';
-  el.innerHTML=`<h3>Your orbit</h3><div class="kv"><span>Going around</span><b>${S.BODY[s.body].name}</b><button class="w" data-w="orbit" style="text-align:left">Shape</button><b>${sh}</b><span>Shape number (eccentricity)</span><b>${i.e.toFixed(3)}</b><button class="w" data-w="apoapsis" style="text-align:left">High point</button><b>${i.ap<0?'–':dist(i.ap)}</b><span>&nbsp;&nbsp;in</span><b>${isFinite(i.tAp)&&s.status==='fly'?dur(i.tAp):'–'}</b><button class="w" data-w="periapsis" style="text-align:left">Low point</button><b>${i.pe<0?'in the ground':dist(i.pe)}</b><span>&nbsp;&nbsp;in</span><b>${isFinite(i.tPe)&&i.pe>0&&s.status==='fly'?dur(i.tPe):'–'}</b><button class="w" data-w="inclination" style="text-align:left">Orbit tilt</button><b>${i.inc.toFixed(1)}°</b><button class="w" data-w="period" style="text-align:left">Lap time</button><b>${isFinite(i.T)?dur(i.T):'–'}</b><span>Speed</span><b>${num(i.orb)} m/s</b><button class="w" data-w="escape" style="text-align:left">Escape speed here</button><b>${num(i.esc)} m/s</b><button class="w" data-w="gravity" style="text-align:left">Gravity here</button><b>${Math.round(i.g/S.G0*100)}%</b></div>
-  <div class="quick"><button class="btn" id="gA" ${isFinite(i.tAp)&&s.status==='fly'&&!S.inAir(s)?'':'disabled'}>⏩ To high point</button><button class="btn" id="gP" ${isFinite(i.tPe)&&i.pe>0&&s.status==='fly'?'':'disabled'}>⏩ To low point</button></div>`;
+  el.innerHTML=`<h3>Your orbit</h3><div class="kv"><span>Going around</span><b>${S.BODY[s.body].name}</b><button class="w" data-w="orbit" style="text-align:left">Shape</button><b>${sh}</b><button class="w" data-w="eccentricity" style="text-align:left">Eccentricity</button><b>${i.e.toFixed(3)}</b><button class="w" data-w="apoapsis" style="text-align:left">${T('high','High point')}</button><b>${i.ap<0?'–':dist(i.ap)}</b><span>&nbsp;&nbsp;in</span><b>${isFinite(i.tAp)&&s.status==='fly'?dur(i.tAp):'–'}</b><button class="w" data-w="periapsis" style="text-align:left">${T('low','Low point')}</button><b>${i.pe<0?'in the ground':dist(i.pe)}</b><span>&nbsp;&nbsp;in</span><b>${isFinite(i.tPe)&&i.pe>0&&s.status==='fly'?dur(i.tPe):'–'}</b><button class="w" data-w="inclination" style="text-align:left">${T('tilt','Orbit tilt')}</button><b>${i.inc.toFixed(1)}°</b><button class="w" data-w="period" style="text-align:left">${T('lap','Lap time')}</button><b>${isFinite(i.T)?dur(i.T):'–'}</b>${P.real&&s.status==='fly'?`<button class="w" data-w="semimajor">Semi-major axis</button><b>${i.e<1?dist(i.o.a):'–'}</b><button class="w" data-w="trueanomaly">True anomaly</button><b>${Math.round((i.o.nu*180/Math.PI+360)%360)}°</b>`:''}<span>Speed</span><b>${num(i.orb)} m/s</b><button class="w" data-w="escape" style="text-align:left">Escape speed here</button><b>${num(i.esc)} m/s</b><button class="w" data-w="gravity" style="text-align:left">Gravity here</button><b>${Math.round(i.g/S.G0*100)}%</b></div>
+  <div class="quick"><button class="btn" id="gA" ${isFinite(i.tAp)&&s.status==='fly'&&!S.inAir(s)?'':'disabled'}>⏩ To ${T('high','high point').toLowerCase()}</button><button class="btn" id="gP" ${isFinite(i.tPe)&&i.pe>0&&s.status==='fly'?'':'disabled'}>⏩ To ${T('low','low point').toLowerCase()}</button></div>`;
   $('gA').onclick=()=>L.skip(s,s.t+S.info(s).tAp);$('gP').onclick=()=>L.skip(s,s.t+S.info(s).tPe);
  }
 }
@@ -269,8 +324,8 @@ const sl=(id,l,w)=>`<div class="row"><span>${w?`<button class="w" data-w="${w}">
 function setNodeSliders(){const s=G.s,n=s.node;if(!n||!$('nP'))return;const[a,b]=nodeSpan(s);const p=(id,v,lo)=>{$(id).value=v;$(id).style.setProperty('--p',(id==='nT'?v:(+v+100)/2)+'%')};p('nT',(n.t-a)/(b-a)*100);p('nP',VP(n.pro));p('nN',VP(n.nor));p('nR',VP(n.rad))}
 function moved(){const s=G.s;if(s.auto==='node'){s.auto=null;s.burn=null;s.warpTo=null}G.path='';nodeOut();for(const k of['nT','nP','nN','nR'])if($(k))$(k).style.setProperty('--p',(k==='nT'?+$(k).value:(+$(k).value+100)/2)+'%')}
 function nodeOut(){const s=G.s,n=s.node;if(!n||!$('nOut'))return;const k=S.nodeInfo(s),p=S.nodePath(s),o=p[0].o,R=S.BODY[p[0].body].R,mo=p.find((g,j)=>g.body==='moon'&&j>0);const have=S.budget(s).reduce((a,x)=>a+x.dv,0);
- const w=(v,a,b)=>Math.abs(v)<.5?'0':num(Math.abs(v))+' m/s '+(v>0?a:b);$('onT').textContent='in '+dur(n.t-s.t);$('onP').textContent=w(n.pro,'forward','back');$('onN').textContent=w(n.nor,'north','south');$('onR').textContent=w(n.rad,'out','in');
- $('nOut').innerHTML=`<span>Speed change</span><b>${num(k.dv)} m/s</b><span>Engine on for</span><b>${dur(k.time)}</b><span>New high point</span><b>${o.e<1?dist(o.ra-R):'Escape!'}</b><span>New low point</span><b>${o.rp<R?'in the ground':dist(o.rp-R)}</b>${mo?`<span>Moon fly-by at</span><b>${mo.o.rp<S.BODY.moon.R?'Hits the Moon!':dist(mo.o.rp-S.BODY.moon.R)}</b>`:''}${k.dv>have?'<span style="grid-column:1/-1;color:#b3131f">Not enough speed budget for this burn.</span>':''}`}
+ const w=(v,a,b)=>Math.abs(v)<.5?'0':num(Math.abs(v))+' m/s '+(v>0?a:b);$('onT').textContent='in '+dur(n.t-s.t);$('onP').textContent=w(n.pro,P.real?'pro':'forward',P.real?'retro':'back');$('onN').textContent=w(n.nor,'north','south');$('onR').textContent=w(n.rad,'out','in');
+ $('nOut').innerHTML=`<span>Speed change</span><b>${num(k.dv)} m/s</b><span>Engine on for</span><b>${dur(k.time)}</b><span>New ${T('high','high point',p[0].body).toLowerCase()}</span><b>${o.e<1?dist(o.ra-R):'Escape!'}</b><span>New ${T('low','low point',p[0].body).toLowerCase()}</span><b>${o.rp<R?'in the ground':dist(o.rp-R)}</b>${mo?`<span>Moon fly-by at</span><b>${mo.o.rp<S.BODY.moon.R?'Hits the Moon!':dist(mo.o.rp-S.BODY.moon.R)}</b>`:''}${k.dv>have?'<span style="grid-column:1/-1;color:#b3131f">Not enough speed budget for this burn.</span>':''}`}
 function setNode(n){const s=G.s;if(!n){toast('No good burn from here');beep(220,.2);return}s.node=n;if(s.auto==='node')s.auto=null;s.burn=null;G.path='';beep(740);drawSide(true);if(W.view.mode!=='map')mapCam();else look(G.look==='ship'?'earth':G.look||'earth')}
 function quick(q){const s=G.s,p=S.plans;$('hiRow').hidden=q!=='hi';if(q==='hi')return;setNode(q==='ap'?p.circle(s,'ap'):q==='pe'?p.circle(s,'pe'):q==='moon'?p.moon(s):q==='trim'?p.trim(s):q==='esc'?p.escape(s):q==='cap'?p.capture(s):{t:s.t+Math.min(300,Math.max(60,(nodeSpan(s)[1]-s.t)*.15)),pro:0,nor:0,rad:0});if(q==='moon'&&s.node)look('all')}
 
@@ -279,7 +334,7 @@ function hud(){
  const s=G.s;if(!s||G.screen!=='fly')return;const i=S.info(s),pad=s.status==='pad';
  const surf=s.body==='earth'?i.alt<4e4:i.alt<3e4&&i.pe<0||s.landPhase==='brake';if(!s.auto||s.auto==='ascent')s.ref=surf?'surface':'orbit';
  const v=s.ref==='surface'?i.srf:i.orb,cell=(l,x,w)=>`<div><small>${w?`<button class="w" data-w="${w}" style="font-size:13px;color:var(--dim);text-decoration-thickness:1px">${l}</button>`:l}</small><b>${x}</b></div>`;
- $('nums').innerHTML=cell('Height',dist(i.agl))+cell(s.ref==='surface'?'Speed':'Orbit speed',num(v)+' m/s')+(s.body==='moon'&&i.pe<0?cell('Falling at',num(Math.max(0,-i.vv))+' m/s'):cell('Push power',i.push>99?'99+':i.push.toFixed(1),'twr'))+cell('High point',pad||i.ap<0?'–':i.ap>9e8?'Escape!':dist(i.ap),'apoapsis')+cell('Low point',i.pe<-1e3?'in ground':dist(i.pe),'periapsis')+cell('Orbit tilt',pad?'–':i.inc.toFixed(0)+'°','inclination');
+ $('nums').innerHTML=cell('Height',dist(i.agl))+cell(s.ref==='surface'?'Speed':'Orbit speed',num(v)+' m/s')+(s.body==='moon'&&i.pe<0?cell('Falling at',num(Math.max(0,-i.vv))+' m/s'):cell(T('push','Push power'),i.push>99?'99+':i.push.toFixed(1),'twr'))+cell(T('high','High point'),pad||i.ap<0?'–':i.ap>9e8?'Escape!':dist(i.ap),'apoapsis')+cell(T('low','Low point'),i.pe<-1e3?'in ground':dist(i.pe),'periapsis')+cell(T('tilt','Orbit tilt'),pad?'–':i.inc.toFixed(0)+'°','inclination');
  const k=s.warpTo!=null||s.auto==='land'?s.eff||1:Math.min(s.warp,S.safeWarp(s));$('wx').textContent=(k>=10?num(k):Math.round(k))+'×';$('clock').textContent=dur(s.t);
  $('tube').firstElementChild.style.height=s.thr*100+'%';$('tube').lastElementChild.textContent=Math.round(s.thr*100)+'%';$('tube').setAttribute('aria-valuenow',Math.round(s.thr*100));
  $('aims').querySelectorAll('[data-a]').forEach(b=>{const on=b.dataset.a===s.sas;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=b.dataset.a==='node'&&!s.node});
@@ -312,8 +367,8 @@ function labels(){
   const add=(p,t,c,cls,solid)=>out.push([p,t,c,cls||'pt',solid]);
   add(s.body==='moon'?V.add(k(s.r),mp):k(s.r),'You','','ship',false);if(far>9000)add([0,0,0],'Earth','#4fb3f5','pt',false);if(far>1500||W.view.focus==='moon')add(mp,'Moon','#d9d2ff','pt',false);
   const spots=(segs,c,tag)=>segs.forEach((g,j)=>{if(j>1&&tag)return;const o=g.o,B=S.BODY[g.body],c0=at(g,!tag&&j===0||(tag&&j===0&&g.body===s.body)),z=B.R/1e3;if(far>z*90)return;
-   if(o.e<1&&(g.t1===Infinity||S.nextAp(o,g.t0)<g.t1)&&o.ra-B.R>500&&(o.ra-o.rp)>4e3)add(V.add(c0,k(S.atNu(o,Math.PI).r)),`${tag}High ${dist(o.ra-B.R)}`,c);
-   if(o.rp>B.R&&(g.t1===Infinity||S.nextPe(o,g.t0)<g.t1)&&(o.e>.004))add(V.add(c0,k(S.atNu(o,0).r)),`${tag}Low ${dist(o.rp-B.R)}`,c);else if(o.rp<=B.R&&g.end==='impact'&&g.body==='moon')add(V.add(c0,k(S.at(o,g.t1).r)),'Hits here!','#ff5d5d')});
+   if(o.e<1&&(g.t1===Infinity||S.nextAp(o,g.t0)<g.t1)&&o.ra-B.R>500&&(o.ra-o.rp)>4e3)add(V.add(c0,k(S.atNu(o,Math.PI).r)),`${tag}${T('high','High',g.body)} ${dist(o.ra-B.R)}`,c);
+   if(o.rp>B.R&&(g.t1===Infinity||S.nextPe(o,g.t0)<g.t1)&&(o.e>.004))add(V.add(c0,k(S.atNu(o,0).r)),`${tag}${T('low','Low',g.body)} ${dist(o.rp-B.R)}`,c);else if(o.rp<=B.R&&g.end==='impact'&&g.body==='moon')add(V.add(c0,k(S.at(o,g.t1).r)),'Hits here!','#ff5d5d')});
   if(s.status!=='pad'&&s.status!=='landed')spots(S.path(s).slice(0,s.body==='moon'?1:2),'#6fe3ff','');
   if(s.node){const n=S.nodeInfo(s);add(V.add(n.q.body==='moon'?(s.body==='moon'?mp:k(S.moonPos(n.q.t))):[0,0,0],k(n.q.r)),'Burn','#5b9bff');spots(S.nodePath(s),'#ffd93d','New ')}
   W.sats.forEach(x=>{if(x.pos&&far<60000&&far>1200)add(x.pos,'','#fff')});
@@ -344,5 +399,5 @@ function loop(dt,now){
  lines();W.draw(s,s.t,dt);labels();roar(s,s.ign&&s.status!=='crash'&&S.engineOn(s));
  tick+=dt;if(tick>.1){tick=0;hud()}ball();sideT+=dt;if(sideT>.3){sideT=0;if(!$('side').contains(document.activeElement)||document.activeElement.type!=='number')drawSide(false)}
 }
-W.init($('gl'),p=>{$('bar').firstElementChild.style.width=p*100+'%'}).then(()=>{$('load').remove();home();requestAnimationFrame(t=>{last=t;frame(t)});Object.assign(window.__orbit,{loop,home,build,begin,look,flyCam,mapCam,hud,drawSide,stage,quick,ready:true});if(TEST){const x=document.createElement('script');x.src='tests.js';document.body.appendChild(x)}}).catch(e=>{$('load').innerHTML='<h1>ORBIT LAB</h1><p>This lab needs 3D graphics (WebGL), and this browser couldn’t start them. Try another browser, or turn on hardware acceleration in its settings.</p><a class="btn y" href="../index.html">← Brain Blasters</a>';console.error(e)});
+W.init($('gl'),p=>{$('bar').firstElementChild.style.width=p*100+'%'}).then(()=>{$('load').remove();home();requestAnimationFrame(t=>{last=t;frame(t)});relabel();Object.assign(window.__orbit,{academy,level,test,loop,home,build,begin,look,flyCam,mapCam,hud,drawSide,stage,quick,ready:true});if(TEST){const x=document.createElement('script');x.src='tests.js';document.body.appendChild(x)}}).catch(e=>{$('load').innerHTML='<h1>ORBIT LAB</h1><p>This lab needs 3D graphics (WebGL), and this browser couldn’t start them. Try another browser, or turn on hardware acceleration in its settings.</p><a class="btn y" href="../index.html">← Brain Blasters</a>';console.error(e)});
 })();

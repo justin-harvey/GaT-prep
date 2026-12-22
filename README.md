@@ -311,11 +311,24 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 | 9 | Free Flight | Anything | Anything |
 
 - Each mission starts with a guess, and the end screen explains the answer. Missions earn up to 3 stars: finish it, guess right, and use a small amount of fuel. All missions are open from the start, and most can skip the launch and begin in orbit.
-- **Help:** a coach explains each step in short sentences, reads them aloud, and can fly any step. Highlighted words open cards from a book of 38 space words. **Go back a step** rewinds, so a crash never costs much. Nobody is ever on board.
+- **Help:** a coach explains each step in short sentences, reads them aloud, and can fly any step. Highlighted words open cards from a book of 70 space words. **Go back a step** rewinds, so a crash never costs much. Nobody is ever on board.
+- **Space Academy:** seven milestones, each with study cards and a 10-question terminology test. 8 out of 10 earns the badge and 10 out of 10 earns a trophy. Questions change every time, many use pictures ("Which letter is the apogee?"), every answer is explained, and missed words come back first. Tests can be taken in any order and repeated freely.
+
+| Milestone | Covers |
+|---|---|
+| 1. Rocket Rookie | Thrust, drag, stages, payload, thrust-to-weight ratio |
+| 2. Orbit Flyer | Apogee and perigee, apoapsis and periapsis, prograde and retrograde, inclination |
+| 3. Planet Spotter | The eight planets: names, order and what each is known for |
+| 4. Burn Planner | Delta-v, maneuver nodes, Hohmann transfers, eccentricity, specific impulse |
+| 5. Moon Navigator | Escape velocity, sphere of influence, trans-lunar injection, orbit insertion, apolune and perilune |
+| 6. Orbit Scientist (advanced) | Kepler's three laws, semi-major axis, true anomaly, ascending node, plane changes, the Oberth effect, the rocket equation, vis-viva |
+| 7. Deep Space Captain (advanced) | Launch windows, phase angle, gravity assists, aerobraking, rendezvous, hyperbolic paths, Lagrange points, aphelion and perihelion |
+
+- **Real words on the dials:** a switch in the Academy changes the kid words to engineering terms: High point becomes Apogee (Apolune at the Moon), Forward becomes Prograde, and so on. It also adds semi-major axis and true anomaly to the Orbit panel.
 - **What's real:** the laws of motion, the burns and the words. **What's changed:** the Earth, the Moon and the distance between them are 1/10 of real size with real surface gravity, so orbits are about 3.2 times slower and quicker to finish. The air ends at 60 km, the Moon circles above the Equator, and mountains, trees and clouds are drawn far too big. The game explains the size change too.
-- Stars, satellites and rockets are saved in the browser and included in the Brain Blasters backup file. A flight in progress can be picked up again from the lab's start screen.
+- Stars, badges, words to practise, satellites and rockets are saved in the browser and included in the Brain Blasters backup file. A flight in progress can be picked up again from the lab's start screen.
 - Opening `orbit-lab/index.html?test` flies every mission automatically and runs other checks on a throwaway save.
-- It's a separate page in the `orbit-lab/` folder. It loads nothing from the internet and needs a browser with 3D graphics (WebGL 2). `sim.js` is the physics, `missions.js` the missions and words, `world.js` the drawing and `game.js` the controls.
+- It's a separate page in the `orbit-lab/` folder. It loads nothing from the internet and needs a browser with 3D graphics (WebGL 2). `sim.js` is the physics, `missions.js` the missions and words, `academy.js` the milestones and tests, `world.js` the drawing and `game.js` the controls.
 
 ## Team Up (two-player co-op)
 
