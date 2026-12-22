@@ -144,7 +144,7 @@ const LEVELS=[
   ['Where is a plane change cheapest?',['Where you move slowly','Where you move fast','On the launch pad'],'Turning a slow ship takes less delta-v than turning a fast one.',0,'planechange'],
   ['You double your fuel. Does your delta-v double?',['No, it goes up by less than that','Yes, exactly double','No, it goes down'],'Some of the new fuel is used up just pushing the rest of the fuel.',0,'rocketeq'],
   ['Neptune’s path is much bigger than Earth’s. What does Kepler’s third law tell you?',['Neptune’s year is much longer','Neptune’s year is shorter','Their years are the same'],'One Neptune year is about 165 Earth years!',0,'kepler3']]},
- {id:'deep',icon:'🌌',name:'Deep Space Captain',about:'Advanced: how to reach other planets',adv:1,fly:['mars','probe'],words:['phaseangle','window','assist','aerobraking','rendezvous','hyperbola','lagrange','aphelion','perihelion','maxq'],ask:[
+ {id:'deep',icon:'🌌',name:'Deep Space Captain',about:'Advanced: how to reach other planets',adv:1,fly:['mars','venus','mercury'],words:['phaseangle','window','assist','aerobraking','rendezvous','hyperbola','lagrange','aphelion','perihelion','maxq'],ask:[
   ['What is the marked angle called?',['Phase angle','Inclination','True anomaly'],'It tells you when to start chasing.','chase','phaseangle'],
   ['Which path is hyperbolic?',pick('C','A','B'),'It is open and never closes into a loop. Its eccentricity is more than 1.','shapes','hyperbola',1],
   ['This planet goes around the Sun. Which letter is the aphelion?',pick('C','A','B','D'),'The aphelion is the spot farthest from the Sun.','sunpoints','aphelion',1],
