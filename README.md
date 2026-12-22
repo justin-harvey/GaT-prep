@@ -2,29 +2,51 @@
 
 Brain Blasters is a free, comic-book-themed practice site that introduces young children to the question formats used on the Cognitive Abilities Test (CogAT), Level 8. Many school districts give this test in 2nd grade when screening for gifted and talented programs.
 
-The site is a single self-contained HTML file, plus three small games in their own folders: Science Quest, Earth Layers Lab and Orbit Lab. It needs no account, no server and no installation, and it works without an internet connection.
+The main site is a single self-contained HTML file. Three bigger games, Science Quest, Earth Layers Lab and Orbit Lab, have their own folders. It needs no account, no server and no installation, and it works without an internet connection.
 
-Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts, hands-on science, engineering and music, plus a co-op area for playing with a younger sibling:
+## Games and labs
+
+Everything opens from the home screen. Puzzle Maker, the team games and the "Together" labs are inside Team Up.
+
+**CogAT practice**
 
 | Area | What it is | Cost |
 |---|---|---|
-| [Missions](#how-it-works) | The nine CogAT question types, with a harder [Challenge Mode](#challenge-mode) | Free; Challenge missions earn arcade tokens |
-| [Arcade](#progress-and-rewards) | Five short sticker games | Tokens |
-| [Word Detective](#word-detective-free-vocabulary-game) | Vocabulary through word relationships | Free |
-| [Number Catcher](#number-catcher-free-math-game) | Addition facts | Free |
+| [Missions](#how-it-works) | Nine missions, one for each CogAT question type, plus a Surprise Mission that mixes them | Free |
+| [Challenge Mode](#challenge-mode) | Harder versions of all nine question types | Free, and earns arcade tokens |
+
+**Words and numbers**
+
+| Game | What it is | Cost |
+|---|---|---|
+| [Word Detective](#word-detective-free-vocabulary-game) | 98 vocabulary puzzles of five kinds, with a Word Notebook | Free, and earns arcade tokens |
+| [Number Catcher](#number-catcher-free-math-game) | Catch two falling numbers that add up to the target | Free |
+
+**Labs**
+
+| Lab | What it is | Cost |
+|---|---|---|
 | [Gear Lab](#gear-lab-free-bonus-game) | 10 gear machines that build a rocket | Free |
 | [Circuit Lab](#circuit-lab-free-bonus-game) | 8 electric circuits that build a robot, then a Free Build sandbox | Free |
 | [Build Lab](#build-lab-free-bonus-game) | 8 tower and bridge builds with live gravity that build a town, then a Free Build sandbox | Free |
-| [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions | Free |
-| [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the layers of the Earth, with fossils, minerals and volcanoes | Free |
-| [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator: build a rocket, reach orbit, place satellites and land on the Moon | Free |
-| [Beat Lab](#beat-lab-free-music-maker) | A chiptune music maker with DJ tools and Music Missions | Free |
-| [Team Up](#team-up-two-player-co-op) | Co-op puzzles and games for an older and a younger child | Mostly free |
+| [Beat Lab](#beat-lab-free-music-maker) | A chiptune music maker with DJ tools and 12 Music Missions | Free |
+| [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions and three lab sizes | Free |
+| [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the five layers of the Earth, with 10 missions, fossils, minerals and volcanoes | Free |
+| [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator with 11 missions, including landings on the Moon, Mars and Venus and a gravity assist to Mercury, plus Free Flight, a tour of all eight planets and a Space Academy | Free |
+
+**Arcade and team play**
+
+| Area | What it is | Cost |
+|---|---|---|
+| [Arcade](#progress-and-rewards) | Sticker Pong, Sticker Invaders, Sticker Dash, Sticker Smash and Sticker Match | Tokens |
+| [Team Up](#team-up-two-player-co-op) | For an older and a younger child: Team Puzzles, Puzzle Maker, Team Catcher, and Gear Lab, Circuit Lab and Build Lab Together | Free |
+| [Team Up](#team-up-two-player-co-op) arcade games | Team Match and Team Invaders | Tokens |
 
 **Live site:** https://justin-harvey.github.io/GaT-prep/
 
 ## Recent updates
 
+- **Captain Waffle and Gizmo in 3D.** The two heroes have been redrawn as 3D models. On the cover they are live: drag to spin them, tap to make them wave or jump. They also celebrate when a mission is finished. The models, stills, comic ink and pixel art versions are in the `characters/` folder for every game to use. See [Characters](#characters) below.
 - **Earth Layers Lab: treasures you can recognize.** All 12 fossils and minerals have new drawings, a detailed one in the Field Guide and a bigger one in the ground, and the 7 rock pages have pictures too. When something is dug out, the dust clears and it lifts out before its card opens. Worlds saved earlier get the new drawings wherever there is room around a treasure. `node tools/earth_art.js` rebuilds the pictures.
 - **Earth Layers Lab: new world art.** The world now has a painted "Storybook" look: a sun, clouds and hills with a slow day and night, trees and grass, textured rock, a volcano whose cracks glow as pressure builds, ash clouds, slow currents in the mantle, a swirling outer core, a crystal inner core, and warm light around lava. Trees grow back after a fire, and plants wither if their ground is dug away. The rules and colors are in `earth-lab/ART.md`.
 - **Orbit Lab.** A free 3D rocket simulator inspired by Kerbal Space Program. Choose engines, fuel, boosters and launch angles, then fly eleven missions, from a first hop into space to landings on the Moon, Mars and Venus and a gravity assist to Mercury, plus Free Flight. Tour all eight planets in 3D. It lives in the `orbit-lab/` folder and opens from the home screen. See [Orbit Lab](#orbit-lab-free-3d-rocket-lab) below.
@@ -96,6 +118,12 @@ All puzzle pictures are original, hand-made SVG drawings in a consistent comic s
 - Counting objects are arranged in rows of five to make groups easier to count accurately.
 - The shape puzzles (matrices, classification and paper folding) are drawn by the site itself and generated fresh each time.
 
+## Characters
+
+Captain Waffle and Gizmo live in the `characters/` folder as animated 3D models (`.glb`, with Blender files), with stills, comic ink and pixel art made from the same models. Any game can add them with one script; [characters/README.md](characters/README.md) shows how, and `characters/index.html` shows everything in the folder.
+
+The main page has small stills built in, so it still works as a single file. When the `characters/` and `orbit-lab/` folders are next to it and the browser supports 3D graphics, the cover and the Mission Complete screen swap the stills for the live models. With data saver on, the stills stay.
+
 ## Challenge Mode
 
 For children who find the standard questions easy, a Challenge Mode toggle on the mission map switches every question type to a harder version, closer to the style of the next level (CogAT Level 9):
@@ -116,15 +144,17 @@ For children who find the standard questions easy, a Challenge Mode toggle on th
 
 **Mission checklist.** The home screen lists all nine missions. A mission is checked off when the child gets all five questions right on the first try, with a separate gold mark for doing the same in Challenge Mode.
 
-**Arcade.** Challenge missions earn tokens that can be spent on short arcade games. The games use the stickers the child has collected, so the collection carries over into play.
+**Arcade.** Tokens can be spent on short arcade games. The games use the stickers the child has collected, so the collection carries over into play.
 
-Tokens are earned only in Challenge Mode:
+Most tokens come from Challenge Mode. Regular missions don't earn any:
 
 | Challenge mission | Completed | All correct on first try |
 |---|---|---|
 | Standard | 1 token | 2 tokens |
 | Bonus mission | 2 tokens | 4 tokens |
 | Surprise Challenge | 2 tokens | 4 tokens |
+
+While the arcade is on, each closed Word Detective case and each finished round of Team Puzzles also earns 1 token.
 
 Bonus missions are the four question types with the child's lowest first-try accuracy. They're marked on the mission map, and the list updates automatically as the child improves. This steers rewards toward the areas where practice helps most.
 
@@ -296,7 +326,7 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 
 - Orbit Lab teaches the basics of orbits by flying. It's inspired by Kerbal Space Program, with its own art, parts and missions. It isn't CogAT content.
 - **Build:** pick an engine and fuel for each of two stages, add boosters, and set the launch angles (compass direction, when to start tilting, when to lie flat, and the high point to aim for). A speed budget (delta-v) bar shows whether the rocket can make the trip, and push power (thrust-to-weight) shows whether it can lift off.
-- **Fly:** throttle, tilt and compass, eight pointing directions (forward/prograde, backward/retrograde, north, south, out, in, by hand, and at the planned burn), a ball compass (navball), dropping stages, and time skipping up to 10,000x. A map shows the path ahead, including through the Moon's gravity.
+- **Fly:** throttle, tilt and compass, eight pointing directions (forward/prograde, backward/retrograde, north, south, out, in, by hand, and at the planned burn), a ball compass (navball), dropping stages, and time skipping up to 1,000,000x. A map shows the path ahead, including through the Moon's gravity.
 - **Plan burns:** set when to burn and how hard in each direction, and see the new path as a dashed line before using any fuel. Buttons work out common moves such as making an orbit round or going to the Moon.
 
 | # | Mission | Goal | Idea it teaches |
@@ -410,7 +440,7 @@ A "Grown-Up Corner" (linked from the home screen) explains each question type an
 
 ## Privacy
 
-All progress is stored in the browser's local storage on the device being used. There are no accounts, no analytics, and no data is sent anywhere. The page doesn't load anything from the internet: the fonts and all artwork are built into the file.
+All progress is stored in the browser's local storage on the device being used. There are no accounts, no analytics, and no data is sent anywhere. The page doesn't load anything from other websites: the fonts and artwork are built into the file, and the 3D heroes come from the `characters/` and `orbit-lab/` folders next to it.
 
 Beat Lab can record short sounds from the microphone, but only when the Record button is pressed and the browser's permission prompt is accepted. Recordings are stored in the same local storage, are never uploaded, and can be deleted from the Samples panel.
 
@@ -418,9 +448,9 @@ Progress doesn't sync between devices or browsers, and clearing the browser's da
 
 ## Running it offline on Linux
 
-The main site is one file, `index.html`, and it runs without an internet connection. Science Quest, Earth Layers Lab and Orbit Lab are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders next to it.
+The main site is one file, `index.html`, and it runs without an internet connection. Science Quest, Earth Layers Lab and Orbit Lab are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders next to it, and the live 3D heroes are in `characters/`.
 
-**Quickest:** download `index.html` and open it in any browser. (To include Science Quest, Earth Layers Lab and Orbit Lab, download the whole repository as a ZIP instead.)
+**Quickest:** download `index.html` and open it in any browser. (To include Science Quest, Earth Layers Lab, Orbit Lab and the live 3D heroes, download the whole repository as a ZIP instead.)
 
 **As an app in the menu** (no sudo needed):
 
@@ -431,7 +461,7 @@ The main site is one file, `index.html`, and it runs without an internet connect
    ```
 3. "Brain Blasters" now appears in the app menu with its own icon. It opens in its own app window in Brave, Chrome, Chromium, Edge or Vivaldi, or in a new window in Firefox.
 
-The installer copies the game (and the `science-quest/`, `earth-lab/` and `orbit-lab/` folders) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
+The installer copies the game (and the `science-quest/`, `earth-lab/`, `orbit-lab/` and `characters/` folders) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
 
 Notes:
 
@@ -439,13 +469,26 @@ Notes:
 - **Read-aloud** uses the computer's built-in voices, and voices that need the internet won't work offline. On Ubuntu or Debian, `sudo apt install speech-dispatcher espeak-ng` adds offline voices.
 - **Sandboxed browsers:** the game is installed in a visible folder in your home directory so that snap-packaged browsers can open it. A Flatpak browser may need permission to read your home folder.
 
+## What's in this repository
+
+| Path | What it is |
+|---|---|
+| `index.html` | The main site: missions, Challenge Mode, the arcade, Word Detective, Number Catcher, Gear Lab, Circuit Lab, Build Lab, Beat Lab and Team Up |
+| `science-quest/` | Science Quest |
+| `earth-lab/` | Earth Layers Lab |
+| `orbit-lab/` | Orbit Lab |
+| `characters/` | Captain Waffle and Gizmo, for any game to use |
+| `linux/` | The Linux app installer and icon |
+| `tools/` | The scripts that generate the artwork |
+| `fonts/` | Font licenses |
+
 ## Using or hosting your own copy
 
-Download `index.html` and open it in any modern browser, or fork this repository and turn on GitHub Pages:
+Download `index.html` and open it in any modern browser (or the whole repository, to include Science Quest, Earth Layers Lab, Orbit Lab and the live 3D heroes), or fork this repository and turn on GitHub Pages:
 
 **Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder `/ (root)`**
 
-The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, Earth Layers Lab and Orbit Lab, which are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders. Orbit Lab's planet pictures are generated by `tools/orbit_art.py` and `tools/orbit_planets.py`.
+The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, Earth Layers Lab and Orbit Lab, which are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders. Orbit Lab's planet pictures are generated by `tools/orbit_art.py` and `tools/orbit_planets.py`. The 3D heroes are in `characters/` and are built by the scripts in `tools/characters/`.
 
 ## Credits
 
