@@ -9,11 +9,11 @@ const SUN=new T.Vector3(Math.cos(1.0),.34,-Math.sin(1.0)).normalize();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const W=window.WORLD={calm};
 let R,scene,cam,cv,res=new T.Vector2(1,1),shared={sun:{value:SUN},lamp:{value:new T.Vector4(0,0,0,0)}, // lamp.w=1: light comes from a point (the Sun in the planet tour)
- res:{value:res},haze:{value:0},hazeCol:{value:col('#bfe9ff')}};
+ res:{value:res},haze:{value:0},hazeD:{value:55},hazeCol:{value:col('#bfe9ff')}};
 
 // ---------- Materials: flat comic shading with ink outlines ----------
 const LIGHT=`vec3 toon(vec3 c,float l){float b=l>.42?1.0:l>.04?.86:l>-.14?.60:.42;return c*mix(vec3(.50,.46,.92),vec3(1.),smoothstep(.4,.86,b))*(b*.55+.45);}`;
-const HAZE=`uniform float haze;uniform vec3 hazeCol;vec3 fogged(vec3 c,float d){return mix(c,hazeCol,haze*(1.-exp(-d/55.)));}`;
+const HAZE=`uniform float haze,hazeD;uniform vec3 hazeCol;vec3 fogged(vec3 c,float d){return mix(c,hazeCol,haze*(1.-exp(-d/hazeD)));}`;
 const mats=[];
 function toon(o={}){
  const m=new T.ShaderMaterial({uniforms:{...shared,color:{value:col(o.color||'#fff')},glow:{value:o.glow||0},uS:o.uS||{value:1},alpha:{value:1}},vertexColors:!!o.vc,side:o.side||T.FrontSide,transparent:!!o.transparent,defines:{...(o.prop?{PROP:1}:{}),...(o.flat?{FLAT:1}:{})},
@@ -227,10 +227,10 @@ function buildPad(){
  const c=[];for(let i=0;i<46;i++){const a=r()*6.283,k=1500+r()*26000,y=2200+r()*6500,z=260+r()*520,n=3+Math.floor(r()*3);for(let j=0;j<n;j++){const s=z*(1-.8*Math.abs(j/(n-1)-.5));c.push(new T.Matrix4().compose(new T.Vector3(Math.cos(a)*k+(j-(n-1)/2)*z*1.05,y+(j%2)*z*.2,Math.sin(a)*k),new T.Quaternion(),new T.Vector3(s,s*.75,s)))}}
  padClouds=crowd(ball(1,0,0,0,2),c,toon({prop:1}),ink(2.2,30));pad.add(padClouds);earth.add(pad);
 }
-function buildRocks(parent,body,RB,tint){ const // little boulders around a landing
+function buildRocks(parent,body,RB,tint,flat=.7){ const // little boulders around a landing
   rocks=new T.Group();const g=new T.DodecahedronGeometry(1,0),a=new T.InstancedMesh(g,toon({flat:1,color:tint}),260),b=new T.InstancedMesh(soft(g),ink(2,.25),260);a.frustumCulled=b.frustumCulled=false;rocks.add(a,b);rocks.visible=false;parent.add(rocks);
  rocks.place=d=>{if(rocks.c&&V.len(V.sub(d,rocks.c))*RB<.12)return;rocks.c=d;const e=V.norm(V.cross([0,1,0],d)),N=V.cross(d,e),r=rnd(Math.floor(d[0]*1e5)+Math.floor(d[2]*1e5)*7),m=new T.Matrix4();
-  for(let i=0;i<260;i++){const f=r()*6.283,k=(12+Math.pow(r(),1.7)*900)/1e3/RB,q=V.norm(V.add(d,V.add(V.mul(e,Math.cos(f)*k),V.mul(N,Math.sin(f)*k)))),s=(.4+Math.pow(r(),4)*6)/1e3;standAt(q,RB+S.height[body](q)/1e3,new T.Vector3(s,s*.7,s),r()*6,m);a.setMatrixAt(i,m);b.setMatrixAt(i,m)}a.instanceMatrix.needsUpdate=b.instanceMatrix.needsUpdate=true};return rocks}
+  for(let i=0;i<260;i++){const f=r()*6.283,k=(12+Math.pow(r(),1.7)*900)/1e3/RB,q=V.norm(V.add(d,V.add(V.mul(e,Math.cos(f)*k),V.mul(N,Math.sin(f)*k)))),s=(.4+Math.pow(r(),4)*6)/1e3;standAt(q,RB+S.height[body](q)/1e3,new T.Vector3(s,s*flat,s),r()*6,m);a.setMatrixAt(i,m);b.setMatrixAt(i,m)}a.instanceMatrix.needsUpdate=b.instanceMatrix.needsUpdate=true};return rocks}
 
 // ---------- Rocket ----------
 let ship,flames=[],shipKey='',bits=[],puffs=[],shipH=20,q0=new T.Quaternion();
@@ -334,7 +334,9 @@ let lastR=null;
 // f: {s: the flight or null, t: the time to draw, dt: real seconds since the last frame, labels}
 W.pos=(b,t)=>b==='earth'?[0,0,0]:b==='moon'?km(S.moonPos(t)):km(V.sub(S.fromSun(b,t),S.fromSun('earth',t))); // km, Earth-centred
 const ease=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},RK=b=>S.BODY[b].R/1e3;
-const SKY={earth:['#bfebff','#298ff2','#c6ecff'],mars:['#f8d3ac','#d0906a','#f2c9a2']};
+const SKY={earth:['#bfebff','#298ff2','#c6ecff'],mars:['#f8d3ac','#d0906a','#f2c9a2'],venus:['#f6cf74','#d8923a','#efbf66']};
+// how thick the sky looks, 0 to 1, for a camera at height h (km)
+const SKYAIR={earth:h=>Math.exp(-h/15)*(h<60?1:Math.max(0,1-(h-60)/20)),mars:h=>(h=Math.max(0,h-7),Math.exp(-h/12)*(h<50?1:Math.max(0,1-(h-50)/20))),venus:h=>1-ease(h,46,62)};
 W.draw=(s,t,dt)=>{
  W.resize();const v=W.view;if(v.mode==='tour')return drawTour(t,dt);
  shared.lamp.value.w=0;if(solar)solar.sun.visible=false;
@@ -355,13 +357,13 @@ W.draw=(s,t,dt)=>{
  SUN.set(sv[0],sl*.36,sv[2]).normalize(); // the light is lifted a little so shadows fall nicely
  // worlds
  for(const b in worlds){const w=worlds[b],p=pos(b),c=V.len(V.sub(camE,p))-w.R,low=fly&&B===b&&S.airAlt(s)<w.low;w.c=c;w.g.visible=true;
-  w.g.position.set(p[0]-F[0],p[1]-F[1],p[2]-F[2]);w.g.scale.setScalar(1);w.g.rotation.set(0,S.spin(b,t),0);w.patch.visible=low;w.globe.scale.setScalar(low?w.sink:1);w.ink.visible=c>w.near;
+  w.g.position.set(p[0]-F[0],p[1]-F[1],p[2]-F[2]);w.g.scale.setScalar(1);w.g.rotation.set(0,S.spin(b,t),0);w.patch.visible=low;w.globe.scale.setScalar(low?w.sink:1);w.ink.visible=c>w.near;if(w.cloud){const up=fly&&B===b,k=up?1+w.cloud/w.R:1,over=!up||c>w.cloud;for(const o of[w.globe,w.ink,w.halo,solar.props[b]]){o.scale.setScalar(k);o.visible=over}w.patch.visible=!over}
   if(low){const d=V.norm(S.toFixed(b,s.r,t));w.patch.place(d,S.info(s).agl/1e3);if(w.rocks){w.rocks.visible=S.info(s).agl<2500;if(w.rocks.visible)w.rocks.place(d)}}else if(w.rocks)w.rocks.visible=false;
-  if(w.halo)w.halo.visible=c>40}
+  if(w.halo&&!w.cloud)w.halo.visible=c>40}
  if(solar)for(const k in solar.g)if(!worlds[k])solar.g[k].visible=false;if(solar){solar.moons.visible=false;solar.lines.forEach(l=>l.visible=false)}
- const cE=worlds.earth.c;toy.value=map?ease(cE,60,260):ease(cE,170,420);toys.visible=toy.value>.02;if(worlds.mars){const c=worlds.mars.c;toyP.value=map?ease(c,40,160):ease(c,130,300);solar.props.mars.visible=toyP.value>.02}
+ const cE=worlds.earth.c;toy.value=map?ease(cE,60,260):ease(cE,170,420);toys.visible=toy.value>.02;if(solar){const n=worlds[B]&&solar.g[B]?B:worlds[v.focus]&&solar.g[v.focus]?v.focus:'mars',c=worlds[n].c;toyP.value=worlds[n].cloud?1:map?ease(c,40,160):ease(c,130,300);for(const b in worlds)if(solar.props[b]&&!worlds[b].cloud)solar.props[b].visible=toyP.value>.02}
  pad.visible=cE<75;
- const sk=SKY[B],hA=fly&&sk?Math.max(0,worlds[B]?worlds[B].c-(B==='mars'?7:0):1e9):1e9,top=B==='mars'?50:60,air=Math.exp(-hA/(B==='mars'?12:15))*(hA<top?1:Math.max(0,1-(hA-top)/20));
+ const sk=SKY[B],air=fly&&sk&&worlds[B]?SKYAIR[B](Math.max(0,worlds[B].c)):0;shared.hazeD.value=B==='venus'?7:55;
  const su=skyDome.material.uniforms,uv=fly?V.norm(sp):[0,1,0];su.air.value=air;su.up.value.set(...uv);if(sk){su.lo.value.set(sk[0]);su.hi.value.set(sk[1])}stars.material.uniforms.a.value=Math.max(0,1-air*1.6);
  const day=fly&&sk?V.dot(uv,[SUN.x,SUN.y,SUN.z]):1;shared.haze.value=air*.9;shared.hazeCol.value.set(day>.1?(sk||SKY.earth)[2]:day>-.15?'#8b8fd6':'#2c2468');
  rim.material.uniforms.k.value=ease(cE,40,160);rim.visible=cE>40;
@@ -377,7 +379,7 @@ W.draw=(s,t,dt)=>{
   const on=s.ign&&s.thr>0&&s.stages[0]&&s.stages[0].fuel>0,vac=B==='earth'?Math.min(1,S.airAlt(s)/4e4):1,fl=calm?1:.86+Math.random()*.28;
   for(const f of flames){const k=f.boost?(s.boost&&s.boost.fuel>0&&s.ign?1:0):on?s.thr:0;f.visible=k>0;if(k>0)f.scale.set(f.r*(1+vac*.9),(3.2+7*k)*f.r*1.5*fl,f.r*(1+vac*.9))}
   const dusty=fly&&on&&B!=='earth'&&worlds[B]&&S.airAlt(s)<9000&&S.info(s).agl<70;
-  if(fly&&!calm&&s.status!=='crash'&&(dusty||B==='earth'&&S.airAlt(s)<13000&&(on||s.boost&&s.boost.fuel>0&&s.ign))){W.pt=(W.pt||0)+dt;while(W.pt>.045){W.pt-=.045;const b=tmp.set(0,dusty?-Math.max(0,S.info(s).agl-1):-7,0).applyQuaternion(q0).multiplyScalar(1e-3).add(ship.position);puff(b,dusty?.0012+Math.random()*.0016:.0035+Math.random()*.0035,dusty&&B==='mars'?2:0,dusty?1.4:2.6)}}
+  if(fly&&!calm&&s.status!=='crash'&&(dusty||B==='earth'&&S.airAlt(s)<13000&&(on||s.boost&&s.boost.fuel>0&&s.ign))){W.pt=(W.pt||0)+dt;while(W.pt>.045){W.pt-=.045;const b=tmp.set(0,dusty?-Math.max(0,S.info(s).agl-1):-7,0).applyQuaternion(q0).multiplyScalar(1e-3).add(ship.position);puff(b,dusty?.0012+Math.random()*.0016:.0035+Math.random()*.0035,dusty&&B!=='moon'?2:0,dusty?1.4:2.6)}}
   // smoke stays with the air while the ship moves on
   if(fly){const rel=V.sub(s.v,S.airVel(B,s.r)),dk=dt*(s.eff||1)/1e3;for(const p of puffs)if(p.visible){p.age+=dt;const k=p.age/p.life;if(k>=1){p.visible=false;continue}if(s.status==='fly')p.position.addScaledVector(v3(rel),-dk);p.position.addScaledVector(p.vel,dt);p.scale.setScalar(p.size*(.4+1.3*Math.sqrt(k))*(k>.7?(1-k)/.3:1)+1e-7)}}
   else puffs.forEach(p=>p.visible=false);
@@ -390,7 +392,7 @@ W.draw=(s,t,dt)=>{
  const all=[...Object.values(W.lines),...W.satLines],base=L=>{const b=L.body||'earth';return L.at!=null&&s&&s.t<L.at?V.add(km(S.place(b,L.at)),pos(S.BODY[b].up)):pos(b)};
  for(const L of all){L.visible=map&&!!L.has&&!(v.mode==='home'&&W.satLines.indexOf(L)<0)&&(!L.big||wide)&&!(wide&&(W.satLines.indexOf(L)>=0||L===W.lines.goal));if(!L.visible)continue;const b=base(L);L.position.set(b[0]-F[0],b[1]-F[1],b[2]-F[2])}
  const G_=['plan2','now2','plan3','now3'].map(k=>W.lines[k]).find(L=>L.visible&&L.at!=null&&s.t<L.at);ghost.visible=!!G_;if(G_){ghost.position.copy(G_.position);ghost.scale.setScalar(RK(G_.body)/MK)}
- W.F=F;W.C=camE;W.mp=mp;W.solid=[[[0,0,0],EK],[mp,MK],...(worlds.mars?[[pos('mars'),worlds.mars.R]]:[])];R.render(scene,cam);
+ W.F=F;W.C=camE;W.mp=mp;W.solid=[[[0,0,0],EK],[mp,MK],...['mercury','venus','mars'].filter(b=>worlds[b]).map(b=>[pos(b),worlds[b].R])];R.render(scene,cam);
 };
 // screen position of a point (km, Earth-centred); null when hidden
 W.project=(p,solid=true)=>{const q=V.sub(p,W.F);tmp.set(...q).project(cam);if(tmp.z>1||tmp.x<-1.1||tmp.x>1.1||tmp.y<-1.1||tmp.y>1.1)return null;
@@ -409,12 +411,12 @@ const script=u=>new Promise((ok,no)=>{const e=document.createElement('script');e
 W.planets=()=>loading||(loading=(async()=>{
  if(!window.ART_P)await script('planets.js');const A=window.ART_P,pic={};await Promise.all(Object.keys(A).map(async k=>{pic[k]=await img(A[k])}));
  const so={g:{},props:{},moons:new T.Group(),lines:[],sun:new T.Group()},r=rnd(77);
- S.height.mars=heightFn(pic.marsH,13000);const hMe=heightFn(pic.mercuryH,9000),none=()=>0;
+ S.height.mars=heightFn(pic.marsH,13000);const hMe=S.height.mercury=heightFn(pic.mercuryH,7000),none=()=>0;
  const mt=toon({vc:1,prop:1,uS:toyP,flat:1}),mi=toon({prop:1,uS:toyP,flat:1}),ms=toon({prop:1,uS:toyP}),ik=ink(2.2,3,toyP);
  const spots=(n,f)=>{const o=[];for(let i=0;i<n;i++){const y=r()*2-1,a=r()*6.283,c=Math.sqrt(1-y*y),d=[c*Math.cos(a),y,c*Math.sin(a)];if(!f||f(d,Math.asin(y)*57.3))o.push(d)}return o};
  const clouds=(g,Rk,list,z,cols,flat=.7)=>{const M=[],C=[];for(const d of list){const e=V.norm(V.cross([0,1,0],d)),n=3+Math.floor(r()*4),s0=Rk*z*(.7+r()*.8),c=col(cols[Math.floor(r()*cols.length)]);const N=V.cross(d,e);for(let j=0;j<n;j++){const s=s0*(1-1.15*Math.abs(j/(n-1)-.5))*(.75+r()*.45),q=V.norm(V.add(d,V.add(V.mul(e,(j-(n-1)/2)*s0*1.05/Rk),V.mul(N,(r()-.5)*s0*.9/Rk))));M.push(standAt(q,Rk*1.02,new T.Vector3(s,s*flat,s),0,new T.Matrix4()));C.push(c)}}g.add(crowd(ball(1,0,0,0,2),M,ms,ik,C))};
  for(const k of ORDER){if(k==='earth')continue;
-  const Rk=RK(k),g=new T.Group(),mat=globeMat(W.tx(pic[k]),2048,k==='mars'?'mars':'plain',Rk),H=k==='mars'?S.height.mars:k==='mercury'?hMe:none,m=globe(Rk,H,k==='mars'?110:64,mat),io=new T.Mesh(m.geometry,ink(3,Rk*.006)),pr=new T.Group();io.frustumCulled=false;g.add(m,io,pr);so.g[k]=g;so.props[k]=pr;g.visible=false;scene.add(g);
+  const Rk=RK(k),g=new T.Group(),mat=globeMat(W.tx(pic[k]),2048,k==='mars'||k==='mercury'?'mars':'plain',Rk),H=k==='mars'?S.height.mars:k==='mercury'?hMe:none,m=globe(Rk,H,k==='mars'?110:k==='mercury'?90:64,mat),io=new T.Mesh(m.geometry,ink(3,Rk*.006)),pr=new T.Group();io.frustumCulled=false;g.add(m,io,pr);so.g[k]=g;so.props[k]=pr;g.visible=false;scene.add(g);
   if(HALO[k]){const h=halo(Rk*(k==='mars'?1.05:1.06),HALO[k]);h.material.uniforms.k.value=k==='mars'?.6:.75;g.add(h);g.halo=h}
   if(k==='mars'){
    const pt=patch('mars',Rk,60,mat);g.add(pt);worlds.mars={g,globe:m,ink:io,patch:pt,R:Rk,near:18,sink:.9965,low:60e3,rocks:buildRocks(g,'mars',Rk,'#c8603a'),halo:g.halo};
@@ -423,6 +425,8 @@ W.planets=()=>loading||(loading=(async()=>{
    clouds(pr,Rk,spots(16,(d,la)=>Math.abs(la)<65),.022,['#ffe9d6','#ffffff']);
    const rov=join([[box(2,.5,1.3,0,1.05,0),'#ffffff'],[box(1.5,.12,1.2,-.2,1.38,0),'#3d6be0'],[cyl(.07,.07,1.1,1.3,6,.8,.3),'#5b5f7c'],[box(.42,.26,.5,.8,2.45,.3),'#ffffff'],...[-.85,0,.85].flatMap(x=>[-.78,.78].map(z=>[new T.CylinderGeometry(.36,.36,.28,10).rotateX(1.5708).translate(x,.36,z),'#3a3f63']))]);
    pr.add(crowd(rov,[[18.4,77.5],[-4.6,137.4],[-2,-6],[25,-60]].map(([a,o])=>{const d=S.llDir(a,o);return standAt(d,Rk+H(d)/1e3-.5,9,r()*6,new T.Matrix4())}),mt,ik))}
+  if(k==='mercury'){const pt=patch(k,Rk,45,mat);g.add(pt);worlds.mercury={g,globe:m,ink:io,patch:pt,R:Rk,near:14,sink:.997,low:60e3,rocks:buildRocks(g,k,Rk,'#a89a8c')}}
+  if(k==='venus'){const pt=patch(k,Rk,60,globeMat(W.tx(pic.venusG),2048,'plain',Rk));g.add(pt);worlds.venus={g,globe:m,ink:io,patch:pt,R:Rk,near:0,sink:1,low:69e3,cloud:46,halo:g.halo,rocks:buildRocks(g,k,Rk,'#8d5730',.28)}}
   if(k==='venus')clouds(pr,Rk,spots(64),.05,['#fdf0c6','#f6dc9c','#efc877'],.55);
   if(k==='jupiter')clouds(pr,Rk,spots(130,(d,la)=>Math.abs(la)<58&&!(Math.abs(la+22)<13&&Math.abs(Math.atan2(-d[2],d[0])*57.3+60)<26)),.026,['#fff6e6','#f3d9b8','#ffffff'],.5);
   if(k==='uranus')clouds(pr,Rk,spots(12),.035,['#ecffff'],.5);if(k==='neptune')clouds(pr,Rk,spots(34,(d,la)=>Math.abs(la)<60),.035,['#ffffff','#dfeaff'],.45);
@@ -457,9 +461,9 @@ function drawTour(t,dt){
  cam.position.set(...C);cam.up.set(0,1,0);cam.lookAt(0,0,0);if(v.shift)cam.setViewOffset(W.w,W.h,v.shift[0]*W.w,v.shift[1]*W.h,W.w,W.h);else if(cam.view)cam.clearViewOffset();cam.updateMatrixWorld();
  shared.lamp.value.set(-F[0],-F[1]+(v.focus==='sun'?0:tourD(v.focus)*.32),-F[2],1);shared.haze.value=0;skyDome.material.uniforms.air.value=0;stars.material.uniforms.a.value=1;
  for(const L of[...Object.values(W.lines),...W.satLines])L.visible=false;for(const i in satObj)satObj[i].visible=false;ghost.visible=ship.visible=sunBall.visible=pad.visible=false;puffs.forEach(p=>p.visible=false);bits.forEach(b=>b.visible=false);
- toy.value=toyP.value=1;toys.visible=true;solar.props.mars.visible=true;rim.visible=true;rim.material.uniforms.k.value=1;
+ toy.value=toyP.value=1;toys.visible=true;rim.visible=true;rim.material.uniforms.k.value=1;
  const spinT=(v.clock=(v.clock||0)+(calm?0:dt)),right=V.norm(V.cross([0,1,0],off)),cmp=v.compare&&v.focus!=='earth';
- for(const b in worlds){worlds[b].patch.visible=false;if(worlds[b].rocks)worlds[b].rocks.visible=false;worlds[b].globe.scale.setScalar(1);worlds[b].ink.visible=true}
+ for(const b in worlds){worlds[b].patch.visible=false;if(worlds[b].rocks)worlds[b].rocks.visible=false;const w=worlds[b];w.globe.scale.setScalar(1);w.globe.visible=w.ink.visible=true;w.ink.scale.setScalar(1);if(w.halo){w.halo.visible=true;w.halo.scale.setScalar(1)}if(solar.props[b]){solar.props[b].visible=true;solar.props[b].scale.setScalar(1)}}
  for(const b of ORDER){const g=b==='earth'?earth:solar.g[b];let p=W.tourPos(b,t),z=tourR(b)*(1+zoomF*(ORDER.indexOf(b)<4?.7:.25))/RK(b);if(b==='earth'&&cmp){const f=tourR(v.focus),q=f*S.BODY.earth.R/S.BODY[v.focus].R;p=V.add(W.tourPos(v.focus,t),V.mul(right,(f+q)*(v.focus==='saturn'?1.95:v.focus==='sun'?1.12:1.12)));z=q/EK}
   g.visible=!v.only||v.focus===b||(b==='earth'&&cmp);g.position.set(p[0]-F[0],p[1]-F[1],p[2]-F[2]);g.scale.setScalar(z);qT.setFromAxisAngle(LEAN[b],TILT[b]/57.29578);qS.setFromAxisAngle(Y,(b==='venus'?-.03:b==='jupiter'||b==='saturn'?.09:.05)*spinT+W.tourYaw(b,0)-FACE[b]/57.29578);g.quaternion.copy(qT).multiply(qS);if(g.halo)g.halo.visible=true}
  // our Moon beside the Earth, and the big moons of other planets

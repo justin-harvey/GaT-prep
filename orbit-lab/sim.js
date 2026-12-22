@@ -22,18 +22,18 @@ const AU=1.495979e10,YEAR=365.256*86400/REAL;
 BODY.sun={name:'the Sun',R:6.957e7,mu:1.32712e18,w:0,air:0,soi:Infinity,phase:0};
 BODY.earth.D=AU;BODY.earth.up='sun';BODY.moon.up='earth';
 Object.assign(BODY,{
- mercury:{name:'Mercury',D:.3871*AU,R:243970,mu:2.2032e11,up:'sun'},venus:{name:'Venus',D:.7233*AU,R:605180,mu:3.24859e12,up:'sun'},
- mars:{name:'Mars',D:1.5237*AU,R:338950,mu:4.28284e11,w:TAU/(88642.7/REAL),air:50000,H:8000,rho0:.02,soi:57.7e6,phase:0,up:'sun'},
+ mercury:{name:'Mercury',D:.3871*AU,R:243970,mu:2.2032e11,w:TAU/(58.646*86400/REAL),air:0,soi:1.124e7,phase:0,up:'sun'},venus:{name:'Venus',D:.7233*AU,R:605180,mu:3.24859e12,w:-TAU/(243.02*86400/REAL),air:70000,H:5800,rho0:65,push:1,soi:6.162e7,phase:0,up:'sun'},
+ mars:{name:'Mars',D:1.5237*AU,R:338950,mu:4.28284e11,w:TAU/(88642.7/REAL),air:50000,H:8000,rho0:.02,push:.006,soi:57.7e6,phase:0,up:'sun'},
  jupiter:{name:'Jupiter',D:5.2029*AU,R:6991100,mu:1.26687e15,up:'sun'},saturn:{name:'Saturn',D:9.5367*AU,R:5823200,mu:3.79312e14,up:'sun'},
  uranus:{name:'Uranus',D:19.189*AU,R:2536200,mu:5.79394e13,up:'sun'},neptune:{name:'Neptune',D:30.07*AU,R:2462200,mu:6.83653e13,up:'sun'}});
-const E=BODY.earth, M=BODY.moon, SUN=BODY.sun, KIDS={earth:['moon'],sun:['mars','earth']}; // the worlds a ship can visit
+const E=BODY.earth, M=BODY.moon, SUN=BODY.sun, KIDS={earth:['moon'],sun:['mars','venus','mercury','earth']}; // the worlds a ship can visit
 for(const[k,a]of Object.entries({mercury:.4,venus:5.2,earth:1+Math.PI,mars:0,jupiter:2.4,saturn:.2,uranus:3.6,neptune:5.6})){const b=BODY[k];b.n=Math.sqrt(SUN.mu/Math.pow(b.D,3));b.theta0=a}
-// Mars starts so that the first launch window opens about 12 days into a flight
-{const m=BODY.mars,tof=Math.PI*Math.sqrt(Math.pow((AU+m.D)/2,3)/SUN.mu);m.theta0=E.theta0+Math.PI-m.n*tof+(E.n-m.n)*12*86400}
+// Mars and Venus start so that their first launch windows open about 12 days into a flight
+for(const m of[BODY.mars,BODY.venus]){const tof=Math.PI*Math.sqrt(Math.pow((AU+m.D)/2,3)/SUN.mu);m.theta0=E.theta0+Math.PI-m.n*tof+(E.n-m.n)*12*86400}
 M.n=Math.sqrt(E.mu/Math.pow(M.D,3)); M.w=M.n; M.theta0=1.9;
 const PAD={lat:0,lon:-50.6};            // on the Equator, on the coast of Brazil
 E.phase=.35-PAD.lon*Math.PI/180;        // the pad starts in morning sunshine
-const height={earth:()=>0,moon:()=>0,mars:()=>0,sun:()=>0};  // the page swaps in the real terrain (metres above R)
+const height={earth:()=>0,moon:()=>0,mars:()=>0,venus:()=>0,mercury:()=>0,sun:()=>0};  // the page swaps in the real terrain (metres above R)
 
 const llDir=(la,lo)=>{la*=Math.PI/180;lo*=Math.PI/180;return[Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo)]};
 const spin=(b,t)=>b==='moon'?M.theta0+Math.PI+M.n*t:(BODY[b].phase||0)+(BODY[b].w||0)*t;   // the same side of the Moon always faces Earth
@@ -192,8 +192,8 @@ function turn(s,want,dt,rate){
  const k=Math.cos(mx),q=Math.sin(mx);s.dir=norm(add(mul(s.dir,k),mul(cross(ax,s.dir),q)));
 }
 const thick=(s,alt)=>{const B=BODY[s.body];return B.air&&alt<B.air?Math.exp(-Math.max(alt,0)/B.H)*(1-Math.max(alt,0)/B.air):0}, // how much air is left at this height, 0 to 1
- press=(s,alt)=>thick(s,alt)*(s.body==='earth'?1:.006);
-const area=s=>s.chute?900*s.chute:s.stages.length===1&&s.stages[0].lander?18:s.stages.length?1.7+(s.boost?s.boost.n*.35:0):3.2;
+ press=(s,alt)=>thick(s,alt)*(BODY[s.body].push||1);
+const area=s=>s.chute?900*s.chute:s.stages.length===1&&s.stages[0].lander?(s.body==='venus'?30:18):s.stages.length?1.7+(s.boost?s.boost.n*.35:0):3.2;
 
 function pressStage(s){
  if(s.status==='crash')return'';
@@ -252,7 +252,7 @@ function tick(s,dt){ // one small step with engines, air and gravity
 
 // ---------- Helpers ("autopilot") ----------
 function sunny(s){ // will the Sun be up where we come down? That is about a third of a lap from here
- const r=norm(s.r),h=norm(cross(s.r,s.v)),a=(s.body==='mars'?134:93)*Math.PI/180,p=add(mul(r,Math.cos(a)),mul(cross(h,r),Math.sin(a)));return dot(p,norm(mul(fromSun(s.body,s.t),-1)))>.62}
+ const r=norm(s.r),h=norm(cross(s.r,s.v)),a=({mars:134,venus:110}[s.body]||93)*Math.PI/180,p=add(mul(r,Math.cos(a)),mul(cross(h,r),Math.sin(a)));return dot(p,norm(mul(fromSun(s.body,s.t),-1)))>.62}
 function control(s,dt){
  const f=frame(s);
  if(s.auto==='ascent'){
@@ -270,9 +270,17 @@ function control(s,dt){
    if(!s.burn){const n=nodeInfo(s);if(s.t>=n.start)s.burn={dir:n.dir,left:n.dv,all:n.dv,E:s.node.E}}
    if(s.burn){if(s.burn.E!=null){s.burn.dir=norm(s.v);s.burn.left=Math.sqrt(2*(s.burn.E+BODY[s.body].mu/len(s.r)))-len(s.v)}const st=s.stages[0],am=st&&st.fuel>0?ENG[st.e].thrust/massOf(s):0,ok=dot(s.dir,s.burn.dir)>.995;
     s.thr=ok&&am?clamp(s.burn.left/(am*.5),.003,1):0;
-    if(s.burn.left<.012){s.thr=0;s.burn=null;s.node=null;s.auto=null;s.sas='pro';s.ver++;say(s,'nodeDone')}
+    if(s.burn.left<.012){s.thr=0;s.burn=null;s.node=null;s.auto=s.next||null;s.next=null;s.sas='pro';s.ver++;say(s,'nodeDone')}
     else if(!am&&s.stages.length<2){s.thr=0;s.auto=null;s.burn=null;say(s,'empty')}}
   }
+ }
+ if(s.auto==='aero'){ // one lap at a time: dip, cool down, check the new high point
+  const B=BODY[s.body],o=cur(s),ap=o.ra-B.R,pe=o.rp-B.R,air=airAlt(s)<B.air;s.ref='orbit';
+  if(air){s.sas='pro';s.thr=0;s.warp=20;s.dipped=1}
+  else if(o.e<1&&dot(s.r,s.v)>=0&&(s.dipped||pe>B.air-500)){
+   if(s.dipped){s.dipped=0;s.dips=(s.dips||0)+1;say(s,'dip',{n:s.dips,ap})}
+   const n=ap<3e5?plans.lift(s,1.1e5):plans.dip(s,Math.max(1.8e5,ap*.36));s.node=n;s.next=ap<3e5?null:'aero';s.auto='node';s.ver++;const i=nodeInfo(s);if(i.start-5>s.t)s.warpTo=i.start-5}
+  else if(o.e<1){s.sas='pro';s.warp=clamp(o.T/10,50,5000)}
  }
  if(s.auto==='land'){
   const B=BODY[s.body],st=s.stages[0],am=maxThrust(s,0)/massOf(s),g=B.mu/dot(s.r,s.r),o=orbit(s.r,s.v,B.mu,s.t);
@@ -281,8 +289,8 @@ function control(s,dt){
   else if(o.rp>B.R*1.01&&(s.landPhase==null||s.landPhase==='wait')&&(s.landWait||(s.landWait=s.t+o.T*1.1))>s.t&&!sunny(s)){s.landPhase='wait';s.thr=0;s.ref='orbit';s.sas='retro';s.warp=50} // pick a spot in daylight, as the Apollo crews did
   else if(o.rp>B.R*.985&&s.landPhase!=='brake'){if(s.landPhase==='wait')s.warp=4;s.landPhase='drop';s.ref='orbit';s.sas='retro';s.thr=dot(s.dir,sasDir(s,'retro'))>.99?1:0}
   else{
-   s.landPhase='brake';s.ref='surface';if(airAlt(s)>12000&&!s.thr)s.warp=50;else if(s.warp>4)s.warp=4;const w=sub(s.v,airVel(s.body,s.r)),h=Math.max(0,airAlt(s)-ground(s.body,s.r,s.t)),v=len(w),vv=dot(w,f.up),side=mad(w,f.up,-vv);
-   if(B.air&&!s.cut&&h>5000){s.sas='retro';s.thr=0}else{ // let the air do the work first
+   s.landPhase='brake';s.ref='surface';if(airAlt(s)>(s.body==='venus'?450:12000)&&!s.thr)s.warp=50;else if(s.warp>4)s.warp=4;const w=sub(s.v,airVel(s.body,s.r)),h=Math.max(0,airAlt(s)-ground(s.body,s.r,s.t)),v=len(w),vv=dot(w,f.up),side=mad(w,f.up,-vv);
+   if(B.air&&!s.cut&&h>(s.body==='venus'?320:5000)){s.sas='retro';s.thr=0}else{ // let the air do the work first
    const want=h<40?Math.max(1.6,h*.14):Math.sqrt(2*Math.max(h-25,1)*Math.max(am*.72-g,.25))+3;
    if(v<14||h<60){s.sas='free';turn(s,norm(sub(f.up,mul(side,.09))),dt,30)}else s.sas='retro';
    const up=dot(s.dir,f.up),need=(g*Math.max(up,.2)+(v-want)*1.4)/am;
@@ -311,13 +319,17 @@ function nodeInfo(s,n=s.node){if(!n)return null;const q=stateAt(s,n.t),b=basis(q
  return{q,dv:l,dir:l>.01?norm(dv):b.P,vec:dv,time:burnTime(s,l),start:n.t-burnTime(s,l/2)}}
 function nodePath(s,n=s.node,max=3){const i=nodeInfo(s,n);return predict(i.q.body,i.q.r,add(i.q.v,i.vec),n.t,max)}
 const nd=(t,pro=0,nor=0,rad=0)=>({t,pro,nor,rad});
+// fly one pass through the top of the air in our heads: how high will the high point be afterwards?
+function skim(s,rp,vp,ra){const B=BODY[s.body],top=B.R+B.air,k=.5*B.rho0*area(s)/(massOf(s)*1000),o=orbit([rp,0,0],[0,0,-vp],B.mu,0),q=atNu(o,-Math.acos(clamp((o.p/top-1)/o.e,-1,1)));let r=q.r,v=q.v;
+ for(let i=0;i<4000;i++){const h=.5,f=(r,v)=>{const l=len(r),a=l-B.R,w=sub(v,airVel(s.body,r));if(a<0)return[0,0,0];return add(mul(r,-B.mu/(l*l*l)),mul(w,a<B.air?-k*Math.exp(-a/B.H)*(1-a/B.air)*len(w):0))},a1=f(r,v),rm=mad(r,v,h/2),vm=mad(v,a1,h/2),a2=f(rm,vm);r=mad(r,vm,h);v=mad(v,a2,h);if(len(r)<B.R)return 0;if(len(r)>top)break}
+ const z=orbit(r,v,B.mu,0);return len(r)<top?0:z.e<1?z.ra-B.R:ra-B.R}
 function predictOne(b,r,v,t){const B=BODY[b],o=orbit(r,v,B.mu,t);return{o,t1:o.ra>B.soi||o.e>=1?crossing(o,B.soi,1,t):Infinity}}
 // steer two numbers until the shot passes a planet at the chosen height (Newton's method)
-function hit(shot,T,b,pe,p,h,done,real){
+function hit(shot,T,b,pe,p,h,done,real,way=1){
  const c=BODY[b],rp=c.R+pe;let k=1;
  for(let round=0;round<(real?5:1);round++){
   let ok=false;for(let i=0;i<25;i++){
-   const e=(x,y)=>{const q=shot(x,y);if(!q)return null;const v=sub(q.v,pace(b,T)),l=len(v),u=cross(mul(v,1/l),[0,1,0]),side=k*rp*Math.sqrt(1+2*c.mu/(rp*l*l)),d=sub(sub(q.r,place(b,T)),mul(u,side));return[d[0],d[2]]};
+   const e=(x,y)=>{const q=shot(x,y);if(!q)return null;const v=sub(q.v,pace(b,T)),l=len(v),u=cross(mul(v,1/l),[0,1,0]),side=way*k*rp*Math.sqrt(1+2*c.mu/(rp*l*l)),d=sub(sub(q.r,place(b,T)),mul(u,side));return[d[0],d[2]]};
    const f=e(p[0],p[1]);if(!f||!isFinite(f[0]))return false;if(Math.hypot(...f)<2000){ok=true;break}
    const a=e(p[0]+h[0],p[1]),g=e(p[0],p[1]+h[1]);if(!a||!g)return false;const A=(a[0]-f[0])/h[0],B=(g[0]-f[0])/h[1],C=(a[1]-f[1])/h[0],D=(g[1]-f[1])/h[1],det=A*D-B*C;if(!det)return false;
    let dx=(f[0]*D-f[1]*B)/det,dy=(A*f[1]-C*f[0])/det;const lim=Math.max(1,Math.abs(dy)/400,Math.abs(dx)/(h[0]*800));p=[p[0]-dx/lim,p[1]-dy/lim]}
@@ -349,36 +361,52 @@ const plans={
   if(!best||best.c>2e5)for(let p=-240;p<=240;p+=12)for(const r of[0,-60,60,-140,140])tryIt(p,r);
   for(let w=4,z=0;z<9&&best;z++,w*=.55){const{p,r}=best;for(const[a,b]of[[-w,0],[w,0],[0,-w],[0,w]])tryIt(p+a,r+b)}
   return best&&best.n},
- capture(s){const g=path(s).find(x=>x.body==='moon'||x.body==='mars');if(!g)return null;const t=nextPe(g.o,Math.max(s.t,g.t0));if(t===Infinity)return null;const q=at(g.o,t),r=len(q.r);return nd(t,Math.sqrt(BODY[g.body].mu/r)-len(q.v))},
+ capture(s,ap){ // slow down at the low point: to a circle, or to a stretched orbit reaching up to ap
+ const g=path(s).find(x=>x.body!=='earth'&&x.body!=='sun');if(!g)return null;const t=nextPe(g.o,Math.max(s.t,g.t0));if(t===Infinity)return null;const q=at(g.o,t),r=len(q.r);const m=BODY[g.body];return nd(t,Math.sqrt(m.mu*(2/r-2/(r+(ap?m.R+ap:r))))-len(q.v))},
  // ---- trips to a planet ----
  // When is the next launch window? Uses the phase angle, like real mission planners.
- window(b,t){const c=BODY[b],a=(E.D+c.D)/2,tof=Math.PI*Math.sqrt(a*a*a/SUN.mu),lead=Math.PI-c.n*tof,rate=E.n-c.n;let gap=((c.theta0-E.theta0)-rate*t-lead)/rate;const lap=TAU/Math.abs(rate);gap-=Math.floor(gap/lap)*lap;return{t:t+gap,tof,lead,lap}},
- planet(s,b='mars',pe=1e5){
-  const o=cur(s);if(s.body!=='earth'||o.e>.2)return null;const c=BODY[b];let w=plans.window(b,s.t+o.T*2);
+ // q is the far end of the trip's oval around the Sun. Normally that is the planet itself.
+ window(b,t,q=BODY[b].D){const c=BODY[b],a=(E.D+q)/2,e=Math.abs(E.D-q)/(E.D+q),n=Math.sqrt(SUN.mu/(a*a*a)),nu=Math.acos(clamp((a*(1-e*e)/c.D-1)/e,-1,1)),x=2*Math.atan(Math.sqrt((1-e)/(1+e))*Math.tan(nu/2)),m=nu>3.1415?Math.PI:x-e*Math.sin(x);
+  const tof=(q<E.D?Math.PI-m:m)/n,lead=(q<E.D?Math.PI-nu:nu)-c.n*tof,rate=E.n-c.n,lap=TAU/Math.abs(rate);let gap=((c.theta0-E.theta0)-rate*t-lead)/rate;gap-=Math.floor(gap/lap)*lap;return{t:t+gap,tof,lead,lap,a}},
+ planet(s,b='mars',pe=1e5,q,side=1){
+  const o=cur(s);if(s.body!=='earth'||o.e>.2)return null;const c=BODY[b];const w=plans.window(b,s.t+o.T*2,q);
   for(let tries=0;tries<14;tries++){
-   const tw=w.t+tries*43000,a=(E.D+c.D)/2,vt=Math.sqrt(SUN.mu*(2/E.D-1/a)),out=vt-E.D*E.n,vi=Math.abs(out),dir=mul(norm(pace('earth',tw)),Math.sign(out));
+   const tw=w.t+tries*43000,a=w.a,vt=Math.sqrt(SUN.mu*(2/E.D-1/a)),out=vt-E.D*E.n,vi=Math.abs(out),dir=mul(norm(pace('earth',tw)),Math.sign(out));
    const rp=o.a,eh=1+rp*vi*vi/E.mu,turn=Math.acos(-1/eh),pa=Math.atan2(-dir[2],dir[0])-turn,p0=at(o,tw),now=Math.atan2(-p0.r[2],p0.r[0]);let d=pa-now;d-=TAU*Math.round(d/TAU);
    let x=tw+d/TAU*o.T,q=at(o,x),y=Math.sqrt(vi*vi+2*E.mu/len(q.r))-len(q.v);const T=tw+w.tof;
    const flat=n=>{const g=predictOne('earth',n.r,n.v,n.t);if(!isFinite(g.t1))return null;const k=at(g.o,g.t1),h=orbit(add(k.r,place('earth',g.t1)),add(k.v,pace('earth',g.t1)),SUN.mu,g.t1);return at(h,T)};
    const shot=(x,y)=>{const q=at(o,x);return flat({r:q.r,v:add(q.v,mul(norm(q.v),y)),t:x})};
-   if(!hit(shot,T,b,pe,[x,y],[.5,.05],(p)=>{x=p[0];y=p[1]}))continue;
+   if(!hit(shot,T,b,pe,[x,y],[.5,.05],(p)=>{x=p[0];y=p[1]},null,side))continue;
    if(x<s.t+60)continue;q=at(o,x);const n=nd(x,y);n.E=(len(q.v)+y)**2/2-E.mu/len(q.r);n.to=b;n.T=T;
    if(!nodePath(s,n,2).some(g=>g.body==='moon'))return n}
   return null},
  // small fix on the way to a planet
- fix(s,b='mars',pe=1e5){
-  if(s.body!=='sun')return null;const o=cur(s),c=BODY[b],w=plans.window(b,s.t);let T=s.trip&&s.trip.b===b?s.trip.T:null;if(!T||T<s.t+5e4)return null;
+ fix(s,b=s.trip&&s.trip.b,pe=s.trip&&s.trip.pe||1e5,side=s.trip&&s.trip.side||1){
+  if(s.body!=='sun')return null;const o=cur(s);let T=s.trip&&s.trip.b===b?s.trip.T:null;if(!T||T<s.t+5e4)return null;
   const tn=s.t+600,q=at(o,tn),bs=basis(q);let best=null;
-  for(const k of[0,-1,1,-2,2,-4,4]){const T2=T+k*2e5;if(T2<s.t+5e4)continue;let p=[0,0];const shot=(x,y)=>at(orbit(q.r,add(q.v,add(mul(bs.P,x),mul(bs.R,y))),SUN.mu,tn),T2);
-   if(hit(shot,T2,b,pe,p,[.05,.05],z=>{p=z},(p)=>{const g=predict('sun',q.r,add(q.v,add(mul(bs.P,p[0]),mul(bs.R,p[1]))),tn,2)[1];return g&&g.body===b?g.o.rp:null})){const l=Math.hypot(...p);if(!best||l<best.l)best={l,p}}}
-  return best&&nd(tn,best.p[0],0,best.p[1])}
+  for(const k of[0,-1,1,-2,2,-4,4,-7,7]){const T2=T+k*(b==='mercury'?5e4:2e5);if(T2<s.t+5e4)continue;let p=[0,0];const shot=(x,y)=>at(orbit(q.r,add(q.v,add(mul(bs.P,x),mul(bs.R,y))),SUN.mu,tn),T2);
+   if(hit(shot,T2,b,pe,p,[.05,.05],z=>{p=z},(p)=>{const g=predict('sun',q.r,add(q.v,add(mul(bs.P,p[0]),mul(bs.R,p[1]))),tn,2)[1];return g&&g.body===b?g.o.rp:null},side)){const l=Math.hypot(...p);if(!best||l<best.l)best={l,p}}}
+  return best&&nd(tn,best.p[0],0,best.p[1])},
+ // Venus slingshot: pass in front of Venus so that it slows us down and bends our path in to Mercury
+ sling(s){const n=s.t<SLING.tw-4000?plans.planet(s,'venus',SLING.pe,SLING.q,SLING.side):null;return n&&n.T<SLING.T+6e5?n:null},
+ // aerobraking: at the high point, nudge the low point down to just the right depth in the air
+ dip(s,ap){const o=cur(s),B=BODY[s.body],t=nextAp(o,s.t+30),q=at(o,t),r=len(q.r),v=len(q.v);let lo=20e3,hi=B.air;
+  for(let i=0;i<18;i++){const m=(lo+hi)/2,rp=B.R+m,va=Math.sqrt(B.mu*(2/r-2/(r+rp)));skim(s,rp,Math.sqrt(B.mu*(2/rp-2/(r+rp))),r)>ap?hi=m:lo=m}return nd(t,Math.sqrt(B.mu*(2/r-2/(r+B.R+hi)))-v)},
+ lift(s,pe){const o=cur(s),B=BODY[s.body],t=nextAp(o,s.t+30),q=at(o,t),r=len(q.r);return nd(t,Math.sqrt(B.mu*(2/r-2/(r+B.R+pe)))-len(q.v))}
 };
+
+// Work out the Venus-to-Mercury slingshot once, and put Mercury where it will be needed.
+// The three planets line up for this only once in a while. In real life Mariner 10 did it first, in 1974.
+const SLING=(()=>{const q=.55*AU,w=plans.window('venus',0,q),T=w.t+w.tof,vt=Math.sqrt(SUN.mu*(2/E.D-1/w.a)),o=orbit(place('earth',w.t),mul(norm(pace('earth',w.t)),vt),SUN.mu,w.t),k=at(o,T),pv=pace('venus',T),u=sub(k.v,pv),l=len(u),low=f=>orbit(k.r,add(pv,rotY(u,f)),SUN.mu,T),aim=BODY.mercury.D*.9998;
+ let best=null;for(const sg of[1,-1]){let was=low(0).rp;for(let f=.01;f<1.5;f+=.01){const x=low(sg*f).rp;if(was>aim&&x<=aim){let a=f-.01,b=f;for(let i=0;i<40;i++){const m=(a+b)/2;low(sg*m).rp>aim?a=m:b=m}if(!best||b<best.f)best={f:b,sg};break}was=x}}
+ const c=BODY.venus,rp=c.mu/(l*l)*(1/Math.sin(best.f/2)-1),z=low(best.sg*best.f),Tm=nextPe(z,T),p=at(z,Tm).r,m=BODY.mercury;m.theta0=Math.atan2(-p[2],p[0])-m.n*Tm;
+ return{q,tw:w.t,T,pe:rp-c.R,side:best.sg,Tm,turn:best.f}})();
 
 // ---------- Time ----------
 const WARPS=[1,2,4,10,50,100,1000,10000,100000,1000000];
 const physical=s=>s.status!=='fly'||engineOn(s)||inAir(s)||s.auto==='land'&&s.landPhase!==null&&airAlt(s)<12000||!!s.burn;
 function safeWarp(s){ // slow down close to the ground
- if(s.status!=='fly')return s.status==='pad'?4:1e4;if(physical(s))return s.chute>.9?10:4;
+ if(s.status!=='fly')return s.status==='pad'?4:1e4;if(physical(s))return s.chute>.9?10:s.auto==='aero'?20:s.auto==='land'&&s.body==='venus'&&len(s.v)<140&&airAlt(s)>400?40:4;
  const up=norm(s.r),vv=dot(s.v,up),h=airAlt(s)-ground(s.body,s.r,s.t);if(vv<0&&h<40000)return Math.max(1,h/(-vv)/3);return 1e9;
 }
 function step(s,real){
@@ -387,7 +415,7 @@ function step(s,real){
  if(s.warpTo!=null){const left=s.warpTo-s.t;if(left<=.05){s.warpTo=null;s.warp=k=1;say(s,'warpDone')}else k=clamp(left/.7,1,2e7)}
  if(s.burn&&s.auto==='node'&&k<4){const x=s.stages[0],am=x?ENG[x.e].thrust/massOf(s):0;if(s.burn.left>am*8)k=4} // long burns run a little faster
  const cap=safeWarp(s);if(k>cap)k=cap;s.eff=k;let dt=real*k;const from=s.t;
- if(s.auto==='node'&&s.node&&!s.burn){const n=nodeInfo(s);if(s.t<n.start-12&&s.t+dt>n.start-12){dt=n.start-12-s.t;s.warp=1}else if(s.t>=n.start-12.01)dt=Math.min(dt,real*2)}
+ if(s.auto==='node'&&s.node&&!s.burn){const n=nodeInfo(s);if(s.t<n.start-6&&s.t+dt>n.start-6){dt=n.start-6-s.t;s.warp=1}else if(s.t>=n.start-6.01)dt=Math.min(dt,real*2)}
  else if(s.node&&!s.burn&&s.warpTo==null&&k>1){const n=nodeInfo(s);if(s.t<n.start-20&&s.t+dt>n.start-20){dt=n.start-20-s.t;s.warp=1;say(s,'nodeSoon')}}
  if((s.status==='pad'||s.status==='landed')&&!engineOn(s)){s.t+=dt;hold(s);return dt}
  if(physical(s)){
@@ -422,7 +450,7 @@ function info(s){ // everything the dials show
  i.stop=i.am>g?i.srf*i.srf/(2*(i.am-g)):Infinity;return i;
 }
 const copy=s=>JSON.parse(JSON.stringify(s));
-const api={V,BODY,ENG,PAY,BOOST,PAD,REAL,G0,WARPS,height,llDir,spin,toFixed:toFixed_,fromFixed,moonPos,moonVel,place,pace,fromSun,AU,YEAR,thick,ground,orbit,at,atNu,nuAt,predict,path,stateAt,nodeInfo,nodePath,plans,basis,nextAp,nextPe,crossing,
+const api={SLING,V,BODY,ENG,PAY,BOOST,PAD,REAL,G0,WARPS,height,llDir,spin,toFixed:toFixed_,fromFixed,moonPos,moonVel,place,pace,fromSun,AU,YEAR,thick,ground,orbit,at,atNu,nuAt,predict,path,stateAt,nodeInfo,nodePath,plans,basis,nextAp,nextPe,crossing,
  stagesOf,budget,massOf,liftoffPush,maxThrust,burnTime,launchState,orbitState,hold,step,pressStage,release,stageHasFuel,info,frame,anglesOf,aim,sasDir,vRef,airAlt,inAir,engineOn,physical,safeWarp,invalidate,copy,airVel};
 if(typeof module!=='undefined')module.exports=api;else root.SIM=api;
 })(typeof window!=='undefined'?window:globalThis);

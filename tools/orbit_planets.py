@@ -58,6 +58,13 @@ im=new('#efc877')
 for t,c in[(.44,'#f6dc9c'),(.36,'#fdf0c6')]: im[v<t]=hexc(c)
 for t,c in[(.55,'#e4b05d'),(.63,'#d1934a'),(.72,'#bd7c3c')]: im[v>t]=hexc(c)
 im[np.abs(LAT)+(n2-.5)*14>72]=hexc('#fbeec2');out('venus',im,16)
+# under the clouds: orange-brown lava plains with cracks and pancake domes
+im=new('#b8743a');im[n2>.54]=hexc('#a5642f');im[n2<.42]=hexc('#cb8747');im[n1>.6]=hexc('#8f5227')
+cr=np.abs(noise(7,33,4)-.5);im[cr<.012]=hexc('#6d3a1c')
+r=np.random.default_rng(6)
+for _ in range(90):
+    d=ang(np.degrees(np.arcsin(r.uniform(-1,1))),r.uniform(-180,180))/r.uniform(1,3)*(1+.12*(n3-.5));im[d<1.12]=hexc('#7d4522');im[d<1]=hexc('#d79a58');im[d<.75]=hexc('#c98a4b')
+out('venusG',im,14)
 # ---- Mars: rust, dust, volcanoes and the great canyon
 im=new('#dd7142');im[n2>.55]=hexc('#d06237');im[n2<.42]=hexc('#e88a55');h=.38+(n2-.5)*.35-.10*(np.clip((LAT+5)/30,-1,1))
 def blob(L,s=.6):
@@ -115,4 +122,4 @@ b=lambda x:'data:image/png;base64,'+base64.b64encode(x).decode()
 p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','orbit-lab','planets.js')
 open(p,'w').write('// Planet paintings for Orbit Lab, drawn by tools/orbit_planets.py. Names ending in H are height maps.\nwindow.ART_P='+json.dumps({k:b(v) for k,v in OUT.items()}).replace('", "','",\n"')+';\n')
 print({k:len(v)//1024 for k,v in OUT.items()},os.path.getsize(p)//1024,'KB')
-if len(sys.argv)>1: Image.fromarray(np.vstack([np.hstack((PREV+[PREV[0]])[i:i+2]) for i in range(0,8,2)])).save(sys.argv[1])
+if len(sys.argv)>1: Image.fromarray(np.vstack([np.hstack((PREV+[PREV[0]])[i:i+2]) for i in range(0,len(PREV)-1,2)])).save(sys.argv[1])

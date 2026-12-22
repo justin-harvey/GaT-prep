@@ -47,7 +47,7 @@ const km=x=>Math.round(x/1e3);
 const I=s=>S.info(s);
 const near=s=>S.path(s);
 // put a burn on the map, skip ahead to it and let the helper fly it
-const fly=(s,n)=>{if(!n)return'no';s.node=n;S.invalidate(s);const i=S.nodeInfo(s);s.auto='node';if(i.start-15>s.t+5)s.warpTo=i.start-15;return'ok'};
+const fly=(s,n)=>{if(!n)return'no';s.node=n;s.next=null;S.invalidate(s);const i=S.nodeInfo(s);s.auto='node';if(i.start-7>s.t+4)s.warpTo=i.start-7;return'ok'};
 const skip=(s,t)=>{if(t>s.t&&t<Infinity)s.warpTo=t};
 
 const launch=(ap)=>[
@@ -70,6 +70,9 @@ const moonTrip=[
  {id:'ride',say:'Now we coast with the engine off. Earth’s pull slows us down, until we enter the Moon’s {soi|gravity zone}.',map:1,view:'all',act:['⏩ Skip ahead to the Moon',s=>{const g=near(s);skip(s,g[0].t1+4)}],ok:s=>s.body==='moon'},
  {id:'catch',say:'The Moon is pulling us in, faster and faster! At the low point, burn {retrograde|backward}. This {capture|catch burn} lets the Moon’s gravity hold us.',map:1,view:'moon',act:['✨ Fly the catch burn',s=>fly(s,S.plans.capture(s))],ok:s=>s.body==='moon'&&!s.burn&&I(s).e<.6&&I(s).pe>6e3&&I(s).ap<4e5}
 ];
+// trips to other planets
+const go=(s,n,trip)=>{if(n)s.trip={...trip,T:n.T};return fly(s,n)},gone=s=>!s.burn&&!s.node&&(s.body==='sun'||s.body==='earth'&&I(s).e>1);
+const aimed=(s,b,lo,hi)=>{const g=near(s).find(x=>x.body===b),h=g&&g.o.rp-S.BODY[b].R;return s.body===b||!!g&&!s.burn&&!s.node&&h>lo&&h<hi};
 const base={e1:'bison',e2:'hawk',b:0};
 const MISSIONS=[
  {id:'hop',name:'Touch Space',icon:'🎈',line:'Fly up to space and float back down.',goal:'Go above 60 km, then land safely.',teach:'Thrust, gravity and coasting',
@@ -112,7 +115,7 @@ const MISSIONS=[
   steps:[...launch(80000),...round1,...moonTrip,
    {id:'undock',say:'Time for the {lander|lander}. Let go of Stage 2. The lander has its own small engine and four legs.',act:['✂️ Let go of Stage 2',s=>{while(s.stages.length>1)S.pressStage(s);s.thr=0}],ok:s=>s.stages.length===1&&s.stages[0].lander},
    {id:'land',say:'Burn backward to drop out of orbit. Then keep pointing backward and burn to slow down. Touch the ground at less than 8 m/s!',hand:'Flying by hand: pick “Backward”. Keep your speed under about 1/20 of your height. At 1,000 m, go slower than 50 m/s.',act:['✨ Helper, land for me',s=>{s.node=null;s.auto='land';s.warp=4}],ok:s=>s.status==='landed'&&s.body==='moon'}]},
- {id:'mars',name:'Mission to Mars',icon:'🔴',line:'Fly to another planet and land.',goal:'Touch down on Mars slower than 8 m/s.',teach:'Launch windows, planet trips and landing with air',
+ {id:'mars',name:'Mission to Mars',icon:'🔴',to:'mars',line:'Fly to another planet and land.',goal:'Touch down on Mars slower than 8 m/s.',teach:'Launch windows, planet trips and landing with air',
   design:{...base,b:2,f1:27,f2:12,pay:'lander'},plan:{head:90,start:800,end:42000,ap:80000},need:[['Reach orbit',3500],['Mars burn',1120],['Aim fixes',120],['Catch burn',650],['Landing',250]],thrift:32,start:1,
   ask:'Can we leave for Mars any day we like?',opts:['Yes, any day','No, Earth and Mars must line up','Only at night'],ans:1,why:'Both planets keep moving, so you had to wait for the launch window. A real one opens about every 26 months!',
   steps:[...launch(80000),...round1,
@@ -123,6 +126,30 @@ const MISSIONS=[
    {id:'mcatch',say:'Hello, Mars! Its gravity is pulling us in. At the {periapsis|low point}, burn {retrograde|backward} so Mars can {capture|catch us}.',map:1,view:'mars',act:['✨ Fly the catch burn',s=>fly(s,S.plans.capture(s))],ok:s=>s.body==='mars'&&!s.burn&&I(s).e<.6&&I(s).pe>52e3},
    {id:'undock',say:'We are in orbit around Mars! Let go of Stage 2. The {lander|lander} has a heat shield, a parachute and a small engine.',act:['✂️ Let go of Stage 2',s=>{while(s.stages.length>1)S.pressStage(s);s.thr=0}],ok:s=>s.stages.length===1&&s.stages[0].lander},
    {id:'land',say:'Mars has thin air. {aerobraking|The air slows us} first, then a parachute opens. But the air is too thin to land on a parachute alone, so the engine does the last part!',hand:'Flying by hand: burn backward to dip into the air, then turn the engine off. The parachute opens by itself below 9 km. It lets go near 900 m. Then burn to slow down.',act:['✨ Helper, land for me',s=>{s.node=null;s.auto='land';s.warp=4}],ok:s=>s.status==='landed'&&s.body==='mars'}]},
+ {id:'venus',name:'Venus Dive',icon:'🟡',to:'venus',line:'Brake with air, then sink through the clouds.',goal:'Aerobrake into orbit, then land on Venus slower than 8 m/s.',teach:'Flying toward the Sun and aerobraking',
+  design:{...base,b:2,f1:25,f2:10,pay:'lander'},plan:{head:90,start:800,end:42000,ap:80000},need:[['Reach orbit',3500],['Venus burn',1090],['Aim fixes',100],['Small catch burn',290],['Landing',60]],thrift:28,start:1,
+  ask:'Venus is closer to the Sun than we are. How do we get there?',opts:['Point at the Sun and burn','Leave out the back, to go slower around the Sun','Speed up as much as we can'],ans:1,why:'Earth is already racing around the Sun. By leaving out the back we moved slower than Earth, so the Sun pulled our path inward to Venus!',
+  steps:[...launch(80000),...round1,
+   {id:'win',say:'To fall inward to Venus, we must go slower around the Sun than Earth does. So we speed up around Earth, but leave out the back door, behind Earth. First we wait for the {window|launch window}, when Venus is about 54° behind us.',map:1,view:'solar',act:['✨ Wait for the window, then go',s=>go(s,S.plans.planet(s,'venus',1.3e5),{b:'venus',pe:1.3e5})],ok:gone},
+   {id:'leave',say:'Watch the map. Our new path dips in toward the Sun. The closer we get, the faster we go.',map:1,view:'solar',act:['⏩ Skip to the edge',s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'},
+   {id:'fix',say:'Time for an {trim|aim fix}, so we pass just above the air of Venus.',map:1,view:'solar',act:['✨ Fix our aim',s=>fly(s,S.plans.fix(s))],ok:s=>aimed(s,'venus',75e3,4e5)},
+   {id:'cruise',say:'We are falling toward the Sun and speeding up. A real trip to Venus takes about 5 months.',map:1,view:'solar',act:['⏩ Skip ahead to Venus',s=>skip(s,near(s)[0].t1+4)],ok:s=>s.body==='venus'},
+   {id:'mcatch',say:'A full {capture|catch burn} would take a lot of fuel. Let’s be clever! We burn just enough to be caught in a long, stretched orbit.',map:1,view:'venus',act:['✨ Fly the small catch burn',s=>fly(s,S.plans.capture(s,8e6))],ok:s=>s.body==='venus'&&!s.burn&&!s.node&&I(s).e<.95},
+   {id:'aero',say:'Now for {aerobraking|aerobraking}. Each lap, we dip into the top of the air for a moment. The air slows us, and our {apoapsis|high point} drops. Watch the orbit shrink, almost for free!',hand:'Flying by hand: at the high point, burn backward a tiny bit so the low point is about 48 to 52 km. Point forward in the air. When the high point is under 300 km, go to it and burn forward to lift the low point above 70 km.',map:1,view:'venus',act:['✨ Aerobrake for me',s=>{s.node=null;s.auto='aero'}],ok:s=>s.body==='venus'&&!s.burn&&!s.node&&s.auto!=='aero'&&I(s).ap<4.5e5&&I(s).pe>71e3},
+   {id:'undock',say:'The air saved us about 700 m/s of {deltav|delta-v}! Now let go of Stage 2.',act:['✂️ Let go of Stage 2',s=>{while(s.stages.length>1)S.pressStage(s);s.thr=0}],ok:s=>s.stages.length===1&&s.stages[0].lander},
+   {id:'land',say:'The air on Venus is about 90 times heavier than ours at the ground. It’s so thick that we don’t need a parachute. We’ll sink like a stone in honey!',hand:'Flying by hand: burn backward to dip into the air, then turn the engine off and wait. Give a little push near the ground.',act:['✨ Helper, land for me',s=>{s.node=null;s.auto='land';s.warp=4}],ok:s=>s.status==='landed'&&s.body==='venus'}]},
+ {id:'mercury',name:'Mercury Slingshot',icon:'⚫',to:'mercury',line:'Use Venus to throw us to Mercury.',goal:'Fly past Mercury and take its picture.',teach:'Gravity assists',
+  design:{...base,b:2,f1:25,f2:9,pay:'probe'},plan:{head:90,start:800,end:42000,ap:80000},need:[['Reach orbit',3500],['Venus burn',1310],['Aim fixes',200]],thrift:27,start:1,
+  ask:'How can flying past Venus help us reach Mercury?',opts:['We can fill up with fuel there','Venus’s gravity bends our path for free','The clouds push us along'],ans:1,why:'That was a gravity assist! Venus pulled on us as we flew by. We lost speed around the Sun, so we fell in to Mercury. Mariner 10 did this first, in 1974.',
+  steps:[...launch(80000),...round1,
+   {id:'win',say:'Mercury is deep down near the Sun. Going straight there takes too much fuel. So we’ll use a {assist|gravity assist} from Venus! Earth, Venus and Mercury must all line up.',map:1,view:'solar',act:['✨ Wait for the window, then go',s=>go(s,S.plans.sling(s),{b:'venus',pe:S.SLING.pe,side:S.SLING.side})],ok:gone},
+   {id:'leave',say:'This path cuts across the orbit of Venus. We won’t stop there. We’re just swinging by!',map:1,view:'solar',act:['⏩ Skip to the edge',s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'},
+   {id:'fix',say:'Aim matters a lot here. We must pass in front of Venus at just the right height. A small {trim|aim fix} does it.',map:1,view:'solar',act:['✨ Fix our aim',s=>fly(s,S.plans.fix(s))],ok:s=>aimed(s,'venus',S.SLING.pe-7e4,S.SLING.pe+7e4)},
+   {id:'cruise',say:'Here comes Venus! Watch your speed around the Sun before and after we pass.',map:1,view:'solar',act:['⏩ Skip ahead to Venus',s=>{s.vSun=S.V.len(S.path(s)[0]&&S.stateAt(s,near(s)[0].t1-1).v);skip(s,near(s)[0].t1+4)}],ok:s=>s.body==='venus'},
+   {id:'swing',say:'We’re going too fast to be caught. This open curve is a {hyperbola|hyperbolic path}. Venus bends it, and that slows us down around the Sun. No fuel needed!',map:1,view:'venus',act:['⏩ Swing around Venus',s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'&&s.trip&&S.V.len(s.r)<S.BODY.venus.D*1.05},
+   {id:'fix2',say:'It worked! Our path now drops all the way to Mercury. One more {trim|aim fix} to pass close by.',map:1,view:'solar',act:['✨ Fix our aim',s=>{s.trip={b:'mercury',T:S.SLING.Tm,pe:2e5,side:-1};return fly(s,S.plans.fix(s))}],ok:s=>aimed(s,'mercury',5e4,2.5e6)},
+   {id:'cruise2',say:'Down we go! The Sun is pulling hard, and we’re speeding up again. That is the {kepler|speed rule}.',map:1,view:'solar',act:['⏩ Skip ahead to Mercury',s=>skip(s,near(s)[0].t1+4)],ok:s=>s.body==='mercury'},
+   {id:'photo',say:'Mercury! We’ll be closest at the {periapsis|low point}. Get the camera ready!',map:1,view:'mercury',act:['📸 Fly by and take the picture',s=>skip(s,s.t+I(s).tPe+1)],ok:s=>s.body==='mercury'&&S.V.dot(s.r,s.v)>0}]},
  {id:'free',name:'Free Flight',icon:'🧪',line:'Build any rocket. Go anywhere.',goal:'No goal. Try things!',teach:'Whatever you like',free:1,
   design:{...base,f1:24,f2:9,b:2,pay:'weather'},plan:{head:90,start:800,end:42000,ap:80000},need:[['Reach orbit',3450]],start:1,steps:[{...launch(80000)[0]},{id:'free',say:'It’s all yours! Open 📐 Plan to try burns. Release satellites anywhere you like. They stay in your sky.',ok:()=>false}]}
 ];
