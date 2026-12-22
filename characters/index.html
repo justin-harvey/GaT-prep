@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Captain Waffle and Gizmo: character kit</title>
+<link rel="stylesheet" href="../orbit-lab/fonts.css">
+<style>
+:root{--ink:#111;--yellow:#FFD93D;--red:#E63946;--blue:#2F80ED}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#FFE156 radial-gradient(#f2c417 15%,transparent 16%) 0 0/16px 16px;color:var(--ink);font:700 17px/1.5 "Comic Neue","Comic Sans MS",sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:20px 16px 48px;display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+h1,h2{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1.5px;line-height:1.05;margin:0}
+h2{font-size:32px;margin-bottom:8px}p{margin:0 0 14px;max-width:66ch}a{color:#0b4fb3}
+.panel{border:4px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink);background:#fff;padding:20px}
+.cover{background:var(--blue);color:#fff;text-align:center;position:relative;overflow:hidden}
+.cover::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(255,255,255,.13) 0 10deg,transparent 10deg 20deg)}
+.cover>*{position:relative}
+.cover h1{font-size:clamp(38px,8vw,66px);color:var(--yellow);transform:rotate(-2deg);text-shadow:4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
+.cover p{margin:10px 0 0;max-width:none;text-shadow:1px 1px 0 var(--ink)}
+#heroes{height:min(440px,72vw);display:flex;justify-content:center;align-items:flex-end;gap:3%;margin-top:10px}
+#heroes img{height:80%;max-width:46%;object-fit:contain;object-position:bottom}#heroes.live img{display:none}
+#heroes canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.acts:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px}
+button{font:400 21px/1 Bangers,Impact,sans-serif;letter-spacing:1px;min-height:46px;padding:8px 18px;border:4px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);background:var(--yellow);color:var(--ink);cursor:pointer}
+button:focus-visible,canvas:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.looks figure{margin:0;border:4px solid var(--ink);border-radius:6px;overflow:hidden}
+.looks div{display:flex;justify-content:center;align-items:flex-end;height:210px;padding:12px 6px;background:var(--blue)}
+.looks figure:nth-child(1) div{background:#FFF8E1}.looks figure:nth-child(3) div{background:#5B3FD6}
+.looks img{height:100%;max-width:50%;object-fit:contain;object-position:bottom}
+.looks figcaption{border-top:4px solid var(--ink);padding:8px 12px}
+.px{width:144px;height:144px;flex:none;background-size:1152px 144px;image-rendering:pixelated;animation:px 1.28s steps(8) infinite}
+.w{background-image:url(pixel/captain-waffle.png)}.g{background-image:url(pixel/gizmo.png);margin-left:-18px}
+@keyframes px{to{background-position:-1152px 0}}
+@media(max-width:760px){.looks{grid-template-columns:minmax(0,1fr)}}
+pre{overflow-x:auto;background:#1D2B3A;color:#E9F4FF;border-radius:6px;padding:16px;margin:0 0 16px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-reduced-motion:reduce){.px{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel cover">
+<h1>Captain Waffle &amp; Gizmo</h1>
+<div id="heroes"><img src="stills/captain-waffle.png" alt="Captain Waffle"><img src="stills/gizmo.png" alt="Gizmo the robot"></div>
+<div class="acts" hidden><button data-a="Idle">Stand</button><button data-a="Wave">Wave</button><button data-a="Jump">Jump</button></div>
+<p id="hint">Loading the 3D models…</p>
+</section>
+<section class="panel">
+<h2>Three looks</h2>
+<div class="looks">
+<figure><div><img src="stills/captain-waffle.png" alt="Captain Waffle, 3D still"><img src="stills/gizmo.png" alt="Gizmo, 3D still"></div><figcaption>3D stills, in stills/</figcaption></figure>
+<figure><div><img src="ink/captain-waffle.png" alt="Captain Waffle, comic ink"><img src="ink/gizmo.png" alt="Gizmo, comic ink"></div><figcaption>Comic ink, in ink/</figcaption></figure>
+<figure><div><span class="px w" role="img" aria-label="Captain Waffle, pixel art"></span><span class="px g" role="img" aria-label="Gizmo, pixel art"></span></div><figcaption>Pixel art, in pixel/</figcaption></figure>
+</div>
+</section>
+<section class="panel" style="background:#FFF8E1">
+<h2>Use them in a game</h2>
+<p>Both heroes in a page, with drag to spin and tap to say hi:</p>
+<pre>&lt;script src="../characters/characters.js"&gt;&lt;/script&gt;
+&lt;div id="heroes" style="position:relative;height:280px"&gt;&lt;/div&gt;
+&lt;script&gt;BrainCharacters.show(document.getElementById('heroes'))&lt;/script&gt;</pre>
+<p>One hero in your own three.js scene:</p>
+<pre>const gizmo = await BrainCharacters.load('gizmo');
+scene.add(gizmo.object);
+gizmo.play('Idle');            // or 'Wave', 'Jump'
+gizmo.update(seconds);         // every frame</pre>
+<p style="margin:0"><a href="README.md">README.md</a> covers the files and how to change the models.</p>
+</section>
+</main>
+<script src="characters.js"></script>
+<script>
+const hint=document.getElementById('hint'),acts=document.querySelector('.acts');
+BrainCharacters.show(document.getElementById('heroes')).then(stage=>{
+  hint.textContent='Drag to spin them. Tap to say hi.';acts.hidden=false;
+  acts.addEventListener('click',e=>{const b=e.target.closest('button');if(b) stage.play(b.dataset.a);});
+}).catch(()=>{hint.textContent='Live 3D can’t run here, so these are still pictures.';});
+</script>
+</body>
+</html>
