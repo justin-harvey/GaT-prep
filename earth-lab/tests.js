@@ -1,0 +1,116 @@
+// Checks for Earth Layers Lab. Open index.html?test to run them (it takes a minute or two).
+// Test mode uses a blank, throwaway save, so real progress is never read or changed.
+(async()=>{
+'use strict';
+const L=window.__lab,{W,H,N,type,aux}=L,cv=document.getElementById('c'),stage=document.getElementById('stage'),flash=document.getElementById('flash');
+const WATER=2,STONE=4,TNT=6,FOSSIL=19,GEM=20,E=0,GRANITE=15,SURFACE_ROWS=60;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const box=document.createElement('div');
+box.style.cssText='position:fixed;left:8px;top:8px;z-index:99;max-width:340px;max-height:90%;overflow:auto;background:#fff;color:#111;font:13px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:10px;pointer-events:none';
+box.innerHTML='<b>Earth Layers Lab checks</b>';document.body.appendChild(box);
+const results=window.__results=[];
+function report(name,ok,detail){results.push({name,ok,detail});const d=document.createElement('div');d.textContent=(ok?'✅ ':'❌ ')+name+(detail?' ('+detail+')':'');box.appendChild(d)}
+
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(r=>requestAnimationFrame(r));
+const count=t=>{let n=0;for(let i=0;i<N;i++)if(type[i]===t)n++;return n};
+function point(kind,id,gx,gy){const r=cv.getBoundingClientRect();
+  cv.dispatchEvent(new PointerEvent(kind,{pointerId:id,pointerType:'touch',bubbles:true,cancelable:true,clientX:r.left+(gx+.5)/W*r.width,clientY:r.top+(gy+.5)/H*r.height}))}
+async function fresh(tool){ // new world, no stars, no cards
+  await wait(1700); // let any mission card from the last check arrive first
+  while(L.cardOpen)L.closeCards();
+  for(const k in L.save.missions)delete L.save.missions[k];
+  L.initWorld();if(tool)L.selectTool(tool);await wait(800);
+}
+// Most flashes in any one second. A flash is a rise in brightness of 10% or more over a quarter of the picture.
+async function flashesPerSecond(ms){
+  const small=document.createElement('canvas');small.width=18;small.height=28;const g=small.getContext('2d',{willReadFrequently:true});
+  const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},cells=18*28,lo=new Float32Array(cells).fill(9),hi=new Float32Array(cells).fill(-9),up=new Uint8Array(cells);
+  const rises=[],start=performance.now();let overlay=0,prev=0;
+  while(performance.now()-start<ms){await frame();
+    const o=+getComputedStyle(flash).opacity;if(o>prev+.05)overlay++;prev=o;
+    g.drawImage(cv,0,0,18,28);const d=g.getImageData(0,0,18,28).data;let n=0;
+    for(let c=0;c<cells;c++){const mix=k=>lin(d[c*4+k]*(1-o)+255*o),v=.2126*mix(0)+.7152*mix(1)+.0722*mix(2);
+      if(!up[c]){lo[c]=Math.min(lo[c],v);if(v>=lo[c]+.1){up[c]=1;hi[c]=v;n++}}
+      else{hi[c]=Math.max(hi[c],v);if(v<=hi[c]-.1){up[c]=0;lo[c]=v}}}
+    if(n>=cells/4)rises.push(performance.now());
+  }
+  let most=0;for(const a of rises)most=Math.max(most,rises.filter(t=>t>=a&&t<a+1000).length);
+  return{most,overlay};
+}
+
+// ---------- flashing and shaking ----------
+await fresh();
+{const watch=flashesPerSecond(3500);await wait(200);
+ for(let y=52;y<60;y++)for(let x=2;x<W-2;x++)L.set(y*W+x,TNT);
+ aux[56*W+3]=1;
+ const f=await watch;
+ report('A long chain of TNT flashes at most once',f.overlay<=(calm?0:1),f.overlay+' pulses')}
+
+for(const gap of [180,300,420]){
+ await fresh('meteor');
+ const watch=flashesPerSecond(4500);await wait(200);
+ for(let t=0,k=0;t<3400;t+=gap,k++){point('pointerdown',1,15+(k*37)%150,20);point('pointerup',1,15+(k*37)%150,20);await wait(gap)}
+ const f=await watch;
+ report('Meteors every '+gap/1000+' seconds: 3 flashes a second or fewer',f.most<=3,'most was '+f.most)}
+
+await fresh();
+document.getElementById('quakeBtn').click();await wait(250);
+{const card=L.cardOpen,shaking=stage.classList.contains('shake');L.closeCards();await wait(120);const after=stage.classList.contains('shake');
+ report('The screen holds still while a card is open',card&&!shaking);
+ report(calm?'Reduced motion: no shaking at all':'The quake shakes once the card is closed',calm?!after:after)}
+
+// ---------- drawing ----------
+await fresh('stone');
+{const a=count(STONE);point('pointerdown',1,60,8);point('pointerup',1,60,8);report('The quickest tap still draws',count(STONE)>a)}
+
+await fresh('stone');L.run(false);
+{point('pointerdown',1,30,8);await frame();point('pointerdown',2,110,8);
+ for(let k=0;k<6;k++){point('pointermove',1,30,8);await frame();point('pointermove',2,110,8);await frame()}
+ point('pointerup',2,110,8);point('pointerup',1,30,8);
+ let between=0;for(let y=0;y<16;y++)for(let x=45;x<95;x++)if(type[y*W+x]===STONE)between++;
+ report('Two fingers don\'t draw a bar between them',between===0,between+' cells')}
+L.run(true);
+
+// ---------- missions ----------
+await fresh();
+document.getElementById('eruptBtn').click();await wait(100);
+report('Erupting the ready-made volcano earns no star',!L.save.missions.erupt);
+
+await fresh('volcano');
+point('pointerdown',1,90,30);point('pointerup',1,90,30);document.getElementById('eruptBtn').click();await wait(100);
+report('Erupting your own volcano earns the star',!!L.save.missions.erupt);
+
+await fresh('dig');
+point('pointerdown',1,60,220);await wait(80);point('pointerup',1,60,220);
+report('Tapping the core with no tunnel earns no star',!L.save.missions.core);
+
+await fresh('dig');
+point('pointerdown',1,95,30);
+for(let y=30;y<=206&&!L.save.missions.core;y++){point('pointermove',1,95,y);for(let k=0;k<5;k++)await frame();if(L.cardOpen)L.closeCards()}
+point('pointerup',1,95,206);
+report('Digging a real tunnel to the core earns the star',!!L.save.missions.core);
+
+// ---------- hidden treasure ----------
+await fresh();L.run(false);L.initWorld();L.render();
+{const px=new Uint32Array(cv.getContext('2d').getImageData(0,0,W,H).data.buffer);let named=0,streaks=0,hidden=0;
+ for(let y=0;y<H;y++)for(let x=1;x<W;x++){const i=y*W+x;if((type[i]!==FOSSIL&&type[i]!==GEM)||L.exposed(x,y))continue;hidden++;
+   const n=L.matName(x,y),deep=y>102;if(n==='rock'||/buried/.test(n)||(deep&&!/mantle/.test(n)))named++;
+   if(y>=76&&px[i]===px[i-1])streaks++}
+ report('The readout doesn\'t give hidden treasure away',hidden>0&&named===0,named+' of '+hidden+' cells');
+ report('Hidden treasure leaves no streaks in the rock',streaks/hidden<.2,Math.round(streaks/hidden*100)+'% repeat their neighbor')}
+
+// ---------- half an hour with nobody playing ----------
+const line=document.createElement('div');box.appendChild(line);
+const sky=()=>{let all=0,rock=0;for(let x=0;x<W;x++)for(let y=0;y<L.skyLimit[x];y++){all++;if(type[y*W+x]===STONE)rock++}return rock/all*100};
+const pond=()=>{let n=0;for(let y=0;y<SURFACE_ROWS;y++)for(let x=8;x<=56;x++)if(type[y*W+x]===WATER)n++;return n};
+L.initWorld();const s0=sky(),p0=pond();
+for(let t=0;t<108000;t++){L.tick();if(t%1500===0){line.textContent='⏳ Playing 30 minutes ahead: '+Math.round(t/1080)+'%';await wait(0)}}
+line.remove();
+report('After 30 minutes the sky is still open',sky()<25,Math.round(s0)+'% rock at the start, '+Math.round(sky())+'% now');
+report('After 30 minutes there is still a pond',pond()>=p0*.4,p0+' water cells at the start, '+pond()+' now');
+
+while(L.cardOpen)L.closeCards();L.run(true);
+const bad=results.filter(r=>!r.ok).length,end=document.createElement('b');end.textContent=bad?bad+' of '+results.length+' checks failed':'All '+results.length+' checks passed';box.appendChild(end);
+window.__done=true;
+})();

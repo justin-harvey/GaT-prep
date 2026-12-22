@@ -99,6 +99,7 @@ header{display:flex;align-items:center;gap:10px}
 .sheet h2 small{font-size:13px;font-weight:700}
 .shake{animation:shake .1s infinite}
 @keyframes shake{0%{transform:translate(2px,1px)}25%{transform:translate(-2px,-1px)}50%{transform:translate(1px,-2px)}75%{transform:translate(-1px,2px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -151,6 +152,7 @@ KIND[METEOR]=5;
 const HOST=new Uint8Array(32);[STRATA,GRANITE,MANTLE,FOSSIL,GEM,SOIL,STONE].forEach(t=>HOST[t]=1);
 
 const type=new Uint8Array(N),shade=new Uint8Array(N),aux=new Int16Array(N),stamp=new Uint8Array(N);
+const under=new Uint8Array(N); // the shade of the rock each buried treasure cell replaced, so it can hide perfectly
 const mom=new Int8Array(N); // sideways momentum of liquids, so they slosh
 const skyLimit=new Int16Array(W);
 let frame=0,fs=1;
@@ -226,6 +228,7 @@ const ITEMS=[
 ];
 const ZONE_OF={trilobite:'s',ammonite:'s',fern:'s',shark:'s',bone:'s',amber:'s',quartz:'c',amethyst:'c',pyrite:'c',gold:'c',ruby:'c',diamond:'m'};
 let clusters=[null];
+function hostOf(cl){const z=ZONE_OF[ITEMS[cl.item].id];return z==='s'?STRATA:z==='c'?GRANITE:MANTLE}
 
 const MISSIONS=[
  {id:'fossil',text:'Dig up a fossil 🦴'},
@@ -241,9 +244,11 @@ const MISSIONS=[
 ];
 
 // ---------- save data ----------
+// index.html?test runs tests.js on a throwaway save, so real progress is never touched
+const TEST=/[?&]test\b/.test(location.search);
 let save={found:{},missions:{},seen:{},intro:false,sound:true};
-try{const s=JSON.parse(localStorage.getItem('bb-earth-lab-v1')||'null');if(s)save=Object.assign(save,s)}catch(e){}
-function persist(){try{localStorage.setItem('bb-earth-lab-v1',JSON.stringify(save))}catch(e){}}
+if(TEST)Object.assign(save,{intro:true,sound:false});else try{const s=JSON.parse(localStorage.getItem('bb-earth-lab-v1')||'null');if(s)save=Object.assign(save,s)}catch(e){}
+function persist(){if(TEST)return;try{localStorage.setItem('bb-earth-lab-v1',JSON.stringify(save))}catch(e){}}
 
 // ---------- sound ----------
 let AC=null;
@@ -262,7 +267,7 @@ const volcanoes=[];
 function stoneShade(i,lo,hi){shade[i]=lo+(R()*(hi-lo))|0}
 function surfaceY(x){for(let y=0;y<STRATA_END;y++){const t=type[y*W+x];if(t!==E&&KIND[t]!==GS&&KIND[t]!==LQ)return y}return STRATA_END}
 function initWorld(){
-  type.fill(0);aux.fill(0);stamp.fill(0);volcanoes.length=0;clusters=[null];
+  type.fill(0);aux.fill(0);stamp.fill(0);under.fill(0);cooled=0;volcanoes.length=0;clusters=[null];
   const pond=x=>(x>=12&&x<=52)?Math.round(9*Math.sin(Math.PI*(x-12)/40)):0;
   for(let x=0;x<W;x++){
     const top=Math.round(SURF+4*Math.sin(x/17+1)+2*Math.sin(x/6.3));
@@ -311,7 +316,7 @@ function initWorld(){
         for(let dy=-1;dy<8&&ok;dy++)for(let dx=-1;dx<8;dx++){const t=type[(py+dy)*W+px+dx];if(t!==host){ok=false;break}}
         if(!ok)continue;
         const id=clusters.length;clusters.push({item:idx,x:px,y:py,seen:false,got:false});
-        it.tpl.forEach((row,dy)=>{for(let dx=0;dx<7;dx++){const ch=row[dx];if(ch==='.')continue;const i=(py+dy)*W+px+dx;type[i]=it.kind==='fossil'?FOSSIL:GEM;shade[i]=ch==='a'?0:1;aux[i]=id}});
+        it.tpl.forEach((row,dy)=>{for(let dx=0;dx<7;dx++){const ch=row[dx];if(ch==='.')continue;const i=(py+dy)*W+px+dx;under[i]=shade[i];type[i]=it.kind==='fossil'?FOSSIL:GEM;shade[i]=ch==='a'?0:1;aux[i]=id}});
         break;
       }
     }
@@ -331,7 +336,7 @@ function buildVolcano(cx,player){
   }
   // any buried treasure in the pipe's path melts back into plain rock
   for(let y=apex;y<CRUST_END;y++)for(let x=cx-1;x<=cx+1;x++){const t=type[y*W+x];if(t===FOSSIL||t===GEM){const cid=aux[y*W+x],cl=clusters[cid];if(cl&&!cl.got){cl.got=true;
-    for(let dy=0;dy<7;dy++)for(let dx=0;dx<7;dx++){const j=(cl.y+dy)*W+cl.x+dx;if((type[j]===FOSSIL||type[j]===GEM)&&aux[j]===cid){const yy=cl.y+dy;set(j,yy<STRATA_END?STRATA:yy<CRUST_END?GRANITE:MANTLE);if(yy<STRATA_END)shade[j]=shade[j-1]}}}}}
+    for(let dy=0;dy<7;dy++)for(let dx=0;dx<7;dx++){const j=(cl.y+dy)*W+cl.x+dx;if((type[j]===FOSSIL||type[j]===GEM)&&aux[j]===cid){set(j,hostOf(cl));shade[j]=under[j]}}}}}
   for(let y=apex;y<CRUST_END;y++)for(let x=cx-1;x<=cx+1;x++){const i=y*W+x,t=type[i];if(t===CORE||t===VENT)continue;type[i]=E;aux[i]=0}
   const v={cells:[],p:0,max:500+R()*500,erupt:0,player:!!player,x:cx};
   for(let x=cx-1;x<=cx+1;x++){const i=CRUST_END*W+x;set(i,VENT);v.cells.push(i)}
@@ -423,8 +428,19 @@ function lavaUpdate(i,x,y){
     else if(t===TNT)light(j);
     else if(t===E&&k===0&&R()<.002){set(j,SMOKE,30);stamp[j]=fs}
   }
-  if(y<STRATA_END&&R()<.0012){set(i,STONE);stoneShade(i,0,70);discover('basalt');return}
+  if(y<STRATA_END&&R()<.0012&&rests(x,y)){set(i,STONE,1);stoneShade(i,0,70);discover('basalt');return}
   if(R()<.5)liquid(i,x,y,LAVA,2);
+}
+// lava only hardens against something solid, so no rock is left hanging in the air
+function rests(x,y){for(let k=1;k<4;k++){const j=nbi(x,y,k);if(j>=0&&KIND[type[j]]===ST)return true}return false}
+// Weathering: once a lot of cooled lava (aux 1) has piled up, wind and rain slowly wear the top of it away, so volcanoes
+// build land without burying the world. Rock the player draws, and the volcano cones themselves, never wear away.
+const COOLED_MAX=420;let cooled=0;
+function weather(){
+  if(frame%120===0){cooled=0;for(let i=0;i<SOIL_END*W;i++)if(type[i]===STONE&&aux[i]===1)cooled++}
+  if(cooled<=COOLED_MAX||R()>(cooled-COOLED_MAX)/200)return;
+  const x=(R()*W)|0,i=surfaceY(x)*W+x;
+  if(type[i]===STONE&&aux[i]===1){cooled--;if(R()<.1)set(i,SOIL);else{type[i]=E;aux[i]=0}}
 }
 function eruptMove(i,x,y){
   let ci=i,cx=x,cy=y,vy=aux[i];
@@ -488,7 +504,8 @@ function plantUpdate(i,x,y){
     const r=R(),dx=r<.6?0:(r<.8?-1:1),nx=x+dx;
     if(nx>=0&&nx<W){const j=(y-1)*W+nx;if(type[j]===E){const a=aux[i]-1;set(j,PLANT,a);if(a===0&&R()<.45)shade[j]=255;aux[i]=0;stamp[j]=fs}else if(R()<.1)aux[i]=0}
   }
-  if(((i+frame)&15)===0){for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j>=0&&type[j]===WATER&&R()<.3){type[j]=E;aux[i]=Math.min(aux[i]+3,12);break}}}
+  // only a growing tip drinks; otherwise the grass would slowly empty the pond
+  if(((i+frame)&15)===0){for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j>=0&&type[j]===WATER&&R()<.3&&y>0&&type[i-W]===E){type[j]=E;aux[i]=Math.min(aux[i]+3,12);break}}}
 }
 function seedRest(i,x,y){
   if(((i+frame)%6)!==0)return;
@@ -539,7 +556,7 @@ function explode(cx,cy,r,big){
       if(f<.55){if(R()<.22)set(i,FIRE,8+(R()*22|0));else{type[i]=E;aux[i]=0}}
       else if(KIND[t]!==ST||R()<.6){const q=R();if(q<.25)set(i,FIRE,6+(R()*16|0));else if(q<.5)set(i,SMOKE,20+(R()*30|0));else{type[i]=E;aux[i]=0}}
     }}
-  if(frame-lastBoom>5){lastBoom=frame;(big?sfx.big:sfx.boom)();flashIt(big?.75:.35);shakeFor(big?30:12)}
+  if(frame-lastBoom>5){lastBoom=frame;(big?sfx.big:sfx.boom)();flashIt(big?.4:.22);shakeFor(big?30:12)}
   mission('boom');
 }
 function step(){
@@ -573,7 +590,8 @@ function step(){
 }
 function startErupt(v){
   discover('magma');
-  v.erupt=110;v.p=0;v.max=900+R()*900;sfx.rumble();shakeFor(40);
+  v.erupt=110;v.p=0;v.n=(v.n||0)+1;v.max=(900+R()*900)*Math.min(3,1+v.n*.2); // a taller volcano rests longer between eruptions
+  sfx.rumble();shakeFor(40);
   if(v.player)mission('erupt');
 }
 function updateVolcanoes(){
@@ -628,7 +646,7 @@ const MANTLE_PAL=new Uint32Array(H*16);
 for(let y=CRUST_END;y<LM_END;y++){const t=(y-CRUST_END)/(LM_END-CRUST_END);for(let s=0;s<16;s++)MANTLE_PAL[y*16+s]=pack(hsl(22-14*t,48+30*t,24+12*t+(s/15)*8))}
 const SKY=new Uint32Array(H),CAVE=new Uint32Array(H);
 for(let y=0;y<H;y++){const t=Math.min(1,y/(SURF+8));SKY[y]=pack(hsl(214-18*t,70,40+34*t));const d=y/H;CAVE[y]=pack(hsl(25-15*d,25+35*d,7+5*d))}
-const PINK=pack(hsl(350,45,68)),DARKS=pack(hsl(0,0,14)),WHITE=pack([255,255,255]),TNTD=pack(hsl(358,70,28)),SCANC=pack(hsl(170,100,60));
+const PINK=pack(hsl(350,45,68)),DARKS=pack(hsl(0,0,14)),WHITE=pack([255,255,255]),TNTD=pack(hsl(358,70,28)),TNTHOT=pack(hsl(24,95,52)),SCANC=pack(hsl(170,100,60));
 const FLOWER=[pack(hsl(330,90,70)),pack(hsl(50,100,62)),pack(hsl(275,80,72))];
 ITEMS.forEach(it=>{it.ca=hex(it.a);it.cb=hex(it.b)});
 const NOISE=new Uint8Array(4096);for(let k=0;k<4096;k++)NOISE[k]=(R()*96)|0;
@@ -636,6 +654,7 @@ function exposed(x,y){
   for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j<0)continue;if(!HOST[type[j]])return true}
   return false;
 }
+function rockColor(t,s,y){return t===STRATA?STRATA_PAL[s]:t===MANTLE?MANTLE_PAL[y*16+(s>>4)]:s>238?PINK:s<10?DARKS:PAL[GRANITE][s>>4]}
 let scanT=0,scanCD=0;
 function render(){
   const scanning=scanT>0;
@@ -647,20 +666,18 @@ function render(){
         case E:c=y<skyLimit[x]?SKY[y]:CAVE[y];break;
         case LAVA:case IRON:case FIRE:c=PAL[t][((s+NOISE[(i+frame*37)&4095])>>4)&15];break;
         case CORE:c=PAL[CORE][((s+(NOISE[(i*3+frame*5)&4095]>>1))>>4)&15];break;
-        case STRATA:c=STRATA_PAL[s];break;
-        case MANTLE:c=MANTLE_PAL[y*16+(s>>4)];break;
-        case GRANITE:c=s>238?PINK:(s<10?DARKS:PAL[GRANITE][s>>4]);break;
+        case STRATA:case MANTLE:case GRANITE:c=rockColor(t,s,y);break;
         case PLANT:c=s===255?FLOWER[i%3]:PAL[PLANT][s>>4];break;
-        case TNT:c=(aux[i]>0&&(frame&2))?WHITE:(y%3===0?TNTD:PAL[TNT][s>>4]);break;
+        case TNT:c=aux[i]>0?TNTHOT:(y%3===0?TNTD:PAL[TNT][s>>4]);break;
         case VENT:c=PAL[VENT][((s>>4)+(frame>>2))&15];break;
         case FOSSIL:case GEM:{
           const cl=clusters[aux[i]],it=ITEMS[cl.item],ex=exposed(x,y);
           if(ex||scanning){
             c=s===0?it.ca:it.cb;
             if(t===GEM&&((frame+i*7)%36===0))c=WHITE;
-            if(!ex&&((frame>>3)&1))c=SCANC;
+            if(!ex&&((frame>>4)&1))c=SCANC;
             if(ex&&!cl.seen){cl.seen=true;banner('✨ Something is peeking out of the rock! Dig it with ⛏️')}
-          }else c=x>0?buf[i-1]:STRATA_PAL[0];
+          }else c=rockColor(hostOf(cl),under[i],y);
           break}
         default:c=PAL[t]?PAL[t][s>>4]:WHITE;
       }
@@ -729,9 +746,13 @@ $('labelBtn').onclick=()=>{labelsEl.classList.toggle('hide');$('labelBtn').class
 // banner / flash / shake
 let bannerTimer=0;
 function banner(txt,ms){const b=$('banner');b.textContent=txt;b.classList.add('show');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),ms||2400)}
-function flashIt(o){const f=$('flash');f.style.transition='none';f.style.opacity=o;requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0})}
+// Safety: one soft flash per chain of blasts. A new flash needs a quiet gap first, so the screen can never strobe
+// (guidelines allow at most 3 flashes a second), and there is none at all when the device asks for reduced motion.
+const calm=window.matchMedia?matchMedia('(prefers-reduced-motion:reduce)'):{matches:false};
+const FLASH_QUIET=700;let lastBlast=-1e9;
+function flashIt(o){const now=performance.now(),quiet=now-lastBlast>FLASH_QUIET;lastBlast=now;if(!quiet||calm.matches)return;const f=$('flash');f.style.transition='none';f.style.opacity=o;requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0})}
 let shakeT=0;
-function shakeFor(n){shakeT=Math.max(shakeT,n);stage.classList.add('shake')}
+function shakeFor(n){if(!calm.matches)shakeT=Math.max(shakeT,n)} // the main loop does the shaking, and holds it while a card is open
 
 // ---------- Field Guide ----------
 // Longer pages for every treasure, plus rocks and reactions that unlock when the player makes or digs them.
@@ -995,7 +1016,8 @@ function doQuake(){quakeT=70;shakeFor(70);sfx.rumble();
   if(!save.quakeTip){save.quakeTip=true;persist();showCard(`<span class="tag">EARTHQUAKE!</span><h2>Why does the ground shake?</h2><p>The crust is broken into giant pieces called tectonic plates. When two plates get stuck and then suddenly slip, the shaking spreads out as an earthquake. Watch loose sand slide and caves crumble!</p><button class="btn">Shake it!</button>`)}}
 $('eruptBtn').onclick=()=>{audioInit();
   if(!volcanoes.length){banner('Build a volcano first! Pick 🌋 and tap the ground.');selectTool('volcano');return}
-  volcanoes.forEach(v=>{if(v.erupt<=0){startErupt(v)}});mission('erupt')};
+  volcanoes.forEach(v=>{if(v.erupt<=0){startErupt(v)}else if(v.player)mission('erupt')});
+  if(!save.missions.erupt&&!volcanoes.some(v=>v.player))banner('This volcano was already here. Pick 🌋 and build your own for a ⭐!',3600)};
 $('scanBtn').onclick=()=>{audioInit();if(scanCD>0)return;scanT=150;scanCD=600;tone(300,.5,'sine',.08,0,1200);banner('🔍 Scanning for buried treasure...',1800)};
 let resetArm=0;
 $('resetBtn').onclick=()=>{
@@ -1069,14 +1091,16 @@ function drawGrav(){
 }
 
 // ---------- pointer / painting ----------
-let down=false,px=0,py=0,lastX=0,lastY=0,hoverZone=-1,reachCoreTip=false;
+let down=false,finger=null,px=0,py=0,lastX=0,lastY=0,hoverZone=-1,reachCoreTip=false;
 function toGrid(e){const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(W-1,Math.floor((e.clientX-r.left)/r.width*W))),Math.max(0,Math.min(H-1,Math.floor((e.clientY-r.top)/r.height*H)))]}
 cv.addEventListener('pointerdown',e=>{
-  e.preventDefault();audioInit();down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  [px,py]=toGrid(e);lastX=px;lastY=py;updateReadout(px,py);onTap(px,py);
+  e.preventDefault();if(down&&e.pointerId!==finger)return; // one finger draws at a time
+  audioInit();down=true;finger=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  [px,py]=toGrid(e);lastX=px;lastY=py;updateReadout(px,py);onTap(px,py);paint(); // paint right away, so even the quickest tap counts
 });
-cv.addEventListener('pointermove',e=>{const g=toGrid(e);px=g[0];py=g[1];updateReadout(px,py)});
-const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointermove',e=>{if(down&&e.pointerId!==finger)return;const g=toGrid(e);px=g[0];py=g[1];updateReadout(px,py)});
+const up=e=>{if(!down||e.pointerId!==finger)return;if(!cardOpen&&(px!==lastX||py!==lastY))paint();down=false;finger=null};
+window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
 cv.addEventListener('pointerleave',()=>{if(!down){hoverZone=-1;highlight(-1)}});
 function onTap(x,y){
   if(tool.id==='volcano'){
@@ -1093,6 +1117,17 @@ function paint(){
   const dx=px-lastX,dy=py-lastY,steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/2));
   for(let s=1;s<=steps;s++)brush(Math.round(lastX+dx*s/steps),Math.round(lastY+dy*s/steps));
   lastX=px;lastY=py;
+  if(coreDug>=0){const i=coreDug;coreDug=-1;
+    if(!save.missions.core){if(openToSky(i))mission('core');else if(frame-coreHint>360){coreHint=frame;banner('You found the outer core! Now dig a tunnel to it from the surface ⛏️',3600)}}}
+}
+let coreDug=-1,coreHint=-999;
+// Is there a tunnel from this spot up to the sky? Loose sand, liquids and gases count as open; solid rock and packed soil don't.
+function openToSky(start){
+  const seen=new Uint8Array(N),todo=[start];seen[start]=1;
+  while(todo.length){const i=todo.pop(),x=i%W,y=(i/W)|0;if(y<skyLimit[x])return true;
+    for(let k=0;k<4;k++){const j=nbi(x,y,k);if(j<0||seen[j])continue;const t=type[j],kd=KIND[t];
+      if(t===E||kd===GS||kd===LQ||(kd===PW&&!(t===SOIL&&aux[j]===1))){seen[j]=1;todo.push(j)}}}
+  return false;
 }
 function brush(cx,cy){
   const r=BRUSH[brushI],r2=r*r+r;
@@ -1103,7 +1138,7 @@ function brush(cx,cy){
         if(t===E||t===CORE){if(t===CORE&&!reachCoreTip){reachCoreTip=true;banner('The inner core is solid iron. Too tough to dig!')}continue}
         if(t===FOSSIL||t===GEM){collect(aux[i]);continue}
         const hard=t===GRANITE?.2:t===MANTLE?.4:t===STRATA?.55:t===OBSID?.3:1;
-        if(R()<hard){type[i]=E;aux[i]=0;if(y>=LM_END)mission('core');if(t===STRATA)discover('sedimentary');else if(t===GRANITE)discover('granite')}
+        if(R()<hard){type[i]=E;aux[i]=0;if(y>=LM_END)coreDug=i;if(t===STRATA)discover('sedimentary');else if(t===GRANITE)discover('granite')}
       }else if(tool.id==='fire'){
         if(t===PLANT||t===OIL||t===SEED||t===TNT)ignite(i);
         else if((t===E||KIND[t]===GS)&&R()<tool.d)set(i,FIRE,15+(R()*25|0));
@@ -1116,16 +1151,16 @@ function brush(cx,cy){
     }}
 }
 function matName(x,y){
-  const i=y*W+x,t=type[i];
+  const i=y*W+x;let t=type[i],s=shade[i];
+  if(t===FOSSIL||t===GEM){if(exposed(x,y))return 'something buried here! ⛏️';t=hostOf(clusters[aux[i]]);s=under[i]} // still hidden: read as plain rock
   switch(t){
     case E:return y<skyLimit[x]?'air':'empty cave';
     case LAVA:return y<skyLimit[x]?'lava':'magma (melted rock underground)';
-    case STRATA:return BAND_NAMES[shade[i]>>5];
-    case FOSSIL:case GEM:return exposed(x,y)?'something buried here! ⛏️':(LAYERS[zoneAt(x,y)]===LAYERS[2]?'rock':'granite');
+    case STRATA:return BAND_NAMES[s>>5];
     case STONE:return 'rock (basalt)';case SOIL:return 'soil';case SAND:return 'sand';case WATER:return 'water';
     case TNT:return 'TNT';case FIRE:return 'fire';case STEAM:return 'steam';case OBSID:return 'obsidian';case GLASS:return 'glass';
-    case PLANT:return shade[i]===255?'flower':'plant';case SEED:return 'seeds';case ICE:return 'ice';
-    case GRANITE:return shade[i]>238?'granite (pink feldspar)':'granite';case MANTLE:return 'mantle rock (peridotite)';
+    case PLANT:return s===255?'flower':'plant';case SEED:return 'seeds';case ICE:return 'ice';
+    case GRANITE:return s>238?'granite (pink feldspar)':'granite';case MANTLE:return 'mantle rock (peridotite)';
     case IRON:return 'liquid iron & nickel';case CORE:return 'solid iron & nickel';case SMOKE:return 'smoke';
     case VENT:return 'volcano vent';case OIL:return 'oil';case METEOR:return 'meteor!';
   }
@@ -1168,7 +1203,7 @@ if(window.ResizeObserver)new ResizeObserver(fit).observe(stageWrap);
 // ---------- loop ----------
 let last=0,acc=0;const STEP=1000/60;
 function tick(){
-  frame++;step();updateVolcanoes();
+  frame++;step();updateVolcanoes();weather();
   if(quakeT>0){quakeT--;quakeStep()}
   if(scanT>0)scanT--;
   if(scanCD>0){scanCD--;if(scanCD%30===0)updateScanBtn()}
@@ -1180,13 +1215,19 @@ function loop(ts){
     if(down)paint();
     if(running){acc+=dt;let n=0;while(acc>=STEP&&n<3){tick();acc-=STEP;n++}if(n===3)acc=0}
     else frame++;
-    if(shakeT>0&&--shakeT===0)stage.classList.remove('shake');
+    if(shakeT>0)shakeT--;
     drawGrav();
   }
+  stage.classList.toggle('shake',shakeT>0&&!cardOpen);
   render();
 }
 initWorld();fit();renderStars();drawOrb(-1);updateScanBtn();
 if(!save.intro){save.intro=true;persist();showCard(introHTML())}
+if(TEST){
+  window.__lab={W,H,N,type,aux,shade,KIND,save,volcanoes,MISSIONS,ITEMS,skyLimit,set,tick,render,initWorld,selectTool,exposed,matName,flashIt,shakeFor,startErupt,
+    get clusters(){return clusters},get cardOpen(){return cardOpen},closeCards(){queue.length=0;nextCard()},run(on){running=on}};
+  const s=document.createElement('script');s.src='tests.js';document.body.appendChild(s);
+}
 requestAnimationFrame(loop);
 })();
 </script>
