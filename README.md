@@ -25,6 +25,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 
 ## Recent updates
 
+- **Captain Waffle and Gizmo in 3D.** The two heroes have been redrawn as 3D models. On the cover they are live: drag to spin them, tap to make them wave or jump. They also celebrate when a mission is finished. The models, stills, comic ink and pixel art versions are in the `characters/` folder for every game to use. See [Characters](#characters) below.
 - **Earth Layers Lab: treasures you can recognize.** All 12 fossils and minerals have new drawings, a detailed one in the Field Guide and a bigger one in the ground, and the 7 rock pages have pictures too. When something is dug out, the dust clears and it lifts out before its card opens. Worlds saved earlier get the new drawings wherever there is room around a treasure. `node tools/earth_art.js` rebuilds the pictures.
 - **Earth Layers Lab: new world art.** The world now has a painted "Storybook" look: a sun, clouds and hills with a slow day and night, trees and grass, textured rock, a volcano whose cracks glow as pressure builds, ash clouds, slow currents in the mantle, a swirling outer core, a crystal inner core, and warm light around lava. Trees grow back after a fire, and plants wither if their ground is dug away. The rules and colors are in `earth-lab/ART.md`.
 - **Orbit Lab.** A free 3D rocket simulator inspired by Kerbal Space Program. Choose engines, fuel, boosters and launch angles, then fly nine missions, from a first hop into space to landings on the Moon and Mars, plus Free Flight. Tour all eight planets in 3D. It lives in the `orbit-lab/` folder and opens from the home screen. See [Orbit Lab](#orbit-lab-free-3d-rocket-lab) below.
@@ -95,6 +96,12 @@ All puzzle pictures are original, hand-made SVG drawings in a consistent comic s
 - A short name appears under each picture by default. Parents can turn names off in the Grown-Up Corner, since the real test uses unlabeled pictures.
 - Counting objects are arranged in rows of five to make groups easier to count accurately.
 - The shape puzzles (matrices, classification and paper folding) are drawn by the site itself and generated fresh each time.
+
+## Characters
+
+Captain Waffle and Gizmo live in the `characters/` folder as animated 3D models (`.glb`, with Blender files), with stills, comic ink and pixel art made from the same models. Any game can add them with one script; [characters/README.md](characters/README.md) shows how, and `characters/index.html` shows everything in the folder.
+
+The main page has small stills built in, so it still works as a single file. When the `characters/` and `orbit-lab/` folders are next to it and the browser supports 3D graphics, the cover and the Mission Complete screen swap the stills for the live models. With data saver on, the stills stay.
 
 ## Challenge Mode
 
@@ -408,7 +415,7 @@ A "Grown-Up Corner" (linked from the home screen) explains each question type an
 
 ## Privacy
 
-All progress is stored in the browser's local storage on the device being used. There are no accounts, no analytics, and no data is sent anywhere. The page doesn't load anything from the internet: the fonts and all artwork are built into the file.
+All progress is stored in the browser's local storage on the device being used. There are no accounts, no analytics, and no data is sent anywhere. The page doesn't load anything from other websites: the fonts and artwork are built into the file, and the 3D heroes come from the `characters/` and `orbit-lab/` folders next to it.
 
 Beat Lab can record short sounds from the microphone, but only when the Record button is pressed and the browser's permission prompt is accepted. Recordings are stored in the same local storage, are never uploaded, and can be deleted from the Samples panel.
 
@@ -416,9 +423,9 @@ Progress doesn't sync between devices or browsers, and clearing the browser's da
 
 ## Running it offline on Linux
 
-The main site is one file, `index.html`, and it runs without an internet connection. Science Quest, Earth Layers Lab and Orbit Lab are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders next to it.
+The main site is one file, `index.html`, and it runs without an internet connection. Science Quest, Earth Layers Lab and Orbit Lab are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders next to it, and the live 3D heroes are in `characters/`.
 
-**Quickest:** download `index.html` and open it in any browser. (To include Science Quest, Earth Layers Lab and Orbit Lab, download the whole repository as a ZIP instead.)
+**Quickest:** download `index.html` and open it in any browser. (To include Science Quest, Earth Layers Lab, Orbit Lab and the live 3D heroes, download the whole repository as a ZIP instead.)
 
 **As an app in the menu** (no sudo needed):
 
@@ -429,7 +436,7 @@ The main site is one file, `index.html`, and it runs without an internet connect
    ```
 3. "Brain Blasters" now appears in the app menu with its own icon. It opens in its own app window in Brave, Chrome, Chromium, Edge or Vivaldi, or in a new window in Firefox.
 
-The installer copies the game (and the `science-quest/`, `earth-lab/` and `orbit-lab/` folders) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
+The installer copies the game (and the `science-quest/`, `earth-lab/`, `orbit-lab/` and `characters/` folders) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
 
 Notes:
 
@@ -443,7 +450,7 @@ Download `index.html` and open it in any modern browser, or fork this repository
 
 **Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder `/ (root)`**
 
-The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, Earth Layers Lab and Orbit Lab, which are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders. Orbit Lab's planet pictures are generated by `tools/orbit_art.py` and `tools/orbit_planets.py`.
+The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, Earth Layers Lab and Orbit Lab, which are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders. Orbit Lab's planet pictures are generated by `tools/orbit_art.py` and `tools/orbit_planets.py`. The 3D heroes are in `characters/` and are built by the scripts in `tools/characters/`.
 
 ## Credits
 
