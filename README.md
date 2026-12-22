@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Team Up: new art.** Captain Waffle and Gizmo share a high-five on the menu and every time the team wins, with confetti. Each player's sticker sits on a red or blue hero badge, so it's clear whose turn it is. Team Invaders has flying saucers and friendly aliens, Team Catcher is in a sunny meadow, and Team Match has our own characters on the cards. The puzzles, rules, scores and saved puzzles are unchanged.
 - **Beat Lab: a band on stage.** Gizmo plays the keyboard, Circuit Lab's robot is on drums and Captain Waffle is the DJ, and each one moves when their notes play. The grid is now a glowing pad machine right under the stage, every sound has its own picture, each scene button shows a small map of its notes, and the next Music Mission is shown beside PLAY. All the sounds, songs, missions and saved music are unchanged.
 - **Gear Lab: Orbit Lab's rocket and a rocket factory.** The rocket he builds now has the same shape and colors as the one in Orbit Lab. It stands outside the factory window while he builds a machine: parts he hasn't earned yet show as a blueprint, and each one fills in when its machine works. The gears, fans, pumps, cranes and robot arms are redrawn on a pegboard wall, and Captain Waffle helps in a hard hat. The machines, stars and saved progress are unchanged.
 - **Circuit Lab: new art.** The robot he builds is a new character in the same style as Gizmo. Parts he hasn't earned yet show as a blueprint, and each one fills in with color when its circuit works. He now stands beside the board while a circuit is being built, and dances in Free Build. Gizmo helps in lab goggles. The battery, light, motor, buzzer, switch, LED and toy box items are all redrawn, on a blueprint workbench. The circuits, stars and saved progress are unchanged.
@@ -409,6 +410,8 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 Team Up is for an older child and a younger sibling to play together on one device. It is reached from the "Team Up" button on the home screen (and from the arcade). Everything in it is cooperative: the two players share a score and win together.
 
 On the Team Up screen, parents can enter each player's name. The older player's sticker is their arcade hero, and the younger player picks their own sticker from a separate set.
+
+The big kid's color is red and the little kid's is blue in every game. The art is made by `tools/characters/team_up.py`, and `team_embed.py` puts it inside `index.html`.
 
 **Team Puzzles.** A round is six puzzles, and the players take turns, younger player first. A "your turn" screen between puzzles makes it easy to pass the device back and forth.
 
