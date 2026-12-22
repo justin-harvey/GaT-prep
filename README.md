@@ -47,6 +47,10 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Number Catcher and Word Detective: new art.** Number Catcher is now an apple orchard: the numbers are apples, and Captain Waffle runs along with the basket on his head. In the first two rounds the partner number is a golden apple. Word Detective is a detective agency, with Captain Waffle in a fedora, Gizmo with a mustache and a notebook, cases pinned to a corkboard, and a badge that shows how many words are left until the next rank. The numbers, clues, ranks and saved words are unchanged.
+- **Team Up: new art.** Captain Waffle and Gizmo share a high-five on the menu and every time the team wins, with confetti. Each player's sticker sits on a red or blue hero badge, so it's clear whose turn it is. Team Invaders has flying saucers and friendly aliens, Team Catcher is in a sunny meadow, and Team Match has our own characters on the cards. The puzzles, rules, scores and saved puzzles are unchanged.
+- **Beat Lab: a band on stage.** Gizmo plays the keyboard, Circuit Lab's robot is on drums and Captain Waffle is the DJ, and each one moves when their notes play. The grid is now a glowing pad machine right under the stage, every sound has its own picture, each scene button shows a small map of its notes, and the next Music Mission is shown beside PLAY. All the sounds, songs, missions and saved music are unchanged.
+- **Gear Lab: Orbit Lab's rocket and a rocket factory.** The rocket he builds now has the same shape and colors as the one in Orbit Lab. It stands outside the factory window while he builds a machine: parts he hasn't earned yet show as a blueprint, and each one fills in when its machine works. The gears, fans, pumps, cranes and robot arms are redrawn on a pegboard wall, and Captain Waffle helps in a hard hat. The machines, stars and saved progress are unchanged.
 - **Circuit Lab: new art.** The robot he builds is a new character in the same style as Gizmo. Parts he hasn't earned yet show as a blueprint, and each one fills in with color when its circuit works. He now stands beside the board while a circuit is being built, and dances in Free Build. Gizmo helps in lab goggles. The battery, light, motor, buzzer, switch, LED and toy box items are all redrawn, on a blueprint workbench. The circuits, stars and saved progress are unchanged.
 - **Waffle Works.** A free times tables game. Every multiplication fact is a waffle (6 rows of 7 pockets is 42), and hard facts are sliced into easy ones. It spaces out practice so facts stick, tells stories that need two steps, and earns arcade tokens for right first tries. It lives in the `waffle-works/` folder. See [Waffle Works](#waffle-works-free-times-tables-game) below.
 - **Earth Layers Lab: fossils alive, and two explorers.** Each fossil's Field Guide page now shows the plant or animal when it was alive, with a note on what scientists know and what is a guess. Captain Waffle welcomes new players in a hard hat with a rock hammer, and he and Gizmo explain the science when a mission is finished. `node tools/earth_alive.js` draws the scenes, and `tools/characters/explorers.py` dresses the characters.
@@ -227,7 +231,7 @@ Each machine has a motor, one or two goals (a fan, a pump, a robot arm or a cran
 
 Before each run, the player predicts which way the goal will turn (this way, that way, or not at all). Each machine earns up to 3 stars: it works, the prediction was right, and it used the fewest possible gears. Machines unlock in order, and each solved machine adds its rule to a Gear Rule Book.
 
-The machines are a rocket factory: each one builds a part of a rocket, and the crane machines lift their part (the fuel tank, the nose cone) on the rope. The Gear Lab screen shows the rocket filling in, with dashed outlines for the parts still to build. Solving the last machine runs a countdown and the rocket takes off, and the finished rocket can be launched again from the Gear Lab screen.
+The machines are a rocket factory: each one builds a part of a rocket, and the crane machines lift their part (the fuel tank, the nose cone) on the rope. The Gear Lab screen shows the rocket filling in, with a blueprint of the parts still to build. Solving the last machine runs a countdown and the rocket takes off, and the finished rocket can be launched again from the Gear Lab screen.
 
 | # | Machine | Rocket part | Idea it teaches |
 |---|---|---|---|
@@ -243,6 +247,8 @@ The machines are a rocket factory: each one builds a part of a rocket, and the c
 | 10 | Launch Day | Launch tower, then blast-off | One motor driving two machines with different goals |
 
 After the speed machines, the results screen shows the arithmetic (for example, 16 teeth turning 8 teeth is 16 ÷ 8 = 2, so twice as fast) and points out that gears in the middle don't change the speed. Every machine was checked by a brute-force solver so that each one can be solved and the "fewest gears" star is accurate.
+
+The rocket, Captain Waffle in his hard hat and the machine parts are drawn by `tools/characters/gear_lab.py`, using the shapes and colors of Orbit Lab's rocket (`buildShip` in `orbit-lab/world.js`). `gear_embed.py` puts the pictures inside `index.html`, so the game still works as one file with no internet.
 
 In Team Up, "Gear Lab Together" has the older child build the machine while the younger child makes the prediction.
 
@@ -300,6 +306,7 @@ The physics is a real simulation of the kind used in engineering tools and physi
 
 Beat Lab is a simple music maker inspired by the chiptune sequencers in games like No Man's Sky. Unlike the other labs, it is open-ended: there is no right answer, just music to make. It is free, never costs a token, and is reached from the "Beat Lab" button on the home screen or the arcade.
 
+- **The band.** A stage at the top shows who is playing: Gizmo on keys (melody), the robot from Circuit Lab on drums (boom, clap and tss) and Captain Waffle on the decks (samples). Notes light up the wall behind them from low on the left to high on the right, like a piano. Muted tracks stay still. The lights fade gently and never strobe, and everything holds still if the device is set to reduce motion. The art is made by `tools/characters/beat_lab.py`, and `beat_embed.py` puts it inside `index.html`.
 - **The grid.** A loop of 16 steps (shown 8 at a time, with a strip showing where the playhead is). The top 8 rows are melody notes from the chosen scale, labeled with their note names, so whatever is tapped sounds musical. The bottom 4 rows are drums: boom (kick), clap (snare), tss (hi-hat) and a 🎤 sample row. Big numbers above the grid mark the 4 beats. Tapping a square adds or removes a note and plays it.
 - **Controls.** Play/stop, tempo (60 to 200 BPM, with a slider), key (C through B), octave (2 to 6), scale (😊 Happy major, 👻 Spooky minor, 🚀 Space pentatonic) sound (square, triangle, saw, smooth sine wave, or 🎸 Hard Lead, three detuned and distorted saws) and drum kit (🕹️ Chiptune or 🔥 Hardstyle). Everything can change while the loop plays. There is also a 🎲 Random button that makes a musical pattern, a Clear button (it asks "SURE?" and clears only the scene being edited), and a button that copies steps 1–8 onto 9–16.
 - **Scenes and Song Mode.** A song has four scenes (A–D), like the clips in a DAW's session view. Tapping a scene edits it, and while the loop plays it switches at the end of the loop so the beat never trips. A copy button duplicates a scene into the next empty one. Song Mode plays scenes in an order of up to 8 (for example A A B A) to build verses and choruses.
@@ -405,6 +412,8 @@ Team Up is for an older child and a younger sibling to play together on one devi
 
 On the Team Up screen, parents can enter each player's name. The older player's sticker is their arcade hero, and the younger player picks their own sticker from a separate set.
 
+The big kid's color is red and the little kid's is blue in every game. The art is made by `tools/characters/team_up.py`, and `team_embed.py` puts it inside `index.html`.
+
 **Team Puzzles.** A round is six puzzles, and the players take turns, younger player first. A "your turn" screen between puzzles makes it easy to pass the device back and forth.
 
 - The younger player gets kindergarten-level puzzles: same color, same shape, counting to 10, which group has more, simple patterns (AB, AAB, ABB, ABC), which one doesn't belong, and what goes together. These are always read aloud, use three large answer buttons, and don't depend on reading.
@@ -444,10 +453,10 @@ Number Catcher is a math game that never costs tokens. It's meant to encourage e
 
 - Numbers fall from the top of the screen, and the child catches two that add up to a target.
 - The target starts at 10 and changes after every five correct pairs, eventually reaching 20.
-- In the first two rounds, the correct partner number is highlighted to support learning.
+- In the first two rounds, the correct partner number is a golden apple to support learning.
 - Three incorrect pairs end the game.
 
-It has a button on the home screen and stays available even when the arcade is turned off.
+It has a button on the home screen and stays available even when the arcade is turned off. The art for this game and Word Detective is made by `tools/characters/catch_words.py`, and `catch_embed.py` puts it inside `index.html`.
 
 ## Parent settings
 
