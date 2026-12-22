@@ -484,6 +484,7 @@ Notes:
 | `linux/` | The Linux app installer and icon |
 | `tools/` | The scripts that generate the artwork |
 | `fonts/` | Font licenses |
+| `BACKLOG.md` | What's planned next |
 
 ## Using or hosting your own copy
 

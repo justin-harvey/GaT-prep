@@ -1,0 +1,29 @@
+# Backlog
+
+What's next for Brain Blasters. The top of each list comes first. Move an item to the README's "Recent updates" when it ships.
+
+## Orbit Lab
+
+### Next
+
+1. **Playtest on real devices.** So far Orbit Lab has only been tested in a desktop browser, including at phone and tablet sizes.
+   - Play it on the phone or tablet it will really be used on. Check that the planet tour, launches and Saturn's rings run smoothly.
+   - Note where a player gets stuck, skips the reading or loses interest. Use that to choose what to do next.
+   - If it's slow, start with fewer trees, clouds and ring rocks, and smaller planet pictures on small screens.
+2. **Captain Waffle or Gizmo as the coach.** The hero stands by the coach card, waves at the start, jumps for a good step and cheers at the end.
+   - Use the kit in `characters/` (`BrainCharacters.load`). It already shares Orbit Lab's copy of three.js.
+   - Keep the card small on phones, stand still with Reduce Motion on, and leave the lab working if the models don't load.
+3. **Space station docking.** A mission to catch up with a station in orbit and dock gently.
+   - Teaches rendezvous: same place, same time, same speed. A lower orbit is faster, so you catch up by going lower.
+   - Needs a second ship to fly to, a "distance and closing speed" dial, and a planner for the meeting burn.
+4. **Easier and harder settings.** For example: more or less help from the coach, a wider or narrower safe landing speed, and fuel to spare or just enough. It could suggest a change after a few crashes or a run of easy wins.
+
+### Known gaps
+
+- Some Space Academy words are only in the study cards and tests, and no mission coach step uses them: **rendezvous** (see docking, above), **Lagrange point**, **plane change**, **max Q**, **aphelion** and **perihelion**, **eccentricity**, **semi-major axis**, **true anomaly**, **ascending node**, the **rocket equation**, **vis-viva**, and **Kepler's first and third laws**. Work them into coach steps where they fit.
+- No mission needs a plane change, because the Moon and planets all line up with Earth's Equator in the game. A satellite mission to a tilted orbit would teach it.
+- The Mercury slingshot and the Grand Tour each line up only once per flight. After a missed window, use "Go back a step" or start again.
+
+## Everything else
+
+Nothing here yet.
