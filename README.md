@@ -526,5 +526,5 @@ The characters, artwork and questions are original. The puzzle drawings are gene
 ## Credits
 
 - The Pong game's physics and computer opponent are adapted from [justin-harvey/test](https://github.com/justin-harvey/test).
-- Fonts: [Bangers](https://github.com/googlefonts/bangers) and [Comic Neue](https://github.com/crozynski/comicneue), plus [Fredoka](https://github.com/hafontia/Fredoka-One) for the numbers in Waffle Works, all under the SIL Open Font License 1.1. The licenses are in `fonts/`.
+- Fonts: [Bangers](https://github.com/googlefonts/bangers) and [Comic Neue](https://github.com/crozynski/comicneue), plus [Fredoka](https://github.com/hafontia/Fredoka-One) for the numbers (the 1 and 7 in Bangers look nearly alike), all under the SIL Open Font License 1.1. The licenses are in `fonts/`.
 - Orbit Lab draws with [three.js](https://threejs.org) r160 (MIT License, included in `orbit-lab/three.min.js`). Its Earth uses coastlines from [Natural Earth](https://www.naturalearthdata.com) (public domain).
