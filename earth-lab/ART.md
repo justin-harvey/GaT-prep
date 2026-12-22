@@ -20,6 +20,16 @@ Soft daylight on painted rock, in chunky pixels. Follow this page when adding a 
 - Show things as they come out of the ground: natural crystals, not cut jewels, and fossils the color of stone.
 - Check a small picture against every rock it can sit in. If it fades into limestone or granite, give it darker shadows, not an outline.
 
+## When it was alive
+
+- Each fossil page has a scene of the living plant or animal, drawn by `tools/earth_alive.js` into `alive/`. They are 152 × 88 and follow the rules above. Only the plant or animal and its home are in them, no characters.
+- The line under a scene says what is known and what is a guess, such as an animal's colors.
+
+## Captain Waffle and Gizmo
+
+- They are the only things here in the comic style, with black outlines, because they come from the rest of Brain Blasters. They stay on cards, never in the world or the scenes.
+- `tools/characters/explorers.py` dresses the 3D models from the character kit in explorer gear and writes `heroes/`. If the characters are redesigned, run it again.
+
 ## Main colors
 
 | Where | Dark | Middle | Light |

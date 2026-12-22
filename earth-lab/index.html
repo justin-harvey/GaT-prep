@@ -78,6 +78,15 @@ header{display:flex;align-items:center;gap:10px}
 .layer{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #ffffff14;font-size:13.5px;line-height:1.35;cursor:pointer}
 .sw{width:22px;height:22px;border-radius:6px;flex:none;margin-top:2px}
 .layer small{color:var(--muted)}
+.alive{margin:12px 0 4px}
+.alive img{width:100%;height:auto;display:block;border-radius:14px;image-rendering:pixelated}
+.alive figcaption{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.35}
+.alive figcaption b{color:var(--yellow)}
+.host{display:flex;align-items:flex-end;gap:12px;margin:4px 0 8px}
+.host img{height:128px;width:auto;flex:none}
+.host .say{position:relative;background:#fff;color:#1b1830;border-radius:16px;padding:10px 13px;font-weight:700;font-size:15px;line-height:1.35;margin-bottom:22px}
+.host .say:before{content:"";position:absolute;left:-9px;bottom:14px;border:solid transparent;border-width:7px 10px 7px 0;border-right-color:#fff}
+@media (max-width:350px){.host{gap:10px}.host img{height:104px}}
 .tips{padding-left:18px;margin:6px 0;font-size:14.5px;line-height:1.5}
 @media (min-width:700px){#tools{flex-wrap:wrap;justify-content:center;overflow:visible}}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:-4px 0 12px}
@@ -253,17 +262,18 @@ const sizeOf=c=>c.big?BIG:7;
 let clusters=[null];
 function hostOf(cl){const z=ZONE_OF[ITEMS[cl.item].id];return z==='s'?STRATA:z==='c'?GRANITE:MANTLE}
 
+// say: what the host tells the player on the "mission complete" card; fact: the line under it
 const MISSIONS=[
  {id:'fossil',text:'Dig up a fossil 🦴'},
- {id:'mineral3',text:'Find 3 different minerals 💎',fact:'Minerals are natural crystals. Rocks are made of mixtures of minerals, kind of like cookies are made of mixed ingredients.'},
- {id:'obsidian',text:'Make obsidian: pour water on lava',fact:'Obsidian is natural volcanic glass. Lava cooled so fast that crystals had no time to grow. Ancient people chipped it into super-sharp tools!'},
- {id:'steam',text:'Make steam with something hot ♨️',fact:'Hot rock underground can boil water into steam. That\'s what powers geysers like Old Faithful, and geothermal power plants too.'},
- {id:'glass',text:'Melt sand into glass',fact:'Glass is made by melting sand at over 1,500°C. When lightning strikes sand, it can make natural glass tubes called fulgurites!'},
- {id:'plant',text:'Grow a plant: seed + soil + water 🌱',fact:'Soil feeds plants water and nutrients. Nature can take hundreds of years to make just a couple of centimeters of new soil!'},
- {id:'erupt',text:'Build a volcano and make it erupt 🌋',fact:'Melted rock underground is called magma. Once it bursts out onto the surface, we call it lava! Cooled lava builds new land, which is how islands like Hawaii formed.'},
- {id:'boom',text:'Blast a crater with TNT or a meteor 💥',fact:'Space rocks have left craters all over Earth. Meteor Crater in Arizona is more than 1 km wide!'},
- {id:'core',text:'Dig all the way to the outer core',fact:'No person has ever dug this deep! The deepest hole ever drilled, the Kola Superdeep Borehole, reached only about 12 km. That\'s barely into the crust.'},
- {id:'allfossils',text:'Complete the fossil collection 🏆',fact:'You\'re a real paleontologist, a scientist who studies fossils! Fossils help us learn what life on Earth was like millions of years ago.'}
+ {id:'mineral3',text:'Find 3 different minerals 💎',host:'gizmo',say:'BEEP! Minerals are natural <b>crystals</b>.',fact:'Rocks are made of mixtures of minerals, kind of like cookies are made of mixed ingredients.'},
+ {id:'obsidian',text:'Make obsidian: pour water on lava',host:'gizmo',say:'Obsidian is natural volcanic <b>glass</b>. Lava cooled so fast that crystals had no time to grow!',fact:'Ancient people chipped it into super-sharp tools!'},
+ {id:'steam',text:'Make steam with something hot ♨️',host:'gizmo',say:'Hot rock underground can boil water into <b>steam</b>.',fact:'That\'s what powers geysers like Old Faithful, and geothermal power plants too.'},
+ {id:'glass',text:'Melt sand into glass',host:'gizmo',say:'Glass is made by melting sand at over <b>1,500°C</b>!',fact:'When lightning strikes sand, it can make natural glass tubes called fulgurites!'},
+ {id:'plant',text:'Grow a plant: seed + soil + water 🌱',host:'waffle',say:'Nice growing! <b>Soil</b> feeds plants water and nutrients.',fact:'Nature can take hundreds of years to make just a couple of centimeters of new soil!'},
+ {id:'erupt',text:'Build a volcano and make it erupt 🌋',host:'gizmo',say:'BEEP! Melted rock underground is called <b>magma</b>. Once it bursts out, we call it <b>lava</b>!',fact:'Cooled lava builds new land, which is how islands like Hawaii formed.'},
+ {id:'boom',text:'Blast a crater with TNT or a meteor 💥',host:'waffle',say:'What a crater! Space rocks have left <b>craters</b> all over Earth.',fact:'Meteor Crater in Arizona is more than 1 km wide!'},
+ {id:'core',text:'Dig all the way to the outer core',host:'waffle',say:'You made it! No person has ever dug this deep.',fact:'The deepest hole ever drilled, the Kola Superdeep Borehole, reached only about 12 km. That\'s barely into the crust.'},
+ {id:'allfossils',text:'Complete the fossil collection 🏆',host:'waffle',say:'You did it! You\'re a real <b>paleontologist</b>, a scientist who studies fossils!',fact:'Fossils help us learn what life on Earth was like millions of years ago.'}
 ];
 
 // true when the device asks for reduced motion
@@ -1197,6 +1207,14 @@ function logHTML(tab){
   <p class="sub">${tab==='rock'?'Rocks and reactions unlock when you make or dig them.':'Tip: tap 🔍 Scan to spot buried treasure for a few seconds.'}</p>
   <button class="btn">Back to digging</button>`;
 }
+// fossil pages also show the living thing: [what the picture shows, the line under it]; pictures come from tools/earth_alive.js
+const ALIVE={
+ trilobite:['A trilobite crawling on the sea floor','Fossils show its shape and its eyes. The colors here are a guess!'],
+ ammonite:['An ammonite swimming, with arms like a squid','Its shell is common in rocks. The soft body rarely is, so artists guess that part from squid.'],
+ fern:['A fern growing in a shady forest','Ferns still look a lot like this today.'],
+ shark:['A shark chasing small fish','Sharks were swimming before the first dinosaurs, and they still are.'],
+ bone:['A long-necked dinosaur in a clearing with trees','This long-necked plant-eater is one kind of dinosaur. Its colors are a guess!'],
+ amber:['A flying insect on a tree trunk next to dripping sap','Sap ran down the tree like honey. Bugs that touched it got stuck.']};
 function entryHTML(id){
   const e=guideFind(id),tab=e.kind,list=guideList(tab),k=list.indexOf(e),f=isFound(e);
   const prev=list[(k+list.length-1)%list.length],next=list[(k+1)%list.length];
@@ -1215,6 +1233,7 @@ function entryHTML(id){
   return `${back}<span class="tag">${label} · ${k+1} OF ${list.length}</span>
   <canvas class="big" data-sprite="${e.id}"></canvas><h2>${e.name}</h2>
   ${n?`<p class="sub">You've found ${n===1?'1':n}${n===1?'':' of them'}.</p>`:''}
+  ${ALIVE[e.id]?`<figure class="alive"><img src="alive/${e.id}.png" width="152" height="88" alt="${ALIVE[e.id][0]}"><figcaption><b>When it was alive.</b> ${ALIVE[e.id][1]}</figcaption></figure>`:''}
   <div class="facts">${info.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
   ${e.fact?`<p>${e.fact}</p>`:''}
   <h3>How it forms</h3><p>${m.how}</p>
@@ -1282,28 +1301,29 @@ function guideHTML(){
   ${row(1,1)}${row(2,1)}${row(3,1)}${row(4)}${row(5)}${row(6)}${row(7)}
   <button class="btn">Back to exploring</button>`;
 }
+// a hero in explorer gear with a speech bubble; pictures come from tools/characters/explorers.py
+const HERO={waffle:['Captain Waffle',{ready:401,cheer:407}],gizmo:['Gizmo',{ready:333,cheer:375}]};
+const hostHTML=(who,pose,say)=>`<div class="host"><img src="heroes/${who}-${pose}.png" width="${HERO[who][1][pose]}" height="384" alt="${HERO[who][0]}"><div class="say">${say}</div></div>`;
 function introHTML(){
-  return `<span class="tag">WELCOME, EXPLORER!</span><h2>Earth Layers Lab 🌍</h2>
-  <p>This is a slice of our planet, from the sky all the way down to the red-hot core.</p>
+  return `${hostHTML('waffle','ready','Welcome, explorer! Under your feet there\'s a whole world. Let\'s dig down to the core!')}<h2>Earth Layers Lab</h2>
   <ul class="tips">
   <li>⛏️ <b>Dig</b> to find fossils and minerals hidden in the rock</li>
   <li>🔍 <b>Scan</b> to peek at buried treasure</li>
   <li>💧 Pour water on lava, 🌱 grow plants, 🧨 blast craters</li>
   <li>🌋 Build volcanoes and watch them erupt</li>
-  <li>📱 Tap <b>Tilt</b> and tip your phone to pour everything around (on a computer, hold the arrow keys)</li>
-  <li>📖 Every fossil, mineral and rock you find gets a page in your <b>Field Guide</b> (tap ⭐)</li>
-  <li>↩️ <b>Undo</b> takes back a mistake, and 🗺️ <b>Worlds</b> keeps your favorite Earths</li>
-  <li>Tap the <b>layer labels</b> or the 🌍 to learn about each layer</li>
+  <li>📖 Everything you find gets a page in your <b>Field Guide</b></li>
+  <li>↩️ <b>Undo</b> takes back a mistake</li>
   </ul>
   <button class="btn">Let's dig!</button>`;
 }
+const missionHTML=m=>`<span class="tag">⭐ MISSION COMPLETE</span><h2>${m.text}</h2>${hostHTML(m.host,'cheer',m.say)}<p>${m.fact}</p><button class="btn">Awesome!</button>`;
 function mission(id){
   if(save.missions[id])return;
   save.missions[id]=true;persist();renderStars();sfx.star();
   if(id==='obsidian'||id==='glass'||id==='steam')discover(id);
   const m=MISSIONS.find(x=>x.id===id);
   banner('⭐ Mission complete!');
-  if(m.fact)setTimeout(()=>showCard(`<span class="tag">⭐ MISSION COMPLETE</span><h2>${m.text}</h2><p>${m.fact}</p><button class="btn">Awesome!</button>`),1600);
+  if(m.fact)setTimeout(()=>showCard(missionHTML(m)),1600);
 }
 function renderStars(){$('starBtn').innerHTML='⭐ '+MISSIONS.filter(m=>save.missions[m.id]).length+'/10'+(save.newGuide?'<span class="newdot"></span>':'')}
 function checkCollection(){
@@ -1601,7 +1621,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave();
 window.addEventListener('pageshow',()=>{if(outdated())location.reload()});
 if(TEST){
   window.__lab={W,H,N,type,aux,shade,KIND,save,volcanoes,MISSIONS,ITEMS,skyLimit,set,tick,render,initWorld,selectTool,exposed,matName,flashIt,shakeFor,startErupt,memory,packWorld,unpackWorld,undo,past,saveSlot,openSlot,readSlot,autosave,
-    HOST,STRATA,GRANITE,MANTLE,hostOf,under,ART,BIG,sizeOf,get frame(){return frame},set frame(v){frame=v},get clusters(){return clusters},get cardOpen(){return cardOpen},closeCards(){queue.length=0;nextCard()},run(on){running=on}};
+    HOST,STRATA,GRANITE,MANTLE,hostOf,under,ART,ALIVE,entryHTML,introHTML,missionHTML,BIG,sizeOf,get frame(){return frame},set frame(v){frame=v},get clusters(){return clusters},get cardOpen(){return cardOpen},closeCards(){queue.length=0;nextCard()},run(on){running=on}};
   const s=document.createElement('script');s.src='tests.js';document.body.appendChild(s);
 }
 requestAnimationFrame(loop);
