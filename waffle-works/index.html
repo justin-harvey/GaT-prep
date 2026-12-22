@@ -7,6 +7,8 @@
 <meta name="description" content="A free times tables game. Every waffle is a multiplication fact: 6 rows of 7 pockets is 42.">
 <link rel="stylesheet" href="../orbit-lab/fonts.css">
 <style>
+/* Bangers draws 1 and 7 almost alike, so the numbers and math signs here come from Fredoka Bold (SIL Open Font License, see ../fonts) */
+@font-face{font-family:Bangers;font-display:swap;src:url(data:font/woff;base64,d09GRgABAAAAAAqYAA8AAAAADcQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABHUE9TAAAKDAAAACAAAAAgRHZMdUdTVUIAAAosAAAAMAAAADAThCl4T1MvMgAACEwAAABQAAAAYHa5ooJTVEFUAAAKXAAAADsAAABA9CPfG2NtYXAAAAicAAAATAAAAFxD/eCRZ2FzcAAACgQAAAAIAAAACAAAABBnbHlmAAABWAAABhgAAAhai9NfV2hlYWQAAAe0AAAANgAAADYdfpJBaGhlYQAACCwAAAAgAAAAJAeiAbNobXR4AAAH7AAAAEAAAABAH+kA22xvY2EAAAeQAAAAIgAAACISJg/pbWF4cAAAB3AAAAAdAAAAIAAfAONuYW1lAAAI8AAAAQAAAAIOMh5QaXBvc3QAAAnwAAAAEwAAACD/nwAycHJlcAAACOgAAAAHAAAAB2gGjIV4nGVVW48cRxWu6tmu7p6+TV+qqi+zM9O36p4Zz+zuXHrsXe/M2M6uHdt7CYkwCY69CwjZBiOIFIJ44ZK/gITEA088JRGRsBB5SJAigcQ/QIJISEh5SXiLFiJZyaLu2d3EzstRV1dVn+983zlfAw5oxx9xKfceoKADAB/2K+PRtDIcNCrY1irpYFoZj0eMRSFC2CYENrYPLwaK0rx4uP3M3Y1AUYONl696LVPkrGS5wUyLkbX9g8MsvnP4/HDw3OEByw4P9lffcbOVXo1f32tn+xsX9toAcIA/PoJ3uEdABX6RmY2NUT4cEGzYqIJYyvLJJCeUIAFWBlk2HGTZr8NJK1jKfhZcaLb4TM6GnDTI2sPPPh1k8HcNLoym0SsNPgw3YwAg0I6PuBXuPXAeABqy8SjPJ9OlRTEah22EopCx8WjKDQeEYFtbiiaLJ4Si+0ku1WTv5teu9aRWhBumJLJ+j4nRMwebz/54uzVcz+Ol6m9px/O7VD6fWGFTDfLV1fNhtenKuGnj1PW7pH/7Rv/qa9fX9me9Za0mpv1zqVgi+7jk/FrJODceFXnpKiHDQZ4vELIS8BdrhASEUsYmdqlOiV8oREIIuvnBjc536sumpMaRz7AdUtLx/S6xfU2vW05d563Zua5iy43Bbj67eylwA1mq+9b2T3E8e+7crOpS19U8w/YUFPf6Ec9rqo5lxZI6huOtZ9BlqZfNd1gyXEaIxiuNre9NAQT88aeczL0LolI/Nh6f4J5YeU4JEYThoghSiorg73tM/KTHRMjtqINB0kbT18W0oFViot8l9/wukTUBTiZEqSbe8RFJPb9DP3tMO16Z7SP4L+6P4GqhZ59bW6Qqv/8kdyVXUchSxsbWlBvSU1UjIR/kw1P6/rNybc3VqWnpzZreJLJL8LJeq5uKIcGqZ+sts+UmnMKyD2nbdzP8G6GC+Aq/8vUr6fwHBNexumzVAsswdFMUNdc0PB0JUNKrVcOrwbreDaCYrnQTYQxhcvmFle0fXgbFvH0MH3OPQAxGJ6yV83aCMNQqa+nqCWc2QumXiirnT9770WZ85e5rWyQruOnN2o6k4MCcPZjPH14ldbWQsVlTfLz1ixdv/vL+9WzRuE4cO7Ikrt85P7+3+absmDpRFKxZrlwy+z+O5/5Q6EgXiJYmZy0YnExHAef9HpPc9sq5gP8b6fheiuFePxHD0cVRKKWSndDRwTd2Zn1NYr0eE/0OTW998+XbtzIS2wBUSq/RufdBCiaFiqfVC6SYgdOitcqEle7DPV289TQZxrOvbpGGi1RdXnbnDy9fejCrEbNSVZC7jPs3XuzRlmEEDg0MM3AMqqjUqDmK6pDZw61gklFeqgqtPJ5+e2PjuzOnG9hLksQ72aR14aVp6229blm+pvmWVddhVLVU1aouIih1/C98zP15oSM9m9dpZY2unlrLFyU9Df3V0h8K+aik4tCcPpjPv39l75XN+MrBT+a4UVN9Quqq7lUl1usnC/lEaf3O5NK9za2fv3Tz9fvXU/gnmWi2I8vU0qgCIFCO34Rvcf8ALwCQ2BonnJncuM8VfpoXfno2KGnp9dzkDCcmxbaAEEv73MIkCaGNCnzLTsYB8ltNn3d7iU5R00oizahb2FPWrsdW6OlmtNbkixOIxrTOUz0IbUHFWNRkoTlc9oYd99/JRq8h5lZMndjMEWlYrW7D4C3TNqq4Zuo1Q/KStSDI23Whb0XUiazukmU5YejYSOUVkZcUZJpVhOx4vVAAOPAD+CEwir6dFGUaX3ab9MkGRig6aoeCELWLGP7FjKmb2jCzmUMjy3GZDdt24jjM/vzvNnN+JUTtTnG80w6F8m8C3uA0+DwwTnI98eXbtdjzkhr8lpG4bmy9IcTdxeVuJAAIZKDBf8IPQApAQglBJcVpGVnxmytjIQ49kQgJ8N4O1TVCkoTs7haRaDWys481jdAkwbu7OGGEaBo+2sHFrq4X53S9uIF39nGcEKxpxTlNwySJcdmzYB++DR8tGLO+UgX/lTe3tNBxQh2qtdChkfH5J3rouMVaDx0aGhCjMEtbgtDKsgD9tVgEaLH4PzoyPTF4nGNgZGBgEGCoZWBnSGFgYQDxEICZgREAF2ABAwAAAAAAAAAAPQBtALoBHgFVAbgCAgI2ApwC5gNdA5QDsgP2BC0AAAABAAAAAgBC5E/OhV8PPPUIAwPoAAAAANRN3NgAAAAA3kZxSv98/xQEVQPmAAEABgACAAAAAAAAAh8AMgI1AA4BewAFAjYADgI1AA4CJwAFAe0ABQIJAA4CCgAFAh0ADgIJAA4BugAMAeoADgIcAA4B5QALAb0ADnicY2BkYGA+91+EgYGl8H/NP1mWUAZGBlQgAACHMQVbeJxjYGGSZ9rDwMrAwNTFFMHAwOANoRnjGIwYdRhQATMDA4MDjFNcnJLKsIBBRUmI+dx/EQYG5ucMfxgYGBhBcoxfmPYwMDAoMLAAAP0hDEp4nGNgYGBiYGBgZmBgEGFgZmAE0ywMHgwMDHwMHAxMDGwMKgzaDJYMtgzXlYT+/2dgAPMNYPz/z/8//H/x/6X/5nd/g3UjAQBIvBKluAH/hbAEjQB4nIWQwUoCURSGv6MmWdIDuLpIRC50zIVEbiqhVVSLyPXo3JxbOldmRqhX6El8jpY9lXC9jGJEu4/D+f/znx845osyUqkBK/AsNFh5LnHIt+cyl/x4rnAqJc8HNOTMc5WmXG9YoC5jz8KRJJ6rW085oS4fDLEs+CTFMCUmR9GjywV9FM/EaBR3pGgiLO+EKJ5IsbyhmTjFDUtyYiwpGYpz55SzIOOKgIApxm0sGdNhgmVOQEzIK5aEHENIsHepzSMJmtavBPdF3lssMyJ6dOi65AMyMiI0gz3dVtUudH87q2LnBe0+My6r2rn1v/8IXUxHGCLXw4Prak7IbA19Qky+eJxjYGYAg/9zGIwYsAAAKoMB0QAAAQAB//8ADwABAAAACgAcAB4AAURGTFQACAAEAAAAAP//AAAAAAAAAAEAAAAKACwALgADREZMVAAUaGVicgAebGF0bgAeAAQAAAAA//8AAAAAAAAAAAAAeJwdycEJgDAYxeDv/Yh4Eg+O4GgFO0DB5RxO6iWBRMSmcP681HP3ETxt9My/OMwga71TorJrfKLwBQ8A) format('woff');unicode-range:U+24,U+2B,U+30-39,U+3D,U+D7,U+2212}
 :root{--ink:#111;--wall:#1FB5B0;--wall2:#17A19C;--cream:#FFF6DF;--yellow:#FFD93D;--red:#E63946;--blue:#2F80ED;--green:#2BB673;--gold:#F6B73C;--dim:#5b5140;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
@@ -54,7 +56,7 @@ button:disabled{opacity:.55;cursor:default}
 .floor{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;max-width:1080px;width:100%;margin:auto;padding:10px 12px 12px}
 .ticket{justify-self:center;background:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:6px 24px 8px;text-align:center;position:relative;border-radius:4px;max-width:640px}
 .ticket::before{content:"";position:absolute;left:50%;top:-12px;width:46px;height:16px;margin-left:-23px;background:#8D9DB8;border:3px solid var(--ink);border-radius:4px}
-.ticket .q{font-size:clamp(46px,11vh,78px);white-space:nowrap;letter-spacing:3px}
+.ticket .q{font-size:clamp(40px,min(11vh,12.5vw),78px);white-space:nowrap;letter-spacing:1px}
 .ticket .q b{font-weight:400;display:inline-block;min-width:1.25em;padding:0 .12em;border-bottom:6px solid var(--ink);color:var(--blue)}
 .ticket .story{font-size:clamp(17px,2.7vh,23px);line-height:1.3;padding:8px 0 4px}.ticket .story b{color:var(--red)}
 .ticket .a{font-size:36px}.ticket .a b{font-weight:400;display:inline-block;min-width:2em;border-bottom:5px solid var(--ink);color:var(--blue)}
@@ -67,22 +69,28 @@ button:disabled{opacity:.55;cursor:default}
 .note b{color:var(--red);white-space:nowrap}
 .pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.6)}}
 .steam{animation:st 2.4s ease-in-out infinite alternate}@keyframes st{to{transform:translateY(-7px)}}
-.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:420px;justify-self:center}
+.pad{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:420px;justify-self:center}
 .pad button{font-size:29px;min-height:clamp(46px,8.2vh,64px);padding:0}
+/* after a right answer the numbers step aside for one big Next button, in the same space so nothing jumps */
+.pad .next{position:absolute;left:0;right:0;top:50%;height:min(62%,150px);transform:translateY(-50%);background:var(--green);color:#fff;font-size:36px;border-width:4px;box-shadow:5px 5px 0 var(--ink);text-shadow:2px 2px 0 var(--ink);visibility:hidden}
+.pad.done>button{visibility:hidden}.pad.done>.next{visibility:visible;animation:nx .25s}
+@keyframes nx{from{opacity:0}}
 .pad .ok{background:var(--green);color:#fff;text-shadow:1px 1px 0 var(--ink)}.pad .del{background:#FFE3E3}
 .help{grid-column:1/-1;background:var(--yellow);font-size:20px!important;min-height:46px!important}
-@media(min-width:820px){.floor{grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr)}.ticket{grid-column:1}.scene{grid-column:1}.pad{grid-column:2;grid-row:1/3;align-self:center}.pad button{min-height:74px;font-size:34px}}
+@media(min-width:820px),(min-width:560px) and (max-height:500px){.floor{grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr)}.ticket{grid-column:1}.scene{grid-column:1}.pad{grid-column:2;grid-row:1/3;align-self:center}.pad button{min-height:clamp(30px,calc((100vh - 130px)/5 - 8px),74px);font-size:clamp(20px,6vh,34px)}.pad .help{min-height:clamp(30px,calc((100vh - 130px)/5 - 8px),46px)!important}}
+@media(max-height:500px){.top{padding:4px 12px}.floor{padding:10px 12px 8px}.ticket .q{font-size:44px}.pad{gap:6px}}
+.floor{overflow-y:auto}
 @media(max-width:819px) and (max-height:700px){.scene>img{display:none}}
 @media(max-width:480px){.scene>img{position:absolute;left:0;bottom:0;height:42%;max-width:24%}.scene.wide>img{display:none}.scene:not(.wide) .note{margin-left:24%}.top{padding:8px 10px;gap:8px}.top h1{font-size:24px}}
 
 #over{position:fixed;inset:0;background:#0b3b3acc;display:grid;place-items:center;padding:14px;z-index:20;overflow:auto}
-#over .card{width:100%;max-width:560px;max-height:calc(100vh - 28px);overflow:auto}
+#over .card{width:100%;max-width:560px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain}
 #over h2{font-size:34px}
 .res{display:flex;gap:12px;align-items:center}.res img{height:170px;flex:none}
 .pill{display:inline-block;background:var(--yellow);border:3px solid var(--ink);border-radius:30px;padding:3px 14px;font:400 24px/1.3 Bangers,sans-serif}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.facts span{border:2px solid var(--ink);border-radius:8px;background:#fff;padding:2px 8px}
 .facts .up{background:#D9F7E7}.facts .no{background:#FFE3E3}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row>*{flex:1 1 150px}
+.row{display:flex;gap:10px;margin:14px -16px -16px;padding:12px 16px 14px;position:sticky;bottom:-16px;background:var(--cream);border-top:3px solid var(--ink)}.row>*{flex:1 1 0}
 #over svg.w{width:100%;height:auto;max-height:44vh;display:block;margin:8px auto}
 #over ul{margin:8px 0;padding-left:20px}#over li{margin:5px 0}
 .red{background:var(--red);color:#fff;text-shadow:1px 1px 0 var(--ink)}
@@ -129,7 +137,7 @@ button:disabled{opacity:.55;cursor:default}
 <div class="floor"><div class="belt" id="belt"></div><div class="ans" id="rans" aria-live="polite"></div><div class="pad" id="rpad"></div></div></div>
 
 <div id="over" hidden role="dialog" aria-modal="true"></div>
-<script src="facts.js"></script>
-<script src="game.js"></script>
+<script src="facts.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

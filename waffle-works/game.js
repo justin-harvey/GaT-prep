@@ -105,7 +105,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)re
   <div class="row"><button data-do="shut">Close</button><button class="red" data-do="focus" data-t="${t}" data-first>Practice the ${t}s</button></div>`);});
 
 /* ---------- number pad ---------- */
-function pad(el,help){el.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')+`<button class="del" data-n="del" aria-label="Erase">⌫</button><button data-n="0">0</button><button class="ok" data-n="ok" aria-label="Enter answer">OK</button>`+(help?`<button class="help" data-n="help">Show me the waffle</button>`:'');}
+function pad(el,help){el.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')+`<button class="del" data-n="del" aria-label="Erase">⌫</button><button data-n="0">0</button><button class="ok" data-n="ok" aria-label="Enter answer">OK</button>`+(help?`<button class="help" data-n="help">Show me the waffle</button><button class="next" data-n="next"></button>`:'');}
 pad($('pad'),1);pad($('rpad'),0);
 const press=n=>{if(!$('over').hidden)return;if(R)rkey(n);else if(G)gkey(n);};
 ['pad','rpad'].forEach(id=>$(id).addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){b._p=1;press(b.dataset.n);}}));
@@ -117,20 +117,21 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
   else if(e.key==='Enter'){if(e.target.closest('.top')||!(R?R.typed:G.q&&(G.q.typed||G.q.done)))return;e.preventDefault();press('ok');}});   // with nothing typed, Enter works the focused button
 
 /* ---------- a shift ---------- */
-let G=null,R=null,timer=0;
+let G=null,R=null;
 function shift(focus){
   if(focus&&F.row(focus).every(k=>F.box(D.f,k)>=3)===false)D.focus=focus;
   G={s:F.newShift(focus),n:0,right:0,marks:[],ups:[],miss:[],before:F.ORDER.filter(t=>F.tableDone(D.f,t)),big:null};
   $('home').hidden=true;$('play').hidden=false;ask();
 }
-function quit(){clearTimeout(timer);if(R)stopRush();home();}
+function quit(){if(R)stopRush();home();}
 $('quit').onclick=quit;$('rquit').onclick=quit;
 function dots(){$('dots').innerHTML=Array.from({length:F.SHIFT+1},(_,i)=>`<i class="${i===F.SHIFT?'big ':''}${G.marks[i]===1?'y':G.marks[i]===0?'n':i===G.n?'on':''}"></i>`).join('');$('dots').setAttribute('aria-label',`Order ${Math.min(G.n+1,F.SHIFT+1)} of ${F.SHIFT+1}`);$('dots').setAttribute('role','img');}
 function ask(){
-  clearTimeout(timer);const big=G.n>=F.SHIFT;let q;
+  const big=G.n>=F.SHIFT;let q;
   if(big){const st=F.story(D.f);q={big:1,ans:st.answer,st};}
   else{const k=F.pick(D.f,G.s,Date.now()),b0=F.box(D.f,k);let [a,b]=F.parts(k);if(G.s.focus?b===G.s.focus&&a!==b:Math.random()<.5)[a,b]=[b,a];
     q={k,a,b,ans:a*b,isNew:b0===0,flip:b0>=4&&a>1&&Math.random()<.35};if(q.flip)q.ans=a;}   // memorized facts sometimes come backwards: ? × 7 = 42
+  $('pad').classList.remove('done');G.from=performance.now();
   Object.assign(q,{typed:'',tries:0,helped:false,done:false,t0:performance.now(),t1:0});G.q=q;
   dots();ticket();$('scene').classList.remove('wide');$('cook').src='heroes/gizmo-ready.png';
   $('dish').innerHTML=iron()+`<p class="note">${big?'<b>The Big Order!</b> Read the story, then work it out.':q.isNew?'A <b>new waffle!</b> Try it, or tap Show me.':q.flip?'A <b>mystery order!</b> Which number is missing?':'How many pockets?'}</p>`;
@@ -139,7 +140,8 @@ function ask(){
 }
 function ticket(){const q=G.q,v=q.typed||'?';$('ticket').innerHTML=q.big?`<p class="story">${q.st.text}</p><p class="bang a"><b>${v}</b></p>`:q.flip?`<div class="bang q"><b>${v}</b> ${X} ${q.b} = ${q.a*q.b}</div>`:`<div class="bang q">${q.a} ${X} ${q.b} = <b>${v}</b></div>`;}
 function gkey(n){const q=G.q;if(!q)return;
-  if(q.done){if(performance.now()-q.end>350)next();return;}
+  if(q.done){if(performance.now()-q.end>250)next();return;}
+  if(n==='next'||performance.now()-G.from<250)return;          // a double tap on Next must not press a number
   if(n==='help'){help();return;}
   if(n==='del')q.typed=q.typed.slice(0,-1);
   else if(n==='ok'){if(q.typed)check();return;}
@@ -170,10 +172,10 @@ function win(){const q=G.q;record(true);q.done=true;q.end=performance.now();G.s.
   const line=q.big?(first?'<b>Big Order done!</b> That took real thinking.':'You got there! Big Orders are tricky.'):q.helped||q.tries?'Now you’ve got it. You’ll see this one again soon.':(q.quick?CHEER:CALM)[Math.floor(Math.random()*(q.quick?6:3))];
   const [a,b]=q.big?F.parts(q.st.k):[q.a,q.b];$('dish').innerHTML=`${waffle(a,b).replace('class="w"','class="w pop"')}<p class="note">${line}</p>`;
   if(!q.big)talk(`${q.a} times ${q.b} is ${p}`);
-  const h=$('pad').querySelector('.help');h.disabled=false;h.textContent='Next order ▶';h.dataset.n='ok';
-  timer=setTimeout(next,q.big?4200:q.helped||q.tries?2600:1500);
+  // he moves on when he's ready: the Next button, Enter, or a tap on the waffle
+  const nx=$('pad').querySelector('.next');nx.textContent=q.big?'Finish shift ▶':G.n===F.SHIFT-1?'Big Order ▶':'Next waffle ▶';$('pad').classList.add('done');nx.focus({preventScroll:true});
 }
-function next(){if(!G||!G.q||!G.q.done)return;clearTimeout(timer);const h=$('pad').querySelector('.help');h.dataset.n='help';G.q=null;G.n++;if(G.n>F.SHIFT)finish();else ask();}
+function next(){if(!G||!G.q||!G.q.done)return;G.q=null;G.n++;if(G.n>F.SHIFT)finish();else ask();}
 function finish(){
   const won=F.ORDER.filter(t=>F.tableDone(D.f,t)&&!D.top[t]),day=F.dayOf(Date.now());won.forEach(t=>D.top[t]=day);
   const tokens=F.pay(G.right,!!G.big,won.length);D.shifts++;if(!D.days.includes(day))D.days=D.days.concat(day).slice(-400);earn(tokens);save();S.win();
@@ -184,8 +186,9 @@ function finish(){
   ${mem.length?`<p style="margin-top:12px">Memorized:</p><div class="facts">${mem.map(([k])=>`<span class="up">${name(k)} = ${F.parts(k)[0]*F.parts(k)[1]}</span>`).join('')}</div>`:''}
   ${know.length?`<p style="margin-top:12px">Now you know:</p><div class="facts">${know.map(([k])=>`<span class="up">${name(k)} = ${F.parts(k)[0]*F.parts(k)[1]}</span>`).join('')}</div><p>Remember them on another day and they turn into toppings!</p>`:''}
   ${miss.length?`<p style="margin-top:12px">Still cooking:</p><div class="facts">${miss.map(k=>`<span class="no">${name(k)} = ${F.parts(k)[0]*F.parts(k)[1]}</span>`).join('')}</div>`:''}
-  <div class="row"><button data-do="home">Kitchen</button><button class="red" data-do="again" data-first>Another shift</button></div>`);
+  <div class="row"><button data-do="home">Kitchen</button><button class="red" data-do="again" data-first>Next shift ▶</button></div>`);
 }
+$('scene').addEventListener('click',()=>{if(G&&G.q&&G.q.done)gkey('next');});
 $('start').onclick=()=>shift(0);
 
 /* ---------- Waffle Rush: facts he has already met, against the clock ---------- */
