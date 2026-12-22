@@ -319,7 +319,7 @@ W.resize=()=>{const w=cv.clientWidth,h=cv.clientHeight,p=R.getPixelRatio();if(W.
 // points along a path, in km around its own planet
 W.points=(g,n=260)=>{const o=g.o,out=[],R0=S.BODY[g.body].R;let a=S.nuAt(o,g.t0),b;
  if(o.e<1){const f=nu=>2*Math.atan2(Math.sqrt(1-o.e)*Math.sin(nu/2),Math.sqrt(1+o.e)*Math.cos(nu/2)),e0=f(a);let e1=g.t1<Infinity?f(S.nuAt(o,g.t1)):e0+6.2831853;while(e1<=e0+1e-9)e1+=6.2831853;for(let i=0;i<=n;i++){const e=e0+(e1-e0)*i/n;out.push(km(S.atNu(o,2*Math.atan2(Math.sqrt(1+o.e)*Math.sin(e/2),Math.sqrt(1-o.e)*Math.cos(e/2))).r))}}
- else{const f=nu=>2*Math.atanh(Math.max(-.99999999,Math.min(.99999999,Math.sqrt((o.e-1)/(o.e+1))*Math.tan(nu/2)))),h0=f(a),h1=f(S.nuAt(o,g.t1<Infinity?g.t1:g.t0+(g.body==='sun'?S.YEAR*2:2e5)));for(let i=0;i<=n;i++){const h=h0+(h1-h0)*i/n;out.push(km(S.atNu(o,2*Math.atan(Math.sqrt((o.e+1)/(o.e-1))*Math.tanh(h/2))).r))}}
+ else{const f=nu=>2*Math.atanh(Math.max(-.99999999,Math.min(.99999999,Math.sqrt((o.e-1)/(o.e+1))*Math.tan(nu/2)))),h0=f(a),h1=f(S.nuAt(o,g.t1<Infinity?g.t1:g.t0+(g.body==='sun'?S.YEAR*6:2e5)));for(let i=0;i<=n;i++){const h=h0+(h1-h0)*i/n;out.push(km(S.atNu(o,2*Math.atan(Math.sqrt((o.e+1)/(o.e-1))*Math.tanh(h/2))).r))}}
  return out};
 // paths: list of segments. Each Moon part is drawn around where the Moon will be when the ship gets there.
 function setPath(names,segs){names.forEach((k,i)=>{const L=W.lines[k],g=segs&&segs[i];L.has=false;if(g){L.set(W.points(g));L.body=g.body;L.at=g.body==='earth'||g.body==='sun'||i===0?null:g.t0}})}
@@ -476,7 +476,8 @@ function drawTour(t,dt){
  W.F=F;W.C=V.add(F,C);W.solid=[[W.tourPos(v.focus,t),tourR(v.focus)]];W.tourAt=tD;R.render(scene,cam);
 }
 // when a ship reaches a giant planet, turn the planet so its best side faces the closest point
-W.pose=(s)=>{const g=S.path(s)[0];if(!S.BODY[s.body].giant)return;const P=g.o.P,t=S.nextPe(g.o,s.t),q=S.fromSun(s.body,s.t),sa=Math.atan2(q[2],-q[0])+.7,d=s.body==='saturn'?[Math.cos(sa),0,-Math.sin(sa)]:V.norm([P[0],0,P[2]]);s.pose={b:s.body,axis:V.norm(V.cross([0,1,0],d)),off:Math.atan2(-P[2],P[0])-(FACE[s.body]-(s.body==='jupiter'?8:0))/57.29578-S.spin(s.body,isFinite(t)?t:s.t)}};
+W.sunny=(b,t)=>{const q=S.fromSun(b,t);return Math.atan2(q[2],-q[0])}; // the camera angle with the Sun behind it
+W.pose=(s)=>{const g=S.path(s)[0];if(!S.BODY[s.body].giant)return;const P=g.o.P,t=S.nextPe(g.o,s.t),q=S.fromSun(s.body,s.t),J=s.body==='jupiter'&&g.o.rp-S.BODY.jupiter.R<1.2e7,cy=W.sunny(s.body,s.t)+.55,sa=cy+{jupiter:0,saturn:.15,uranus:1,neptune:.9}[s.body],d=J?V.norm([P[0],0,P[2]]):[Math.cos(sa),0,-Math.sin(sa)];s.pose={b:s.body,axis:V.norm(V.cross([0,1,0],d)),off:(J?Math.atan2(-P[2],P[0]):cy)-(FACE[s.body]-(s.body==='jupiter'?8:0))/57.29578-S.spin(s.body,isFinite(t)?t:s.t)}};
 W.info=()=>R.info;
 W.shipHeight=()=>shipH;
 W.resetShip=()=>{shipKey='';bits.forEach(b=>scene.remove(b));bits=[];puffs.forEach(p=>p.visible=false)};

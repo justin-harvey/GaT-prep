@@ -72,8 +72,15 @@ const moonTrip=[
 ];
 // trips to other planets
 const go=(s,n,trip)=>{if(n)s.trip={...trip,T:n.T};return fly(s,n)},gone=s=>!s.burn&&!s.node&&(s.body==='sun'||s.body==='earth'&&I(s).e>1);
-const aimed=(s,b,lo,hi)=>{const g=near(s).find(x=>x.body===b),h=g&&g.o.rp-S.BODY[b].R;return s.body===b||!!g&&!s.burn&&!s.node&&h>lo&&h<hi};
+const aimed=(s,b,lo,hi,side)=>{ // side: 1 or -1 when it matters which way around we go
+ const g=near(s).find(x=>x.body===b),h=g&&g.o.rp-S.BODY[b].R;return s.body===b||!!g&&!s.burn&&!s.node&&h>lo&&h<hi&&(!side||g.o.W[1]*side>0)};
 const base={e1:'bison',e2:'hawk',b:0};
+// one leg of the Grand Tour: fix the aim, coast, take a picture, get thrown onward
+const leg=(b,from,aim,coast,snap,out)=>{const n=S.BODY[b].name,g=S.GRAND.to[b],pe=g?g.pe:1.6e6,R=S.BODY[b].R;return[
+ {id:'fix-'+b,say:aim,map:1,view:'solar',act:['✨ Fix our aim',s=>{if(from)s.trip={b,T:g?g.T:S.GRAND.Tend,pe,side:g?g.side:-1};return fly(s,S.plans.chain(s))}],ok:s=>{const h=s.trip&&s.trip.b===b?s.trip.pe:pe;return aimed(s,b,h-R*.4,h+R*(g?.4:3),g&&g.side)}},
+ {id:'ride-'+b,say:coast,map:1,view:'solar',act:['⏩ Skip ahead to '+n,s=>skip(s,near(s)[0].t1+4)],ok:s=>s.body===b},
+ {id:b+'-photo',say:snap,map:1,view:b,act:['📸 Fly by and take the picture',s=>skip(s,s.t+I(s).tPe+1)],ok:s=>s.body===b&&S.V.dot(s.r,s.v)>0},
+ ...(out?[{id:'swing-'+b,say:out,map:1,view:b,act:['⏩ Swing around '+n,s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'&&S.V.len(s.r)>S.BODY[b].D*.9}]:[])]};
 const MISSIONS=[
  {id:'hop',name:'Touch Space',icon:'🎈',line:'Fly up to space and float back down.',goal:'Go above 60 km, then land safely.',teach:'Thrust, gravity and coasting',
   design:{...base,f1:9,f2:2,pay:'capsule'},plan:{head:90,start:800,end:150000,ap:78000,curve:.8},need:[['Reach space',1950]],thrift:8,
@@ -144,7 +151,7 @@ const MISSIONS=[
   steps:[...launch(80000),...round1,
    {id:'win',say:'Mercury is deep down near the Sun. Going straight there takes too much fuel. So we’ll use a {assist|gravity assist} from Venus! Earth, Venus and Mercury must all line up.',map:1,view:'solar',act:['✨ Wait for the window, then go',s=>go(s,S.plans.sling(s),{b:'venus',pe:S.SLING.pe,side:S.SLING.side})],ok:gone},
    {id:'leave',say:'This path cuts across the orbit of Venus. We won’t stop there. We’re just swinging by!',map:1,view:'solar',act:['⏩ Skip to the edge',s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'},
-   {id:'fix',say:'Aim matters a lot here. We must pass in front of Venus at just the right height. A small {trim|aim fix} does it.',map:1,view:'solar',act:['✨ Fix our aim',s=>fly(s,S.plans.fix(s))],ok:s=>aimed(s,'venus',S.SLING.pe-7e4,S.SLING.pe+7e4)},
+   {id:'fix',say:'Aim matters a lot here. We must pass in front of Venus at just the right height. A small {trim|aim fix} does it.',map:1,view:'solar',act:['✨ Fix our aim',s=>fly(s,S.plans.fix(s))],ok:s=>aimed(s,'venus',S.SLING.pe-7e4,S.SLING.pe+7e4,S.SLING.side)},
    {id:'cruise',say:'Here comes Venus! Watch your speed around the Sun before and after we pass.',map:1,view:'solar',act:['⏩ Skip ahead to Venus',s=>{s.vSun=S.V.len(S.path(s)[0]&&S.stateAt(s,near(s)[0].t1-1).v);skip(s,near(s)[0].t1+4)}],ok:s=>s.body==='venus'},
    {id:'swing',say:'We’re going too fast to be caught. This open curve is a {hyperbola|hyperbolic path}. Venus bends it, and that slows us down around the Sun. No fuel needed!',map:1,view:'venus',act:['⏩ Swing around Venus',s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'&&s.trip&&S.V.len(s.r)<S.BODY.venus.D*1.05},
    {id:'fix2',say:'It worked! Our path now drops all the way to Mercury. One more {trim|aim fix} to pass close by.',map:1,view:'solar',act:['✨ Fix our aim',s=>{s.trip={b:'mercury',T:S.SLING.Tm,pe:2e5,side:-1};return fly(s,S.plans.fix(s))}],ok:s=>aimed(s,'mercury',5e4,2.5e6)},
@@ -166,12 +173,22 @@ const MISSIONS=[
   steps:[...launch(80000),...round1,
    {id:'win',say:'Saturn is almost twice as far as Jupiter. We’ll get there with a {assist|gravity assist}! First, a big burn toward Jupiter.',map:1,view:'solar',act:['✨ Wait for the window, then go',s=>go(s,S.plans.grand(s),{b:'jupiter',pe:S.GRAND.pe,side:S.GRAND.side})],ok:gone},
    {id:'leave',say:'Our path only just reaches Jupiter. Without help, we’d fall back toward the Sun.',map:1,view:'solar',act:['⏩ Skip to the edge',s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'},
-   {id:'fix',say:'We must pass behind Jupiter at just the right distance. An {trim|aim fix} now saves lots of fuel later.',map:1,view:'solar',act:['✨ Fix our aim',s=>fly(s,S.plans.fix(s))],ok:s=>aimed(s,'jupiter',S.GRAND.pe-3e6,S.GRAND.pe+3e6)},
+   {id:'fix',say:'We must pass behind Jupiter at just the right distance. An {trim|aim fix} now saves lots of fuel later.',map:1,view:'solar',act:['✨ Fix our aim',s=>fly(s,S.plans.fix(s))],ok:s=>aimed(s,'jupiter',S.GRAND.pe-3e6,S.GRAND.pe+3e6,S.GRAND.side)},
    {id:'cruise',say:'Remember our speed around the Sun as we get there. It’s about to change!',map:1,view:'solar',act:['⏩ Skip ahead to Jupiter',s=>skip(s,near(s)[0].t1+4)],ok:s=>s.body==='jupiter'},
    {id:'swing',say:'Here comes the slingshot! Jupiter bends our path and drags us along with it.',map:1,view:'jupiter',act:['⏩ Swing around Jupiter',s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'&&S.V.len(s.r)>S.BODY.jupiter.D*.9&&!!s.vIn},
    {id:'fix2',say:'Whoosh! Now our path reaches way out past Saturn. One more {trim|aim fix} to meet it.',map:1,view:'solar',act:['✨ Fix our aim',s=>{s.trip={b:'saturn',T:S.GRAND.to.saturn.T,pe:9.5e6,side:-1};return fly(s,S.plans.fix(s))}],ok:s=>aimed(s,'saturn',7.6e6,4e7)},
    {id:'cruise2',say:'It’s a long, quiet ride. Out here the Sun looks small, and each planet is very far from the next.',map:1,view:'solar',act:['⏩ Skip ahead to Saturn',s=>skip(s,near(s)[0].t1+4)],ok:s=>s.body==='saturn'},
    {id:'photo',say:'Look at those rings! They are made of ice and rock. We’ll pass just outside them. Camera ready!',map:1,view:'saturn',act:['📸 Fly by and take the picture',s=>skip(s,s.t+I(s).tPe+1)],ok:s=>s.body==='saturn'&&S.V.dot(s.r,s.v)>0}]},
+ {id:'grand',name:'The Grand Tour',icon:'🌟',to:'neptune',line:'Four giant planets in one flight.',goal:'Fly past Jupiter, Saturn, Uranus and Neptune, and photograph them all.',teach:'Chaining gravity assists, like Voyager 2',
+  design:{...base,e2:'rhino',b:2,f1:28,f2:15,pay:'probe'},plan:{head:90,start:800,end:42000,ap:80000},need:[['Reach orbit',3500],['Jupiter burn',2010],['Aim fixes',250]],thrift:34,start:1,
+  ask:'Voyager 2 set off in 1977 to visit four giant planets. Why was that a special time?',opts:['The Sun was cooler that year','The giant planets were lined up just right','Rockets were bigger back then'],ans:1,why:'The four giants lined up so that each one could throw Voyager 2 on to the next. That happens only about once every 176 years! Voyager 2 is still the only ship to visit Uranus and Neptune.',
+  steps:[...launch(80000),...round1,
+   {id:'win',say:'This is the big one! Jupiter, Saturn, Uranus and Neptune are lined up. Each will throw us to the next with a {assist|gravity assist}. It all starts with one big burn.',map:1,view:'solar',act:['✨ Wait for the window, then go',s=>go(s,S.plans.grand(s),{b:'jupiter',pe:S.GRAND.pe,side:S.GRAND.side})],ok:gone},
+   {id:'leave',say:'Goodbye, Earth! We won’t be coming back from this trip.',map:1,view:'solar',act:['⏩ Skip to the edge',s=>skip(s,near(s)[0].t1+900)],ok:s=>s.body==='sun'},
+   ...leg('jupiter',null,'First, aim for the right spot behind Jupiter. A small {trim|aim fix} is all we need.','First stop, Jupiter! It pulls us in faster and faster.','The biggest planet of all. Get the camera ready!','Hold on! Jupiter throws us toward Saturn.'),
+   ...leg('saturn','jupiter','We’re much faster now. Fix our aim for Saturn.','We are coasting to the ringed planet.','Saturn! We’ll fly by just outside its bright rings.','Now Saturn’s turn. It bends our path toward Uranus.'),
+   ...leg('uranus','saturn','No ship but Voyager 2 has gone this way. Fix our aim for Uranus.','This part took Voyager 2 more than 4 years. It’s cold and dark out here.','Uranus is tipped over on its side! See how its thin rings stand up?','One more throw. Uranus sends us to the last planet.'),
+   ...leg('neptune','uranus','Neptune is 30 times farther from the Sun than Earth is. One last {trim|aim fix}!','The longest ride of all. A radio message from here takes about 4 hours to reach Earth.','Neptune, the last planet! It’s deep blue, with the fastest winds of all.')]},
  {id:'free',name:'Free Flight',icon:'🧪',line:'Build any rocket. Go anywhere.',goal:'No goal. Try things!',teach:'Whatever you like',free:1,
   design:{...base,f1:24,f2:9,b:2,pay:'weather'},plan:{head:90,start:800,end:42000,ap:80000},need:[['Reach orbit',3450]],start:1,steps:[{...launch(80000)[0]},{id:'free',say:'It’s all yours! Open 📐 Plan to try burns. Release satellites anywhere you like. They stay in your sky.',ok:()=>false}]}
 ];

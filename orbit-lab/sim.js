@@ -26,7 +26,7 @@ Object.assign(BODY,{
  mars:{name:'Mars',D:1.5237*AU,R:338950,mu:4.28284e11,w:TAU/(88642.7/REAL),air:50000,H:8000,rho0:.02,push:.006,soi:57.7e6,phase:0,up:'sun'},
  jupiter:{name:'Jupiter',D:5.2029*AU,R:6991100,mu:1.26687e15,w:TAU/(35730/REAL),air:0,soi:4.82e9,phase:0,giant:1,up:'sun'},saturn:{name:'Saturn',D:9.5367*AU,R:5823200,mu:3.79312e14,w:TAU/(38360/REAL),air:0,soi:5.46e9,phase:0,giant:1,up:'sun'},
  uranus:{name:'Uranus',D:19.189*AU,R:2536200,mu:5.79394e13,w:-TAU/(62060/REAL),air:0,soi:5.18e9,phase:0,giant:1,up:'sun'},neptune:{name:'Neptune',D:30.07*AU,R:2462200,mu:6.83653e13,w:TAU/(58000/REAL),air:0,soi:8.66e9,phase:0,giant:1,up:'sun'}});
-const E=BODY.earth, M=BODY.moon, SUN=BODY.sun, KIDS={earth:['moon'],sun:['mars','venus','mercury','jupiter','saturn','earth']}; // the worlds a ship can visit
+const E=BODY.earth, M=BODY.moon, SUN=BODY.sun, KIDS={earth:['moon'],sun:['mars','venus','mercury','jupiter','saturn','uranus','neptune','earth']}; // the worlds a ship can visit
 for(const[k,a]of Object.entries({mercury:.4,venus:5.2,earth:1+Math.PI,mars:0,jupiter:2.4,saturn:.2,uranus:3.6,neptune:5.6})){const b=BODY[k];b.n=Math.sqrt(SUN.mu/Math.pow(b.D,3));b.theta0=a}
 // Mars, Venus and Jupiter start so that their first launch windows open about 12 days into a flight
 for(const m of[BODY.mars,BODY.venus,BODY.jupiter]){const tof=Math.PI*Math.sqrt(Math.pow((AU+m.D)/2,3)/SUN.mu);m.theta0=E.theta0+Math.PI-m.n*tof+(E.n-m.n)*12*86400}
@@ -87,7 +87,7 @@ function predict(b,r,v,t,max=3){
   if(o.rp<B.R){const x=len(r)>B.R?crossing(o,B.R,-1,t):t;if(x<s.t1){s.t1=x;s.end='impact'}}
   if(B.soi<Infinity&&(o.ra>B.soi||o.e>=1)){const x=crossing(o,B.soi,1,t);if(x<s.t1){s.t1=x;s.end='leave'}}
   for(const c of KIDS[b]||[]){const C=BODY[c];if(o.ra<C.D-C.soi||o.rp>C.D+C.soi)continue; // will the path meet a moon or planet?
-   const lim=Math.min(s.t1,t+(o.e<1?o.T:b==='sun'?YEAR*3:1e7)),gap=x=>len(sub(at(o,x).r,place(c,x)))-C.soi,edge=C.soi*3e-4;let x=t,seen=gap(t)>edge,px=x;
+   const lim=Math.min(s.t1,t+(o.e<1?o.T:b==='sun'?YEAR*9:1e7)),gap=x=>len(sub(at(o,x).r,place(c,x)))-C.soi,edge=C.soi*3e-4;let x=t,seen=gap(t)>edge,px=x;
    for(let i=0;i<5000&&x<lim;i++){
     const q=at(o,x),d=len(sub(q.r,place(c,x)))-C.soi;if(d>edge)seen=true;
     if(seen&&d<=0){let lo=px,hi=x;for(let j=0;j<44;j++){const m=(lo+hi)/2;gap(m)>0?lo=m:hi=m}
@@ -95,7 +95,7 @@ function predict(b,r,v,t,max=3){
     px=x;x+=Math.max(b==='sun'?900:40,Math.abs(d)/(1.6*(b==='sun'?len(sub(q.v,pace(c,x)))*1.5+400:len(q.v)+330)));
    }
   }
-  s.t2=s.t1===Infinity?t+(o.e<1?o.T:b==='sun'?YEAR*2:2e5):s.t1;
+  s.t2=s.t1===Infinity?t+(o.e<1?o.T:b==='sun'?YEAR*6:2e5):s.t1;
   if(s.end==='loop'||s.end==='impact')break;
   const q=at(o,s.t1);t=s.t1;
   if(BODY[s.end]){r=sub(q.r,place(s.end,t));v=sub(q.v,pace(s.end,t));b=s.end}
@@ -394,6 +394,12 @@ const plans={
  sling(s){const n=s.t<SLING.tw-4000?plans.planet(s,'venus',SLING.pe,SLING.q,SLING.side):null;return n&&n.T<SLING.T+6e5?n:null},
  // Jupiter slingshot: pass behind Jupiter so that it drags us along and throws us out to Saturn
  grand(s){const n=plans.planet(s,'jupiter',GRAND.pe,undefined,GRAND.side);return n&&n.T<GRAND.T+3e6?n:null},
+ // For a tour: pick the fly-by height that makes this fix and the next one cheapest together
+ chain(s){const b=s.trip.b,g=GRAND.to[b],next={jupiter:'saturn',saturn:'uranus',uranus:'neptune'}[b];if(!g||!next)return plans.fix(s);const h=GRAND.to[next],R=BODY[b].R;let best=null;
+  const tryIt=k=>{const pe=(R+g.pe)*k-R;if(pe<R*.25)return;const n=plans.fix(s,b,pe,g.side);if(!n)return;const p=nodePath(s,n,3)[2];if(!p||p.body!=='sun')return;const q=at(p.o,p.t0+900),m=plans.fix({body:'sun',r:q.r,v:q.v,t:p.t0+900,trip:{b:next,T:h?h.T:GRAND.Tend}},next,h?h.pe:1.6e6,h?h.side:-1);
+   const c=Math.hypot(n.pro,n.rad)+(m?Math.hypot(m.pro,m.rad):5e3);if(!best||c<best.c)best={c,n,k,pe}};
+  for(const k of[1,.8,.9,1.1,1.25,.7,1.45])tryIt(k);for(let w=.05;w>.004&&best;w*=.5)for(const d of[-w,w])tryIt(best.k+d);
+  if(!best)return plans.fix(s);s.trip.pe=best.pe;return best.n},
  // aerobraking: at the high point, nudge the low point down to just the right depth in the air
  dip(s,ap){const o=cur(s),B=BODY[s.body],t=nextAp(o,s.t+30),q=at(o,t),r=len(q.r),v=len(q.v);let lo=20e3,hi=B.air;
   for(let i=0;i<18;i++){const m=(lo+hi)/2,rp=B.R+m,va=Math.sqrt(B.mu*(2/r-2/(r+rp)));skim(s,rp,Math.sqrt(B.mu*(2/rp-2/(r+rp))),r)>ap?hi=m:lo=m}return nd(t,Math.sqrt(B.mu*(2/r-2/(r+B.R+hi)))-v)},
