@@ -15,7 +15,7 @@ DESKDIR="$DATA/applications"
 ICONDIR="$DATA/icons/hicolor/scalable/apps"
 
 if [ "${1:-}" = "--uninstall" ]; then
-  rm -rf "$APPDIR/science-quest" "$APPDIR/earth-lab"
+  rm -rf "$APPDIR/science-quest" "$APPDIR/earth-lab" "$APPDIR/orbit-lab"
   rm -f "$APPDIR/index.html" "$BINDIR/brain-blasters" "$DESKDIR/brain-blasters.desktop" "$ICONDIR/brain-blasters.svg"
   rmdir "$APPDIR" 2>/dev/null || true
   command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$DESKDIR" >/dev/null 2>&1 || true
@@ -39,6 +39,11 @@ fi
 if [ -d "$HERE/../earth-lab" ]; then
   rm -rf "$APPDIR/earth-lab"
   cp -R "$HERE/../earth-lab" "$APPDIR/earth-lab"
+fi
+# And Orbit Lab.
+if [ -d "$HERE/../orbit-lab" ]; then
+  rm -rf "$APPDIR/orbit-lab"
+  cp -R "$HERE/../orbit-lab" "$APPDIR/orbit-lab"
 fi
 cp "$HERE/brain-blasters.svg" "$ICONDIR/brain-blasters.svg"
 

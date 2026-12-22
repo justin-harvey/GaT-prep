@@ -1,0 +1,348 @@
+// Orbit Lab: screens, controls, coach, sound and saving.
+(()=>{
+'use strict';
+const S=SIM,W=WORLD,L=LAB,{V}=S,$=i=>document.getElementById(i),TEST=/[?&]test\b/.test(location.search);
+const KEY='bb-orbit-lab-v1',FKEY='bb-orbit-lab-flight',memory={};
+const store={get(k){if(TEST)return memory[k]||null;try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){if(TEST){memory[k]=v;return}try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const read=k=>{try{const v=JSON.parse(store.get(k));return v&&typeof v==='object'?v:null}catch(e){return null}};
+const P=Object.assign({stars:{},sats:[],design:{},mute:false,helper:true},read(KEY));
+if(!Array.isArray(P.sats))P.sats=[];P.stars=P.stars||{};P.design=P.design||{};
+const save=()=>store.set(KEY,JSON.stringify(P));
+const G={screen:'home',m:null,s:null,step:0,marks:[],guess:null,tab:'plan',said:''};
+window.__orbit={G,P,S,W,L};
+
+// ---------- Words ----------
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rich=t=>esc(t).replace(/\{(\w+)\|([^}]+)\}/g,'<button class="w" data-w="$1">$2</button>');
+const plain=t=>t.replace(/\{\w+\|([^}]+)\}/g,'$1').replace(/[^\p{L}\p{N}\p{P}\s°%]/gu,'');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)wordCard(b.dataset.w)});
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t));u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+let back=null;
+function sheet(html,onclose){const was=$('modal').hidden;$('sheet').innerHTML=html;$('modal').hidden=false;if(was)back=document.activeElement;G.paused=true;$('sheet').scrollTop=0;G.onclose=onclose||null;const b=$('sheet').querySelector('.btn');if(b)b.focus({preventScroll:true})}
+function shut(){$('modal').hidden=true;G.paused=false;const f=G.onclose;G.onclose=null;if(back&&back.focus)back.focus({preventScroll:true});if(f)f()}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!G.sticky)shut()});
+function wordCard(id){const w=L.WORDS[id];if(!w)return;beep(660,.06);const live=liveFact(id);
+ sheet(`<h2>${esc(w[0])}</h2><p>${esc(w[1])}</p>${live?`<p class="tell mid">${live}</p>`:''}<div class="more"><button class="btn y" id="x">Got it</button><button class="btn" id="rd">🔈 Read it to me</button><button class="btn" id="aw">📖 All words</button></div>`);
+ $('x').onclick=shut;$('rd').onclick=()=>speak(w[0]+'. '+w[1]);$('aw').onclick=allWords}
+function allWords(){const o=Object.values(L.WORDS).sort((a,b)=>a[0].localeCompare(b[0]));
+ sheet(`<h2>Space words</h2><p>The name in brackets is what real engineers say.</p><button class="btn y" id="x">Close</button><dl>${o.map(w=>`<div><dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd></div>`).join('')}</dl><h2 style="font-size:25px">Real or pretend?</h2><p>This Earth and Moon are 10 times smaller than the real ones, and so is the trip between them. Gravity on the ground is the same as in real life. That makes orbits about 3 times slower and quicker to finish. The air here ends at 60 km. Real space starts at about 100 km. The mountains, trees and clouds are drawn much too big, just for fun!</p><p>Real rockets work the same way: the same laws of motion, the same kinds of burns and the same words.</p>`);$('x').onclick=shut}
+function liveFact(id){const s=G.s;if(!s||G.screen!=='fly'||s.status==='pad')return'';const i=S.info(s),k=S.REAL;
+ return{apoapsis:i.ap<1e9&&i.ap>0?`Your high point right now: <b>${dist(i.ap)}</b>`:'',periapsis:i.pe>0?`Your low point right now: <b>${dist(i.pe)}</b>`:'Your low point is under the ground right now, so you would come back down.',
+  escape:`Your speed: <b>${num(i.orb)} m/s</b>. Escape speed here: <b>${num(i.esc)} m/s</b>. For the real Earth, multiply by about 3.`,orbit:`To circle at this height you need about <b>${num(i.circ)} m/s</b>. You have ${num(i.orb)} m/s.`,period:i.T<1e9?`One lap takes you <b>${dur(i.T)}</b>. For the real, full-size Earth it would be about ${dur(i.T*k)}.`:'You are not going around in a loop right now.',
+  inclination:`Your orbit tilt right now: <b>${i.inc.toFixed(0)}°</b>`,twr:`Your push power right now: <b>${i.push.toFixed(1)}</b>`,gravity:`Up here, gravity is <b>${Math.round(i.g/S.G0*100)}%</b> as strong as on Earth’s ground.`}[id]||''}
+const num=x=>Math.round(x).toLocaleString('en-US'),dist=x=>!isFinite(x)||x>9e8?'∞':Math.abs(x)<9950?num(x)+' m':Math.abs(x)<1e5?(x/1e3).toFixed(1)+' km':num(x/1e3)+' km';
+const dur=t=>{t=Math.max(0,Math.round(t));const d=Math.floor(t/86400),h=Math.floor(t/3600)%24,m=Math.floor(t/60)%60,s=t%60;return d?`${d}d ${h}h`:h?`${h}h ${m}m`:m?`${m}m ${s}s`:`${s}s`};
+
+// ---------- Sound (made in the browser, no files) ----------
+let ac=null,eng=null;
+function audio(){if(P.mute||TEST)return null;try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+(Math.random()*2-1)*.09)/1.02;d[i]=l*3}const q=ac.createBufferSource();q.buffer=b;q.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=300;const g=ac.createGain();g.gain.value=0;q.connect(f).connect(g).connect(ac.destination);q.start();eng={g,f}}if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function beep(f,t=.09,type='triangle',v=.09,when=0){if(!audio())return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}
+const tune=a=>a.forEach((f,i)=>beep(f,.22,'triangle',.1,i*.11));
+function roar(s,on){if(!eng)return;const p=s&&on&&!P.mute&&!G.paused?(s.boost&&s.boost.fuel>0&&s.ign?1:s.thr):0,air=s&&s.body==='earth'?Math.exp(-S.airAlt(s)/12000):0;eng.g.gain.setTargetAtTime(p*(.05+.32*air),ac.currentTime,.08);eng.f.frequency.setTargetAtTime(120+p*(160+500*air),ac.currentTime,.1)}
+document.querySelectorAll('[data-snd]').forEach(b=>{const f=()=>b.textContent=P.mute?'🔕':'🔔';f();b.onclick=()=>{P.mute=!P.mute;save();f();if(!P.mute)beep(880);else roar(null,false)}});
+
+let tt=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2300)}
+
+// ---------- Home ----------
+const starsOf=id=>{const a=P.stars[id]||[];return[0,1,2].map(i=>a[i]?'⭐':'☆').join('')};
+function show(n){G.screen=n;for(const k of['home','build','fly'])$(k).hidden=k!==n;$('labels').hidden=n!=='fly'}
+function home(){
+ show('home');G.s=null;G.sticky=false;const next=L.MISSIONS.find(m=>!m.free&&!(P.stars[m.id]||[])[0]);
+ $('list').innerHTML=L.MISSIONS.map(m=>`<button class="btn mis ${m===next?'next':''}" data-m="${m.id}"><span class="i">${m.icon}</span><span><b>${m.name}</b><small>${m.line}</small></span><span class="s">${m.free?'':starsOf(m.id)}</span></button>`).join('');
+ $('list').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audio();beep(520);build(L.MISSIONS.find(m=>m.id===b.dataset.m))});
+ const f=read(FKEY);$('resume').hidden=!f;if(f)$('resume').textContent='▶ Keep flying: '+(L.MISSIONS.find(m=>m.id===f.m)||{name:''}).name;
+ $('skyNote').textContent=P.sats.length?`You have ${P.sats.length} satellite${P.sats.length>1?'s':''} in the sky. Look for ${P.sats.length>1?'them':'it'} going around!`:'';
+ W.setSats(P.sats);W.setNow(null);W.setPlan(null);W.setGoal(0);G.t=G.t||0;
+ Object.assign(W.view,{mode:'home',focus:'earth',yaw:.75,pitch:.3});frameHome();
+}
+function frameHome(){const n=innerWidth<=640;W.view.shift=n?[0,.31]:[-Math.min(.21,240/innerWidth),0];W.view.dist=n?3300:2500}
+$('hWords').onclick=allWords;
+$('resume').onclick=()=>{const f=read(FKEY);if(!f)return;audio();G.m=L.MISSIONS.find(m=>m.id===f.m);G.guess=f.guess;G.marks=f.marks||[];G.head=f.head;begin(f.s,f.step)};
+
+// ---------- Build ----------
+const E1=['puffin','bison','mammoth'],E2=['firefly','hawk','rhino'],COL=['#6fb1ff','#ffd93d','#ff9f5a','#b79bff','#7dffb0'];
+const fuelOf=d=>d.f1+d.f2+(d.b||0)*S.BOOST.fuel;
+function build(m){
+ G.m=m;G.guess=null;show('build');G.design={...m.design,...(P.design[m.id]||{}),pay:m.free&&P.design.free&&P.design.free.pay||m.design.pay};G.plan={curve:.55,...m.plan};G.head=false;
+ G.s=S.launchState(G.design,G.plan);S.hold(G.s);W.resetShip();W.setGoal(0);
+ const n=innerWidth<=640;Object.assign(W.view,{mode:'fly',yaw:.45,pitch:n?.1:.1,dist:.085,shift:n?[0,.27]:[-Math.min(.2,205/innerWidth),0]});
+ drawBuild();$('bIn').scrollTop=0;
+}
+function slider(id,label,min,max,step,val,fmt,w){const p=(val-min)/(max-min)*100;return`<label class="row"><span>${w?`<button class="w" data-w="${w}">${label}</button>`:label}</span><output>${fmt(val)}</output><input type="range" id="${id}" aria-label="${label}" min="${min}" max="${max}" step="${step}" value="${val}" style="--p:${p}%"></label>`}
+function drawBuild(){
+ const m=G.m,d=G.design,p=G.plan,eng=(k,list)=>`<div class="eng">${list.map(e=>`<button class="btn ${d[k]===e?'sel':''}" data-e="${k}:${e}" aria-pressed="${d[k]===e}">${S.ENG[e].name}<small>${S.ENG[e].note}</small></button>`).join('')}</div>`;
+ $('bIn').innerHTML=`<div><h2>${m.icon} ${m.name}</h2><p>${m.goal}</p></div>
+ ${m.ask?`<div class="ask" id="ask"><b>Guess first! ${esc(m.ask)}</b>${m.opts.map((o,i)=>`<button class="btn ${G.guess===i?'y':''}" data-g="${i}" aria-pressed="${G.guess===i}">${esc(o)}</button>`).join('')}</div>`:''}
+ <h3>Build your rocket</h3>
+ <div id="sum"></div>
+ ${m.free?`<div class="part"><b>What will it carry? (<button class="w" data-w="payload">payload</button>)</b><div class="eng">${Object.entries(S.PAY).map(([k,x])=>`<button class="btn ${d.pay===k?'sel':''}" data-pay="${k}">${x.name}</button>`).join('')}</div></div>`:''}
+ <div class="part"><b>Stage 1: the big push</b>${eng('e1',E1)}${slider('f1','Fuel',4,45,1,d.f1,v=>v+' tonnes','fuel')}
+  <div class="row"><button class="w" data-w="booster" style="text-align:left">Boosters</button><div class="quick">${[0,2,4].map(b=>`<button class="btn ${(d.b||0)===b?'y':''}" data-b="${b}">${b||'None'}</button>`).join('')}</div></div></div>
+ <div class="part"><b>Stage 2: the space engine</b>${eng('e2',E2)}${slider('f2','Fuel',1,16,.5,d.f2,v=>v+' tonnes','fuel')}</div>
+ <div class="part"><b>Launch angles</b>${slider('head','Compass (launch direction)',0,360,1,p.head,compass,'inclination')}${slider('start','Start tilting at',200,5000,100,p.start,v=>num(v)+' m','gravityturn')}${slider('end','Lie flat by',20000,m.id==='hop'?150000:80000,1000,p.end,v=>v/1e3+' km','gravityturn')}${slider('ap','High point to aim for',65000,200000,1000,p.ap,v=>v/1e3+' km','apoapsis')}
+ <label class="sw"><input type="checkbox" id="hlp" ${P.helper?'checked':''}><span>🤖 Launch helper tilts the rocket for me. <small style="display:block;color:var(--dim);font-size:14px">Turn it off to steer the launch by hand.</small></span></label>
+ ${m.start?`<label class="sw"><input type="checkbox" id="hs" ${G.head?'checked':''}><span>⏭️ Skip the launch and start in orbit</span></label>`:''}</div>
+ ${m.free?'':`<p style="font-size:15px">⭐ Finish the mission &nbsp; ⭐ Guess right &nbsp; ⭐ Use ${m.thrift} tonnes of fuel or less</p>`}`;
+ sum();const b=$('bIn');
+ b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{G.guess=+x.dataset.g;beep(600);b.querySelectorAll('[data-g]').forEach(y=>{y.classList.toggle('y',y===x);y.setAttribute('aria-pressed',y===x)})});
+ b.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{const[k,e]=x.dataset.e.split(':');d[k]=e;redo()});
+ b.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{d.b=+x.dataset.b;redo()});b.querySelectorAll('[data-pay]').forEach(x=>x.onclick=()=>{d.pay=x.dataset.pay;redo()});
+ const F={f1:v=>v+' tonnes',f2:v=>v+' tonnes',head:compass,start:v=>num(v)+' m',end:v=>v/1e3+' km',ap:v=>v/1e3+' km'};
+ for(const k in F)$(k).oninput=e=>{const v=+e.target.value;(k[0]==='f'?d:p)[k]=v;e.target.previousElementSibling.textContent=F[k](v);e.target.style.setProperty('--p',(v-e.target.min)/(e.target.max-e.target.min)*100+'%');remake()};
+ $('hlp').onchange=e=>{P.helper=e.target.checked;save()};if($('hs'))$('hs').onchange=e=>{G.head=e.target.checked};
+}
+const redo=()=>{const y=$('bIn').scrollTop;beep(500,.05);drawBuild();$('bIn').scrollTop=y;remake()};
+const compass=v=>v+'° '+['North','Northeast','East','Southeast','South','Southwest','West','Northwest'][Math.round(v/45)%8];
+function remake(){G.s=S.launchState(G.design,G.plan);S.hold(G.s);sum()}
+function sum(){
+ const d=G.design,m=G.m,st=S.launchState(d,G.plan),B=S.budget(st),have=B.reduce((a,x)=>a+x.dv,0)*.985,need=m.need.reduce((a,x)=>a+x[1],0),mx=Math.max(have,need)*1.04,push=S.liftoffPush(d),f=fuelOf(d);
+ const ok=have>=need;$('sum').innerHTML=`<div style="display:grid;gap:8px">
+ <div><div class="mark"><button class="w" data-w="deltav">Your speed budget</button>: ${num(have)} m/s. You need ${num(need)}.</div>
+ <div class="meter"><i style="width:${have/mx*100}%;background:${ok?'#59d98c':'#ff7b72'}"></i></div>
+ <div class="meter" style="border-top:0">${m.need.map((x,i)=>`<i style="width:${x[1]/mx*100}%;background:${COL[i]}"></i>`).join('')}</div>
+ <div class="keys">${m.need.map((x,i)=>`<span><i style="background:${COL[i]}"></i>${x[0]} ${num(x[1])}</span>`).join('')}</div></div>
+ <div class="tell ${push<1.05?'bad':push<1.2||push>3?'mid':'good'}"><button class="w" data-w="twr">Push power</button>: <b>${push.toFixed(2)}</b>. ${push<1.05?'Too heavy! It can’t lift off. Use a stronger engine, add boosters, or carry less fuel.':push<1.2?'It will lift off, but slowly, and waste fuel.':push>3?'Wow, that’s a lot of push! You could carry more fuel.':'Just right.'}</div>
+ <div class="tell ${ok?'good':'bad'}">${ok?`Enough speed budget, with about ${num(have-need)} m/s to spare.`:`About ${num(need-have)} m/s short. Add fuel to Stage 2 first. It helps the most!`} Fuel on board: ${f.toFixed(1)} tonnes.</div></div>`;
+}
+$('bBack').onclick=home;
+$('launchBtn').onclick=()=>{
+ audio();const go=()=>{const m=G.m;P.design[m.id]={...G.design};save();
+  if(S.liftoffPush(G.design)<1.02&&!G.head){toast('Too heavy to lift off!');beep(160,.3,'sawtooth');return}
+  const s=G.head?S.orbitState(G.design,G.plan):S.launchState(G.design,G.plan);s.helper=P.helper;s.fuel0=fuelOf(G.design);if(!G.head)S.hold(s);G.marks=[];begin(s,0)};
+ if(G.m.ask&&G.guess===null){toast('Make your guess first!');$('ask').scrollIntoView({block:'center'});beep(300,.15);return}go();
+};
+
+// ---------- Flight ----------
+function begin(s,step){
+ G.s=s;G.step=step;G.drag=null;G.path='';G.done=false;W.resetShip();show('fly');G.said='';G.bad='';G.sure=0;
+ if(s.status==='fly')while(G.m.steps[G.step]&&G.step<G.m.steps.length-1&&G.m.steps[G.step].ok(s)){G.step++}
+ W.setSats(P.sats);W.setGoal(G.m.target||0,G.m.inc||0);G.rel=0;W.view.shift=null;
+ if(s.status==='pad'){flyCam();W.view.yaw=.35;W.view.pitch=.1}else mapCam();
+ G.tab=G.tab||'plan';drawSide(true);mark();coach();hud()
+}
+function flyCam(){Object.assign(W.view,{mode:'fly',yaw:.35,pitch:.18});G.zoom=1;$('mapBtn').innerHTML='🗺️ Map'}
+function mapCam(f){W.view.mode='map';$('mapBtn').innerHTML='🚀 Rocket';look(f||(G.s.body==='moon'?'moon':'earth'))}
+function look(f){
+ const v=W.view,s=G.s,k=1/Math.tan(.349)/Math.min(1,W.w/W.h*1.15)*(W.w<=640?1.25:1.7);G.look=f;
+ if(f==='ship'&&v.mode!=='map'){flyCam();return}
+ v.mode='map';$('mapBtn').innerHTML='🚀 Rocket';v.focus=f==='all'?'earth':f;
+ const segs=[...S.path(s),...(s.node?S.nodePath(s):[])];
+ if(f==='all'){v.dist=41000*k;v.pitch=.95}
+ else if(f==='moon'){let r=450;for(const g of segs)if(g.body==='moon'&&g.o.e<1)r=Math.max(r,g.o.ra/1e3);v.dist=Math.min(r,7000)*k*1.05;v.pitch=.5}
+ else if(f==='earth'){let r=790;for(const g of segs)if(g.body==='earth')r=Math.max(r,g.o.e<1?g.o.ra/1e3:9000);if(G.m.target&&G.step>2)r=Math.max(r,637+G.m.target/1e3);v.dist=Math.min(r,41000)*k;v.pitch=.62;const o=G.s.r;v.yaw=Math.atan2(-o[2],o[0])+.5}
+ else{v.dist=Math.max(60,v.dist*.2);v.pitch=.5}
+}
+$('mapBtn').onclick=()=>{beep(700,.05);W.view.mode==='fly'?mapCam():flyCam()};
+$('views').onclick=e=>{const b=e.target.closest('[data-f]');if(b){beep(700,.05);if(b.dataset.f==='ship')look('ship');else look(b.dataset.f)}};
+function mark(){G.marks=G.marks.filter(x=>x.step<G.step);if(G.s.status!=='crash')G.marks.push({step:G.step,s:S.copy(G.s)})}
+function rewind(n){const k=G.marks[Math.max(0,G.marks.length-1-n)];if(!k)return;G.marks=G.marks.filter(x=>x.step<k.step);begin(S.copy(k.s),k.step);toast('Back in time!')}
+function keep(){if(G.screen!=='fly'||!G.s||G.done||G.s.status==='crash')return;store.set(FKEY,JSON.stringify({m:G.m.id,s:S.copy(G.s),step:G.step,guess:G.guess,marks:G.marks.slice(-3)}))}
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!TEST){const v=read(KEY);if(v){Object.assign(P,v);if(G.screen==='home')home()}}}); // a backup was loaded in another tab
+addEventListener('pagehide',keep);document.addEventListener('visibilitychange',()=>{if(document.hidden){keep();roar(null,false)}});
+
+function coach(){
+ const m=G.m,s=G.s,st=m.steps[G.step];if(!st)return;const k=G.step+'|'+s.helper;if(G.said===k)return;G.said=k;
+ $('cT').textContent=m.icon+' '+m.name;$('dots').innerHTML=m.steps.map((x,i)=>`<i class="${i<G.step?'d':i===G.step?'n':''}"></i>`).join('');
+ $('cS').innerHTML=rich(st.say);const h=st.hand&&(!s.helper||st.id==='land');$('cH').hidden=!h;$('cH').textContent=h?st.hand:'';$('cB').hidden=true;
+ $('cA').innerHTML=(st.act?`<button class="btn main" id="act">${st.act[0]}</button>`:'')+(G.step>0?'<button class="btn" id="rw">↩ Go back a step</button>':'');
+ if(st.act)$('act').onclick=()=>{audio();if(st.big||st.id==='go'){}beep(740,.08);const r=st.act[1](s);if(r==='no'){warn('The helper can’t find a good burn from here. Go back a step and try again.')}else if(st.map&&s.auto==='node'){mapFor(st)}G.path='';drain()};
+ if($('rw'))$('rw').onclick=()=>rewind(1);
+}
+const mapFor=st=>{if(st.view)look(st.view);else if(W.view.mode!=='map')mapCam();else look(G.look||'earth')};
+function warn(t){$('cB').hidden=!t;$('cB').textContent=t||''}
+$('readBtn').onclick=()=>{const st=G.m.steps[G.step];if(st)speak(st.say)};
+function advance(){
+ const s=G.s,m=G.m;let st=m.steps[G.step],moved=false;
+ if(st&&st.bad){const b=st.bad(s);if(b!==G.bad){G.bad=b;if(b)warn(b+' You can go back a step.')}}
+ if(st&&s.pay===null&&!st.id.startsWith('release')&&!m.free&&s.sats.length&&G.bad!=='early'){G.bad='early';warn('Oops, the satellite is out already! Go back a step to try again.')}
+ while(st&&st.ok(s)&&s.status!=='crash'){moved=true;G.step++;st=m.steps[G.step]}
+ if(!moved)return;tune([523,659,784]);
+ if(!st){win();return}
+ mark();coach();s.warp=Math.min(s.warp,s.status==='fly'&&S.physical(s)?s.warp:1);toast(['Nice!','You did it!','Great flying!','Yes!'][G.step%4]);
+ if(st.view)setTimeout(()=>{if(G.s===s&&G.screen==='fly')look(st.view)},60);else if(st.map&&W.view.mode!=='map')mapCam();else if(st.id==='land'||st.id==='sep')flyCam();
+}
+function win(){
+ G.done=true;store.set(FKEY,null);const m=G.m,s=G.s,a=P.stars[m.id]||[0,0,0],right=G.guess===m.ans,thrift=!s.headStart&&s.fuel0<=m.thrift;
+ const now=[1,right?1:0,thrift?1:0];P.stars[m.id]=a.map((x,i)=>x||now[i]);keepSats();save();s.warp=1;s.warpTo=null;W.setSats(P.sats);
+ const nx=L.MISSIONS[L.MISSIONS.indexOf(m)+1];tune([523,659,784,1047,784,1047]);
+ setTimeout(()=>{if(G.s!==s)return;sheet(`<h2>Mission complete!</h2><div class="stars" aria-label="${now.filter(Boolean).length} of 3 stars">${now.map(x=>x?'⭐':'☆').join('')}</div>
+ <p><b>Your guess: ${esc(m.opts[G.guess]||'none')}.</b> ${right?'You were right!':`The answer was: ${esc(m.opts[m.ans])}.`}</p><p>${esc(m.why)}</p>
+ <p>${s.headStart?'Start from the launch pad to try for the fuel star.':`You used ${s.fuel0.toFixed(1)} tonnes of fuel. ${thrift?'That’s a thrifty rocket!':`Can you do it with ${m.thrift} or less?`}`}</p>
+ <div class="more"><button class="btn y" id="nx">Next: ${nx.icon} ${nx.name}</button><button class="btn" id="ag">🔧 Change my rocket</button><button class="btn" id="st">Stay here</button><button class="btn" id="rd">🔈 Read it to me</button></div>`);
+ $('nx').onclick=()=>{shut();build(nx)};$('ag').onclick=()=>{shut();build(m)};$('st').onclick=shut;$('rd').onclick=()=>speak(m.why)},TEST?0:2600);
+}
+function keepSats(){const s=G.s;for(let i=G.rel||0;i<s.sats.length;i++){const x=s.sats[i],o=S.orbit(x.r,x.v,S.BODY[x.body].mu,x.t);if(o.rp>S.BODY[x.body].R+(x.body==='earth'?6e4:2e3)&&o.e<1)P.sats.push({kind:x.kind,body:x.body,r:x.r,v:x.v,t:x.t})}G.rel=s.sats.length;P.sats=P.sats.slice(-14)}
+function crashed(){
+ const w=L.WHY[G.s.why]||['Crash!',''];keep();roar(null,false);if(W.view.mode==='fly')W.boom();beep(90,.6,'sawtooth',.16);
+ const s=G.s;setTimeout(()=>{if(G.s!==s)return;G.sticky=true;sheet(`<h2>${w[0]}</h2><p>${w[1]}</p><p>Don’t worry, nobody was on board. Rocket builders learn a lot from crashes!</p><div class="more"><button class="btn y" id="a">↩ Try this step again</button><button class="btn" id="b">🚀 Launch again</button><button class="btn" id="c">🔧 Change my rocket</button></div>`);
+ const z=f=>()=>{G.sticky=false;shut();f()};$('a').onclick=z(()=>rewind(0));$('b').onclick=z(()=>{const k=G.marks[0];G.marks=[];begin(S.copy(k.s),k.step)});$('c').onclick=z(()=>build(G.m))},900);
+}
+$('menuBtn').onclick=()=>{sheet(`<h2>Paused</h2><div class="more"><button class="btn y" id="x">▶ Keep flying</button><button class="btn" id="a">↩ Go back a step</button><button class="btn" id="b">🔧 Change my rocket</button><button class="btn" id="w">📖 Space words</button><button class="btn" id="n">${P.mute?'🔕 Sound is off':'🔔 Sound is on'}</button><button class="btn" id="q">🏠 All missions</button></div>
+ <h2 style="font-size:24px">Keyboard</h2><div class="kv"><span>Launch, or drop a stage</span><b>Space</b><span>Tilt and turn</span><b>W A S D</b><span>More or less power</span><b>R / F</b><span>Full power, engine off</span><b>Z / X</b><span>Faster or slower time</span><b>. / ,</b><span>Map</span><b>M</b><span>Look around</span><b>Drag</b><span>Zoom</span><b>Scroll or pinch</b></div>`);
+ $('x').onclick=shut;$('a').onclick=()=>{shut();rewind(1)};$('b').onclick=()=>{shut();build(G.m)};$('w').onclick=allWords;$('n').onclick=()=>{P.mute=!P.mute;save();shut();document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=P.mute?'🔕':'🔔')};$('q').onclick=()=>{keep();shut();home()}};
+function drain(){ // things that happened in the simulation
+ const s=G.s;for(const e of s.ev.splice(0)){
+  if(e.k==='ignite'){toast('Liftoff!');if(W.view.mode!=='fly')flyCam()}
+  else if(e.k==='drop'){W.drop(s,e.x,'stage');toast(e.x.lander?'':'Stage away!');beep(210,.18,'square',.07)}
+  else if(e.k==='dropBoost'){W.drop(s,e.x,'boost');toast('Boosters away!');beep(210,.18,'square',.07)}
+  else if(e.k==='release'){toast('Satellite released!');tune([784,988,1175]);if(G.m.free){keepSats();save()}W.setSats([...P.sats,...s.sats.slice(G.rel||0)])}
+  else if(e.k==='ascentDone'){toast('Out of the air!')}
+  else if(e.k==='nodeDone'){toast('Burn done!');tune([659,880])}
+  else if(e.k==='empty'){toast('Out of fuel!');warn('Out of fuel! Go back a step, or build a rocket with more speed budget.')}
+  else if(e.k==='atMoon'){toast('Hello, Moon!');tune([440,554,659])}
+  else if(e.k==='offMoon')toast('Leaving the Moon');
+  else if(e.k==='nodeSoon')toast('Burn coming up!');
+  else if(e.k==='chute'){toast('Parachute open!');beep(500,.3,'sine')}
+  else if(e.k==='touch'){toast('Touchdown at '+e.x.vv.toFixed(1)+' m/s!');flyCam();W.view.pitch=.16}
+  else if(e.k==='crash')crashed();
+ }}
+
+// ---------- Controls ----------
+const AIMS=[['manual','Steer','By hand'],['pro','Forward'],['retro','Backward'],['node','Burn'],['north','North'],['south','South'],['out','Out'],['in','In']];
+const AC={manual:'#fff',pro:'#ffe14d',retro:'#ffe14d',node:'#5b9bff',north:'#e08bff',south:'#e08bff',out:'#55d6ff',in:'#55d6ff'};
+function glyph(c,k,x,y,r,w=2.4){c.save();c.translate(x,y);c.lineWidth=w;c.lineCap='round';const go=(col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();const l=(a,b,d,e)=>{c.moveTo(a*r,b*r);c.lineTo(d*r,e*r)};
+ if(k==='manual'){l(-1,0,-.35,0);l(.35,0,1,0);l(0,-.35,0,.1)}else if(k==='node'){l(-.9,-.55,0,.75);l(.9,-.55,0,.75);l(-.9,-.55,.9,-.55);l(0,-.55,0,.75)}
+ else if(k==='north'||k==='south'){const q=k==='north'?1:-1;l(-.9,.6*q,.9,.6*q);l(.9,.6*q,0,-.85*q);l(0,-.85*q,-.9,.6*q)}
+ else{c.moveTo(.62*r,0);c.arc(0,0,.62*r,0,7);if(k==='pro'){l(0,-.62,0,-1.05);l(-.62,0,-1.05,0);l(.62,0,1.05,0);l(0,0,0,.02)}if(k==='retro'){l(-.44,-.44,.44,.44);l(.44,-.44,-.44,.44);l(0,-.62,0,-1.05);l(-.54,.31,-.9,.55);l(.54,.31,.9,.55)}if(k==='out')for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])l(a*.2,b*.2,a*.42,b*.42);if(k==='in')for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])l(a*.45,b*.45,a*.75,b*.75)}c.stroke()};go('#130d2b',w*2.3);go(AC[k],w);c.restore()}
+$('aims').innerHTML=AIMS.map(a=>`<button class="btn" data-a="${a[0]}"><canvas width="44" height="44"></canvas>${a[1]}</button>`).join('')+'<button class="btn r" id="stageBtn"></button>';
+$('aims').querySelectorAll('[data-a]').forEach(b=>{glyph(b.firstChild.getContext('2d'),b.dataset.a,22,22,16,3.4);b.onclick=()=>aim(b.dataset.a)});
+function aim(k){const s=G.s;if(!s||s.status==='pad'&&k!=='manual')return;if(k==='node'&&!s.node){toast('Plan a burn first');return}if(s.auto&&s.auto!=='ascent'||s.auto==='ascent'){s.auto=null;s.burn=null;s.helper=false;G.said='';coach()}const a=S.anglesOf(s);if(k==='manual'){s.pitch=Math.round(a.pitch);s.head=Math.round(a.head)}s.sas=k;beep(620,.05);hud()}
+function throttle(v){const s=G.s;if(!s||s.status==='crash')return;if(s.auto&&s.auto!=='ascent'){s.auto=null;s.burn=null}else if(s.auto==='ascent'){s.auto=null;s.helper=false;G.said='';coach()}s.thr=Math.max(0,Math.min(1,v));if(s.thr>0&&s.warp>4){s.warp=4}if(s.thr>0)s.warpTo=null;hud()}
+$('tFull').onclick=()=>throttle(1);$('tCut').onclick=()=>throttle(0);
+{const t=$('tube'),f=e=>{const r=t.getBoundingClientRect();let v=1-(e.clientY-r.top-4)/(r.height-8);throttle(Math.round(v*20)/20)};t.onpointerdown=e=>{t.setPointerCapture(e.pointerId);f(e)};t.onpointermove=e=>{if(t.hasPointerCapture(e.pointerId))f(e)};t.onkeydown=e=>{if(e.key==='ArrowUp'){throttle(G.s.thr+.05);e.preventDefault()}if(e.key==='ArrowDown'){throttle(G.s.thr-.05);e.preventDefault()}}}
+$('iP').oninput=e=>{hand();G.s.pitch=+e.target.value;hud()};$('iH').oninput=e=>{const s=G.s,v=+e.target.value;if(s.status==='pad'){s.plan.head=v;s.head=v}else{hand();s.head=v}hud()};
+function hand(){const s=G.s;if(s.auto){const a=S.anglesOf(s);s.auto=null;s.burn=null;s.helper=false;s.pitch=a.pitch;s.head=a.head;G.said='';coach()}if(s.sas!=='manual'){const a=S.anglesOf(s);s.pitch=a.pitch;s.head=a.head;s.sas='manual'}}
+function stage(){const s=G.s;if(!s||s.status==='crash')return;audio();
+ if(!s.ign){s.thr=s.thr||1;if(s.helper)s.auto='ascent'}
+ else if(s.stages.length===1&&s.pay&&!s.stages[0].lander){const st=G.m.steps[G.step];if(st&&st.id!=='release'&&!G.m.free&&st.id!=='sep'&&(!G.sure||performance.now()-G.sure>2500)){G.sure=performance.now();toast('Not yet! Tap again to let go anyway');return}}
+ else if(S.stageHasFuel(s)&&(!G.sure||performance.now()-G.sure>2500)){G.sure=performance.now();toast('Still has fuel! Tap again to drop it');beep(300,.12);return}
+ G.sure=0;S.pressStage(s);drain();hud()}
+$('stageBtn').onclick=stage;
+function warp(d){const s=G.s;if(!s)return;s.warpTo=null;let i=S.WARPS.findIndex(w=>w>=s.warp);i=Math.max(0,Math.min(S.WARPS.length-1,i+d));if(d>0&&s.status!=='pad'&&S.physical(s)&&S.WARPS[i]>4&&!(s.chute>.9)){toast(S.inAir(s)?'Leave the air first':'Turn the engine off first');i=2}s.warp=S.WARPS[i];beep(400+i*60,.05);hud()}
+$('slower').onclick=()=>warp(-1);$('faster').onclick=()=>warp(1);
+const held={};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden&&!G.sticky){shut();return}if(G.screen!=='fly'||!$('modal').hidden||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(k===' '){const a=document.activeElement;if(a&&a.matches('button,input,a')&&a.matches(':focus-visible'))return;if(a)a.blur();e.preventDefault();if(!e.repeat)stage()}else if(k==='z')throttle(1);else if(k==='x')throttle(0);else if(k==='.')warp(1);else if(k===',')warp(-1);else if(k==='m')$('mapBtn').click();else if('wasdrf'.includes(k)&&k.length===1)held[k]=1});
+addEventListener('keyup',e=>{held[e.key.toLowerCase()]=0});addEventListener('blur',()=>{for(const k in held)held[k]=0});
+// looking around
+{const c=$('gl'),pts=new Map();let d0=0;c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);d0=0});
+ c.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);const v=W.view;
+  if(pts.size===1){v.yaw-=dx*.006;v.pitch=Math.max(v.mode==='fly'?-.35:-1.5,Math.min(1.5,v.pitch+dy*.006));G.spun=true}
+  else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0)zoom(d0/d);d0=d}});
+ const up=e=>{pts.delete(e.pointerId);d0=0};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0045))},{passive:false})}
+function zoom(k){const v=W.view;if(v.mode==='fly'){if(G.screen==='build')v.dist=Math.max(.02,Math.min(.4,v.dist*k));else G.zoom=Math.max(.3,Math.min(12,(G.zoom||1)*k))}else v.dist=Math.max(v.focus==='earth'?850:v.focus==='moon'?230:5,Math.min(2.4e5,v.dist*k))}
+
+// ---------- Tools panel: plan a burn, rocket, orbit ----------
+$('sideBtn').onclick=()=>{$('side').classList.toggle('open');beep(500,.05)};
+$('tabs').innerHTML=[['plan','📐 Plan'],['rocket','⛽ Rocket'],['orbit','🪐 Orbit']].map(t=>`<button class="btn" data-t="${t[0]}">${t[1]}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){G.tab=b.dataset.t;beep(500,.05);drawSide(true)}};
+const PV=x=>Math.sign(x)*Math.pow(Math.abs(x)/100,2)*1500,VP=v=>Math.sign(v)*Math.sqrt(Math.abs(v)/1500)*100;
+function nodeSpan(s){const g=S.path(s)[0],a=s.t+30,b=g.t1<Infinity?g.t1-20:s.t+g.o.T;return[a,Math.max(a+10,b)]}
+function drawSide(full){
+ const s=G.s;if(!s||G.screen!=='fly')return;$('tabs').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===G.tab));const el=$('sIn'),i=S.info(s);
+ if(G.tab==='plan'){
+  const can=s.status==='fly'&&!S.inAir(s)||s.status==='fly'&&i.ap>62e3,kind=!can?'no':s.node?'node':'none';
+  if(full||G.sk!==kind+s.body){G.sk=kind+s.body;
+   if(kind==='no')el.innerHTML=`<h3>Plan a burn</h3><p>${rich('Once you’re headed for space, you can plan a {node|burn} here and see your new path before you use any fuel.')}</p>`;
+   else el.innerHTML=`<h3>Plan a burn</h3>${kind==='none'?`<p>${rich('Pick a move. You’ll see a dashed path on the map.')}</p>`:''}<div class="quick">${(s.body==='earth'?[['ap','Round at high point'],['pe','Round at low point'],['hi','Go to a height'],['moon','To the Moon'],['trim','Fix Moon aim'],['esc','Escape']]:[['cap','Catch Moon orbit'],['ap','Round at high point'],['pe','Round at low point'],['hi','Go to a height']]).concat([['own','My own burn']]).map(x=>`<button class="btn" data-q="${x[0]}">${x[1]}</button>`).join('')}</div>
+   <label class="row" id="hiRow" hidden><span>Height in km</span><input id="hiKm" type="number" inputmode="numeric" min="1" max="30000" value="${s.body==='earth'?Math.round((G.m.target||3e5)/1e3):30}" style="width:96px;padding:6px;border:2px solid var(--ink);border-radius:8px"><button class="btn y" id="hiGo" style="grid-column:1/-1;margin-top:6px">Show me</button></label>
+   ${kind==='node'?`${sl('nT','When','')}${sl('nP','Forward or backward','prograde')}${sl('nN','North or south','normal')}${sl('nR','Out or in','radial')}<div class="kv" id="nOut"></div><div class="quick"><button class="btn y" id="nGo">✨ Fly it for me</button><button class="btn" id="nWarp">⏩ Skip to it</button><button class="btn" id="nDel">🗑️ Erase</button></div>`:''}`;
+   el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>quick(b.dataset.q));if($('hiGo'))$('hiGo').onclick=()=>{const k=+$('hiKm').value;if(k>0)setNode(S.plans.height(s,k*1e3))};
+   if(kind==='node'){const n=s.node;$('nT').oninput=e=>{const[a,b]=nodeSpan(s);n.t=a+(b-a)*e.target.value/100;moved()};for(const[k,f]of[['nP','pro'],['nN','nor'],['nR','rad']]){$(k).oninput=e=>{n[f]=PV(+e.target.value);moved()};el.querySelectorAll(`[data-n="${k}"]`).forEach(b=>b.onclick=()=>{n[f]+=+b.dataset.d;moved();setNodeSliders()})}el.querySelectorAll('[data-n="nT"]').forEach(b=>b.onclick=()=>{n.t=Math.max(s.t+20,n.t+(+b.dataset.d)*10);moved();setNodeSliders()});
+    $('nGo').onclick=()=>{L.fly(s,s.node);beep(740);if(W.view.mode!=='map')mapCam();G.path=''};$('nWarp').onclick=()=>{const k=S.nodeInfo(s);L.skip(s,k.start-15);s.sas='node'};$('nDel').onclick=()=>{s.node=null;if(s.auto==='node')s.auto=null;s.burn=null;s.warpTo=null;S.invalidate(s);drawSide(true)};setNodeSliders()}
+  }
+  if(kind==='node')nodeOut();
+ }else if(G.tab==='rocket'){
+  const B=S.budget(s),h=`<h3>Your rocket</h3>${s.boost?`<div class="st"><span>Boosters: ${Math.round(s.boost.fuel/S.BOOST.fuel*100)}%</span><div class="bar"><i style="width:${s.boost.fuel/S.BOOST.fuel*100}%"></i></div></div>`:''}${B.map(x=>`<div class="st"><span>${x.name}: ${x.fuel.toFixed(1)} t left, ${num(x.dv)} m/s</span><div class="bar"><i style="width:${x.fuel/x.max*100}%"></i></div></div>`).join('')}
+  <div class="kv"><button class="w" data-w="deltav" style="text-align:left">Speed budget left</button><b>${num(B.reduce((a,x)=>a+x.dv,0))} m/s</b><button class="w" data-w="twr" style="text-align:left">Push power</button><b>${i.push>99?'99+':i.push.toFixed(2)}</b><span>Weight</span><b>${i.mass.toFixed(1)} t</b><span>Carrying</span><b>${s.pay?S.PAY[s.pay].name:s.stages.some(x=>x.lander)?'Moon lander':'Nothing'}</b></div>`;
+  if(full){el.innerHTML=`<div id="rk" style="display:grid;gap:8px"></div><label class="sw"><input type="checkbox" id="as" ${s.autoStage?'checked':''}>Drop empty stages for me</label>`;$('as').onchange=e=>{s.autoStage=e.target.checked}}
+  $('rk').innerHTML=h;
+ }else{
+  const sh=i.o.e<.02?'Round':i.o.e<1?'Stretched':'Open (escaping)';
+  el.innerHTML=`<h3>Your orbit</h3><div class="kv"><span>Going around</span><b>${S.BODY[s.body].name}</b><button class="w" data-w="orbit" style="text-align:left">Shape</button><b>${sh}</b><span>Shape number (eccentricity)</span><b>${i.e.toFixed(3)}</b><button class="w" data-w="apoapsis" style="text-align:left">High point</button><b>${i.ap<0?'–':dist(i.ap)}</b><span>&nbsp;&nbsp;in</span><b>${isFinite(i.tAp)&&s.status==='fly'?dur(i.tAp):'–'}</b><button class="w" data-w="periapsis" style="text-align:left">Low point</button><b>${i.pe<0?'in the ground':dist(i.pe)}</b><span>&nbsp;&nbsp;in</span><b>${isFinite(i.tPe)&&i.pe>0&&s.status==='fly'?dur(i.tPe):'–'}</b><button class="w" data-w="inclination" style="text-align:left">Orbit tilt</button><b>${i.inc.toFixed(1)}°</b><button class="w" data-w="period" style="text-align:left">Lap time</button><b>${isFinite(i.T)?dur(i.T):'–'}</b><span>Speed</span><b>${num(i.orb)} m/s</b><button class="w" data-w="escape" style="text-align:left">Escape speed here</button><b>${num(i.esc)} m/s</b><button class="w" data-w="gravity" style="text-align:left">Gravity here</button><b>${Math.round(i.g/S.G0*100)}%</b></div>
+  <div class="quick"><button class="btn" id="gA" ${isFinite(i.tAp)&&s.status==='fly'&&!S.inAir(s)?'':'disabled'}>⏩ To high point</button><button class="btn" id="gP" ${isFinite(i.tPe)&&i.pe>0&&s.status==='fly'?'':'disabled'}>⏩ To low point</button></div>`;
+  $('gA').onclick=()=>L.skip(s,s.t+S.info(s).tAp);$('gP').onclick=()=>L.skip(s,s.t+S.info(s).tPe);
+ }
+}
+const sl=(id,l,w)=>`<div class="row"><span>${w?`<button class="w" data-w="${w}">${l}</button>`:l}</span><output id="o${id}"></output><div class="fine" style="grid-column:1/-1;display:grid;grid-template-columns:40px 1fr 40px;gap:6px;align-items:center"><button class="btn" data-n="${id}" data-d="-1" style="min-height:40px;padding:0;box-shadow:none;border-width:2px" aria-label="${l}, less">−</button><input type="range" id="${id}" min="${id==='nT'?0:-100}" max="100" step=".25" aria-label="${l}"><button class="btn" data-n="${id}" data-d="1" style="min-height:40px;padding:0;box-shadow:none;border-width:2px" aria-label="${l}, more">+</button></div></div>`;
+function setNodeSliders(){const s=G.s,n=s.node;if(!n||!$('nP'))return;const[a,b]=nodeSpan(s);const p=(id,v,lo)=>{$(id).value=v;$(id).style.setProperty('--p',(id==='nT'?v:(+v+100)/2)+'%')};p('nT',(n.t-a)/(b-a)*100);p('nP',VP(n.pro));p('nN',VP(n.nor));p('nR',VP(n.rad))}
+function moved(){const s=G.s;if(s.auto==='node'){s.auto=null;s.burn=null;s.warpTo=null}G.path='';nodeOut();for(const k of['nT','nP','nN','nR'])if($(k))$(k).style.setProperty('--p',(k==='nT'?+$(k).value:(+$(k).value+100)/2)+'%')}
+function nodeOut(){const s=G.s,n=s.node;if(!n||!$('nOut'))return;const k=S.nodeInfo(s),p=S.nodePath(s),o=p[0].o,R=S.BODY[p[0].body].R,mo=p.find((g,j)=>g.body==='moon'&&j>0);const have=S.budget(s).reduce((a,x)=>a+x.dv,0);
+ const w=(v,a,b)=>Math.abs(v)<.5?'0':num(Math.abs(v))+' m/s '+(v>0?a:b);$('onT').textContent='in '+dur(n.t-s.t);$('onP').textContent=w(n.pro,'forward','back');$('onN').textContent=w(n.nor,'north','south');$('onR').textContent=w(n.rad,'out','in');
+ $('nOut').innerHTML=`<span>Speed change</span><b>${num(k.dv)} m/s</b><span>Engine on for</span><b>${dur(k.time)}</b><span>New high point</span><b>${o.e<1?dist(o.ra-R):'Escape!'}</b><span>New low point</span><b>${o.rp<R?'in the ground':dist(o.rp-R)}</b>${mo?`<span>Moon fly-by at</span><b>${mo.o.rp<S.BODY.moon.R?'Hits the Moon!':dist(mo.o.rp-S.BODY.moon.R)}</b>`:''}${k.dv>have?'<span style="grid-column:1/-1;color:#b3131f">Not enough speed budget for this burn.</span>':''}`}
+function setNode(n){const s=G.s;if(!n){toast('No good burn from here');beep(220,.2);return}s.node=n;if(s.auto==='node')s.auto=null;s.burn=null;G.path='';beep(740);drawSide(true);if(W.view.mode!=='map')mapCam();else look(G.look==='ship'?'earth':G.look||'earth')}
+function quick(q){const s=G.s,p=S.plans;$('hiRow').hidden=q!=='hi';if(q==='hi')return;setNode(q==='ap'?p.circle(s,'ap'):q==='pe'?p.circle(s,'pe'):q==='moon'?p.moon(s):q==='trim'?p.trim(s):q==='esc'?p.escape(s):q==='cap'?p.capture(s):{t:s.t+Math.min(300,Math.max(60,(nodeSpan(s)[1]-s.t)*.15)),pro:0,nor:0,rad:0});if(q==='moon'&&s.node)look('all')}
+
+// ---------- Dials ----------
+function hud(){
+ const s=G.s;if(!s||G.screen!=='fly')return;const i=S.info(s),pad=s.status==='pad';
+ const surf=s.body==='earth'?i.alt<4e4:i.alt<3e4&&i.pe<0||s.landPhase==='brake';if(!s.auto||s.auto==='ascent')s.ref=surf?'surface':'orbit';
+ const v=s.ref==='surface'?i.srf:i.orb,cell=(l,x,w)=>`<div><small>${w?`<button class="w" data-w="${w}" style="font-size:13px;color:var(--dim);text-decoration-thickness:1px">${l}</button>`:l}</small><b>${x}</b></div>`;
+ $('nums').innerHTML=cell('Height',dist(i.agl))+cell(s.ref==='surface'?'Speed':'Orbit speed',num(v)+' m/s')+(s.body==='moon'&&i.pe<0?cell('Falling at',num(Math.max(0,-i.vv))+' m/s'):cell('Push power',i.push>99?'99+':i.push.toFixed(1),'twr'))+cell('High point',pad||i.ap<0?'–':i.ap>9e8?'Escape!':dist(i.ap),'apoapsis')+cell('Low point',i.pe<-1e3?'in ground':dist(i.pe),'periapsis')+cell('Orbit tilt',pad?'–':i.inc.toFixed(0)+'°','inclination');
+ const k=s.warpTo!=null||s.auto==='land'?s.eff||1:Math.min(s.warp,S.safeWarp(s));$('wx').textContent=(k>=10?num(k):Math.round(k))+'×';$('clock').textContent=dur(s.t);
+ $('tube').firstElementChild.style.height=s.thr*100+'%';$('tube').lastElementChild.textContent=Math.round(s.thr*100)+'%';$('tube').setAttribute('aria-valuenow',Math.round(s.thr*100));
+ $('aims').querySelectorAll('[data-a]').forEach(b=>{const on=b.dataset.a===s.sas;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=b.dataset.a==='node'&&!s.node});
+ const st=s.stages[0],b=$('stageBtn'),t=!s.ign?'🚀 LAUNCH':s.boost?'✂️ Drop boosters':s.stages.length>1?'✂️ Drop '+st.n:s.pay&&st&&!st.lander?(s.pay==='capsule'?'🪂 Free capsule':'🛰️ Release'):'All set';if(b.textContent!==t)b.textContent=t;b.disabled=t==='All set';
+ const m=s.sas==='manual';$('steer').hidden=!m;if(m){if(document.activeElement!==$('iP'))$('iP').value=s.pitch;if(document.activeElement!==$('iH'))$('iH').value=s.head;$('oP').textContent=Math.round(s.pitch)+'°';$('oH').textContent=compass(Math.round(s.head)%360);$('iP').style.setProperty('--p',(s.pitch+90)/1.8+'%');$('iH').style.setProperty('--p',s.head/3.6+'%')}
+}
+const bc=$('ball').getContext('2d');
+function ball(){
+ const s=G.s,c=bc,R=138,C=156;if(!s)return;const f=S.frame(s),F=s.dir;let U=V.sub(f.up,V.mul(F,V.dot(f.up,F)));if(V.len(U)<.03){const h=s.head*Math.PI/180;U=V.mul(V.add(V.mul(f.north,Math.cos(h)),V.mul(f.east,Math.sin(h))),-1)}U=V.norm(U);const X=V.cross(F,U),pr=d=>[V.dot(d,X),V.dot(d,U),V.dot(d,F)];
+ c.clearRect(0,0,312,312);c.save();c.beginPath();c.arc(C,C,R,0,7);c.clip();c.fillStyle='#4fb3f5';c.fillRect(0,0,312,312);
+ const n=pr(f.up);// ground half
+ const nl=Math.hypot(n[0],n[1]);c.fillStyle='#5aa945';if(nl<.02){if(n[2]<0)c.fillRect(0,0,312,312)}else{const an=Math.atan2(n[0],n[1]);c.save();c.translate(C,C);c.rotate(an);c.beginPath();c.arc(0,0,R+1,0,Math.PI);c.ellipse(0,0,R+1,Math.abs(n[2])*(R+1),0,Math.PI,0,n[2]>0);c.fill();c.restore()}
+ const ring=(p,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();let on=false;const sp=Math.sin(p),cp=Math.cos(p);for(let k=0;k<=72;k++){const h=k/72*6.2832,d=pr(V.add(V.mul(f.up,sp),V.mul(V.add(V.mul(f.north,Math.cos(h)),V.mul(f.east,Math.sin(h))),cp)));if(d[2]>.02){const x=C+d[0]*R,y=C-d[1]*R;on?c.lineTo(x,y):c.moveTo(x,y);on=true}else on=false}c.stroke()};
+ for(const p of[-60,-30,30,60])ring(p/57.2958,2,'#ffffffb0');ring(0,5,'#fff');
+ for(let h=0;h<360;h+=45){c.strokeStyle='#ffffff80';c.lineWidth=2;c.beginPath();let on=false;for(let p=-80;p<=80;p+=8){const d=pr(S.aim(f,p,h));if(d[2]>.02){on?c.lineTo(C+d[0]*R,C-d[1]*R):c.moveTo(C+d[0]*R,C-d[1]*R);on=true}else on=false}c.stroke()}
+ c.font='700 25px "Comic Neue",sans-serif';c.textAlign='center';c.textBaseline='middle';const tx=(t,d)=>{if(d[2]>.25){c.lineWidth=5;c.strokeStyle='#130d2b';c.strokeText(t,C+d[0]*R,C-d[1]*R);c.fillStyle='#fff';c.fillText(t,C+d[0]*R,C-d[1]*R)}};
+ [['N',0],['E',90],['S',180],['W',270]].forEach(([t,h])=>{tx(t,pr(S.aim(f,7,h)));tx('45',pr(S.aim(f,45,h)))});
+ const mk=(k,d)=>{const q=pr(d);if(q[2]>.08)glyph(c,k,C+q[0]*R,C-q[1]*R,19,4)};
+ if(V.len(S.vRef(s))>2){for(const k of['out','in','north','south','retro','pro'])mk(k,S.sasDir(s,k))}if(s.node||s.burn)mk('node',S.sasDir(s,'node'));
+ c.restore();c.lineWidth=8;c.strokeStyle='#130d2b';c.beginPath();c.arc(C,C,R,0,7);c.stroke();
+ for(const[co,w]of[['#130d2b',11],['#ff8c42',6]]){c.strokeStyle=co;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.beginPath();c.moveTo(C-42,C);c.lineTo(C-16,C);c.lineTo(C,C+14);c.lineTo(C+16,C);c.lineTo(C+42,C);c.stroke();c.beginPath();c.arc(C,C,2,0,7);c.stroke()}
+}
+
+// ---------- Map labels ----------
+const pool=[];
+function labels(){
+ const s=G.s,out=[];
+ if(s&&W.view.mode==='map'&&G.screen==='fly'){
+  const mp=W.mp,k=a=>[a[0]/1e3,a[1]/1e3,a[2]/1e3],at=(g,first)=>g.body==='moon'?(first?mp:k(S.moonPos(g.t0))):[0,0,0],far=W.view.dist;
+  const add=(p,t,c,cls,solid)=>out.push([p,t,c,cls||'pt',solid]);
+  add(s.body==='moon'?V.add(k(s.r),mp):k(s.r),'You','','ship',false);if(far>9000)add([0,0,0],'Earth','#4fb3f5','pt',false);if(far>1500||W.view.focus==='moon')add(mp,'Moon','#d9d2ff','pt',false);
+  const spots=(segs,c,tag)=>segs.forEach((g,j)=>{if(j>1&&tag)return;const o=g.o,B=S.BODY[g.body],c0=at(g,!tag&&j===0||(tag&&j===0&&g.body===s.body)),z=B.R/1e3;if(far>z*90)return;
+   if(o.e<1&&(g.t1===Infinity||S.nextAp(o,g.t0)<g.t1)&&o.ra-B.R>500&&(o.ra-o.rp)>4e3)add(V.add(c0,k(S.atNu(o,Math.PI).r)),`${tag}High ${dist(o.ra-B.R)}`,c);
+   if(o.rp>B.R&&(g.t1===Infinity||S.nextPe(o,g.t0)<g.t1)&&(o.e>.004))add(V.add(c0,k(S.atNu(o,0).r)),`${tag}Low ${dist(o.rp-B.R)}`,c);else if(o.rp<=B.R&&g.end==='impact'&&g.body==='moon')add(V.add(c0,k(S.at(o,g.t1).r)),'Hits here!','#ff5d5d')});
+  if(s.status!=='pad'&&s.status!=='landed')spots(S.path(s).slice(0,s.body==='moon'?1:2),'#6fe3ff','');
+  if(s.node){const n=S.nodeInfo(s);add(V.add(n.q.body==='moon'?(s.body==='moon'?mp:k(S.moonPos(n.q.t))):[0,0,0],k(n.q.r)),'Burn','#5b9bff');spots(S.nodePath(s),'#ffd93d','New ')}
+  W.sats.forEach(x=>{if(x.pos&&far<60000&&far>1200)add(x.pos,'','#fff')});
+ }
+ const used=[];out.forEach((l,i)=>{let e=pool[i];if(!e){e=document.createElement('div');$('labels').appendChild(e);pool.push(e)}const q=W.project(l[0],l[4]!==false);e.hidden=!q;if(q){let y=q[1];if(l[1])for(const u of used)if(Math.abs(u[0]-q[0])<110&&Math.abs(u[1]-y)<16)y=u[1]+17;if(l[1])used.push([q[0],y]);e.className='lb '+l[3];if(e.textContent!==l[1])e.textContent=l[1];e.style.setProperty('--c',l[2]);e.style.transform=`translate(${q[0]-6}px,${y-7}px)`}});for(let i=out.length;i<pool.length;i++)pool[i].hidden=true;
+}
+function lines(){ // refresh orbit lines only when something changed
+ const s=G.s;if(W.view.mode!=='map')return;const n=s.node,k=[s.ver,s.body,n&&[n.t,n.pro,n.nor,n.rad].join(),s.status,Math.floor(s.t/2000)].join('|');if(k===G.path)return;const now=performance.now();if(S.engineOn(s)&&now-(G.pt||0)<90)return;G.pt=now;G.path=k;
+ const two=p=>p.slice(0,p[0].body==='moon'?1:2);W.setNow(s.status==='fly'?two(S.path(s)):null);W.setPlan(n&&!s.burn?two(S.nodePath(s)):null)}
+
+// ---------- Loop ----------
+let last=0,tick=0,sideT=0;
+function frame(now){
+ requestAnimationFrame(frame);if(G.stop)return;const dt=Math.min(.1,(now-last)/1e3||.016);last=now;loop(dt,now)}
+function loop(dt,now){
+ const s=G.s;
+ if(G.screen==='home'){if(!G.paused)G.t+=dt*40;if(!W.calm&&!G.spun)W.view.yaw+=dt*.012;if(innerWidth!==G.iw){G.iw=innerWidth;frameHome()}W.draw(null,G.t,dt);return}
+ if(G.screen==='build'){W.view.dist+=((W.shipHeight()*.0041+.02)*(innerWidth<=640?1.55:1)-W.view.dist)*Math.min(1,dt*4);W.draw(s,s.t,dt);return}
+ if(!G.paused){
+  const r=dt*42;if(held.w||held.s||held.a||held.d){hand();s.pitch=Math.max(-90,Math.min(90,s.pitch+((held.s?1:0)-(held.w?1:0))*r));s.head=(s.head+((held.d?1:0)-(held.a?1:0))*r+360)%360}
+  if(held.r||held.f)throttle(s.thr+((held.r?1:0)-(held.f?1:0))*dt*.8);
+  S.step(s,dt);drain();if(!G.done&&G.s===s&&s.status!=='crash')advance();
+ }
+ if(G.s!==s||G.screen!=='fly')return;
+ const d=W.shipHeight()*.0036+.012;if(W.view.mode==='fly'){const w=d*(G.zoom||1)*(W.w<=640?1.75:1.3);W.view.dist+=(w-W.view.dist)*(Math.abs(W.view.dist/w)>20?1:Math.min(1,dt*5));W.view.shift=W.w<=640?[0,.06]:[0,.15]}
+ else W.view.shift=W.w<=640?[0,.06]:[0,.12];
+ if((W.w<=640)!==G.small){G.small=W.w<=640;G.small?$('pan').insertBefore($('nums'),$('aims')):$('dock').prepend($('nums'))}
+ lines();W.draw(s,s.t,dt);labels();roar(s,s.ign&&s.status!=='crash'&&S.engineOn(s));
+ tick+=dt;if(tick>.1){tick=0;hud()}ball();sideT+=dt;if(sideT>.3){sideT=0;if(!$('side').contains(document.activeElement)||document.activeElement.type!=='number')drawSide(false)}
+}
+W.init($('gl'),p=>{$('bar').firstElementChild.style.width=p*100+'%'}).then(()=>{$('load').remove();home();requestAnimationFrame(t=>{last=t;frame(t)});Object.assign(window.__orbit,{loop,home,build,begin,look,flyCam,mapCam,hud,drawSide,stage,quick,ready:true});if(TEST){const x=document.createElement('script');x.src='tests.js';document.body.appendChild(x)}}).catch(e=>{$('load').innerHTML='<h1>ORBIT LAB</h1><p>This lab needs 3D graphics (WebGL), and this browser couldn’t start them. Try another browser, or turn on hardware acceleration in its settings.</p><a class="btn y" href="../index.html">← Brain Blasters</a>';console.error(e)});
+})();

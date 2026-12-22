@@ -2,7 +2,7 @@
 
 Brain Blasters is a free, comic-book-themed practice site that introduces young children to the question formats used on the Cognitive Abilities Test (CogAT), Level 8. Many school districts give this test in 2nd grade when screening for gifted and talented programs.
 
-The site is a single self-contained HTML file, plus two small games in their own folders: Science Quest and Earth Layers Lab. It needs no account, no server and no installation, and it works without an internet connection.
+The site is a single self-contained HTML file, plus three small games in their own folders: Science Quest, Earth Layers Lab and Orbit Lab. It needs no account, no server and no installation, and it works without an internet connection.
 
 Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts, hands-on science, engineering and music, plus a co-op area for playing with a younger sibling:
 
@@ -17,6 +17,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 | [Build Lab](#build-lab-free-bonus-game) | 8 tower and bridge builds with live gravity that build a town, then a Free Build sandbox | Free |
 | [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions | Free |
 | [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the layers of the Earth, with fossils, minerals and volcanoes | Free |
+| [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator: build a rocket, reach orbit, place satellites and land on the Moon | Free |
 | [Beat Lab](#beat-lab-free-music-maker) | A chiptune music maker with DJ tools and Music Missions | Free |
 | [Team Up](#team-up-two-player-co-op) | Co-op puzzles and games for an older and a younger child | Mostly free |
 
@@ -24,6 +25,7 @@ Alongside the CogAT practice, it has free bonus areas for vocabulary, math facts
 
 ## Recent updates
 
+- **Orbit Lab.** A free 3D rocket simulator inspired by Kerbal Space Program. Choose engines, fuel, boosters and launch angles, then fly eight missions, from a first hop into space to a Moon landing, plus Free Flight. It lives in the `orbit-lab/` folder and opens from the home screen. See [Orbit Lab](#orbit-lab-free-3d-rocket-lab) below.
 - **Earth Layers Lab: saved worlds and Undo.** The world now saves by itself and is still there after closing the page. ↩️ Undo takes back up to 15 steps, including meteors, eruptions and a brand-new Earth. 🗺️ Worlds keeps three more Earths, saves a picture, and holds the Labels and New Earth buttons (New Earth replaces Reset). The Brain Blasters backup file now includes the Lab's stars, treasures and worlds; older backup files still load and leave the Lab as it is.
 - **Earth Layers Lab: safety and fixes.** Blasts now give one soft flash instead of a rapid string of them, and the device's reduced-motion setting turns off flashing and shaking. Quick taps always draw, two fingers no longer draw a bar, and hidden treasure stays hidden until it's dug out or scanned. The volcano and core missions now need a volcano the player built and a real tunnel from the surface. Old lava slowly weathers away, so volcanoes no longer bury the world. Opening `earth-lab/index.html?test` runs a set of checks on a throwaway save.
 - **Earth Layers Lab: tilt mode and Field Guide.** Tap 📱 and tilt a phone or tablet to change which way gravity pulls: water, lava, sand and smoke flow the new way and liquids slosh. A quick shake starts an earthquake, and on a computer the arrow keys tilt. The new 📖 Field Guide (under ⭐) has a full page for every fossil, mineral and rock found, with quick facts, how it forms, fun facts and a hint for anything not found yet. See [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) below.
@@ -288,6 +290,32 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 - **Saving:** the world saves itself every few seconds and when the page closes. 🗺️ **Worlds** has three slots for keeping favorite Earths, a 📷 button that downloads a picture, a switch for the layer labels, and 🌱 New Earth. ↩️ **Undo** (or Ctrl+Z) puts the whole world back to how it was before the last step, up to 15 steps. Treasure already found stays in the collection, and digging the same piece out again doesn't count twice.
 - Like Science Quest, it's a separate page, in the `earth-lab/` folder. It opens in the same tab and has a **Back to Brain Blasters** link at the top.
 
+## Orbit Lab (free 3D rocket lab)
+
+- Orbit Lab teaches the basics of orbits by flying. It's inspired by Kerbal Space Program, with its own art, parts and missions. It isn't CogAT content.
+- **Build:** pick an engine and fuel for each of two stages, add boosters, and set the launch angles (compass direction, when to start tilting, when to lie flat, and the high point to aim for). A speed budget (delta-v) bar shows whether the rocket can make the trip, and push power (thrust-to-weight) shows whether it can lift off.
+- **Fly:** throttle, tilt and compass, eight pointing directions (forward/prograde, backward/retrograde, north, south, out, in, by hand, and at the planned burn), a ball compass (navball), dropping stages, and time skipping up to 10,000x. A map shows the path ahead, including through the Moon's gravity.
+- **Plan burns:** set when to burn and how hard in each direction, and see the new path as a dashed line before using any fuel. Buttons work out common moves such as making an orbit round or going to the Moon.
+
+| # | Mission | Goal | Idea it teaches |
+|---|---|---|---|
+| 1 | Touch Space | Go above 60 km and land | Thrust, gravity and coasting |
+| 2 | Around the World | Reach orbit | Orbit, high point (apoapsis), low point (periapsis) |
+| 3 | Weather Watcher | Satellite at 300 km | The two-burn move (Hohmann transfer) |
+| 4 | Map Maker | Satellite over the poles | Orbit tilt (inclination) and launch direction |
+| 5 | Sky Phone | Satellite at 3,579 km | Lap time and geostationary orbit |
+| 6 | Goodbye, Earth | Never come back | Escape speed |
+| 7 | Moon Loop | Satellite around the Moon | Aiming ahead, aim fixes, catch burns |
+| 8 | Moon Landing | Touch down gently | Landing on engine power |
+| 9 | Free Flight | Anything | Anything |
+
+- Each mission starts with a guess, and the end screen explains the answer. Missions earn up to 3 stars: finish it, guess right, and use a small amount of fuel. All missions are open from the start, and most can skip the launch and begin in orbit.
+- **Help:** a coach explains each step in short sentences, reads them aloud, and can fly any step. Highlighted words open cards from a book of 38 space words. **Go back a step** rewinds, so a crash never costs much. Nobody is ever on board.
+- **What's real:** the laws of motion, the burns and the words. **What's changed:** the Earth, the Moon and the distance between them are 1/10 of real size with real surface gravity, so orbits are about 3.2 times slower and quicker to finish. The air ends at 60 km, the Moon circles above the Equator, and mountains, trees and clouds are drawn far too big. The game explains the size change too.
+- Stars, satellites and rockets are saved in the browser and included in the Brain Blasters backup file. A flight in progress can be picked up again from the lab's start screen.
+- Opening `orbit-lab/index.html?test` flies every mission automatically and runs other checks on a throwaway save.
+- It's a separate page in the `orbit-lab/` folder. It loads nothing from the internet and needs a browser with 3D graphics (WebGL 2). `sim.js` is the physics, `missions.js` the missions and words, `world.js` the drawing and `game.js` the controls.
+
 ## Team Up (two-player co-op)
 
 Team Up is for an older child and a younger sibling to play together on one device. It is reached from the "Team Up" button on the home screen (and from the arcade). Everything in it is cooperative: the two players share a score and win together.
@@ -349,7 +377,7 @@ A "Grown-Up Corner" (linked from the home screen) explains each question type an
 - **Picture names on/off.** A short name appears under each puzzle picture by default. The real test uses unlabeled pictures, so this can be turned off for test-style practice.
 - **Sound effects on/off** (the 🔔 button). This also silences Beat Lab, which shows a button to turn sound back on.
 - **Progress report.** For each question type, the report shows questions answered, first-try accuracy, and missions completed without errors, for both standard and Challenge Mode. It also shows arcade scores, Number Catcher results, Team Up rounds, Word Detective cases and words mastered, Gear Lab, Circuit Lab and Build Lab stars and prediction accuracy, and Beat Lab missions completed.
-- **Backup.** "Save a backup file" downloads one small file with everything: missions, stickers, tokens, stats, Team Up, every lab (with the worlds saved in Earth Layers Lab), and Beat Lab songs, loops and recordings. "Load a backup" restores it, after showing what's in it and asking before replacing anything. Use it to keep a safe copy or to move progress to another device or browser.
+- **Backup.** "Save a backup file" downloads one small file with everything: missions, stickers, tokens, stats, Team Up, every lab (with the worlds saved in Earth Layers Lab and the satellites in Orbit Lab), and Beat Lab songs, loops and recordings. "Load a backup" restores it, after showing what's in it and asking before replacing anything. Use it to keep a safe copy or to move progress to another device or browser.
 - **Reset all progress.** Starts the learning over: clears missions, stickers, tokens, scores, Team Up rounds and team stickers, Word Detective, Gear Lab, Circuit Lab and Build Lab stars, and Beat Lab's Music Missions. It keeps the things the child made: Beat Lab songs, loops and recordings, the Circuit Lab and Build Lab Free Build creations, and the Team Up Puzzle Book. The confirmation suggests saving a backup first.
 
 ## Suggested use
@@ -371,9 +399,9 @@ Progress doesn't sync between devices or browsers, and clearing the browser's da
 
 ## Running it offline on Linux
 
-The main site is one file, `index.html`, and it runs without an internet connection. Science Quest and Earth Layers Lab are in the `science-quest/` and `earth-lab/` folders next to it.
+The main site is one file, `index.html`, and it runs without an internet connection. Science Quest, Earth Layers Lab and Orbit Lab are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders next to it.
 
-**Quickest:** download `index.html` and open it in any browser. (To include Science Quest and Earth Layers Lab, download the whole repository as a ZIP instead.)
+**Quickest:** download `index.html` and open it in any browser. (To include Science Quest, Earth Layers Lab and Orbit Lab, download the whole repository as a ZIP instead.)
 
 **As an app in the menu** (no sudo needed):
 
@@ -384,7 +412,7 @@ The main site is one file, `index.html`, and it runs without an internet connect
    ```
 3. "Brain Blasters" now appears in the app menu with its own icon. It opens in its own app window in Brave, Chrome, Chromium, Edge or Vivaldi, or in a new window in Firefox.
 
-The installer copies the game (and the `science-quest/` and `earth-lab/` folders) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
+The installer copies the game (and the `science-quest/`, `earth-lab/` and `orbit-lab/` folders) to `~/BrainBlasters/` and adds a launcher at `~/.local/bin/brain-blasters`. To update, download the new ZIP and run the installer again; saved progress is kept. To remove it, run `bash linux/install.sh --uninstall`.
 
 Notes:
 
@@ -398,9 +426,10 @@ Download `index.html` and open it in any modern browser, or fork this repository
 
 **Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder `/ (root)`**
 
-The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest and Earth Layers Lab, which are in the `science-quest/` and `earth-lab/` folders.
+The characters, artwork and questions are original. The puzzle drawings are generated by the scripts in `tools/` (`art.py` builds all of them). Everything, including the fonts, is contained in the single HTML file, except Science Quest, Earth Layers Lab and Orbit Lab, which are in the `science-quest/`, `earth-lab/` and `orbit-lab/` folders. Orbit Lab's planet pictures are generated by `tools/orbit_art.py`.
 
 ## Credits
 
 - The Pong game's physics and computer opponent are adapted from [justin-harvey/test](https://github.com/justin-harvey/test).
 - Fonts: [Bangers](https://github.com/googlefonts/bangers) and [Comic Neue](https://github.com/crozynski/comicneue), both under the SIL Open Font License 1.1. The licenses are in `fonts/`.
+- Orbit Lab draws with [three.js](https://threejs.org) r160 (MIT License, included in `orbit-lab/three.min.js`). Its Earth uses coastlines from [Natural Earth](https://www.naturalearthdata.com) (public domain).

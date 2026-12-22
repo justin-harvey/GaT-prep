@@ -1,0 +1,37 @@
+// Checks for Orbit Lab. Open index.html?test to run them (a few seconds).
+// Test mode uses a blank, throwaway save, so real progress is never read or changed.
+(async()=>{
+'use strict';
+const S=SIM,L=LAB,{V}=S,box=document.createElement('div'),results=window.__results=[];
+box.style.cssText='position:fixed;left:8px;top:8px;z-index:99;max-width:380px;max-height:94%;overflow:auto;background:#fff;color:#111;font:13px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:10px';
+box.innerHTML='<b>Orbit Lab checks</b>';document.body.appendChild(box);
+const report=(name,ok,detail)=>{results.push({name,ok:!!ok,detail});const d=document.createElement('div');d.textContent=(ok?'✅ ':'❌ ')+name+(detail?' ('+detail+')':'');box.appendChild(d)},rest=()=>new Promise(r=>setTimeout(r));
+const near=(a,b,p)=>Math.abs(a-b)<=Math.abs(b)*p,E=S.BODY.earth,M=S.BODY.moon,D={e1:'bison',e2:'hawk',f1:18,f2:6,b:0,pay:'weather'},plan={head:90,start:800,end:42000,ap:80000};
+// physics
+{const g=E.mu/E.R**2,m=M.mu/M.R**2;report('Gravity is real strength on Earth and Moon',near(g,9.8,.01)&&near(m,1.62,.01),g.toFixed(2)+', '+m.toFixed(2)+' m/s²');
+ const r=E.R+80000,v=Math.sqrt(E.mu/r),o=S.orbit([r,0,0],[0,0,-v],E.mu,0);report('A sideways push of the right speed makes a circle',o.e<1e-6&&o.inc<1e-6,num(v)+' m/s');
+ const o2=S.orbit([r,0,0],[0,0,-v*1.2],E.mu,0),q=S.at(o2,o2.T/2),back=S.at(o2,o2.T);report('Faster at the low point, slower at the high point',V.len(q.v)<v&&near(V.len(q.r),o2.ra,1e-9));report('One lap ends where it began',V.len(V.sub(back.r,[r,0,0]))<.01);
+ const u=S.orbit([r,0,0],[0,0,-v*Math.SQRT2*1.001],E.mu,0);report('Escape speed is about 1.41 times circle speed',u.e>1);
+ const day=86164.1/S.REAL,geo=S.orbit([E.R+3579000,0,0],[0,0,-Math.sqrt(E.mu/(E.R+3579000))],E.mu,0);report('At 3,579 km one lap is one Earth day',near(geo.T,day,.001));
+ // the step-by-step engine and the exact orbit must agree
+ const s=S.orbitState(D,plan),a=S.info(s);s.boost=null;const t=s.t+500,want=S.at(S.orbit(s.r,s.v,E.mu,s.t),t);s.warp=50;while(s.t<t-1e-6)S.step(s,Math.min(.03,(t-s.t)/50));report('Skipping time lands in exactly the right place',V.len(V.sub(s.r,want.r))<1);}
+function num(x){return Math.round(x).toLocaleString()}
+// every mission, flown by pressing the coach's button at each step
+function fly(m,head,design){const p={...m.plan};if(m.pick)p.head=356;const d=design||m.design,s=head?S.orbitState(d,p):S.launchState(d,p);s.helper=true;if(!head)S.hold(s);let k=0,acted=-1,t0=0;
+ for(let f=0;f<120000;f++){const st=m.steps[k];if(!st)return{ok:true,s};if(st.ok(s)){k++;t0=f;continue}if(s.status==='crash'||f-t0>9000)return{ok:false,s,at:st.id+' '+s.why};
+  if(acted!==k&&st.act&&!s.auto){st.act[1](s);acted=k}if(!st.act)s.warp=S.airAlt(s)>60000?10:4;S.step(s,1/30)}return{ok:false,s,at:'time'}}
+for(const m of L.MISSIONS){if(m.free)continue;for(const h of m.start?[0,1]:[0]){const r=fly(m,h);report(`${m.name}${h?' (starting in orbit)':''} can be finished`,r.ok,r.at||(r.s.touch?`touched down at ${r.s.touch.vv.toFixed(1)} m/s`:''));await rest()}
+ const have=S.budget({stages:S.stagesOf(m.design),pay:m.design.pay,boost:m.design.b?{n:m.design.b,fuel:S.BOOST.fuel}:null}).reduce((a,x)=>a+x.dv,0),need=m.need.reduce((a,x)=>a+x[1],0);report(`${m.name}: starting rocket has enough speed budget`,have*.985>need,`${num(have)} of ${num(need)} m/s`)}
+{const T={hop:[5,2],orbit:[8,5],weather:[11,7],mapper:[11,7],relay:[14,10],probe:[12,8],orbiter:[14,8],lander:[15,10]};
+ for(const m of L.MISSIONS)if(!m.free){const[f1,f2]=T[m.id],r=fly(m,0,{...m.design,f1,f2,b:0});report(`${m.name}: the fuel star can be won`,r.ok&&f1+f2<=m.thrift,`${f1+f2} of ${m.thrift} tonnes`);await rest()}}
+// things that should go wrong
+{const heavy={...D,e1:'puffin',f1:45,f2:16},s=S.launchState(heavy,plan);S.hold(s);S.pressStage(s);for(let i=0;i<150;i++)S.step(s,1/30);report('A rocket that is too heavy stays on the pad',s.status==='pad'&&S.liftoffPush(heavy)<1);
+ const t=S.launchState(D,plan);S.hold(t);S.pressStage(t);t.sas='manual';t.pitch=90;let i=0;for(;i<900&&S.info(t).srf<420;i++)S.step(t,1/30);t.pitch=-20;for(let j=0;j<600&&t.status!=='crash';j++)S.step(t,1/30);report('A sharp turn in thick air bends the rocket',t.why==='bend');
+ const u=S.launchState(D,plan);S.hold(u);S.pressStage(u);for(let j=0;j<1500;j++)S.step(u,1/30);u.thr=0;u.warp=4;for(let j=0;j<20000&&u.status==='fly';j++)S.step(u,1/30);report('What goes straight up comes back down',u.status==='crash')}
+// the page itself
+{const o=__orbit,m=L.MISSIONS[1];o.G.stop=true;o.build(m);report('The builder opens',!document.getElementById('build').hidden&&document.querySelectorAll('[data-g]').length===3);document.querySelector('[data-g="2"]').click();document.getElementById('launchBtn').click();
+ report('The launch pad opens',o.G.screen==='fly'&&o.G.s.status==='pad');const dr=WORLD.draw;WORLD.draw=()=>{};let n=0,act=-1;for(;n<9000&&!o.G.done;n++){const b=document.getElementById('act');if(b&&act!==o.G.step&&!o.G.s.auto){b.click();act=o.G.step}o.loop(1/30,n*33)}WORLD.draw=dr;await new Promise(r=>setTimeout(r,60));
+ report('Pressing the real buttons wins the mission',o.G.done&&/Mission complete/.test(document.getElementById('sheet').textContent));report('A right guess earns its star',(o.P.stars.orbit||[])[1]===1);
+ const ids=new Set(Object.keys(L.WORDS)),bad=[];for(const x of L.MISSIONS)for(const st of x.steps)for(const w of st.say.matchAll(/\{(\w+)\|/g))if(!ids.has(w[1]))bad.push(w[1]);report('Every highlighted word has a card',!bad.length,bad.join());}
+const f=results.filter(r=>!r.ok).length,d=document.createElement('p');d.innerHTML=`<b>${f?f+' failed':'All '+results.length+' checks passed'}</b>`;box.appendChild(d);box.scrollTop=1e9;window.__done=true;
+})();
