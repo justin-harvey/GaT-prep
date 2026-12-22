@@ -4925,9 +4925,17 @@ function askReset(){
     save();m.remove();grown();};
 }
 // ---- backup: save all progress to a file and load it back ----
+// Earth Layers Lab is its own page and keeps its progress and worlds under its own names (see earth-lab/index.html).
+const EARTH_KEYS=['bb-earth-lab-v1','bb-earth-lab-world','bb-earth-lab-slot1','bb-earth-lab-slot2','bb-earth-lab-slot3'];
+function earthOut(){const o={};try{EARTH_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null) o[k]=v;});}catch(e){}return o;}
+function earthIn(o){ // what a backup file holds for Earth Layers Lab, or null for files saved before it was included
+  const e=o&&o.earthLab;if(!e||typeof e!=='object'||Array.isArray(e)) return null;
+  const out={};EARTH_KEYS.forEach(k=>{if(typeof e[k]==='string') try{const v=JSON.parse(e[k]);if(v&&typeof v==='object') out[k]=e[k];}catch(x){}});return out;
+}
+function putKeys(o){Object.keys(o).forEach(k=>{if(o[k]===null) localStorage.removeItem(k);});Object.keys(o).forEach(k=>{if(o[k]!==null) localStorage.setItem(k,o[k]);});}
 function exportBackup(){
   const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const blob=new Blob([JSON.stringify({app:'brainblasters',version:1,saved:d.toISOString(),data:P})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'brainblasters',version:1,saved:d.toISOString(),data:P,earthLab:earthOut()})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`brain-blasters-backup-${day}.json`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
   const m=document.getElementById('bkMsg');if(m) m.textContent=`✅ Saved ${a.download} (${Math.max(1,Math.round(blob.size/1024))} KB). Keep it somewhere safe, like your Downloads folder or cloud storage.`;
@@ -4941,16 +4949,24 @@ function readBackup(inp){
     const data=o&&o.app==='brainblasters'&&o.data&&typeof o.data==='object'&&!Array.isArray(o.data)?o.data:null;
     if(!data||!Array.isArray(data.stickers||[])){msg('❌ That file isn’t a Brain Blasters backup.');return;}
     const when=o.saved?new Date(o.saved).toLocaleDateString():'an unknown date';
+    const earth=earthIn(o);let earthLine='This file has no Earth Layers Lab progress, so the Lab stays as it is now.';
+    if(earth){let e={};try{e=JSON.parse(earth[EARTH_KEYS[0]]||'{}');}catch(x){}
+      const n=v=>v&&typeof v==='object'?Object.keys(v).length:0,w=EARTH_KEYS.slice(2).filter(k=>earth[k]).length;
+      earthLine=`Earth Layers Lab: <b>${n(e.missions)}</b> stars, <b>${n(e.found)}</b> kinds of treasure, <b>${w}</b> saved world${w===1?'':'s'}.`;}
     const m=document.createElement('div');m.className='modal';
     m.innerHTML=`<div class="panel center"><h3 style="font-size:26px">Load this backup?</h3>
       <p>Saved ${esc(when)}: <b>${+data.total||0}</b> missions, <b>${(data.stickers||[]).length}</b> stickers, <b>${+data.tokens||0}</b> tokens.</p>
+      <p>${earthLine}</p>
       <p class="note">This replaces all progress on this device.</p>
       <div class="row" style="justify-content:center"><button class="btn small red" id="yesB">Yes, load it</button><button class="btn small" style="background:#fff" id="noB">Cancel</button></div></div>`;
     document.body.appendChild(m);
     m.querySelector('#noB').onclick=()=>m.remove();
     m.querySelector('#yesB').onclick=()=>{
       const next=Object.assign(JSON.parse(JSON.stringify(PDEF)),data);
-      try{localStorage.setItem(KEY,JSON.stringify(next));}catch(e){m.remove();msg('❌ This device doesn’t have room to store that backup.');return;}
+      const put={[KEY]:JSON.stringify(next)},was={};
+      if(earth){EARTH_KEYS.forEach(k=>{put[k]=k in earth?earth[k]:null;});put['bb-earth-lab-restored']=String(Date.now());} // tells an open Lab page to reload
+      try{Object.keys(put).forEach(k=>{was[k]=localStorage.getItem(k);});putKeys(put);}
+      catch(e){try{Object.keys(put).forEach(k=>localStorage.removeItem(k));putKeys(was);}catch(x){}m.remove();msg('❌ This device doesn’t have room to store that backup.');return;}
       Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,next);
       if(typeof BL!=='undefined') BL.bufs={};
       m.remove();updSnd();grown();msg(`✅ Backup from ${when} loaded.`);

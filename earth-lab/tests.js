@@ -91,6 +91,46 @@ for(let y=30;y<=206&&!L.save.missions.core;y++){point('pointermove',1,95,y);for(
 point('pointerup',1,95,206);
 report('Digging a real tunnel to the core earns the star',!!L.save.missions.core);
 
+// ---------- saving and undo ----------
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const copy=()=>[type.slice(),aux.slice(),L.shade.slice()],matches=c=>same(type,c[0])&&same(aux,c[1])&&same(L.shade,c[2]);
+const drain=()=>{while(L.past.length)L.past.pop()};
+await fresh();L.run(false);
+{for(let k=0;k<1500;k++)L.tick(); // let it erupt and flow first, so there is something to remember
+ const was=copy(),text=L.packWorld(),people=JSON.stringify([L.clusters,L.volcanoes]);
+ L.initWorld();const ok=L.unpackWorld(text);
+ report('A saved world comes back exactly',ok&&matches(was)&&JSON.stringify([L.clusters.map(c=>c&&[c.item,c.x,c.y,c.got]),L.volcanoes.map(v=>[v.cells,v.p,v.max,v.x])])===JSON.stringify([JSON.parse(people)[0].map(c=>c&&[c.item,c.x,c.y,c.got]),JSON.parse(people)[1].map(v=>[v.cells,v.p,v.max,v.x])]),Math.round(text.length/1024)+' KB');
+ const now=copy(),o=JSON.parse(text),bad=['','null','{}','[1]',text.slice(0,900),JSON.stringify({...o,v:2}),JSON.stringify({...o,shade:o.shade.slice(8)}),JSON.stringify({...o,type:o.aux.slice(0,40)}),JSON.stringify({...o,clusters:[null]}),JSON.stringify({...o,clusters:[null,{item:99,x:1,y:1}]}),JSON.stringify({...o,volcanoes:[{cells:['x']}]})];
+ report('Damaged saves are refused and change nothing',bad.every(t=>L.unpackWorld(t)===false)&&matches(now))}
+
+await fresh('meteor');L.run(false);drain();
+{const was=copy();point('pointerdown',1,90,20);point('pointerup',1,90,20);for(let k=0;k<200;k++)L.tick();
+ const hit=!matches(was);L.undo();report('Undo takes back a meteor',hit&&matches(was))}
+
+await fresh('stone');L.run(false);drain();
+{const was=copy();for(const [x,y] of [[20,6],[50,6],[80,6]]){await wait(750);point('pointerdown',1,x,y);point('pointerup',1,x,y)}
+ const kept=L.past.length;L.undo();L.undo();const partly=!matches(was);L.undo();
+ report('Undo steps back one stroke at a time',kept===3&&partly&&matches(was),kept+' steps kept');
+ L.selectTool('sand');await wait(750);point('pointerdown',1,60,150);point('pointerup',1,60,150);
+ report('A stroke that changes nothing uses no undo step',L.past.length===0)}
+
+await fresh('dig');L.run(false);drain();
+{const c=L.clusters.find(c=>c),id=L.ITEMS[c.item].id;const n0=L.save.found[id]||0;
+ const dig=async()=>{for(let k=0;k<40&&!c.got&&!L.clusters[L.clusters.findIndex(q=>q&&q.x===c.x&&q.y===c.y)].got;k++){point('pointerdown',1,c.x+3,c.y+3);point('pointerup',1,c.x+3,c.y+3)}};
+ await dig();const n1=L.save.found[id];await wait(100);while(L.cardOpen)L.closeCards();
+ L.undo();const back=!L.clusters.find(q=>q&&q.x===c.x&&q.y===c.y).got;await dig();const n2=L.save.found[id];while(L.cardOpen)L.closeCards();
+ report('Undo keeps found treasure, and it can\'t be counted twice',n1===n0+1&&back&&n2===n1,n0+' → '+n1+' → '+n2)}
+
+await fresh();L.run(false);drain();
+{const was=copy(),saved=L.saveSlot(2);L.initWorld();const moved=!matches(was),opened=L.openSlot(2);
+ report('A world slot saves and opens',saved&&moved&&opened&&matches(was));
+ const before=copy();document.getElementById('worldsBtn').click();document.querySelector('[data-do=new]').click();const fresh2=!matches(before);L.undo();
+ report('Undo brings back your world after New Earth',fresh2&&matches(before));
+ L.memory['bb-earth-lab-slot3']=JSON.stringify({when:'x',thumb:'javascript:1',world:'{}'});drain();const ok=L.openSlot(3);
+ report('A damaged slot doesn\'t open or harm the world',!ok&&matches(before)&&L.past.length===0)}
+{let t=performance.now();for(let k=0;k<20;k++)L.autosave();t=(performance.now()-t)/20;report('Saving is too quick to notice',t<16,t.toFixed(1)+' ms')}
+L.run(true);
+
 // ---------- hidden treasure ----------
 await fresh();L.run(false);L.initWorld();L.render();
 {const px=new Uint32Array(cv.getContext('2d').getImageData(0,0,W,H).data.buffer);let named=0,streaks=0,hidden=0;

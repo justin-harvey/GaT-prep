@@ -95,6 +95,15 @@ header{display:flex;align-items:center;gap:10px}
 .gnav button{flex:1;border:none;border-radius:12px;background:#ffffff14;color:var(--ink);font:inherit;font-weight:800;font-size:13px;padding:9px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .link{border:none;background:none;color:var(--yellow);font:inherit;font-weight:800;font-size:14px;padding:0 0 8px;cursor:pointer;display:block}
 .btn.alt{background:#ffffff18;color:var(--ink);margin-top:8px}
+.worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.world{background:#0004;border:1px solid #ffffff1c;border-radius:14px;padding:8px 6px;text-align:center;font-size:12px;min-width:0}
+.world b{display:block;font-size:13px}.world small{display:block;color:var(--muted);min-height:15px;margin-bottom:6px}
+.world .pic{width:100%;aspect-ratio:180/280;border-radius:8px;background:#0005;display:grid;place-items:center;overflow:hidden;margin-bottom:6px;color:var(--muted);font-size:12px}
+.world img{width:100%;height:100%;display:block}
+.world button{display:block;width:100%;border:none;border-radius:10px;background:#ffffff1c;color:var(--ink);font:inherit;font-weight:800;font-size:13px;min-height:38px;padding:4px 2px;margin-top:6px;cursor:pointer}
+.world button.go{background:var(--yellow);color:#221}.world button.warn{background:#a8232f;color:#fff}
+.row2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row2 .btn{font-size:13px;padding:10px 4px;margin-top:8px}
 .newdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4f6e;margin-left:5px;vertical-align:2px;box-shadow:0 0 6px #ff4f6e}
 .sheet h2 small{font-size:13px;font-weight:700}
 .shake{animation:shake .1s infinite}
@@ -125,9 +134,9 @@ header{display:flex;align-items:center;gap:10px}
     <button class="act" id="quakeBtn"><span><span class="e">〰️</span>Quake</span></button>
     <button class="act" id="eruptBtn"><span><span class="e">🌋</span>Erupt</span></button>
     <button class="act" id="pauseBtn"><span><span class="e" id="pauseE">⏸️</span><span id="pauseL">Pause</span></span></button>
-    <button class="act" id="labelBtn"><span><span class="e">🏷️</span>Labels</span></button>
+    <button class="act dim" id="undoBtn"><span><span class="e">↩️</span>Undo</span></button>
+    <button class="act" id="worldsBtn"><span><span class="e">🗺️</span>Worlds</span></button>
     <button class="act" id="soundBtn"><span><span class="e" id="soundE">🔊</span>Sound</span></button>
-    <button class="act" id="resetBtn"><span><span class="e">↺</span><span id="resetL">Reset</span></span></button>
   </div>
 </div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
@@ -247,8 +256,20 @@ const MISSIONS=[
 // index.html?test runs tests.js on a throwaway save, so real progress is never touched
 const TEST=/[?&]test\b/.test(location.search);
 let save={found:{},missions:{},seen:{},intro:false,sound:true};
-if(TEST)Object.assign(save,{intro:true,sound:false});else try{const s=JSON.parse(localStorage.getItem('bb-earth-lab-v1')||'null');if(s)save=Object.assign(save,s)}catch(e){}
-function persist(){if(TEST)return;try{localStorage.setItem('bb-earth-lab-v1',JSON.stringify(save))}catch(e){}}
+const KEY='bb-earth-lab-v1',KEY_WORLD='bb-earth-lab-world',KEY_SLOT='bb-earth-lab-slot',KEY_RESTORED='bb-earth-lab-restored'; // the Brain Blasters backup lists these too
+const memory={}; // test mode's stand-in for the browser's storage
+const store={
+  get(k){if(TEST)return k in memory?memory[k]:null;try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){if(TEST){memory[k]=v;return true}try{localStorage.setItem(k,v);return true}catch(e){return false}} // false = no room, or storage is blocked
+};
+if(TEST)Object.assign(save,{intro:true,sound:false});
+try{const s=JSON.parse(store.get(KEY)||'null');if(s&&typeof s==='object')save=Object.assign(save,s)}catch(e){}
+for(const k of['found','missions','seen'])if(!save[k]||typeof save[k]!=='object')save[k]={};
+for(const k in save.found)save.found[k]=Math.max(0,Math.floor(+save.found[k])||0); // counts go straight into the page, so keep them plain numbers
+// When a backup is loaded on the main page, a Lab page that is still open must not write its old progress back over it.
+const restoredAt=store.get(KEY_RESTORED);
+function outdated(){return store.get(KEY_RESTORED)!==restoredAt}
+function persist(){if(!outdated())store.set(KEY,JSON.stringify(save))}
 
 // ---------- sound ----------
 let AC=null;
@@ -264,10 +285,11 @@ const sfx={
 
 // ---------- world generation ----------
 const volcanoes=[];
+let worldId=0; // tells one Earth from the next, so Undo knows which treasures belong to it
 function stoneShade(i,lo,hi){shade[i]=lo+(R()*(hi-lo))|0}
 function surfaceY(x){for(let y=0;y<STRATA_END;y++){const t=type[y*W+x];if(t!==E&&KIND[t]!==GS&&KIND[t]!==LQ)return y}return STRATA_END}
 function initWorld(){
-  type.fill(0);aux.fill(0);stamp.fill(0);under.fill(0);cooled=0;volcanoes.length=0;clusters=[null];
+  worldId++;type.fill(0);aux.fill(0);stamp.fill(0);under.fill(0);cooled=0;volcanoes.length=0;clusters=[null];
   const pond=x=>(x>=12&&x<=52)?Math.round(9*Math.sin(Math.PI*(x-12)/40)):0;
   for(let x=0;x<W;x++){
     const top=Math.round(SURF+4*Math.sin(x/17+1)+2*Math.sin(x/6.3));
@@ -623,6 +645,65 @@ function quakeStep(){
   }
 }
 
+// ---------- saving worlds ----------
+// A world is packed into one string: runs of equal cells for the materials, one byte per cell for the shades.
+const clusterCopy=c=>c&&{item:c.item,x:c.x,y:c.y,seen:!!c.seen,got:!!c.got,dug:!!c.dug,again:!!c.again};
+const volcanoCopy=v=>({cells:[...v.cells],p:v.p,max:v.max,erupt:v.erupt,player:!!v.player,x:v.x,n:v.n||0});
+function toText(bytes){let t='';for(let k=0;k<bytes.length;k+=8192)t+=String.fromCharCode.apply(null,bytes.slice(k,k+8192));return btoa(t)}
+function runs(a){const o=[];for(let i=0;i<N;){let n=1;while(n<255&&i+n<N&&a[i+n]===a[i])n++;o.push(n,a[i]&255,(a[i]>>8)&255);i+=n}return toText(o)}
+function unrun(text,out){const t=atob(text);let i=0;for(let k=0;k+2<t.length;k+=3){const n=t.charCodeAt(k),v=t.charCodeAt(k+1)|(t.charCodeAt(k+2)<<8);if(!n||i+n>N)return false;out.fill(v,i,i+n);i+=n}return i===N}
+function packWorld(){return JSON.stringify({v:1,type:runs(type),aux:runs(aux),under:runs(under),shade:toText(shade),clusters:clusters.map(clusterCopy),volcanoes:volcanoes.map(volcanoCopy)})}
+// Returns false, and leaves the current world alone, if the text is damaged in any way.
+function unpackWorld(text){
+  try{
+    const o=JSON.parse(text);if(!o||o.v!==1)return false;
+    const t=new Uint8Array(N),a=new Int16Array(N),u=new Uint8Array(N),s=new Uint8Array(N),raw=atob(o.shade);
+    if(!unrun(o.type,t)||!unrun(o.aux,a)||!unrun(o.under,u)||raw.length!==N)return false;
+    for(let i=0;i<N;i++)s[i]=raw.charCodeAt(i);
+    const whole=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+    if(!Array.isArray(o.clusters)||o.clusters[0]!==null||!o.clusters.every((c,k)=>k===0||(c&&whole(c.item,0,ITEMS.length-1)&&whole(c.x,0,W-7)&&whole(c.y,0,H-7))))return false;
+    if(!Array.isArray(o.volcanoes)||o.volcanoes.length>8||!o.volcanoes.every(v=>v&&Array.isArray(v.cells)&&v.cells.every(i=>whole(i,W,N-1))&&[v.p,v.max,v.erupt,v.x,v.n].every(Number.isFinite)&&v.max>0))return false;
+    for(let i=0;i<N;i++){if(t[i]>METEOR)return false;if((t[i]===FOSSIL||t[i]===GEM)&&!(a[i]>0&&a[i]<o.clusters.length))return false}
+    putWorld({type:t,aux:a,under:u,shade:s,clusters:o.clusters,volcanoes:o.volcanoes});worldId++;return true;
+  }catch(e){return false}
+}
+function putWorld(w){
+  type.set(w.type);aux.set(w.aux);under.set(w.under);shade.set(w.shade);mom.fill(0);stamp.fill(0);cooled=0;
+  clusters=w.clusters.map(clusterCopy);volcanoes.length=0;volcanoes.push(...w.volcanoes.map(volcanoCopy));
+  quakeT=0;shakeT=0;scanT=0;
+}
+let lastSave=0,roomTip=false;
+function autosave(){
+  lastSave=performance.now();if(outdated())return;
+  if(!store.set(KEY_WORLD,packWorld())&&!roomTip){roomTip=true;banner('This device has no room left, so your world can\'t save by itself.',4500)}
+}
+const slotKey=k=>KEY_SLOT+k;
+function readSlot(k){try{const o=JSON.parse(store.get(slotKey(k))||'null');return o&&typeof o.world==='string'?o:null}catch(e){return null}}
+function saveSlot(k){
+  render();const c=document.createElement('canvas');c.width=90;c.height=140;c.getContext('2d').drawImage(cv,0,0,90,140);
+  return !outdated()&&store.set(slotKey(k),JSON.stringify({when:new Date().toISOString(),thumb:c.toDataURL('image/jpeg',.8),world:packWorld()}));
+}
+function openSlot(k){const o=readSlot(k);if(!o)return false;remember('🗺️ Opening World '+k,true);if(!unpackWorld(o.world)){forget();return false}autosave();return true}
+
+// ---------- undo ----------
+// Before anything big happens, keep a copy of the whole world. Undo puts the newest copy back.
+const UNDO_MAX=15,past=[];let lastKept=-1e9,strokeKept=false,changed=0;
+function remember(what,always){ // quick repeats of the same thing count as one step
+  const now=performance.now(),newest=past[past.length-1],repeat=!always&&newest&&newest.what===what&&newest.id===worldId&&now-lastKept<700;
+  lastKept=now;if(repeat)return false;
+  past.push({what,id:worldId,type:type.slice(),aux:aux.slice(),under:under.slice(),shade:shade.slice(),clusters:clusters.map(clusterCopy),volcanoes:volcanoes.map(volcanoCopy)});
+  if(past.length>UNDO_MAX)past.shift();undoUI();return true;
+}
+function forget(){past.pop();undoUI()}
+function undo(){
+  if(down||cardOpen)return;
+  const w=past.pop();if(!w){banner('Nothing to undo yet!');return}
+  // Treasure already in the collection stays there. If its rock comes back, digging it out again doesn't count twice.
+  if(w.id===worldId)w.clusters.forEach((c,k)=>{const now=clusters[k];if(c&&now&&(now.dug||now.again)&&!c.dug)c.again=true});
+  putWorld(w);worldId=w.id;lastKept=-1e9;undoUI();sfx.pop();banner('↩️ Took back: '+w.what);autosave();
+}
+function undoUI(){$('undoBtn').classList.toggle('dim',!past.length)}
+
 // ---------- rendering ----------
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const img=ctx.createImageData(W,H),buf=new Uint32Array(img.data.buffer);
@@ -741,7 +822,6 @@ LABELS.forEach(l=>{
 [[SURF,CRUST_END,1,CRUST.col],[CRUST_END,UM_END,2,LAYERS[4].col],[UM_END,LM_END,3,LAYERS[5].col],[LM_END,OC_END,4,LAYERS[6].col],[OC_END,H,5,LAYERS[7].col]].forEach(([a,b,n,c])=>{
   const d=document.createElement('div');d.className='seg';d.style.top=(a/H*100)+'%';d.style.height=((b-a)/H*100)+'%';d.style.background=c;d.textContent=n;labelsEl.appendChild(d);
 });
-$('labelBtn').onclick=()=>{labelsEl.classList.toggle('hide');$('labelBtn').classList.toggle('dim',labelsEl.classList.contains('hide'))};
 
 // banner / flash / shake
 let bannerTimer=0;
@@ -930,7 +1010,7 @@ function bindSheet(h){
   sheet.querySelectorAll('[data-entry]').forEach(el=>el.onclick=()=>{sfx.pop();openSheet(entryHTML(el.dataset.entry))});
   sheet.querySelectorAll('[data-layer]').forEach(el=>el.onclick=()=>{openSheet(layerHTML(+el.dataset.layer))});
   sheet.querySelectorAll('[data-crust]').forEach(el=>el.onclick=()=>{openSheet(crustHTML())});
-  sheet.querySelectorAll('.btn:not([data-entry]):not([data-tab])').forEach(b=>b.onclick=()=>{sfx.pop();nextCard()});
+  sheet.querySelectorAll('.btn:not([data-entry]):not([data-tab]):not([data-do])').forEach(b=>b.onclick=()=>{sfx.pop();nextCard()});
 }
 modal.addEventListener('pointerdown',e=>{if(e.target===modal)nextCard()});
 function drawSprite(c,it,found){
@@ -978,6 +1058,7 @@ function introHTML(){
   <li>🌋 Build volcanoes and watch them erupt</li>
   <li>📱 Tap <b>Tilt</b> and tip your phone to pour everything around (on a computer, hold the arrow keys)</li>
   <li>📖 Every fossil, mineral and rock you find gets a page in your <b>Field Guide</b> (tap ⭐)</li>
+  <li>↩️ <b>Undo</b> takes back a mistake, and 🗺️ <b>Worlds</b> keeps your favorite Earths</li>
   <li>Tap the <b>layer labels</b> or the 🌍 to learn about each layer</li>
   </ul>
   <button class="btn">Let's dig!</button>`;
@@ -997,9 +1078,10 @@ function checkCollection(){
   if(fos>=1)mission('fossil');if(min>=3)mission('mineral3');if(fos>=6)mission('allfossils');
 }
 function collect(id){
-  const c=clusters[id];if(!c||c.got)return;c.got=true;
+  const c=clusters[id];if(!c||c.got)return;c.got=c.dug=true;changed++;
   for(let dy=0;dy<7;dy++)for(let dx=0;dx<7;dx++){const x=c.x+dx,y=c.y+dy;if(x<0||x>=W||y<0||y>=H)continue;const i=y*W+x;if((type[i]===FOSSIL||type[i]===GEM)&&aux[i]===id){type[i]=E;aux[i]=0}}
-  const it=ITEMS[c.item],n=(save.found[it.id]||0)+1;save.found[it.id]=n;persist();sfx.chime();
+  const it=ITEMS[c.item];if(c.again){sfx.chime();banner(`This ${it.name} is already in your collection!`);return}
+  const n=(save.found[it.id]||0)+1;save.found[it.id]=n;persist();sfx.chime();
   if(n===1)showCard(itemHTML(it,true));else banner(`+1 ${it.name}! You have ${n} now.`);
   checkCollection();
 }
@@ -1012,17 +1094,49 @@ $('pauseBtn').onclick=()=>{running=!running;$('pauseE').textContent=running?'⏸
 $('soundBtn').onclick=()=>{audioInit();save.sound=!save.sound;persist();$('soundE').textContent=save.sound?'🔊':'🔇';sfx.pop()};
 $('soundE').textContent=save.sound?'🔊':'🔇';
 $('quakeBtn').onclick=()=>{audioInit();doQuake()};
-function doQuake(){quakeT=70;shakeFor(70);sfx.rumble();
+function doQuake(){remember('〰️ Quake');quakeT=70;shakeFor(70);sfx.rumble();
   if(!save.quakeTip){save.quakeTip=true;persist();showCard(`<span class="tag">EARTHQUAKE!</span><h2>Why does the ground shake?</h2><p>The crust is broken into giant pieces called tectonic plates. When two plates get stuck and then suddenly slip, the shaking spreads out as an earthquake. Watch loose sand slide and caves crumble!</p><button class="btn">Shake it!</button>`)}}
 $('eruptBtn').onclick=()=>{audioInit();
   if(!volcanoes.length){banner('Build a volcano first! Pick 🌋 and tap the ground.');selectTool('volcano');return}
-  volcanoes.forEach(v=>{if(v.erupt<=0){startErupt(v)}else if(v.player)mission('erupt')});
+  remember('🌋 Erupt');volcanoes.forEach(v=>{if(v.erupt<=0){startErupt(v)}else if(v.player)mission('erupt')});
   if(!save.missions.erupt&&!volcanoes.some(v=>v.player))banner('This volcano was already here. Pick 🌋 and build your own for a ⭐!',3600)};
 $('scanBtn').onclick=()=>{audioInit();if(scanCD>0)return;scanT=150;scanCD=600;tone(300,.5,'sine',.08,0,1200);banner('🔍 Scanning for buried treasure...',1800)};
-let resetArm=0;
-$('resetBtn').onclick=()=>{
-  if(!resetArm){resetArm=1;$('resetBtn').classList.add('warn');$('resetL').textContent='Sure?';setTimeout(()=>{resetArm=0;$('resetBtn').classList.remove('warn');$('resetL').textContent='Reset'},2500);return}
-  resetArm=0;$('resetBtn').classList.remove('warn');$('resetL').textContent='Reset';initWorld();banner('A fresh new Earth! 🌍 Your collection is saved.')};
+$('undoBtn').onclick=()=>{audioInit();undo()};
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
+
+// ---------- My Worlds ----------
+$('worldsBtn').onclick=()=>{audioInit();sfx.pop();if(!cardOpen)showWorlds()};
+function showWorlds(note){
+  openSheet(`<span class="tag">🗺️ MY WORLDS</span><h2>Keep your Earth</h2>
+  <p class="sub" id="worldNote"></p><div class="worlds">${[1,2,3].map(k=>`<div class="world" data-slot="${k}"><div class="pic">Empty</div><b>World ${k}</b><small></small></div>`).join('')}</div>
+  <div class="row2"><button class="btn alt" data-do="picture">📷 Picture</button><button class="btn alt" data-do="labels">🏷️ ${labelsEl.classList.contains('hide')?'Show':'Hide'} labels</button><button class="btn alt" data-do="new">🌱 New Earth</button></div>
+  <button class="btn">Back to digging</button>`);
+  $('worldNote').textContent=note||'Your world saves by itself while you play. Keep up to three more here.';
+  sheet.querySelectorAll('.world').forEach(el=>{
+    const k=+el.dataset.slot,o=readSlot(k);
+    const add=(text,cls,fn)=>{const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=()=>fn(b);el.appendChild(b);return b};
+    if(o){
+      if(/^data:image\/jpeg;base64,/.test(o.thumb||'')){const im=new Image();im.alt='Picture of World '+k;im.src=o.thumb;el.querySelector('.pic').replaceChildren(im)}
+      const d=new Date(o.when);el.querySelector('small').textContent=isNaN(d)?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+      add('Open','go',()=>{if(openSlot(k)){nextCard();banner('🗺️ World '+k+' is open! Tap Undo to go back.',3200)}else showWorlds('World '+k+' is damaged and can\'t be opened.')});
+    }
+    add('Save here',o?'':'go',b=>{
+      if(o&&!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Replace?';setTimeout(()=>{b.classList.remove('warn');b.textContent='Save here'},2500);return}
+      const ok=saveSlot(k);if(ok)sfx.chime();showWorlds(ok?'✅ Saved in World '+k+'!':'There\'s no room left on this device, so that didn\'t save.')});
+  });
+  const act={picture:()=>{savePicture();$('worldNote').textContent='📷 Your picture is in your downloads!'},
+    labels:()=>{labelsEl.classList.toggle('hide');nextCard()},
+    new:()=>{remember('🌱 New Earth',true);initWorld();autosave();nextCard();banner('A fresh new Earth! 🌍 Tap Undo to get your old one back.',3600)}};
+  sheet.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{sfx.pop();act[b.dataset.do]()});
+}
+function savePicture(){
+  const k=4,c=document.createElement('canvas'),d=new Date();c.width=W*k;c.height=H*k+44;const g=c.getContext('2d');
+  scanT=0;render();g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,W*k,H*k);
+  g.fillStyle='#172150';g.fillRect(0,H*k,W*k,44);g.fillStyle='#ffd23f';g.font='800 22px "Trebuchet MS",system-ui,sans-serif';g.textBaseline='middle';g.fillText('🌍 Earth Layers Lab',14,H*k+23);
+  g.fillStyle='#fff';g.textAlign='right';g.font='700 18px "Trebuchet MS",system-ui,sans-serif';g.fillText(d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}),W*k-14,H*k+23);
+  c.toBlob(blob=>{if(!blob)return;const a=document.createElement('a'),two=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(blob);
+    a.download=`earth-lab-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.png`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png');
+}
 function selectTool(id){const t=TOOLS.find(x=>x.id===id);if(t)t.el.click()}
 function updateScanBtn(){$('scanL').textContent=scanCD>0?Math.ceil(scanCD/60)+'s':'Scan';$('scanBtn').classList.toggle('dim',scanCD>0)}
 
@@ -1096,20 +1210,21 @@ function toGrid(e){const r=cv.getBoundingClientRect();return[Math.max(0,Math.min
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();if(down&&e.pointerId!==finger)return; // one finger draws at a time
   audioInit();down=true;finger=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  [px,py]=toGrid(e);lastX=px;lastY=py;updateReadout(px,py);onTap(px,py);paint(); // paint right away, so even the quickest tap counts
+  [px,py]=toGrid(e);lastX=px;lastY=py;updateReadout(px,py);if(tool.tap)onTap(px,py);else{strokeKept=remember((tool.e||'🟠')+' '+tool.n);changed=0}
+  paint(); // paint right away, so even the quickest tap counts
 });
 cv.addEventListener('pointermove',e=>{if(down&&e.pointerId!==finger)return;const g=toGrid(e);px=g[0];py=g[1];updateReadout(px,py)});
-const up=e=>{if(!down||e.pointerId!==finger)return;if(!cardOpen&&(px!==lastX||py!==lastY))paint();down=false;finger=null};
+const up=e=>{if(!down||e.pointerId!==finger)return;if(!cardOpen&&(px!==lastX||py!==lastY))paint();if(!tool.tap&&strokeKept&&!changed)forget();strokeKept=false;down=false;finger=null}; // a stroke that changed nothing isn't worth an undo step
 window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
 cv.addEventListener('pointerleave',()=>{if(!down){hoverZone=-1;highlight(-1)}});
 function onTap(x,y){
   if(tool.id==='volcano'){
     if(y>=STRATA_END){banner('Volcanoes grow on the surface. Tap up near the ground!');return}
     if(volcanoes.length>=4){banner('That\'s a lot of volcanoes! Blast one with TNT to make room.');return}
-    buildVolcano(x,true);sfx.rumble();shakeFor(15);banner('🌋 Volcano built! Pressure is building... or press Erupt!');
+    remember('🌋 Volcano');buildVolcano(x,true);sfx.rumble();shakeFor(15);banner('🌋 Volcano built! Pressure is building... or press Erupt!');
   }else if(tool.id==='meteor'){
     const dx=R()<.33?-1:(R()<.5?0:1);const sx=Math.max(1,Math.min(W-2,x-dx*28));const i=sx;
-    if(type[i]===E||KIND[type[i]]===GS){set(i,METEOR,dx);sfx.whistle()}
+    if(type[i]===E||KIND[type[i]]===GS){remember('☄️ Meteor');set(i,METEOR,dx);sfx.whistle()}
   }
 }
 function paint(){
@@ -1138,15 +1253,15 @@ function brush(cx,cy){
         if(t===E||t===CORE){if(t===CORE&&!reachCoreTip){reachCoreTip=true;banner('The inner core is solid iron. Too tough to dig!')}continue}
         if(t===FOSSIL||t===GEM){collect(aux[i]);continue}
         const hard=t===GRANITE?.2:t===MANTLE?.4:t===STRATA?.55:t===OBSID?.3:1;
-        if(R()<hard){type[i]=E;aux[i]=0;if(y>=LM_END)coreDug=i;if(t===STRATA)discover('sedimentary');else if(t===GRANITE)discover('granite')}
+        if(R()<hard){changed++;type[i]=E;aux[i]=0;if(y>=LM_END)coreDug=i;if(t===STRATA)discover('sedimentary');else if(t===GRANITE)discover('granite')}
       }else if(tool.id==='fire'){
-        if(t===PLANT||t===OIL||t===SEED||t===TNT)ignite(i);
-        else if((t===E||KIND[t]===GS)&&R()<tool.d)set(i,FIRE,15+(R()*25|0));
+        if(t===PLANT||t===OIL||t===SEED||t===TNT){changed++;ignite(i)}
+        else if((t===E||KIND[t]===GS)&&R()<tool.d){changed++;set(i,FIRE,15+(R()*25|0))}
       }else if(tool.id==='tnt'){
         // TNT can be planted inside rock and dirt, too
-        if(t===E||KIND[t]===GS||KIND[t]===PW||t===STRATA||t===GRANITE||t===STONE||t===MANTLE||t===OBSID||t===GLASS||t===ICE||t===PLANT)set(i,TNT);
+        if(t===E||KIND[t]===GS||KIND[t]===PW||t===STRATA||t===GRANITE||t===STONE||t===MANTLE||t===OBSID||t===GLASS||t===ICE||t===PLANT){changed++;set(i,TNT)}
       }else{
-        if((t===E||KIND[t]===GS)&&R()<tool.d)set(i,tool.t);
+        if((t===E||KIND[t]===GS)&&R()<tool.d){changed++;set(i,tool.t)}
       }
     }}
 }
@@ -1219,12 +1334,20 @@ function loop(ts){
     drawGrav();
   }
   stage.classList.toggle('shake',shakeT>0&&!cardOpen);
+  if(running&&!cardOpen&&!down&&performance.now()-lastSave>5000)autosave();
   render();
 }
-initWorld();fit();renderStars();drawOrb(-1);updateScanBtn();
+initWorld(); // also sets up the ground line, so it runs even when a saved world is about to replace it
+const cameBack=unpackWorld(store.get(KEY_WORLD)||'');
+fit();renderStars();undoUI();drawOrb(-1);updateScanBtn();
 if(!save.intro){save.intro=true;persist();showCard(introHTML())}
+else if(cameBack)banner('Welcome back! Your world is just how you left it 🌍',2800);
+// save on the way out, and pick up a backup that was loaded while this page was open or parked
+window.addEventListener('pagehide',autosave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave();else if(outdated())location.reload()});
+window.addEventListener('pageshow',()=>{if(outdated())location.reload()});
 if(TEST){
-  window.__lab={W,H,N,type,aux,shade,KIND,save,volcanoes,MISSIONS,ITEMS,skyLimit,set,tick,render,initWorld,selectTool,exposed,matName,flashIt,shakeFor,startErupt,
+  window.__lab={W,H,N,type,aux,shade,KIND,save,volcanoes,MISSIONS,ITEMS,skyLimit,set,tick,render,initWorld,selectTool,exposed,matName,flashIt,shakeFor,startErupt,memory,packWorld,unpackWorld,undo,past,saveSlot,openSlot,readSlot,autosave,
     get clusters(){return clusters},get cardOpen(){return cardOpen},closeCards(){queue.length=0;nextCard()},run(on){running=on}};
   const s=document.createElement('script');s.src='tests.js';document.body.appendChild(s);
 }
