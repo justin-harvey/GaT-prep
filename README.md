@@ -179,7 +179,7 @@ All games work with a mouse, keyboard or touchscreen.
 
 Waffle Works helps a child memorize the multiplication facts up to 10 × 10. Captain Waffle and Gizmo run a waffle kitchen, and every waffle is a fact: 6 rows of 7 pockets is 42. It isn't CogAT content. It opens from the home screen or the arcade.
 
-- **A shift** is 12 orders and a Big Order, about 5 minutes. The child types each answer from memory instead of picking from a list.
+- **A shift** is 12 orders and a Big Order, about 5 minutes. The child types each answer from memory instead of picking from a list, then taps **Next waffle** when ready.
 - **Show me the waffle** slices a hard fact into easy ones. 7 × 8 becomes 5 rows (40) and 2 rows (16), and the child adds them up. A wrong answer shows the same picture.
 - **Turned waffles.** 6 × 7 and 7 × 6 count as one fact, so there are 55 to learn, not 100. Tables come in the order 2, 10, 5, 1, 3, 4, 9, 6, 7, 8, and each one brings one fact fewer than the last. The 8s have only one new fact, 8 × 8.
 - **The Mega Waffle** is a times table chart that fills in: batter for facts being learned, syrup for facts he knows, and a topping for facts he has memorized. Tapping a pocket explains that fact. Knowing a whole table wins its topping.
@@ -526,5 +526,5 @@ The characters, artwork and questions are original. The puzzle drawings are gene
 ## Credits
 
 - The Pong game's physics and computer opponent are adapted from [justin-harvey/test](https://github.com/justin-harvey/test).
-- Fonts: [Bangers](https://github.com/googlefonts/bangers) and [Comic Neue](https://github.com/crozynski/comicneue), both under the SIL Open Font License 1.1. The licenses are in `fonts/`.
+- Fonts: [Bangers](https://github.com/googlefonts/bangers) and [Comic Neue](https://github.com/crozynski/comicneue), plus [Fredoka](https://github.com/hafontia/Fredoka-One) for the numbers in Waffle Works, all under the SIL Open Font License 1.1. The licenses are in `fonts/`.
 - Orbit Lab draws with [three.js](https://threejs.org) r160 (MIT License, included in `orbit-lab/three.min.js`). Its Earth uses coastlines from [Natural Earth](https://www.naturalearthdata.com) (public domain).
