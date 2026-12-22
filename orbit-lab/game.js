@@ -1,11 +1,11 @@
 // Orbit Lab: screens, controls, coach, sound and saving.
 (()=>{
 'use strict';
-const S=SIM,W=WORLD,L=LAB,A=ACADEMY,{V}=S,$=i=>document.getElementById(i),TEST=/[?&]test\b/.test(location.search);
+const S=SIM,W=WORLD,L=LAB,A=ACADEMY,U=GUIDE,{V}=S,$=i=>document.getElementById(i),TEST=/[?&]test\b/.test(location.search);
 const KEY='bb-orbit-lab-v1',FKEY='bb-orbit-lab-flight',memory={};
 const store={get(k){if(TEST)return memory[k]||null;try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){if(TEST){memory[k]=v;return}try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 const read=k=>{try{const v=JSON.parse(store.get(k));return v&&typeof v==='object'?v:null}catch(e){return null}};
-const P=Object.assign({stars:{},sats:[],design:{},mute:false,helper:true},read(KEY));
+const P=Object.assign({stars:{},sats:[],design:{},mute:false,helper:true,guide:true,read:false},read(KEY));
 if(!Array.isArray(P.sats))P.sats=[];P.stars=P.stars||{};P.design=P.design||{};P.acad=P.acad||{};P.know=P.know||{};P.miss=P.miss||{};
 const save=()=>store.set(KEY,JSON.stringify(P));
 const G={screen:'home',m:null,s:null,step:0,marks:[],guess:null,tab:'plan',said:''};
@@ -197,11 +197,11 @@ $('launchBtn').onclick=async()=>{
 
 // ---------- Flight ----------
 function begin(s,step){
- G.s=s;G.step=step;G.drag=null;G.path='';G.done=false;W.resetShip();show('fly');G.said='';G.bad='';G.sure=0;G.low=G.sunT=0;G.lit='';shoot(false);
+ G.s=s;G.step=step;G.drag=null;G.path='';G.done=false;W.resetShip();show('fly');G.said='';G.bad='';G.sure=0;G.low=G.sunT=0;G.lit='';shoot(false);fresh();G.done1='';G.hold=false;
  if(s.status==='fly')while(G.m.steps[G.step]&&G.step<G.m.steps.length-1&&G.m.steps[G.step].ok(s)){G.step++}
  W.setSats(P.sats);W.setGoal(G.m.target||0,G.m.inc||0);G.rel=0;W.view.shift=null;
  if(s.status==='pad'){flyCam();W.view.yaw=.35;W.view.pitch=.1}else mapCam();
- G.tab=G.tab||'plan';drawSide(true);mark();coach();hud();trips()
+ G.tab=G.tab||'plan';drawSide(true);G.snap=U.snap(s);mark();coach();hud();trips()
 }
 function flyCam(){Object.assign(W.view,{fov:40,mode:'fly',yaw:.35,pitch:.18});G.zoom=1;$('mapBtn').innerHTML='🗺️ Map'}
 function mapCam(f){W.view.mode='map';W.view.fov=40;$('mapBtn').innerHTML='🚀 Rocket';look(f||(G.s.body==='sun'?'solar':G.s.body))}
@@ -216,21 +216,78 @@ function look(f){
  else if(f==='earth'){let r=790;for(const g of segs)if(g.body==='earth')r=Math.max(r,g.o.e<1?g.o.ra/1e3:9000);if(G.m.target&&G.step>2)r=Math.max(r,637+G.m.target/1e3);v.dist=Math.min(r,41000)*k;v.pitch=.62;const o=G.s.r;v.yaw=Math.atan2(-o[2],o[0])+.5}
  else{v.dist=Math.max(60,v.dist*.2);v.pitch=.5}
 }
-$('mapBtn').onclick=()=>{beep(700,.05);W.view.mode==='fly'?mapCam():flyCam()};
-$('views').onclick=e=>{const b=e.target.closest('[data-f]');if(b){beep(700,.05);if(b.dataset.f==='ship')look('ship');else look(b.dataset.f)}};
+$('mapBtn').onclick=()=>{beep(700,.05);G.cam=3;W.view.mode==='fly'?mapCam():flyCam()};
+$('views').onclick=e=>{const b=e.target.closest('[data-f]');if(b){beep(700,.05);G.cam=3;if(b.dataset.f==='ship')look('ship');else look(b.dataset.f)}};
 function mark(){G.marks=G.marks.filter(x=>x.step<G.step);if(G.s.status!=='crash')G.marks.push({step:G.step,s:S.copy(G.s)})}
 function rewind(n){const k=G.marks[Math.max(0,G.marks.length-1-n)];if(!k)return;G.marks=G.marks.filter(x=>x.step<k.step);begin(S.copy(k.s),k.step);toast('Back in time!')}
 function keep(){if(G.screen!=='fly'||!G.s||G.done||G.s.status==='crash')return;store.set(FKEY,JSON.stringify({m:G.m.id,s:S.copy(G.s),step:G.step,guess:G.guess,marks:G.marks.slice(-3)}))}
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!TEST){const v=read(KEY);if(v){Object.assign(P,v);if(G.screen==='home')home()}}}); // a backup was loaded in another tab
 addEventListener('pagehide',keep);document.addEventListener('visibilitychange',()=>{if(document.hidden){keep();roar(null,false)}});
 
+// The guide: each step says what is about to happen, starts by itself after time to read it,
+// says what is happening while the helper flies, and then says what changed.
+const fresh=()=>{G.run=null;G.wait=null;G.stuck='';G.tries=0;G.myWarp=false;G.beat=null;G.cam=0;G.said=''};
+const flying=s=>!!s.auto||s.warpTo!=null&&!!G.run, // time can still be settling just after a step ends
+ climbing=s=>s.status==='fly'&&s.body==='earth'&&!s.auto&&['up','turn','coast'].includes((G.m.steps[G.step]||{}).id)&&S.info(s).ap<s.plan.ap-400&&!!s.stages.length;
+const first0=st=>!!(st&&st.first&&G.s.status==='pad'&&st.first.need(G.s)); // something to set before launch
 function coach(){
- const m=G.m,s=G.s,st=m.steps[G.step];if(!st)return;const k=G.step+'|'+s.helper;if(G.said===k)return;G.said=k;
- $('cT').textContent=m.icon+' '+m.name;$('dots').innerHTML=m.steps.map((x,i)=>`<i class="${i<G.step?'d':i===G.step?'n':''}"></i>`).join('');
- $('cS').innerHTML=rich(st.say);const h=st.hand&&(!s.helper||st.id==='land');$('cH').hidden=!h;$('cH').textContent=h?st.hand:'';$('cB').hidden=true;
- $('cA').innerHTML=(st.act?`<button class="btn main" id="act">${st.act[0]}</button>`:'')+(G.step>0?'<button class="btn" id="rw">↩ Go back a step</button>':'');
- if(st.act)$('act').onclick=()=>{audio();if(st.big||st.id==='go'){}beep(740,.08);const r=st.act[1](s);if(r==='no'){warn('The helper can’t find a good burn from here. Go back a step and try again.')}else if(st.map&&s.auto==='node'){mapFor(st)}G.path='';drain()};
- if($('rw'))$('rw').onclick=()=>rewind(1);
+ const m=G.m,s=G.s,st=m.steps[G.step];if(!st)return;const on=!!st.act&&flying(s)&&s.status!=='pad',lost=climbing(s),wait=st.act&&G.wait!=null&&!on&&!G.stuck,k=[G.step,s.helper,on,lost,G.stuck,wait,s.status==='pad'&&s.ign,first0(st)].join('|');if(G.said===k)return;const first=!G.said||G.said.split('|')[0]!==String(G.step);G.said=k;
+ $('cT').textContent=m.icon+' '+m.name;$('cN').firstElementChild.textContent=m.free?U.title(m,G.step):`Step ${G.step+1} of ${m.steps.length}: ${U.title(m,G.step)}`;$('dots').innerHTML=m.steps.map((x,i)=>`<i class="${i<G.step?'d':i===G.step?'n':''}"></i>`).join('');
+ $('cD').hidden=!G.done1||on||!!G.stuck;$('cD').textContent=G.done1?'✅ '+G.done1:'';
+ $('cS').hidden=on||!!G.stuck;$('cS').innerHTML=rich(st.say);const h=st.hand&&(!s.helper||st.id==='land')&&!on;$('cH').hidden=!h;$('cH').textContent=h?st.hand:'';if(first)$('cB').hidden=true;
+ const b=[];
+ if(G.stuck)b.push(`<button class="btn main" id="fixit">${{late:'⏪ Go back in time and try again',fuel:'🔧 Change my rocket',lost:'↩ Try this step again'}[G.stuck]}</button>`);
+ else if(lost)b.push('<button class="btn main" id="give">✨ Let the helper fly</button>');
+ else if(first0(st))b.push(`<button class="btn main go" id="pre">${st.first.label}</button>`);
+ else if(st.act&&!on&&!(s.status==='pad'&&s.ign))b.push(`<button class="btn main ${wait?'':'go'}" id="act"><i></i><span>${st.act[0]}<small></small></span></button>`);
+ if(wait)b.push('<button class="btn" id="hush">✋ Not yet</button>');
+ if(G.step===0&&!m.free)b.push('<button class="btn" id="plan">🗒️ Flight plan</button>');
+ if(G.step>0&&G.stuck!=='lost')b.push('<button class="btn" id="rw" aria-label="Go back a step">↩ <span class="lg">Go back a step</span><span class="sm">Back</span></button>');
+ $('cA').innerHTML=b.join('');
+ if($('act'))$('act').onclick=press;if($('pre'))$('pre').onclick=()=>{st.first.fix(s);beep(740,.08);hud();coach()};if($('hush'))$('hush').onclick=()=>{G.wait=null;G.hold=true;beep(420,.06);coach()};if($('rw'))$('rw').onclick=()=>rewind(1);if($('give'))$('give').onclick=give;if($('plan'))$('plan').onclick=flightPlan;
+ if($('fixit'))$('fixit').onclick=()=>G.stuck==='fuel'?build(G.m):G.stuck==='late'?backInTime():rewind(0);
+ if(first){$('coach').scrollTop=0;if(P.read&&!TEST)speak((G.done1?G.done1+' ':'')+st.say)}
+ live(true);
+}
+function press(){ // start this step
+ const s=G.s,k=G.step,st=G.m.steps[k];if(!st||!st.act||s.status==='crash')return;audio();beep(740,.08);G.wait=null;G.stuck='';G.myWarp=false;warn('');G.cam=0;G.snap=U.snap(s);if(s.status!=='pad')s.helper=true;
+ const r=st.act[1](s);G.path='';G.run={k,t:s.t,at:0};
+ if(r==='no'){const ok=goodMark(st);stuck(ok?'late':'lost',ok?'We’re past the best time for this burn, so we can’t get there from here. Let’s go back in time and catch it!':'The helper can’t find a good burn from here.')}
+ else{if(st.map&&s.auto==='node'){mapFor(st);const n=S.nodeInfo(s),have=S.budget(s).reduce((a,x)=>a+x.dv,0);if(n&&n.dv>have+2)warn(`This burn needs ${num(n.dv)} m/s, but we only have ${num(have)} m/s left. We’ll try!`)}}
+ drain();coach();
+}
+function stuck(why,t){G.stuck=why;G.wait=null;G.hold=true;warn(t);beep(300,.2);coach()}
+// a step can only be planned from some moments: find the last one that works
+const goodMark=st=>[...G.marks].reverse().find(k=>{if(k.step===G.step){try{return st.act[1](S.copy(k.s))!=='no'}catch(e){return false}}return k.step<G.step&&k.s.t<G.s.t-3600});
+function backInTime(){const k=goodMark(G.m.steps[G.step]);if(!k){rewind(0);return}G.marks=G.marks.filter(x=>x.step<k.step);begin(S.copy(k.s),k.step);toast('Back in time!')}
+function give(){const s=G.s;s.helper=true;s.auto='ascent';s.sas='manual';s.autoStage=true;s.warp=1;G.myWarp=false;beep(740,.08);toast('The helper is flying!');coach()}
+// Little hands bump buttons. The first touch only asks, and a second touch (or holding on) takes over.
+function mine(){const s=G.s;if(!s||!s.auto||!s.helper||s.status!=='fly')return true;const n=performance.now(),d=n-(G.asked||-1e9);if(d>350&&d<3500)return true;if(d>=3500){G.asked=n;toast('The helper is flying. Tap again to take over');beep(420,.08)}return false}
+function flightPlan(){const m=G.m;sheet(`<h2>🗒️ Flight plan</h2><p>${m.icon} <b>${m.name}:</b> ${m.goal}</p><ol class="fp">${m.steps.map((x,i)=>`<li class="${i<G.step?'d':i===G.step?'n':''}"><span>${i<G.step?'✅':i===G.step?'👉':i+1}</span>${U.title(m,i)}</li>`).join('')}</ol>
+ <label class="sw"><input type="checkbox" id="oG" ${P.guide?'checked':''}><span>⏱️ Start each step for me <small style="display:block;color:var(--dim);font-size:14px">After time to read it. Turn it off to press every button yourself.</small></span></label>
+ <label class="sw"><input type="checkbox" id="oR" ${P.read?'checked':''}><span>🔈 Read every step out loud</span></label><div class="more"><button class="btn y" id="x">OK</button></div>`);
+ $('oG').onchange=e=>{P.guide=e.target.checked;G.hold=!P.guide;G.wait=null;save();coach()};$('oR').onchange=e=>{P.read=e.target.checked;save();if(!P.read)try{speechSynthesis.cancel()}catch(x){}};$('x').onclick=shut}
+$('cN').onclick=flightPlan;
+function live(now){ // the box that says what is happening
+ const s=G.s,m=G.m,x=U.live(s,m,G.step,G.run),box=$('cL');box.hidden=!x;if(!x){G.beat=null;return}
+ const t=performance.now();if(!G.beat||G.beat.k!==x.k&&(now||t-G.beat.at>2600)){G.beat={k:x.k,at:t,from:s.t};$('lI').textContent=x.i;$('lT').innerHTML=rich(x.t)}
+ $('lN').textContent=x.n||'';const f=x.f===undefined?(x.to>G.beat.from?(s.t-G.beat.from)/(x.to-G.beat.from):null):x.f;box.lastElementChild.hidden=f==null;if(f!=null)box.lastElementChild.firstElementChild.style.width=Math.max(0,Math.min(100,f*100))+'%'
+}
+function guide(dt){ // called every frame
+ const s=G.s,st=G.m.steps[G.step];if(!st||s.status==='crash')return;const on=flying(s);
+ // time runs faster through the slow parts, unless you set it yourself
+ if(s.helper&&!G.myWarp&&s.status==='fly'){const h=S.airAlt(s);if(s.auto==='ascent')s.warp=h<1500?1:h<5000?2:4;else if(!s.auto&&s.warpTo==null&&!st.act&&!G.m.free&&!climbing(s))s.warp=s.chute>.9?(h<150?2:10):S.physical(s)?4:10}
+ // show the rocket when the engine lights, then go back to the map
+ if(st.act&&s.auto==='node'&&G.run&&G.cam<3&&s.node){const n=S.nodeInfo(s);
+  if(G.cam===0&&!s.burn&&n&&n.start-s.t<5){G.cam=1;flyCam();W.view.yaw=.9;W.view.pitch=.2}
+  else if(G.cam===1&&s.burn){G.camT=(G.camT||0)+dt;if(G.camT>4.5||s.burn.left<s.burn.all*.12&&G.camT>2){G.cam=3;G.camT=0;mapFor(st)}}}
+ if(!on&&G.run&&G.run.k===G.step&&!st.big&&!st.ok(s)&&!G.stuck){G.run.at+=dt;if(G.run.at>.7){G.run=null;G.tries++;if(G.empty)stuck('fuel','Out of fuel! Add more fuel, or go back a step.');else if(G.tries>2)stuck('lost','That didn’t work from here. Let’s try this step again.');coach()}}
+ // the countdown to the next step
+ if(st.act&&!on&&!st.big&&st.id!=='go'&&s.helper&&P.guide&&!G.hold&&!G.stuck&&!G.run&&!G.shot){
+  if(G.wait==null){G.wait=G.waitAll=U.reading(st.say+' '+G.done1);coach()}
+  let talk=false;try{talk=speechSynthesis.speaking}catch(e){}if(!talk||(G.talk=(G.talk||0)+dt)>45)G.wait-=dt;
+  if(G.wait<=0){G.talk=0;press();return}
+  const b=$('act');if(b&&b.lastElementChild){b.firstElementChild.style.width=(1-G.wait/G.waitAll)*100+'%';const t=`Starts in ${Math.ceil(G.wait)}`;const e=b.lastElementChild.lastElementChild;if(e.textContent!==t)e.textContent=t}}
 }
 const mapFor=st=>{if(st.view)look(st.view);else if(W.view.mode!=='map')mapCam();else look(G.look||'earth')};
 function warn(t){$('cB').hidden=!t;$('cB').textContent=t||''}
@@ -240,8 +297,8 @@ function advance(){
  const s=G.s,m=G.m;let st=m.steps[G.step],moved=false;
  if(st&&st.bad){const b=st.bad(s);if(b!==G.bad){G.bad=b;if(b)warn(b+' You can go back a step.')}}
  if(st&&s.pay===null&&!st.id.startsWith('release')&&!m.free&&s.sats.length&&G.bad!=='early'){G.bad='early';warn('Oops, the satellite is out already! Go back a step to try again.')}
- while(st&&st.ok(s)&&s.status!=='crash'){moved=true;G.step++;st=m.steps[G.step]}
- if(!moved)return;tune([523,659,784]);
+ while(st&&st.ok(s)&&s.status!=='crash'){moved=true;G.done1=U.result(G.snap,s,m,G.step);G.step++;st=m.steps[G.step]}
+ if(!moved)return;fresh();G.hold=!P.guide;G.empty=false;G.snap=U.snap(s);tune([523,659,784]);
  if(!st){if(m.steps[m.steps.length-1].id.endsWith('photo'))picture();win();return}
  mark();coach();const snap=m.steps[G.step-1].id.endsWith('photo');if(snap)picture(()=>{if(st.view)look(st.view)});s.warp=Math.min(s.warp,s.status==='fly'&&S.physical(s)?s.warp:1);if(!snap)toast(['Nice!','You did it!','Great flying!','Yes!'][G.step%4]);
  if(snap)return;if(st.view)setTimeout(()=>{if(G.s===s&&G.screen==='fly'&&m.steps[G.step]===st)look(st.view)},60);else if(st.map&&W.view.mode!=='map')mapCam();else if(st.id==='land'||st.id==='sep')flyCam();
@@ -268,12 +325,12 @@ function crashed(){
  const s=G.s;setTimeout(()=>{if(G.s!==s)return;G.sticky=true;sheet(`<h2>${w[0]}</h2><p>${w[1]}</p><p>Don’t worry, nobody was on board. Rocket builders learn a lot from crashes!</p><div class="more"><button class="btn y" id="a">↩ Try this step again</button><button class="btn" id="b">🚀 Launch again</button><button class="btn" id="c">🔧 Change my rocket</button></div>`);
  const z=f=>()=>{G.sticky=false;shut();f()};$('a').onclick=z(()=>rewind(0));$('b').onclick=z(()=>{const k=G.marks[0];G.marks=[];begin(S.copy(k.s),k.step)});$('c').onclick=z(()=>build(G.m))},900);
 }
-$('menuBtn').onclick=()=>{sheet(`<h2>Paused</h2><div class="more"><button class="btn y" id="x">▶ Keep flying</button><button class="btn" id="a">↩ Go back a step</button><button class="btn" id="b">🔧 Change my rocket</button><button class="btn" id="w">📖 Space words</button><button class="btn" id="ac">🎓 Academy</button><button class="btn" id="n">${P.mute?'🔕 Sound is off':'🔔 Sound is on'}</button><button class="btn" id="q">🏠 All missions</button></div>
+$('menuBtn').onclick=()=>{sheet(`<h2>Paused</h2><div class="more"><button class="btn y" id="x">▶ Keep flying</button><button class="btn" id="a">↩ Go back a step</button><button class="btn" id="b">🔧 Change my rocket</button><button class="btn" id="fp">🗒️ Flight plan</button><button class="btn" id="w">📖 Space words</button><button class="btn" id="ac">🎓 Academy</button><button class="btn" id="n">${P.mute?'🔕 Sound is off':'🔔 Sound is on'}</button><button class="btn" id="q">🏠 All missions</button></div>
  <h2 style="font-size:24px">Keyboard</h2><div class="kv"><span>Launch, or drop a stage</span><b>Space</b><span>Tilt and turn</span><b>W A S D</b><span>More or less power</span><b>R / F</b><span>Full power, engine off</span><b>Z / X</b><span>Faster or slower time</span><b>. / ,</b><span>Map</span><b>M</b><span>Look around</span><b>Drag</b><span>Zoom</span><b>Scroll or pinch</b></div>`);
- $('x').onclick=shut;$('a').onclick=()=>{shut();rewind(1)};$('b').onclick=()=>{shut();build(G.m)};$('w').onclick=allWords;$('ac').onclick=academy;$('n').onclick=()=>{P.mute=!P.mute;save();shut();document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=P.mute?'🔕':'🔔')};$('q').onclick=()=>{keep();shut();home()}};
+ $('x').onclick=shut;$('a').onclick=()=>{shut();rewind(1)};$('b').onclick=()=>{shut();build(G.m)};$('w').onclick=allWords;$('fp').onclick=flightPlan;$('ac').onclick=academy;$('n').onclick=()=>{P.mute=!P.mute;save();shut();document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=P.mute?'🔕':'🔔')};$('q').onclick=()=>{keep();shut();home()}};
 function drain(){ // things that happened in the simulation
  const s=G.s;for(const e of s.ev.splice(0)){
-  if(e.k==='ignite'){toast('Liftoff!');if(W.view.mode!=='fly')flyCam()}
+  if(e.k==='empty')G.empty=true;if(e.k==='ignite'){toast('Liftoff!');if(W.view.mode!=='fly')flyCam()}
   else if(e.k==='drop'){W.drop(s,e.x,'stage');toast(e.x.lander?'':'Stage away!');beep(210,.18,'square',.07)}
   else if(e.k==='dropBoost'){W.drop(s,e.x,'boost');toast('Boosters away!');beep(210,.18,'square',.07)}
   else if(e.k==='release'){toast('Satellite released!');tune([784,988,1175]);if(G.m.free){keepSats();save()}W.setSats([...P.sats,...s.sats.slice(G.rel||0)])}
@@ -298,19 +355,21 @@ function glyph(c,k,x,y,r,w=2.4){c.save();c.translate(x,y);c.lineWidth=w;c.lineCa
  else{c.moveTo(.62*r,0);c.arc(0,0,.62*r,0,7);if(k==='pro'){l(0,-.62,0,-1.05);l(-.62,0,-1.05,0);l(.62,0,1.05,0);l(0,0,0,.02)}if(k==='retro'){l(-.44,-.44,.44,.44);l(.44,-.44,-.44,.44);l(0,-.62,0,-1.05);l(-.54,.31,-.9,.55);l(.54,.31,.9,.55)}if(k==='out')for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])l(a*.2,b*.2,a*.42,b*.42);if(k==='in')for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])l(a*.45,b*.45,a*.75,b*.75)}c.stroke()};go('#130d2b',w*2.3);go(AC[k],w);c.restore()}
 $('aims').innerHTML=AIMS.map(a=>`<button class="btn" data-a="${a[0]}"><canvas width="44" height="44"></canvas>${a[1]}</button>`).join('')+'<button class="btn r" id="stageBtn"></button>';
 $('aims').querySelectorAll('[data-a]').forEach(b=>{glyph(b.firstChild.getContext('2d'),b.dataset.a,22,22,16,3.4);b.onclick=()=>aim(b.dataset.a)});
-function aim(k){const s=G.s;if(!s||s.status==='pad'&&k!=='manual')return;if(k==='node'&&!s.node){toast('Plan a burn first');return}if(s.auto&&s.auto!=='ascent'||s.auto==='ascent'){s.auto=null;s.next=null;s.burn=null;s.helper=false;G.said='';coach()}const a=S.anglesOf(s);if(k==='manual'){s.pitch=Math.round(a.pitch);s.head=Math.round(a.head)}s.sas=k;beep(620,.05);hud()}
-function throttle(v){const s=G.s;if(!s||s.status==='crash')return;if(s.auto&&s.auto!=='ascent'){s.auto=null;s.next=null;s.burn=null}else if(s.auto==='ascent'){s.auto=null;s.helper=false;G.said='';coach()}s.thr=Math.max(0,Math.min(1,v));if(s.thr>0&&s.warp>4){s.warp=4}if(s.thr>0)s.warpTo=null;hud()}
+function aim(k){const s=G.s;if(!s||s.status==='pad'&&k!=='manual')return;if(k==='node'&&!s.node){toast('Plan a burn first');return}if(!mine())return;const had=!!s.auto;if(s.auto&&s.auto!=='ascent'||s.auto==='ascent'){s.auto=null;s.next=null;s.burn=null;s.helper=false;G.said='';coach()}const a=S.anglesOf(s);if(k==='manual'){s.pitch=Math.round(a.pitch);s.head=Math.round(a.head)}s.sas=k;beep(620,.05);if(had)took();hud()}
+function throttle(v){const s=G.s;if(!s||s.status==='crash'||!mine())return;const had=!!s.auto;if(s.auto&&s.auto!=='ascent'){s.auto=null;s.next=null;s.burn=null}else if(s.auto==='ascent'){s.auto=null;s.helper=false;G.said='';coach()}s.thr=Math.max(0,Math.min(1,v));if(s.thr>0&&s.warp>4){s.warp=4}if(s.thr>0)s.warpTo=null;if(had&&s.status==='fly')took();hud()}
+function took(){G.hold=true;G.wait=null;G.run=null;toast('You’re flying now!');coach()}
 $('tFull').onclick=()=>throttle(1);$('tCut').onclick=()=>throttle(0);
 {const t=$('tube'),f=e=>{const r=t.getBoundingClientRect();let v=1-(e.clientY-r.top-4)/(r.height-8);throttle(Math.round(v*20)/20)};t.onpointerdown=e=>{t.setPointerCapture(e.pointerId);f(e)};t.onpointermove=e=>{if(t.hasPointerCapture(e.pointerId))f(e)};t.onkeydown=e=>{if(e.key==='ArrowUp'){throttle(G.s.thr+.05);e.preventDefault()}if(e.key==='ArrowDown'){throttle(G.s.thr-.05);e.preventDefault()}}}
-$('iP').oninput=e=>{hand();G.s.pitch=+e.target.value;hud()};$('iH').oninput=e=>{const s=G.s,v=+e.target.value;if(s.status==='pad'){s.plan.head=v;s.head=v}else{hand();s.head=v}hud()};
-function hand(){const s=G.s;if(s.auto){const a=S.anglesOf(s);s.auto=null;s.next=null;s.burn=null;s.helper=false;s.pitch=a.pitch;s.head=a.head;G.said='';coach()}if(s.sas!=='manual'){const a=S.anglesOf(s);s.pitch=a.pitch;s.head=a.head;s.sas='manual'}}
+$('iP').oninput=e=>{if(!mine()){e.target.value=G.s.pitch;return}hand();G.s.pitch=+e.target.value;hud()};$('iH').oninput=e=>{const s=G.s,v=+e.target.value;if(s.status==='pad'){s.plan.head=v;s.head=v}else{if(!mine()){e.target.value=s.head;return}hand();s.head=v}hud()};
+function hand(){const s=G.s;if(s.auto){setTimeout(took);const a=S.anglesOf(s);s.auto=null;s.next=null;s.burn=null;s.helper=false;s.pitch=a.pitch;s.head=a.head;G.said='';coach()}if(s.sas!=='manual'){const a=S.anglesOf(s);s.pitch=a.pitch;s.head=a.head;s.sas='manual'}}
 function stage(){const s=G.s;if(!s||s.status==='crash')return;audio();
+ if(!s.ign&&first0(G.m.steps[G.step])&&(!G.sure||performance.now()-G.sure>2500)){G.sure=performance.now();toast(G.m.steps[G.step].first.why);beep(300,.12);return}
  if(!s.ign){s.thr=s.thr||1;if(s.helper)s.auto='ascent'}
  else if(s.stages.length===1&&s.pay&&!s.stages[0].lander){const st=G.m.steps[G.step];if(st&&st.id!=='release'&&!G.m.free&&st.id!=='sep'&&(!G.sure||performance.now()-G.sure>2500)){G.sure=performance.now();toast('Not yet! Tap again to let go anyway');return}}
  else if(S.stageHasFuel(s)&&(!G.sure||performance.now()-G.sure>2500)){G.sure=performance.now();toast('Still has fuel! Tap again to drop it');beep(300,.12);return}
  G.sure=0;S.pressStage(s);drain();hud()}
 $('stageBtn').onclick=stage;
-function warp(d){const s=G.s;if(!s)return;s.warpTo=null;let i=S.WARPS.findIndex(w=>w>=s.warp);i=Math.max(0,Math.min(S.WARPS.length-1,i+d));if(d>0&&s.status!=='pad'&&S.physical(s)&&S.WARPS[i]>4&&!(s.chute>.9)){toast(S.inAir(s)?'Leave the air first':'Turn the engine off first');i=2}s.warp=S.WARPS[i];beep(400+i*60,.05);hud()}
+function warp(d){const s=G.s;if(!s)return;s.warpTo=null;G.myWarp=true;let i=S.WARPS.findIndex(w=>w>=s.warp);i=Math.max(0,Math.min(S.WARPS.length-1,i+d));if(d>0&&s.status!=='pad'&&S.physical(s)&&S.WARPS[i]>4&&!(s.chute>.9)){toast(S.inAir(s)?'Leave the air first':'Turn the engine off first');i=2}s.warp=S.WARPS[i];beep(400+i*60,.05);hud()}
 $('slower').onclick=()=>warp(-1);$('faster').onclick=()=>warp(1);
 const held={};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden&&!G.sticky){shut();return}if(G.screen!=='fly'||!$('modal').hidden||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
@@ -431,7 +490,7 @@ function loop(dt,now){
  if(G.screen==='tour'){if(!G.paused&&W.view.focus==='sun'&&!W.calm)G.t+=dt*1.6e5;W.draw(null,G.t,dt);labels();return}
  if(G.screen==='build'){W.view.dist+=((W.shipHeight()*.0041+.02)*(innerWidth<=640?1.55:1)-W.view.dist)*Math.min(1,dt*4);W.draw(s,s.t,dt);return}
  if(!G.paused){
-  const r=dt*42;if(held.w||held.s||held.a||held.d){hand();s.pitch=Math.max(-90,Math.min(90,s.pitch+((held.s?1:0)-(held.w?1:0))*r));s.head=(s.head+((held.d?1:0)-(held.a?1:0))*r+360)%360}
+  const r=dt*42;if((held.w||held.s||held.a||held.d)&&mine()){hand();s.pitch=Math.max(-90,Math.min(90,s.pitch+((held.s?1:0)-(held.w?1:0))*r));s.head=(s.head+((held.d?1:0)-(held.a?1:0))*r+360)%360}
   if(held.r||held.f)throttle(s.thr+((held.r?1:0)-(held.f?1:0))*dt*.8);
   S.step(s,dt);drain();if(s.landPhase==='brake'&&!G.low&&S.airAlt(s)<2e4){G.low=1;if(W.view.mode==='map')flyCam()}if(s.landPhase==='wait'&&!G.sunT){G.sunT=1;toast('Waiting for sunshine below!')}if(!G.done&&G.s===s&&s.status!=='crash')advance();
  }
@@ -439,8 +498,8 @@ function loop(dt,now){
  const d=W.shipHeight()*.0036+.012;if(W.view.mode==='fly'){const w=d*(G.zoom||1)*(W.w<=640?1.75:1.3);W.view.dist+=(w-W.view.dist)*(Math.abs(W.view.dist/w)>20?1:Math.min(1,dt*5));W.view.shift=W.w<=640?[0,.06]:[0,.15]}
  else W.view.shift=G.shot?null:W.w<=640?[0,.06]:[0,.12];
  if((W.w<=640)!==G.small){G.small=W.w<=640;G.small?$('pan').insertBefore($('nums'),$('aims')):$('dock').prepend($('nums'))}
- lines();W.draw(s,s.t,dt);labels();roar(s,s.ign&&s.status!=='crash'&&S.engineOn(s));
- tick+=dt;if(tick>.1){tick=0;hud()}ball();sideT+=dt;if(sideT>.3){sideT=0;if(!$('side').contains(document.activeElement)||document.activeElement.type!=='number')drawSide(false)}
+ if(!G.paused&&!G.done){guide(dt);if(G.s!==s||G.screen!=='fly')return;coach()}lines();W.draw(s,s.t,dt);labels();roar(s,s.ign&&s.status!=='crash'&&S.engineOn(s));
+ tick+=dt;if(tick>.1){tick=0;hud();if(!G.done)live()}ball();sideT+=dt;if(sideT>.3){sideT=0;if(!$('side').contains(document.activeElement)||document.activeElement.type!=='number')drawSide(false)}
 }
 W.init($('gl'),p=>{$('bar').firstElementChild.style.width=p*100+'%'}).then(()=>{$('load').remove();home();requestAnimationFrame(t=>{last=t;frame(t)});relabel();Object.assign(window.__orbit,{tour,visit,mystery,planets,academy,level,test,loop,home,build,begin,look,flyCam,mapCam,hud,drawSide,stage,quick,ready:true});if(TEST){const x=document.createElement('script');x.src='tests.js';document.body.appendChild(x)}}).catch(e=>{$('load').innerHTML='<h1>ORBIT LAB</h1><p>This lab needs 3D graphics (WebGL), and this browser couldn’t start them. Try another browser, or turn on hardware acceleration in its settings.</p><a class="btn y" href="../index.html">← Brain Blasters</a>';console.error(e)});
 })();
