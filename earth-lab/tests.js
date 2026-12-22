@@ -162,6 +162,16 @@ await fresh();L.run(false);L.initWorld();L.render();
  const sizes=await Promise.all(all.map(id=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth===64&&im.naturalHeight===64);im.onerror=()=>r(false);im.src=(L.ART.large[id]||'')+''})));
  report('Every Field Guide page has its picture',sizes.every(Boolean),sizes.filter(Boolean).length+' of '+all.length)}
 
+// ---------- explorers and living scenes ----------
+{const size=src=>new Promise(r=>{const im=new Image();im.onload=()=>r([im.naturalWidth,im.naturalHeight].join('x'));im.onerror=()=>r('missing');im.src=src});
+ const pics=async html=>{const d=document.createElement('template');d.innerHTML=html;const out=[];for(const im of d.content.querySelectorAll('img'))out.push(await size(im.getAttribute('src'))===im.getAttribute('width')+'x'+im.getAttribute('height')&&!!im.alt);return out};
+ const had={...L.save.found};L.ITEMS.forEach(i=>{L.save.found[i.id]=1});
+ const fossils=L.ITEMS.filter(i=>i.kind==='fossil');let ok=0;for(const f of fossils){const p=await pics(L.entryHTML(f.id));if(p.length===1&&p[0])ok++}
+ L.save.found={};const hidden=fossils.every(f=>!L.entryHTML(f.id).includes('alive/'));L.save.found=had;
+ report('Every fossil page shows it alive, but only once found',ok===6&&hidden,ok+' of 6');
+ const cards=L.MISSIONS.filter(m=>m.fact);let good=(await pics(L.introHTML())).join()==='true'?1:0;for(const m of cards)if(m.say&&(await pics(L.missionHTML(m))).join()==='true')good++;
+ report('Captain Waffle and Gizmo are on the welcome and mission cards',good===cards.length+1,good+' of '+(cards.length+1)+' cards')}
+
 // ---------- the look ----------
 await fresh();L.run(false);
 {L.initWorld();const at=(x,y)=>y*W+x;let tops=[];for(let x=0;x<56;x++){let y=0;while(y<60&&type[at(x,y)]!==WATER&&type[at(x,y)]!==5)y++;if(type[at(x,y)]===WATER)tops.push(y)}
