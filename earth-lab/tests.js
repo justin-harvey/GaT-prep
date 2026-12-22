@@ -126,6 +126,8 @@ await fresh();L.run(false);drain();
  report('A world slot saves and opens',saved&&moved&&opened&&matches(was));
  const before=copy();document.getElementById('worldsBtn').click();document.querySelector('[data-do=new]').click();const fresh2=!matches(before);L.undo();
  report('Undo brings back your world after New Earth',fresh2&&matches(before));
+ const reset=document.getElementById('resetBtn');reset.click();const waits=matches(before)&&/Sure/.test(reset.textContent);reset.click();const wiped=!matches(before);L.undo();
+ report('Reset asks first, then starts over, and Undo brings the world back',waits&&wiped&&matches(before)&&/Reset/.test(reset.textContent));
  L.memory['bb-earth-lab-slot3']=JSON.stringify({when:'x',thumb:'javascript:1',world:'{}'});drain();const ok=L.openSlot(3);
  report('A damaged slot doesn\'t open or harm the world',!ok&&matches(before)&&L.past.length===0)}
 {let t=performance.now();for(let k=0;k<20;k++)L.autosave();t=(performance.now()-t)/20;report('Saving is too quick to notice',t<16,t.toFixed(1)+' ms')}
@@ -143,6 +145,22 @@ await fresh();L.run(false);L.initWorld();L.render();
  const without=shot();kept.forEach(([i,t,a])=>{type[i]=t;aux[i]=a});
  const differ=hidden.filter(i=>with_[i]!==without[i]).length;
  report('Hidden treasure can\'t be seen in the rock',differ===0,differ+' of '+hidden.length+' cells look different')}
+
+{let least=99,missing=0,shown=0;
+ for(let k=0;k<40;k++){L.initWorld();const have=new Map();L.clusters.forEach(c=>{if(c)have.set(c.item,(have.get(c.item)||0)+1)});missing+=L.ITEMS.length-have.size;least=Math.min(least,L.clusters.length-1);
+  for(let i=0;i<N;i++)if((type[i]===FOSSIL||type[i]===GEM)&&!L.clusters[aux[i]].seen&&L.exposed(i%W,(i/W)|0))shown++}
+ report('Every new world hides all 12 kinds of treasure',missing===0&&shown===0,'40 worlds, at least '+least+' treasures in each')}
+{ // a world from before the new drawings: 7 x 7 treasures, one of them half dug out
+ L.initWorld();const o=JSON.parse(L.packWorld());const got=[];
+ L.clusters.forEach((c,id)=>{if(!c)return;for(let dy=0;dy<12;dy++)for(let dx=0;dx<12;dx++){const i=(c.y+dy)*W+c.x+dx;if((type[i]===FOSSIL||type[i]===GEM)&&aux[i]===id){type[i]=L.hostOf(c);aux[i]=0}}
+  c.big=false;c.x+=2;c.y+=2;const it=L.ITEMS[c.item];it.tpl.forEach((r,dy)=>{for(let dx=0;dx<7;dx++)if(r[dx]!=='.'){const i=(c.y+dy)*W+c.x+dx;type[i]=it.kind==='fossil'?FOSSIL:GEM;L.shade[i]=r[dx]==='a'?0:1;aux[i]=id}});got.push(it.id)});
+ const c1=L.clusters[1];for(let y=c1.y-3;y<c1.y+3;y++)for(let x=c1.x-3;x<c1.x+10;x++)type[y*W+x]=E;c1.seen=true; // dug halfway, so it has to stay small
+ const old=JSON.parse(L.packWorld());old.clusters.forEach(c=>{if(c)delete c.big});
+ const ok=L.unpackWorld(JSON.stringify(old)),big=L.clusters.filter(c=>c&&c.big).length,same=JSON.stringify(L.clusters.slice(1).map(c=>L.ITEMS[c.item].id))===JSON.stringify(got);
+ L.render();report('Treasures in older saved worlds get the new drawings',ok&&same&&big>=got.length-1&&!L.clusters[1].big,big+' of '+got.length+' enlarged, the half-dug one kept as it was')}
+{const all=[...L.ITEMS.map(i=>i.id),'sedimentary','granite','basalt','obsidian','glass','magma','steam'];
+ const sizes=await Promise.all(all.map(id=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth===64&&im.naturalHeight===64);im.onerror=()=>r(false);im.src=(L.ART.large[id]||'')+''})));
+ report('Every Field Guide page has its picture',sizes.every(Boolean),sizes.filter(Boolean).length+' of '+all.length)}
 
 // ---------- the look ----------
 await fresh();L.run(false);
