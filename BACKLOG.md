@@ -42,21 +42,22 @@ What's next for Brain Blasters. The top of each list comes first. Move an item t
 
 Resculpt Explorer Mode's 50 animals with smooth surfaces and true proportions, so they match Captain Waffle and Gizmo.
 
-A test lion shows it works (`tools/animals/lion_test.py`). It is sculpted the way the heroes were, as one smooth shape with no visible joints, and it stands in the real game. The game version has 9,000 triangles and takes about 150 KB. Captain Waffle has 53,000. The test lion doesn't move yet.
+They are sculpted the way the heroes were, as one smooth shape with no visible joints and no ink outline. The tools are in `tools/animals/` (see its README), and the game code is `orbit-lab/ocean-smooth.js`.
 
 **Rules for every milestone**
 
 - Sizes come from published measurements, such as shoulder height and body length. Each animal is compared with photos from the side and the front.
 - Every animal keeps what it does now: walking, its special action, being scared, and the way it earns stars.
+- Eyes look calm: almond-shaped, with lowered lids and a dark rim, and no white showing. Every animal can blink.
 - Each place loads only its own animals, works offline, and keeps today's animal as the fallback if a new one can't load.
 - Saved photos, stars, questions and badges don't change.
 
-#### Milestone 1: One finished lion
+#### Milestone 1: One finished lion (built, waiting for the phone test)
 
-- Add a skeleton so the skin bends smoothly when it walks, looks, grazes and roars.
-- Choose the look: no ink outline like the heroes, or a thin one like the islands. Match the light on Captain Waffle.
-- Build the tools the other 49 will share: sculpting, skeleton, packing and a page that shows old and new side by side.
-- **Done when** the lion does everything today's lion does, and a crowd of 25 runs smoothly on a real phone. If it doesn't, faraway animals get a simpler version.
+- Done: the lion walks with his paws planted, looks at the boat, sniffs, roars and blinks. He has calm, half-lowered eyelids. The light matches the heroes, and he has a soft shadow.
+- Done: the shared tools for sculpting, skeleton, packing and comparing. One lion is about 195 KB, including a lighter copy for far away.
+- Done: 25 smooth lions need fewer drawing steps than 25 of the old ones (78 instead of 333).
+- **Still to do:** run the crowd of 25 on a real phone. If it isn't smooth, simplify the faraway copy.
 
 #### Milestone 2: The safari (7 more, 8 in all)
 

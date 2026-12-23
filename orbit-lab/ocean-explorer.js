@@ -4,7 +4,8 @@ window.EXPLORER=(G,ui)=>{
 const {S,W,P}=G,X=WILD,{R,clamp,wrap,norm}=S,$=i=>document.getElementById(i),{sheet,shut,beep,tune,toast,speak,esc,store,save,audio,start}=ui;
 const PKEY='bb-ocean-journal-v1',w=P.wild=Object.assign({got:{},darwin:0,seen:{}},P.wild);let photos={};try{const o=JSON.parse(store.get(PKEY))||{};for(const k in X.A)if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(o[k]))photos[k]=o[k]}catch(e){}for(const k in w.got)if(!X.A[k]||!w.got[k]||typeof w.got[k]!=='object')delete w.got[k];
 const put=()=>{try{store.set(PKEY,JSON.stringify(photos))}catch(e){}save()},got=id=>w.got[id],nm=id=>X.A[id][0],count=l=>l.filter(got).length,star=n=>{n=clamp(Math.round(+n)||1,1,3);return'★'.repeat(n)+'☆'.repeat(3-n)};
-const pics={},pic=(id,shape)=>pics[id+shape]||(pics[id+shape]=W.wild.portrait(id,shape,240,180).toDataURL());
+const pics={},draw1=(id,shape)=>pics[id+shape]=W.wild.portrait(id,shape,240,180).toDataURL();
+const pic=(id,shape)=>{if(pics[id+shape])return pics[id+shape];const now=draw1(id,shape),q=W.smooth;if(q&&q.has(id)&&!q.ready(id)&&!q.off)q.load(id).then(m=>{if(!m)return;const next=draw1(id,shape);for(const i of document.images)if(i.src===now)i.src=next});return now}; // the smooth animal's picture follows as soon as it has loaded
 const E={place:null,on:false,target:null,hint:'',best:null};G.X=E;
 
 // ---------- The map of places ----------

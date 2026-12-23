@@ -130,18 +130,21 @@ function elephant(o){const c=o.c,s=o.s||1,m=quad({L:3.5,r:[.98,1.12],leg:o.leg,l
  m.trunk=tk;m.ears=ears;m.scale=s;m.r=3*s;m.mid=1.9*s;m.scaled=1;return m}
 function turtle(c1,c2,skin,s=1.1){const m={g:new T.Group(),kind:'turtle',o:{},r:.8*s,mid:0},body=new T.Group();m.body=body;body.add(part([paint(new T.SphereGeometry(1,18,10,0,6.2832,0,1.6).scale(.5,.27,.62).translate(0,.02,0),(x,y,z)=>cell(x,y*.4,z,.26)[1]<.13?C(c2):C(c1)),blob(.45,.09,.56,0,0,0,'#f7edc4',2)]),part([blob(.13,.12,.18,0,.06,-.74,skin,2),rod([0,.02,-.5],[0,.05,-.72],.1,.1,skin),...eyes(.1,.1,-.83,.026)]));m.fins=[[-1,-.36,.62],[1,-.36,.62],[-1,.45,.3],[1,.45,.3]].map(([k,z,l],i)=>{const q=hold([k*.36,0,z],part([blob(l*.5,.04,l*.2,k*l*.45,0,l*.1,skin,2)]));q.rotation.y=-k*(i<2?.35:.7);q.k=k;q.b=i>1;body.add(q);return q});m.g.add(body);m.scale=s;m.scaled=1;return m}
 
-function build(id){const m=MODELS[id]();const s=m.scale||1;m.root=new T.Group();m.root.add(m.g);m.g.scale.setScalar(s);if(!m.scaled){m.r*=s;m.mid*=s}return m}
+function build(id,plain){const q=W.smooth&&!W.smooth.off&&W.smooth.make(id,plain);if(q)return q;const m=MODELS[id]();const s=m.scale||1;m.root=new T.Group();m.root.add(m.g);m.g.scale.setScalar(s);if(!m.scaled){m.r*=s;m.mid*=s}return m}
 
 // ---------- How they move ----------
 let agents=[],box3=null,near=null;const rnd=(a,b)=>a+Math.random()*(b-a);
 const LONG={spermwhale:1,rightwhale:1,humpback:1};
 W.wild={agents:()=>agents,build:id=>build(id),ids:()=>Object.keys(MODELS)};
 W.wild.set=(list,layout)=>{ // list: {id,n,on:{...},shy,act}
- for(const a of agents)W.kit.scene.remove(a.m.root);agents=[];W.wild.scared=W.wild.watch=null;W.wild.quiet=false;if(!list)return;
+ for(const a of agents)drop(a);agents=[];W.wild.scared=W.wild.watch=null;W.wild.quiet=false;if(!list)return;
  for(const d of list)for(let i=0;i<(d.n||1);i++){const m=build(d.id),big=d.big||1;m.root.scale.setScalar(big);const a={id:d.id,d,m,i,big,x:0,y:0,z:0,h:rnd(0,360),st:'idle',t:rnd(.5,4),ph:rnd(0,6),act:0,doing:false,fear:0,vis:true,k:{}};a.isl=d.isl?layout.find(o=>o.id===d.isl):null;
   if(d.move==='walk'){a.ang=(d.a[0]+(d.a[1]-d.a[0])*((i+.5)/(d.n||1)))*R;a.tt=mix(d.t[0],d.t[1],hash(i,3,7));a.dir=i%2?1:-1}else if(d.move==='swim'){a.ang=rnd(0,6.28);a.cyc=rnd(0,1)}else if(d.move==='fly'){a.ang=i/(d.n||1)*6.283;a.st='fly'}
   W.kit.scene.add(m.root);agents.push(a)}
+ // smooth models come from their own small files. Wait a moment for one before showing the simpler animal
+ if(W.smooth&&!W.smooth.off)for(const id of new Set(list.map(d=>d.id)))if(W.smooth.has(id)&&!W.smooth.ready(id)){const l=agents.filter(a=>a.id===id);l.forEach(a=>a.m.root.visible=false);const show=()=>l.forEach(a=>{if(agents.includes(a))a.m.root.visible=true}),wait=setTimeout(show,4000);W.smooth.load(id).then(m=>{clearTimeout(wait);if(m)for(const a of l)if(agents.includes(a)){const big=a.big;drop(a);a.m=build(id);a.m.root.scale.setScalar(big);a.k={};W.kit.scene.add(a.m.root)}show()})}
 };
+function drop(a){W.kit.scene.remove(a.m.root);if(a.m.free)a.m.free()}
 const ease=(a,k,v,r)=>a.k[k]=a.k[k]===undefined?v:a.k[k]+(v-a.k[k])*r;
 W.wild.update=(s,dt,t)=>{
  for(const a of agents){const d=a.d,m=a.m,g=m.root,sp=Math.min(1,dt*4);a.ph+=dt;a.t-=dt;let D=a.placed?Math.hypot(a.x-s.x,a.y-s.y):999;a.placed=1;const base=a.shy=Math.max(d.shy||22,d.move==='walk'&&a.isl?(1-a.tt)*a.isl.r*1.05+9:0),shy=base*(s.row?.62:1),noisy=!W.wild.quiet&&D<shy&&(s.u>1.6||D<shy*.45);if(a===W.wild.watch&&!a.fear){a.wait=a.doing?0:(a.wait||0)+dt;if(a.wait>6.5){a.wait=0;if(d.move==='walk'||d.move==='perch'){a.st='act';a.t=d.actT||3.6}else if(d.move==='fly')a.cyc=0;else a.cyc=d.style==='whale'?.4:d.style==='leap'?0:.2}}
@@ -168,6 +171,7 @@ W.wild.update=(s,dt,t)=>{
 function pose(a,dt,k,s){
  const m=a.m,d=a.d,g=m.g,act=a.st==='act'||a.doing&&d.move!=='walk'&&d.move!=='perch',T0=a.ph,A=d.act||'headup',R0=m.root;R0.rotation.order='YXZ';R0.rotation.y=-a.h*R;
  if(d.move==='walk'&&m.kind!=='bird'){const S1=Math.sin(a.h*R),C1=Math.cos(a.h*R);R0.rotation.x=ease(a,'sp',Math.atan((a.sx||0)*S1-(a.sz||0)*C1),k);R0.rotation.z=ease(a,'sr',Math.atan((a.sx||0)*C1+(a.sz||0)*S1),k)}
+ if(m.kind==='smooth'){W.smooth.pose(a,dt,k,s);return}
  if(m.kind==='quad'){const wk=a.st==='walk'?1:0,sw=ease(a,'wk',wk,k);m.legs.forEach(l=>l.rotation.x=Math.sin(T0*(d.step||5)+l.k)*.5*sw);let hp=0,bp=0,by=0;const q=act?Math.sin(clamp(1-a.t/(d.actT||3.6),0,1)*Math.PI):0;
   if(a.st==='graze')hp=-(d.graze??.75);if(a.st==='look')hp=.1;if(act){if(A==='rear'){bp=1.12*Math.min(1,q*1.6);hp=-.75*Math.min(1,q*1.6);by=m.o.L*.36*Math.min(1,q*1.6)}else if(A==='pounce'){const z=clamp(1-a.t/(d.actT||3.6),0,1),j=z>.35&&z<.75?Math.sin((z-.35)/.4*Math.PI):0;by=j*m.o.L*1.35;bp=z>.35&&z<.75?mix(.7,-1.1,(z-.35)/.4):0;hp=z<.35?.15:-.4*(z<.9?1:0)}else if(A==='yawn'){hp=.42*q}else if(A==='drink'){hp=-1.05*Math.min(1,q*2)}else if(A==='shake'){hp=.12;m.head.rotation.z=Math.sin(T0*16)*.22*q}else hp=.42*Math.min(1,q*1.7)}
   if(A!=='shake'||!act)m.head.rotation.z*=.85;m.head.rotation.x=ease(a,'hp',hp,act&&A==='pounce'?Math.min(1,dt*14):k);g.rotation.x=ease(a,'bp',bp,Math.min(1,dt*(A==='pounce'?16:5)));g.position.y=ease(a,'by',by,Math.min(1,dt*(A==='pounce'?18:5)));if(A==='rear')m.legs.slice(0,2).forEach(l=>l.rotation.x+=-.7*(a.k.bp||0));
@@ -187,7 +191,7 @@ W.wild.blow=()=>agents.find(a=>a.blow>0);
 // looks at everything in the picture and picks the best animal. f is the picture frame in clip units.
 W.wild.judge=(cam,f)=>{let best=null;for(const a of agents){if(!a.vis)continue;const c=V(a.m.root.position.x,a.m.root.position.y+a.m.mid*a.big,a.m.root.position.z),v=c.clone().applyMatrix4(cam.matrixWorldInverse);if(v.z>-1)continue;const p=c.clone().project(cam);p.y-=f.cy||0;const r=a.m.r*a.big,h=r/(-v.z*Math.tan(cam.fov*R/2)),size=h/f.h,off=Math.hypot(p.x/f.w,p.y/f.h);if(Math.abs(p.x)>f.w*1.02||Math.abs(p.y)>f.h*1.02)continue;if(W.blocked&&W.blocked(c))continue;const score=Math.min(size,.8)*2-off*.6+(a.doing?.12:0);if(!best||score>best.score)best={a,id:a.id,size,off,px:p.x/f.w,py:p.y/f.h,doing:a.doing,score,dist:-v.z}}return best};
 // ---------- Portraits for the journal: a picture or a gray shape ----------
-W.wild.portrait=(id,shape,w=360,h=270)=>{const m=build(id),sc=new T.Scene(),k=W.kit,G=k.G;sc.add(m.root);const bx=new T.Box3().setFromObject(m.kind==='hang'?m.body:m.root),c=bx.getCenter(V(0,0,0)),sz=bx.getSize(V(0,0,0)),cam=new T.PerspectiveCamera(26,w/h,.01,500);if(m.kind==='bird'&&!m.o.wing.flip)m.wings.forEach(q=>q.remove(q.spread));if(m.kind!=='hang')bx.setFromObject(m.root);bx.getCenter(c);bx.getSize(sz);const r=Math.max(sz.y*1.05,Math.hypot(sz.x,sz.z)*.62)*(m.kind==='hang'?1.05:.62)+.004,D=r/Math.tan(13*R)*1.02;cam.position.set(c.x-D*.78,c.y+D*.2,c.z-D*.6);cam.lookAt(c);
+W.wild.portrait=(id,shape,w=360,h=270)=>{const m=build(id,true),sc=new T.Scene(),k=W.kit,G=k.G;sc.add(m.root);const bx=new T.Box3().setFromObject(m.kind==='hang'?m.body:m.root),c=bx.getCenter(V(0,0,0)),sz=bx.getSize(V(0,0,0)),cam=new T.PerspectiveCamera(26,w/h,.01,500);if(m.kind==='bird'&&!m.o.wing.flip)m.wings.forEach(q=>q.remove(q.spread));if(m.kind!=='hang')bx.setFromObject(m.root);bx.getCenter(c);bx.getSize(sz);const r=Math.max(sz.y*1.05,Math.hypot(sz.x,sz.z)*.62)*(m.kind==='hang'?1.05:.62)+.004,D=r/Math.tan(13*R)*1.02;cam.position.set(c.x-D*.78,c.y+D*.2,c.z-D*.6);cam.lookAt(c);
  return k.shoot(sc,cam,w,h,shape,-D)};
-W.wild.init=kit=>{K=kit;({T,join,toy,col}=kit);paint=(g,c)=>kit.paint(g,c&&c.isColor?()=>c:c)};
+W.wild.init=kit=>{if(W.smooth)W.smooth.init(kit);K=kit;({T,join,toy,col}=kit);paint=(g,c)=>kit.paint(g,c&&c.isColor?()=>c:c)};
 })();
