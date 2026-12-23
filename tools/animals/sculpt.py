@@ -233,10 +233,11 @@ def ribbon(F,a,b,color,w,out=.0007,closed=False,gloss=.35):
     if (c*N[T[:,0]]).sum()<0: T=T[:,::-1]
     return dict(v=v+N*out,n=N,c=np.tile([*hexc(color),gloss],(2*n,1)),w=w(v) if callable(w) else w,t=T)
 def solo(bone,nb): return lambda v:np.eye(nb,dtype=F32)[np.full(len(v),bone)]
-def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=None,stripes=None,least=(.012,.03),most=(.05,.12)):
+def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=None,stripes=None,stiff=None,least=(.012,.03),most=(.05,.12)):
     """parts: dicts with F (the shape), skin (the whole animal, for shading across a seam), tris for each level, w (changes the bone weights), box
     size: about how big it is next to the lion. mark: how far inside a dark spot a point is (meters), for crisp markings; paint then gives .ink
-    stripes: a running count (a dark stripe at every whole number), how much is light (0-1), and how far inside the striped part a point is (meters)"""
+    stripes: a running count (a dark stripe at every whole number), how much is light (0-1), and how far inside the striped part a point is (meters)
+    stiff: where the skin follows only the head"""
     names=[b['name'] for b in bones]; fast=float(os.environ.get('FAST','1')); res*=fast                 # FAST=2 python3 lion.py makes a quick, rough one
     for b in bones: b['up']=names.index(b['up']) if b['up'] else -1
     out=[None]*len(parts[0]['tris'])
@@ -251,6 +252,7 @@ def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=
             if (c*N[T[:,0]]).sum(1).mean()<0: T=T[:,::-1]
             P=paint(V,N); ao=shade(G,V,N,size); ao=1-(1-ao)*(1-P.lit if hasattr(P,'lit') else 1); ao=(.45+.55*ao)[:,None]; far=lambda c:c**1.25*.86 if k else c   # the far-away copy is a little darker and richer, so it stands out
             w=relax(skin(V,bones,.028*size),T,len(V),k=14)
+            if stiff: h=names.index('head'); k0=(stiff(tuple(V.T))*(1-sum(w[:,i] for i,n in enumerate(names) if n[:3]=='ear')))[:,None]; w=w*(1-k0); w[:,h]+=k0[:,0]      # the face moves as one piece, so the eyes stay in place
             if 'w' in q: w=q['w'](V,w,names)
             m=dict(v=V,n=N,c=np.concatenate([far(P.c)*ao,P.g[:,None]],1),w=w/w.sum(1,keepdims=True),t=T)
             if mark: m['k']=np.concatenate([far(P.ink)*ao,.5-.5*np.clip(mark(V)[:,None]/.03,-1,1)],1)

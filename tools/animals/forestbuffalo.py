@@ -1,7 +1,7 @@
 """African forest buffalo. Published size: 1.8-2.2 m from nose to rump, 1.0-1.3 m at the shoulder, horns 34-72 cm (San Diego Zoo Wildlife Alliance).
 Much smaller and redder than a Cape buffalo, with short swept-back horns, dark legs and tufted ears."""
 from hoofed import *
-HD=Head((0,.985,-.815),-38); EYE=Eye(HD.out((.0800,.014,-.004)),.0215,yaw=-54,pitch=0,roll=10,up=.28,low=.42)
+HD=Head((0,.985,-.815),-38); EYE=Eye(HD.out((.0800,.014,-.004)),.0215,yaw=-54,pitch=0,roll=-3,up=.30,low=.42)
 def torso(p):
     x,y,z=p; m=mir(p); q=(x/.80,y,z)
     d=chain(q,[((0,.815,-.23),.328),((0,.797,.02),.343),((0,.842,.25),.290)],.12); d=smin(d,ell(m,(.150,.80,-.25),(.100,.28,.145)),.045); d=smin(d,ell(m,(.170,.60,-.200),(.064,.135,.105)),.04); d=smin(d,ell(p,(0,.70,-.40),(.165,.22,.155)),.09)
@@ -38,8 +38,8 @@ BONES=skeleton(((0,.82,.26),(0,.80,.32),(0,.80,.14),.26),((0,.86,.05),(0,.79,.06
  [((0,.87,-.42),.19),((0,.925,-.575),.16),(HEADJ,.1)],(HEADJ,HD.out((0,-.03,.06)),HD.out((0,-.04,-.29)),.08),EYE.c,(EAR,HD.out((.13,.0,.13)),HD.out((.24,.0,.15)),.03,lambda p:ears(p)[0]<.008),
  TAIL,[(.138,.52,-.24),((.135,.65,-.24),.10),((.123,.285,-.256),.052),((.123,.09,-.257),.044),((.123,.02,-.288),.05)],
  [(.150,.64,.23),((.120,.78,.26),.16),((.158,.57,.21),.09),((.129,.32,.420),.053),((.128,.092,.364),.044),((.128,.02,.332),.05)],lambda p:(p[2]>.465)&(p[1]<1.06))
-META=dict(lid=EYE.hinge(),face=[0,.96,-.86],zoom=.80,kind='quad',r=1.0,mid=.66,height=1.18,eye=EYE.c[1],walk=dict(stride=.95,lift=.09),grazes=-1.30,sniff=.72,bow=.12,up=.06,**LEGS)
+META=dict(lid=EYE.hinge(),face=[0,.96,-.86],zoom=.80,kind='quad',r=1.0,mid=.66,height=1.18,eye=EYE.c[1],walk=dict(stride=.95,lift=.09),grazes=-1.30,sniff=.72,bow=.09,up=.06,**LEGS)
 if __name__=='__main__':
     names=[b['name'] for b in BONES]; N=len(names); hd=names.index('head'); horn=[(HD.out(q),r) for q,r in(((.028,.052,.055),.0370),((.092,.076,.076),.0380),((.152,.080,.126),.0310),((.188,.082,.205),.0215),((.190,.094,.285),.0115),((.172,.116,.345),.0015))]
-    extra=[EYE.ball(('#4a2a1a','#24120a'),'#170c08','#050303','#1c1210',hd,N,lids(names),'#7d4a30','#1a100d')]+EYE.rim(F,'#1a100e',hd,N,wide=.22)+[tube(h,'#6b625c',hd,N,'#2c2624',rings=6,deep=.05,seg=12) for h in(horn,flip(horn))]
-    build('forestbuffalo',[dict(F=F,tris=(12000,2800))],paint,BONES,(-.46,-.01,-1.17),(.46,1.30,.72),Lens(HD.out((0,-.03,-.10)),.24,2.3),META,extra,res=.0098,size=1.05)
+    extra=[EYE.ball(('#4a2a1a','#24120a'),'#170c08','#050303','#1c1210',hd,N,lids(names),'#7d4a30','#1a100d')]+EYE.rim(F,'#1a100e',hd,N,wide=.20,tear=.2)+[tube(h,'#6b625c',hd,N,'#2c2624',rings=6,deep=.05,seg=12) for h in(horn,flip(horn))]
+    build('forestbuffalo',[dict(F=F,tris=(12000,2800))],paint,BONES,(-.46,-.01,-1.17),(.46,1.30,.72),Lens(HD.out((0,-.03,-.10)),.24,2.3),META,extra,stiff=lambda p:ss(.14,.06,HD(p)[2])*ss(.07,.02,head(p)),res=.0098,size=1.05)

@@ -43,7 +43,7 @@ def make(name,S,forest,skin_,dust,dark,crease_):
     ey,ez=2.255,-1.905; a,b=.1,.7
     f0=lambda x:float(smin(head0(tuple(np.array([q],float) for q in(x,ey,ez))),trunk(tuple(np.array([q],float) for q in(x,ey,ez))),.12)[0])
     for _ in range(40): c=(a+b)/2; a,b=(c,b) if f0(c)<0 else (a,c)
-    EYE=Eye((a-.020,ey,ez+.012),.056,yaw=-62,pitch=-6,roll=2,up=.34,low=.46)
+    EYE=Eye((a-.020,ey,ez+.012),.056,yaw=-62,pitch=-6,roll=-5,up=.34,low=.46)
     def head(p):
         d=smin(head0(p),trunk(p),.12); q=L(*EYE.local(p))/EYE.r; x,y,z=EYE.local(p); d=EYE.carve(d,p,1.22)
         return d+.004*np.sin(q*7.5)*ss(3.2,2.,q)*ss(1.15,1.5,q)                                                                                    # soft wrinkles around the eye
@@ -88,7 +88,7 @@ def make(name,S,forest,skin_,dust,dark,crease_):
     if forest: tk=[(TB,.052),((.225,1.42,-2.10),.050),((.232,1.12,-2.19),.043),((.225,.90,-2.26),.030),((.217,.74,-2.32),.016),((.215,.68,-2.345),.003)]
     else: tk=[(TB,.066),((.265,1.47,-2.13),.064),((.325,1.31,-2.32),.055),((.355,1.235,-2.53),.042),((.350,1.250,-2.73),.022),((.340,1.285,-2.83),.003)]
     tk=[(mid(a),r*S) for a,r in tk]
-    extra=[big.ball(('#8a5a2c','#4a2c14'),'#2a180c','#0a0605','#2a1c16',hd,N,lids(names),dark,'#2a201d')]+big.rim(F,'#2c211f',hd,N,wide=.20)+[tube(h,'#e6d8b8' if not forest else '#e2cfa8',hd,N,'#fbf4e2',gloss=.55,seg=12,steps=12) for h in(tk,flip(tk))]
+    extra=[big.ball(('#8a5a2c','#4a2c14'),'#2a180c','#0a0605','#2a1c16',hd,N,lids(names),dark,'#2a201d')]+big.rim(F,'#2c211f',hd,N,wide=.18,tear=.2)+[tube(h,'#e6d8b8' if not forest else '#e2cfa8',hd,N,'#fbf4e2',gloss=.55,seg=12,steps=12) for h in(tk,flip(tk))]
     ew=lambda b:lambda v,w,names:(lambda k:np.eye(N,dtype=F32)[np.full(len(v),names.index(b))]*k+np.eye(N,dtype=F32)[np.full(len(v),hd)]*(1-k))(ss(-.03,.13,ears(tuple(v.T/S))[1][2])[:,None].astype(F32))
     ear_=lambda s,b:dict(F=small(one(s)),skin=small(whole),tris=(1500,420),w=ew(b),box=((min(s*.05,s*1.45)*S,1.2*S,-1.85*S),(max(s*.05,s*1.45)*S,3.2*S,-.3*S)))
-    build(name,[dict(F=F,tris=(12500,2700)),ear_(1,'earR'),ear_(-1,'earL')],paint,BONES,(-1.35*S,-.02*S,-2.45*S),(1.35*S,3.25*S,1.82*S),Lens(mid((0,2.0,-1.98)),.55*S,2.),META,extra,res=.020*S,size=2.*S,mark=mark,stripes=stripes,least=(.030*S,.06*S),most=(.16*S,.30*S))
+    build(name,[dict(F=F,tris=(12500,2700)),ear_(1,'earR'),ear_(-1,'earL')],paint,BONES,(-1.35*S,-.02*S,-2.45*S),(1.35*S,3.25*S,1.82*S),Lens(mid((0,2.0,-1.98)),.55*S,2.),META,extra,stiff=lambda p:ss(.34*S,.17*S,L(abs(p[0])-big.c[0],p[1]-big.c[1],p[2]-big.c[2])),res=.020*S,size=2.*S,mark=mark,stripes=stripes,least=(.030*S,.06*S),most=(.16*S,.30*S))

@@ -1,7 +1,7 @@
 """Hippo. Published size: about 3.4 m from nose to rump, 1.4-1.65 m at the shoulder (San Diego Zoo Wildlife Alliance, Wikipedia).
 A barrel on short legs. Eyes, ears and nostrils sit on top of the head, so they stay dry when the rest is under water. He opens his mouth very wide."""
 from hoofed import *
-HD=Head((0,1.235,-1.36),-20); EYE=Eye(HD.out((.196,.128,-.012)),.0400,yaw=-60,pitch=4,roll=-4,up=.32,low=.42)
+HD=Head((0,1.235,-1.36),-20); EYE=Eye(HD.out((.196,.128,-.012)),.0400,yaw=-60,pitch=4,roll=-9,up=.33,low=.42)
 def torso(p):
     x,y,z=p; m=mir(p); q=(x/1.06,y,z)
     d=chain(q,[((0,.96,-.55),.535),((0,.915,-.05),.575),((0,.955,.48),.590),((0,1.005,.92),.475)],.25); d=smin(d,ell(m,(.33,.80,-.56),(.20,.42,.28)),.12); d=smin(d,ell(m,(.30,.88,.88),(.25,.42,.36)),.12)
@@ -59,7 +59,7 @@ def bite(low):
     return go
 if __name__=='__main__':
     names=[b['name'] for b in BONES]; N=len(names); hd,jw=names.index('head'),names.index('jaw'); at=lambda x,y,z:HD.out((x,y,z)); iv,tp='#e6cf98','#f7ebc8'
-    extra=[EYE.ball(('#7a4c2a','#3f2413'),'#24130b','#080504','#2a1c18',hd,N,lids(names),'#b7807a','#3a2828')]+EYE.rim(F,'#3a2529',hd,N,wide=.17)
+    extra=[EYE.ball(('#7a4c2a','#3f2413'),'#24130b','#080504','#2a1c18',hd,N,lids(names),'#b7807a','#3a2828')]+EYE.rim(F,'#3a2529',hd,N,wide=.16,tear=.2)
     for s in(1,-1):
         extra+= [tube([(at(s*.118,-.260,-.392),.027),(at(s*.126,-.203,-.412),.025),(at(s*.122,-.150,-.412),.018),(at(s*.112,-.118,-.395),.004)],iv,jw,N,tp,steps=8,gloss=.5),tube([(at(s*.045,-.262,-.400),.019),(at(s*.046,-.213,-.428),.017),(at(s*.046,-.180,-.446),.006)],iv,jw,N,tp,steps=6,gloss=.5,seg=8)]
         extra+= [tube([(at(s*.120,-.130,-.420),.022),(at(s*.122,-.188,-.425),.018),(at(s*.120,-.208,-.420),.007)],iv,hd,N,tp,steps=5,gloss=.5,seg=8),tube([(at(s*.045,-.130,-.430),.016),(at(s*.045,-.186,-.436),.013),(at(s*.045,-.202,-.436),.005)],iv,hd,N,tp,steps=5,gloss=.5,seg=8)]

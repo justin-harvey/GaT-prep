@@ -1,7 +1,7 @@
 """Angolan giraffe, a female. Published size: 2.7-2.9 m at the shoulder and about 4.3 m to the top of the head (Ciofolo and Le Pendu 2013; Bush 2003).
 Big patches with thin pale lines between them. They get small on the legs and fade out toward the hooves."""
 from hoofed import *
-HD=Head((0,4.00,-1.505),-38); EYE=Eye(HD.out((.0860,.004,.0)),.0300,yaw=-62,pitch=0,roll=20,up=.24,low=.42)
+HD=Head((0,4.00,-1.505),-38); EYE=Eye(HD.out((.0860,.004,.0)),.0300,yaw=-62,pitch=0,roll=2,up=.28,low=.42)
 def torso(p):
     x,y,z=p; m=mir(p); q=(x/.80,y,z)
     d=chain(q,[((0,2.07,-.34),.500),((0,1.955,.0),.465),((0,1.900,.30),.400),((0,1.870,.52),.340)],.18)
@@ -69,5 +69,5 @@ META=dict(lid=EYE.hinge(),face=[0,3.99,-1.55],zoom=1.05,kind='quad',r=2.25,mid=2
 def fine(a,b): return lambda v:np.where(head(tuple(v.T))<.02,a,b)
 if __name__=='__main__':
     names=[b['name'] for b in BONES]; N=len(names); hd=names.index('head'); print(len(C),'patches')
-    extra=[EYE.ball(('#4a2d1a','#24130a'),'#170d08','#050303','#1c1210',hd,N,lids(names),'#8a6443','#1a100c')]+EYE.rim(F,'#1a100d',hd,N,wide=.26)
-    build('giraffe',[dict(F=F,tris=(11500,2600))],paint,BONES,(-.50,-.01,-1.98),(.50,4.42,1.05),Lens(HD.out((0,-.02,-.12)),.30,3.),META,extra,res=.019,size=1.8,mark=mark,least=(fine(.012,.032),fine(.03,.07)),most=(fine(.06,.14),fine(.12,.24)))
+    extra=[EYE.ball(('#4a2d1a','#24130a'),'#170d08','#050303','#1c1210',hd,N,lids(names),'#8a6443','#1a100c')]+EYE.rim(F,'#1a100d',hd,N,wide=.24,tear=.25)
+    build('giraffe',[dict(F=F,tris=(11500,2600))],paint,BONES,(-.50,-.01,-1.98),(.50,4.42,1.05),Lens(HD.out((0,-.02,-.12)),.30,3.),META,extra,stiff=lambda p:ss(.18,.08,HD(p)[2])*ss(.07,.02,head(p)),res=.019,size=1.8,mark=mark,least=(fine(.016,.044),fine(.03,.07)),most=(fine(.06,.14),fine(.12,.24)))

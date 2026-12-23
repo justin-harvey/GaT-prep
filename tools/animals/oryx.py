@@ -1,7 +1,7 @@
 """Gemsbok, the desert oryx. Published size: 1.8-1.95 m from nose to rump, 1.15-1.25 m at the shoulder, horns about 85 cm (Animal Diversity Web, Wikipedia).
 Both males and females carry the long straight horns. They run straight back, in line with the face."""
 from hoofed import *
-HD=Head((0,1.265,-.925),-46); EYE=Eye(HD.out((.0600,.012,-.010)),.0205,yaw=-62,pitch=2,roll=22,up=.26,low=.44)
+HD=Head((0,1.265,-.925),-46); EYE=Eye(HD.out((.0600,.012,-.010)),.0205,yaw=-62,pitch=2,roll=6,up=.28,low=.44)
 def torso(p):
     x,y,z=p; m=mir(p); q=(x/.79,y,z)
     d=chain(q,[((0,.885,-.33),.300),((0,.862,-.05),.300),((0,.888,.20),.262),((0,.965,.38),.190)],.10)
@@ -52,9 +52,9 @@ BONES=skeleton(((0,.92,.36),(0,.90,.42),(0,.90,.20),.21),((0,.95,.10),(0,.87,.10
  [((0,.98,-.45),.17),((0,1.105,-.63),.14),(HEADJ,.1)],(HEADJ,HD.out((0,-.03,.06)),HD.out((0,-.035,-.26)),.07),EYE.c,(EAR,HD.out((.09,.05,.12)),HD.out((.15,.09,.14)),.025,lambda p:ears(p)[0]<.007),
  TAIL,[(.112,.62,-.35),((.110,.76,-.34),.08),((.103,.355,-.370),.042),((.103,.105,-.372),.034),((.103,.02,-.408),.04)],
  [(.125,.76,.32),((.095,.90,.36),.13),((.135,.70,.305),.075),((.111,.415,.550),.042),((.110,.112,.480),.034),((.110,.02,.440),.04)],lambda p:(p[2]>.545)&(p[1]<1.12))
-META=dict(lid=EYE.hinge(),face=[0,1.24,-.93],zoom=.80,kind='quad',r=1.12,mid=.85,height=1.42,eye=EYE.c[1],walk=dict(stride=1.15,lift=.12),grazes=-1.80,sniff=.98,bow=.13,up=.05,**LEGS)
+META=dict(lid=EYE.hinge(),face=[0,1.24,-.93],zoom=.80,kind='quad',r=1.12,mid=.85,height=1.42,eye=EYE.c[1],walk=dict(stride=1.15,lift=.12),grazes=-1.80,sniff=.98,bow=.09,up=.05,**LEGS)
 def fine(a,b): return lambda v:np.where(head(tuple(v.T))<.02,a,b)
 if __name__=='__main__':
     names=[b['name'] for b in BONES]; N=len(names); hd=names.index('head'); horn=[(HD.out(q),r) for q,r in(((.031,.045,.066),.0215),((.036,.071,.150),.0205),((.047,.103,.330),.0170),((.060,.130,.560),.0115),((.072,.142,.760),.0060),((.079,.142,.900),.0012))]
-    extra=[EYE.ball(('#a8602f','#5a2c12'),'#2a150b','#060303','#1c1210',hd,N,lids(names),'#2a2020','#120c0c')]+EYE.rim(F,'#171011',hd,N,wide=.22)+[tube(h,'#4b3b33',hd,N,'#231a18',rings=22,deep=.13) for h in(horn,flip(horn))]
-    build('oryx',[dict(F=F,tris=(11500,2600))],paint,BONES,(-.36,-.01,-1.28),(.36,1.56,.76),Lens(HD.out((0,-.02,-.10)),.22,2.4),META,extra,res=.0098,size=1.05,mark=mark,least=(fine(.006,.012),fine(.013,.026)),most=(fine(.05,.09),fine(.10,.16)))
+    extra=[EYE.ball(('#a8602f','#5a2c12'),'#2a150b','#060303','#1c1210',hd,N,lids(names),'#2a2020','#120c0c')]+EYE.rim(F,'#171011',hd,N,wide=.20,tear=.2)+[tube(h,'#4b3b33',hd,N,'#231a18',rings=22,deep=.13) for h in(horn,flip(horn))]
+    build('oryx',[dict(F=F,tris=(11500,2600))],paint,BONES,(-.36,-.01,-1.28),(.36,1.56,.76),Lens(HD.out((0,-.02,-.10)),.22,2.4),META,extra,stiff=lambda p:ss(.12,.05,HD(p)[2])*ss(.07,.02,head(p)),res=.0098,size=1.05,mark=mark,least=(fine(.006,.012),fine(.013,.026)),most=(fine(.05,.09),fine(.10,.16)))
