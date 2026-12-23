@@ -63,7 +63,8 @@ const go=(name,p,o={})=>({mark:Object.assign({name},p),ok:s=>near(s,p,p.r||22),h
 const HOME={kind:'island',x:-150,y:-70,r:72,h:24,seed:9,name:'Home Island',toys:[{kind:'town',at:[25,.80],turn:70,s:.9},{kind:'light',at:[120,.5]}]};
 const FAR1={kind:'island',x:420,y:330,r:80,h:34,seed:4},FAR2={kind:'rock',x:-380,y:420,r:48,h:42,seed:12};
 const HARBOR={name:'harbor',list:[{kind:'island',x:40,y:560,r:150,h:62,seed:6,name:'Land!',toys:[{kind:'town',at:[272,.78],s:1.3},{kind:'light',at:[215,.72]},{kind:'church',at:[290,.6],s:1.2}]},{kind:'dock',x:30,y:392},{kind:'buoy',x:62,y:352,color:'#ffd93d'},{kind:'rock',x:-210,y:470,r:36,h:26,seed:3}]};
-const landfall=(s,G,name)=>{const w=s.tw||{kn:13};Object.assign(s,{sw:null,sea:null,mode:'bay',x:0,y:0,h:0,u:2.5,lat:s.lat,wx:null,wind:{from:250,kn:S.clamp(w.kn,11,15)},cur:{to:90,kn:0},dr:null,warp:1,route:[],helm:'course',want:0,crew:true,reef:0,up:1,t:Math.floor(s.t/86400)*86400+9.5*3600});G.setLayout('harbor');G.landName=name;G.track=[]};
+const BEACH=[{kind:'island',x:40,y:560,r:170,h:58,seed:12,name:'Land!'},{kind:'buoy',x:62,y:340,color:'#ffd93d'},{kind:'rock',x:-190,y:450,r:34,h:24,seed:3},{kind:'rock',x:240,y:420,r:26,h:18,seed:9}];
+const landfall=(s,G,name,lay)=>{const w=s.tw||{kn:13};Object.assign(s,{sw:null,sea:null,mode:'bay',x:0,y:0,h:0,u:2.5,lat:s.lat,wx:null,wind:{from:250,kn:S.clamp(w.kn,11,15)},cur:{to:90,kn:0},dr:null,warp:1,route:[],helm:'course',want:0,crew:true,reef:0,up:1,t:Math.floor(s.t/86400)*86400+9.5*3600});G.setLayout(lay||'harbor');G.landName=name;G.track=[]};
 
 const M=[
 {id:'first',icon:'⛵',name:'First Sail',goal:'Catch the wind and sail to the yellow buoy.',f:'The wind blows from the side, so she can go!',
@@ -176,7 +177,7 @@ function hour(s){const h=((12-s.lon/15)%24+24)%24,a=Math.floor(h),m=Math.round((
 function ocean(s){const w=s.tw||{kn:0,from:0},a=Math.abs(s.lat),z=w.kn<6?'Hardly any wind here. We just wait and float.':a<26&&a>6?'The trade winds blow day and night.':a>33?'The west winds push us along.':'Between the wind belts, the wind keeps changing.';return{i:w.kn<6?'😴':'⛵',t:z,n:`Day ${Math.floor(S.days(s))+1} · waves ${(s.waves||0).toFixed(1)} m · water for ${Math.max(0,Math.floor(s.water))} days`}}
 WORDS.anchor=['Anchor','A heavy metal hook on a chain. It grabs the sea floor and holds the boat still.','a heavy hook that holds a boat still'];
 
-const PLACES=[['Canary Islands',28.1,-15.6],['Antigua',17.08,-61.8],['Bermuda',32.31,-64.75],['The Azores',38.55,-28.7],['New York',40.6,-73.9],['Lisbon',38.7,-9.3],['Cape Town',-33.9,18.4],['Rio',-22.9,-43.2],['Iceland',64.1,-22],['Hawaii',21.3,-157.9],['Tahiti',-17.6,-149.5],['Sydney',-33.85,151.3],['Tokyo',35.4,139.8],['Panama',9.3,-79.9],['Cape Horn',-55.98,-67.3],['Galápagos',-.8,-90.5],['San Francisco',37.8,-122.6],['Mumbai',18.9,72.8]];
+const PLACES=[['Canary Islands',28.1,-15.6],['Antigua',17.08,-61.8],['Bermuda',32.31,-64.75],['The Azores',38.55,-28.7],['New York',40.6,-73.9],['Lisbon',38.7,-9.3],['Cape Town',-33.9,18.4],['Rio',-22.9,-43.2],['Iceland',64.1,-22],['Hawaii',21.3,-157.9],['Tahiti',-17.6,-149.5],['Sydney',-33.85,151.3],['Tokyo',35.4,139.8],['Panama',9.3,-79.9],['Cape Horn',-55.98,-67.3],['Galápagos',-.8,-90.5],['San Francisco',37.8,-122.6],['Mumbai',18.9,72.8],['New Zealand',-41.3,174.8],['Perth',-32,115.7],['Madagascar',-18.1,49.4],['Chile',-33,-71.6],['Alaska',57.8,-152.4],['Falkland Islands',-51.7,-57.8],['Ireland',51.8,-8.3],['Senegal',14.7,-17.4],['Philippines',14.4,120.6]];
 const WEATHER=[['☀️ Fair weather',{}],['🌊 Giant swells',{sw:{H:6.5}}],['⛈️ Stormy',{storm:1}]];
 const LAUNCH=[['🏝️ Home harbor',null],['🌍 Atlantic Ocean',{lat:24,lon:-30}],['🌺 Hawaii',{lat:20.5,lon:-158.6}],['🦘 Sydney',{lat:-34,lon:151.9}],['🐧 Cape Horn',{lat:-56.8,lon:-67.5}]];
 
@@ -210,6 +211,6 @@ function makeTest(l,missed=[],r=Math.random){const first=w=>missed.includes(w)?0
  let flip=r()<.5;for(const w of shuffle(l.words,r).sort((a,b)=>(used[a]?1:0)-(used[b]?1:0)||first(a)-first(b))){if(out.length>=COUNT)break;const o=shuffle(l.words.filter(x=>x!==w&&!(NEAR[w]||[]).includes(x)&&!(NEAR[x]||[]).includes(w)),r).slice(0,2);
   out.push(flip?{q:`Which word means “${WORDS[w][2]}”?`,opts:shuffle([w,...o],r).map(x=>WORDS[x][0]),a:WORDS[w][0],why:WORDS[w][1],w}:{q:`What does “${WORDS[w][0]}” mean?`,opts:shuffle([w,...o],r).map(x=>cap(WORDS[x][2])),a:cap(WORDS[w][2]),why:WORDS[w][1],w});flip=!flip}
  return shuffle(out,r)}
-const api={WORDS,MISSIONS:M,LAYOUTS:{harbor:HARBOR.list},PLACES,LAUNCH,WEATHER,LEVELS,COUNT,PASS,makeTest,far,ocean,cap,shuffle};
+const api={landfall,WORDS,MISSIONS:M,LAYOUTS:{harbor:HARBOR.list,beach:BEACH,...Object.fromEntries(['ice','tundra','pine','desert','jungle'].map(k=>[k,BEACH.map(o=>o.r?{...o,land:k}:o)]))},PLACES,LAUNCH,WEATHER,LEVELS,COUNT,PASS,makeTest,far,ocean,cap,shuffle};
 if(typeof module!=='undefined')module.exports=api;else root.SEALOG=api;
 })(typeof window!=='undefined'?window:globalThis);

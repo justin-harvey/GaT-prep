@@ -75,7 +75,7 @@ function steer(s,dt,wind){          // sets s.want for the helms that think
  if(g.m<near){s.route.shift();say(s,'mark',p.name||'');s.tack=0;if(!s.route.length){s.helm='course';s.want=s.h}return}
  // aim up-stream so the current doesn't push us off the line
  const c=curAt(s),v=Math.max(1.2,s.u),off=clamp(c.kn*KN*Math.sin((c.to-g.to)*R)/v,-.8,.8),aim=norm(g.to-Math.asin(off)/R+(s.lee||0)*0),rel=wrap(wind.from-aim),lim=s.mode==='bay'?48:52;
- if(Math.abs(rel)>=lim){s.tack=0;s.want=aim;return}
+ if(Math.abs(rel)>=lim||s.motor){s.tack=0;s.want=aim;return}
  // up-wind: zigzag. Change sides when the mark is well past the side of the boat, or when we've gone wide.
  const wide=s.mode==='bay'?(p.wide||95):90*NM,offLine=g.m*Math.sin(wrap(g.to-wind.from)*R); // + means the mark is to the right of straight up-wind
  if(!s.tack)s.tack=rel>0?1:-1;       // 1: wind on the right side, so we point left of the wind
@@ -88,7 +88,7 @@ function steer(s,dt,wind){          // sets s.want for the helms that think
 const SLOW=8;                       // up to this time speed every wave and turn is simulated
 function tick(s,dt){
  const wind=windAt(s),c=curAt(s),W=wind.kn*KN;s.tw=wind;s.cw=c;const sw=swell(s,dt,wind),kk=2*Math.PI/sw.L,rel=(sw.to-s.h)*R,slope=sw.H/2*kk*Math.cos(s.sp||0);
- const twa=wrap(wind.from-s.h);steer(s,dt,wind);
+ const twa=wrap(wind.from-s.h);if(s.helm!=='route')s.motor=0;steer(s,dt,wind);
  // rudder: water flowing past it turns the boat. A paddle helps when she's almost stopped, so nobody gets stuck.
  let rud=s.rud;if(s.helm!=='hand'){const e=wrap(s.want-s.h);rud=clamp(e/22-(s.yaw||0)/26,-1,1)}
  const flow=Math.max(1.05,Math.min(4,s.u))*7.4;s.yaw=(s.yaw||0)+(rud*flow+slope*26*Math.sin(rel)-(s.yaw||0))*Math.min(1,dt*1.9);s.rudNow=rud;
@@ -99,7 +99,7 @@ function tick(s,dt){
  s.flapT=s.up>.5&&Math.abs(w.a)<36&&Math.abs(now)<NOGO-5?(s.flapT||0)+dt:0; // pointing at the wind for a while: the flapping sail works like a brake
  const f=force(W,now,s.u,s.sheet,REEF[s.reef]*s.up),side=Math.sign(w.a)||1;
  const hv=heelOf(f.side)*(s.anchor?.3:1),sp=spill(f.side);
- s.u=Math.max(s.anchor?0:-.4,s.u+((s.up>.05?f.go*sp:-.6*w.v*w.v*2.5*Math.cos(w.a*R))-drag(s.u)-(s.flapT>3.5?210*s.u:0))/MASS*dt-G9*slope*Math.cos(rel)*.3*dt);s.surf=-slope*Math.cos(rel)*sw.H;if(s.anchor)s.u*=Math.exp(-dt*2);
+ s.u=Math.max(s.anchor?0:-.4,s.u+((s.up>.05?f.go*sp:-.6*w.v*w.v*2.5*Math.cos(w.a*R))-drag(s.u)-(s.flapT>3.5?210*s.u:0))/MASS*dt-G9*slope*Math.cos(rel)*.3*dt);if(s.motor){s.u+=Math.max(0,3-s.u)*Math.min(1,dt*.4);s.flapT=0}s.surf=-slope*Math.cos(rel)*sw.H;if(s.anchor)s.u*=Math.exp(-dt*2);
  s.heel+=(-side*hv-s.heel)*Math.min(1,dt*1.6);s.over=Math.abs(s.heel)>31?Math.min(9,s.over+dt):Math.max(0,s.over-dt*2);
  s.side=side;s.boomTo=-side*f.boom;s.boom=(s.boom||0)+clamp(s.boomTo-(s.boom||0),-150*dt,150*dt);
  s.at=f.at;s.awa=w.a;s.aws=w.v;s.twa=now;s.luff=s.up<.5?0:clamp((9-f.at)/9,0,1);
@@ -114,8 +114,8 @@ function move(s,e,n,dt){
  if(s.mode==='ocean'&&!s.anchor)s.water-=dt/DAY;
 }
 function leap(s,dt){                 // fast time: use the polar, no waves
- const wind=windAt(s),c=curAt(s);s.tw=wind;s.cw=c;swell(s,dt,wind);steer(s,dt,wind);const before=wrap(wind.from-s.h);if(s.helm!=='hand')s.h=norm(s.h+clamp(wrap(s.want-s.h),-60,60));const twa=wrap(wind.from-s.h);if(Math.sign(before)!==Math.sign(twa)&&Math.abs(twa)<90)s.tacks++;
- const goal=s.up>.5&&!s.anchor?polar(wind.kn,twa,s.reef):0,r=Math.min(1,dt/40);s.u+=(goal-s.u)*r;const W=wind.kn*KN,w=air(W,twa,s.u);if(s.crew||true)s.sheet=best(Math.abs(w.a));
+ const wind=windAt(s),c=curAt(s);s.tw=wind;s.cw=c;swell(s,dt,wind);if(s.helm!=='route')s.motor=0;steer(s,dt,wind);const before=wrap(wind.from-s.h);if(s.helm!=='hand')s.h=norm(s.h+clamp(wrap(s.want-s.h),-60,60));const twa=wrap(wind.from-s.h);if(Math.sign(before)!==Math.sign(twa)&&Math.abs(twa)<90)s.tacks++;
+ const goal=Math.max(s.up>.5&&!s.anchor?polar(wind.kn,twa,s.reef):0,s.motor&&!s.anchor?3:0),r=Math.min(1,dt/40);s.u+=(goal-s.u)*r;const W=wind.kn*KN,w=air(W,twa,s.u);if(s.crew||true)s.sheet=best(Math.abs(w.a));
  const f=force(W,twa,s.u,s.sheet,REEF[s.reef]*s.up),side=Math.sign(w.a)||1;s.side=side;s.heel=mix(s.heel,-side*heelOf(f.side),r);s.boom=s.boomTo=-side*f.boom;s.at=f.at;s.awa=w.a;s.aws=w.v;s.twa=twa;s.luff=s.up<.5?0:clamp((9-f.at)/9,0,1);s.yaw=0;s.rudNow=0;s.lee=clamp(f.side*s.up/(95*(s.u*s.u+1.1)),0,14);s.over=Math.abs(s.heel)>31?Math.min(9,s.over+.02):0;
  const cog=(s.h-side*s.lee)*R;move(s,s.u*Math.sin(cog)+c.kn*KN*Math.sin(c.to*R),s.u*Math.cos(cog)+c.kn*KN*Math.cos(c.to*R),dt);
 }

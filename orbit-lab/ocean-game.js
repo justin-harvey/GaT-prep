@@ -18,7 +18,7 @@ const rich=t=>esc(t).replace(/\{(\w+)\|([^}]+)\}([.,!?:;’]*)/g,'<span class="n
 document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)wordCard(b.dataset.w)});
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t));u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
 let back=null;
-function sheet(html,sticky,onclose){const was=$('modal').hidden;$('sheetM').innerHTML=html;$('modal').hidden=false;if(was)back=document.activeElement;G.paused=true;G.sticky=!!sticky;G.onclose=onclose||null;$('sheetM').scrollTop=0;const b=$('sheetM').querySelector('.btn');if(b)b.focus({preventScroll:true})}
+function sheet(html,sticky,onclose){$('sheetM').classList.remove('wide');const was=$('modal').hidden;$('sheetM').innerHTML=html;$('modal').hidden=false;if(was)back=document.activeElement;G.paused=true;G.sticky=!!sticky;G.onclose=onclose||null;$('sheetM').scrollTop=0;const b=$('sheetM').querySelector('.btn');if(b)b.focus({preventScroll:true})}
 function shut(){$('modal').hidden=true;G.paused=false;const f=G.onclose;G.onclose=null;if(back&&back.focus)back.focus({preventScroll:true});if(f)f()}
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!G.sticky)shut()});
 function wordCard(id){const w=L.WORDS[id];if(!w)return;beep(660,.06);const old=$('modal').hidden?null:[$('sheetM').innerHTML,G.sticky,G.onclose,G.redo];
@@ -35,29 +35,31 @@ const sndT=()=>{$('hSnd').textContent=P.mute?'🔇':'🔊'};
 let tT=0;function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('show'),ms)}
 
 // ---------- Home ----------
+let X=null; // Explorer Mode (ocean-explorer.js)
 const stars=id=>P.done[id]||0,starT=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function home(){
- G.screen='home';G.m=null;G.done=false;G.chart=false;$('home').hidden=false;$('play').hidden=true;$('labels').innerHTML='';labs={};
+ G.screen='home';G.m=null;$('play').classList.remove('cam');$('cam').hidden=true;W.show.life=true;W.show.aurora=false;W.wild.set(null);X.on=false;X.target=null;$('hExp').innerHTML=X.button();G.done=false;G.chart=false;$('home').hidden=false;$('play').hidden=true;$('labels').innerHTML='';labs={};
  const next=L.MISSIONS.find(m=>!m.free&&!stars(m.id));$('list').innerHTML=L.MISSIONS.map(m=>`<button class="btn mis ${m===next?'next':''}" data-m="${m.id}"><span class="i">${m.icon}</span><span><b>${m.name}</b><small>${m.goal}</small></span><span class="s" aria-label="${m.free?'':stars(m.id)+' of 3 stars'}">${m.free?'':starT(stars(m.id))}</span></button>`).join('');
  const b=L.LEVELS.filter(l=>P.badges[l.id]).length;$('hSchool').innerHTML=`<span class="i">🎓</span><span><b>Sailor’s School</b><small>Learn the sea words and earn ${L.LEVELS.length} badges</small></span><span class="s">${b}/${L.LEVELS.length}</span>`;
  const f=read(FKEY);$('resume').hidden=!f||!L.MISSIONS.some(m=>m.id===f.id);if(!$('resume').hidden)$('resume').textContent=`▶ Keep sailing: ${L.MISSIONS.find(m=>m.id===f.id).name}`;
  G.s=S.make({h:70,up:1,crew:true,wind:{from:335,kn:12},helm:'course',want:70,u:2.5,t:16.6*3600});W.reset();W.layout(L.MISSIONS[0].lay);W.shift=innerWidth>640?[-.17,0]:[0,.22];Object.assign(W.view,{mode:'chase',yaw:-.95,pitch:.16,dist:20});W.show={nogo:false,wind:true,dipper:false};sndT();
 }
 $('list').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;audio();const m=L.MISSIONS.find(m=>m.id===b.dataset.m);if(m.free)launch(m);else brief(m)};
-$('hWords').onclick=()=>words();$('hSnd').onclick=()=>{P.mute=!P.mute;save();audio();sndT();beep(660)};$('hSchool').onclick=()=>school();
+$('hWords').onclick=()=>words();$('hSnd').onclick=()=>{P.mute=!P.mute;save();audio();sndT();beep(660)};$('hSchool').onclick=()=>school();$('hExp').onclick=()=>{audio();X.places()};
 $('resume').onclick=()=>{const f=read(FKEY);if(!f)return;audio();const m=L.MISSIONS.find(x=>x.id===f.id);start(m,f)};
 function brief(m){sheet(`<h2>${m.icon} ${m.name}</h2><p>${m.goal}</p><p class="tell mid">${m.f}</p><ol class="fp">${m.steps.map((x,i)=>`<li><span>${i+1}</span>${x.t}</li>`).join('')}</ol><div class="more"><button class="btn y" id="goB">⛵ SET SAIL</button><button class="btn" id="x">Back</button></div>`);$('x').onclick=shut;$('goB').onclick=()=>{shut();start(m)}}
 function launch(m,wt=0){const n=sats().length;sheet(`<h2>🗺️ Free Sail</h2><p>Pick the weather:</p><div class="more">${L.WEATHER.map((w,i)=>`<button class="btn ${i===wt?'on':''}" data-w8="${i}">${w[0]}</button>`).join('')}</div><p>Then pick where to start:</p><div class="opts">${L.LAUNCH.map((l,i)=>`<button class="btn" data-i="${i}">${l[0]}</button>`).join('')}</div><p class="tell mid">${n?`🛰️ Your ${n} satellite${n>1?'s':''} from Orbit Lab can give you GPS on the chart!`:'🛰️ Put a satellite in orbit in Orbit Lab, and you’ll get GPS on your chart.'}</p><div class="more"><button class="btn" id="x">Back</button></div>`);$('x').onclick=shut;$('sheetM').querySelectorAll('[data-w8]').forEach(b=>b.onclick=()=>{beep(620,.06);launch(m,+b.dataset.w8)});$('sheetM').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=L.LAUNCH[b.dataset.i][1];shut();start(m,null,p,L.WEATHER[wt][1])})}
 
 // ---------- A voyage ----------
-const fresh=()=>({step:0,helps:0,held:0,idle:0,goal:null,bear:[],found:false,sight:null,lonOK:false,jibed:false,trying:0,blow:null,layName:'',way:'',days:0,landName:'',track:[],quiz:null,line:'',done:false,chart:false,mark:null});
+const fresh=()=>({port:null,left:null,turnTo:0,ho:false,step:0,helps:0,held:0,idle:0,goal:null,bear:[],found:false,sight:null,lonOK:false,jibed:false,trying:0,blow:null,layName:'',way:'',days:0,landName:'',track:[],quiz:null,line:'',done:false,chart:false,mark:null});
 function start(m,f,place,sky={}){
  $('modal').hidden=true;G.onclose=null;Object.assign(G,fresh(),{m,screen:'play',paused:false,sticky:false});$('home').hidden=true;$('play').hidden=false;$('labels').innerHTML='';labs={};
- if(f){G.s=f.s;for(const k of['step','helps','goal','bear','found','sight','lonOK','layName','way','days','landName','track','line'])G[k]=f[k]}
+ if(f){G.s=f.s;for(const k of['step','helps','goal','bear','found','sight','lonOK','layName','way','days','landName','track','line','port','left'])G[k]=f[k]}
  else{const o=JSON.parse(JSON.stringify(m.start));if(m.free)Object.assign(o,place?{mode:'ocean',...place,up:1,crew:true,t:9*3600-place.lon*240,t0:9*3600-place.lon*240,u:2,sky0:40,helm:'course',water:40,dr:{...place,err:0}}:{up:1,crew:true,h:80,wind:{from:330,kn:12},u:2,t:10*3600});if(m.free){ // the weather he picked. By the home islands the waves stay smaller.
    if(sky.sw)o.sw={H:place?sky.sw.H:1.8,from:place&&place.lat<0?215:325};if(sky.storm){o.reef=2;if(place)o.wx={t0:-1e12,t1:1e12,kn:33};else{o.wind={from:330,kn:30};o.sw={H:2}}}}
   G.s=S.make(o);if(m.free&&place){G.s.h=norm(S.windAt(G.s).from+120);G.s.want=G.s.h}}
- W.reset();W.shift=[innerWidth>640?-.05:0,innerWidth>640?.15:.045];W.show={nogo:!!m.nogo,wind:true,dipper:false};view(m.view);W.layout(G.layName?L.LAYOUTS[G.layName]:m.lay);G.lay=G.layName?L.LAYOUTS[G.layName]:m.lay;cv.ok=false;
+ W.wild.set(null);$('camBtn').hidden=!m.wild;$('chartBtn').hidden=!!m.wild;$('play').classList.remove('cam');$('cam').hidden=true;X.on=false;X.target=null;
+ if(m.wild)Object.assign(G.s,S.make({h:5,want:5,helm:'course',crew:true,up:1,u:1.5,wind:{...m.wild.wind},lat:m.wild.lat,t:10*3600,sky0:70}));W.reset();W.shift=[innerWidth>640?-.05:0,innerWidth>640?.15:.045];W.show={nogo:!!m.nogo,wind:true,dipper:false,life:!m.wild};view(m.view);W.layout(G.layName?L.LAYOUTS[G.layName]:m.lay);G.lay=G.layName?L.LAYOUTS[G.layName]:m.lay;cv.ok=false;
  enter(!!f);W.act('Wave');save();
 }
 function view(v){Object.assign(W.view,{mode:'chase',yaw:.7,pitch:.22,dist:20,deck:0,tilt:0,star:0},JSON.parse(JSON.stringify(v)))}
@@ -72,13 +74,14 @@ function enter(resumed){
  openChart(!!st.chart);$('cB').hidden=true;coach();glow();if(P.read&&!TEST)speak((G.line?G.line+' ':'')+G.say);keep();
 }
 function coach(){
+ if(G.m.wild){if(X.place)X.coach();return}
  const m=G.m,st=G.st,s=G.s;$('cT').textContent=m.icon+' '+m.name;$('cN').textContent=m.free?st.t:`Step ${G.step+1} of ${m.steps.length}: ${st.t}`;$('dots').innerHTML=m.free?'':m.steps.map((x,i)=>`<i class="${i<G.step?'d':i===G.step?'n':''}"></i>`).join('');
- $('cD').hidden=!G.line;$('cD').innerHTML='✅ '+rich(G.line);$('cS').innerHTML=rich(G.say);const b=[];
+ $('cD').hidden=!G.line;$('cD').innerHTML='✅ '+rich(G.line);$('cS').innerHTML=rich(G.say);$('cN').hidden=!!m.free;$('cS').hidden=!!m.free&&(!!G.port||s.mode==='ocean'&&(s.dist||0)>4000);const b=[];
  if(G.quiz)b.push(...G.quiz.o.map((o,i)=>`<button class="btn main" data-q="${i}">${esc(o)}</button>`));
  else if(st.pick)b.push(...st.pick.map((p,i)=>`<button class="btn main" data-p="${i}">${p[0]}</button>`));
- else if(st.act)b.push(`<button class="btn main glow" id="act">${st.act[0]}</button>`);
+ else if(st.act)b.push(`<button class="btn main glow" id="act">${st.act[0]}</button>`);if(m.free&&G.port)b.push('<button class="btn main" id="dep">🌊 Back to sea</button>');
  if(st.help)b.push('<button class="btn" id="help">✨ Show me</button>');
- $('cA').innerHTML=b.join('');if($('act'))$('act').onclick=press;if($('help'))$('help').onclick=help;
+ $('cA').innerHTML=b.join('');if($('dep'))$('dep').onclick=depart;if($('act'))$('act').onclick=press;if($('help'))$('help').onclick=help;
  $('cA').querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{audio();beep(740);st.pick[x.dataset.p][1](s,G);advance()});
  $('cA').querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{audio();if(G.quiz.o[x.dataset.q]===G.quiz.a){beep(880,.15);G.takeLon()}else{beep(220,.2);x.disabled=true;$('cB').hidden=false;$('cB').textContent='Not quite. Count the hours after 12, then multiply by 15.'}});
  $('coach').scrollTop=0;live();
@@ -92,7 +95,7 @@ function advance(){
  enter();
 }
 function live(){
- const st=G.st,s=G.s,box=$('cL');if(!st)return;let x=st.live?st.live(s,G):null;
+ const st=G.st,s=G.s,box=$('cL');if(!st)return;if(G.m.wild){X.live();return}let x=st.live?st.live(s,G):null;
  if(!x&&st.far&&G.mark)x={i:s.helm==='route'?'✨':'🎯',t:s.helm==='route'?'Captain Waffle is steering. Watch how he does it!':aimWord(s,G.mark),n:`${L.far(S.toward(s,G.mark).m)} to go`};
  if(!x&&st.hold)x={i:G.held>0?'👏':'👀',t:G.held>0?'That’s it! Hold it there.':'Not yet. Keep trying!'};
  if(!x&&s.warp>60)x=L.ocean(s);if(!x&&G.m.free&&s.mode==='ocean')x=L.ocean(s);
@@ -125,9 +128,9 @@ function finish(ok,why){const m=G.m,was=stars(m.id);P.done[m.id]=Math.max(was,G.
 function menu(){const m=G.m;sheet(`<h2>Paused</h2>${m.free?'':`<ol class="fp">${m.steps.map((x,i)=>`<li class="${i<G.step?'d':i===G.step?'n':''}"><span>${i<G.step?'✅':i===G.step?'👉':i+1}</span>${x.t}</li>`).join('')}</ol>`}
  <label class="sw"><input type="checkbox" id="oR" ${P.read?'checked':''}><span>🔈 Read every step out loud</span></label><label class="sw"><input type="checkbox" id="oM" ${P.mute?'':'checked'}><span>🔊 Sound</span></label><label class="sw"><input type="checkbox" id="oN" ${W.show.nogo?'checked':''}><span>🔴 Show the no-go zone on the water</span></label>
  <div class="more"><button class="btn y" id="x">▶ Keep sailing</button><button class="btn" id="ag">🔁 Start over</button><button class="btn" id="wd">📖 Words</button><button class="btn" id="hm">All voyages</button></div>`);
- $('oR').onchange=e=>{P.read=e.target.checked;save();if(!P.read)try{speechSynthesis.cancel()}catch(x){}};$('oM').onchange=e=>{P.mute=!e.target.checked;save();audio()};$('oN').onchange=e=>{W.show.nogo=e.target.checked};$('x').onclick=shut;$('wd').onclick=()=>words();$('ag').onclick=()=>{shut();m.free?(home(),launch(m)):start(m)};$('hm').onclick=()=>{keep();shut();home()}}
+ $('oR').onchange=e=>{P.read=e.target.checked;save();if(!P.read)try{speechSynthesis.cancel()}catch(x){}};$('oM').onchange=e=>{P.mute=!e.target.checked;save();audio()};$('oN').onchange=e=>{W.show.nogo=e.target.checked};$('x').onclick=shut;$('wd').onclick=()=>words();$('ag').onclick=()=>{shut();m.free?(home(),launch(m)):start(m)};$('hm').onclick=()=>{keep();shut();home()};if(m.wild){$('ag').textContent='🗺️ Places';$('ag').onclick=X.places;$('wd').textContent='📖 Journal';$('wd').onclick=()=>X.journal()}}
 $('menuBtn').onclick=menu;$('readBtn').onclick=()=>speak((G.line?G.line+' ':'')+G.say);
-function keep(){const s=G.s;if(!G.m||G.done||s.mode!=='ocean'&&!G.layName)return;const f={id:G.m.id,s};for(const k of['step','helps','goal','bear','found','sight','lonOK','layName','way','days','landName','line'])f[k]=G[k];f.track=G.track.slice(-240);store.set(FKEY,JSON.stringify(f))}
+function keep(){const s=G.s;if(!G.m||G.done||G.m.wild||s.mode!=='ocean'&&!G.layName)return;const f={id:G.m.id,s};for(const k of['step','helps','goal','bear','found','sight','lonOK','layName','way','days','landName','line','port','left'])f[k]=G[k];f.track=G.track.slice(-240);store.set(FKEY,JSON.stringify(f))}
 
 // ---------- Controls ----------
 const held={};
@@ -143,13 +146,13 @@ $('viewBtn').onclick=()=>{const v=W.view,o=['chase','deck','top'],n=o[(o.indexOf
 const warps=()=>G.s.mode==='bay'?[1,2,4,8]:[1,8,900,3600,7200,14400];
 function speed(d){const s=G.s,a=warps();let i=a.findIndex(x=>x>=s.warp);if(i<0)i=a.length-1;s.warp=a[clamp(i+d,0,a.length-1)];beep(d>0?780:520,.05)}
 $('faster').onclick=()=>speed(1);$('slower').onclick=()=>speed(-1);
-addEventListener('keydown',e=>{if(G.screen!=='play'||!$('modal').hidden){if(e.key==='Escape'&&!$('modal').hidden&&!G.sticky)shut();return}if(e.target.tagName==='INPUT'&&/^Arrow/.test(e.key))return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')turn(-1,true);else if(k==='arrowright'||k==='d')turn(1,true);else if(k==='arrowup'||k==='w')setSheet(G.s.sheet-3);else if(k==='arrowdown'||k==='s')setSheet(G.s.sheet+3);else if(k==='c'||k==='m')$('chartBtn').click();else if(k==='v')$('viewBtn').click();else if(k==='.')speed(1);else if(k===',')speed(-1);else if(k==='escape')G.chart?openChart(false):menu();else return;if(/^arrow/.test(k))e.preventDefault()});
+addEventListener('keydown',e=>{if(G.screen==='play'&&$('modal').hidden&&W.view.mode==='cam'){const k=e.key,d=innerHeight*.05;if(k==='ArrowLeft')X.drag(d,0);else if(k==='ArrowRight')X.drag(-d,0);else if(k==='ArrowUp')X.drag(0,d);else if(k==='ArrowDown')X.drag(0,-d);else if(k==='+'||k==='=')X.zoom(.88);else if(k==='-')X.zoom(1.14);else if(k===' '||k==='Enter'){if(e.target.tagName!=='BUTTON')X.snap();else return}else if(k==='Escape')X.camera(false);else return;e.preventDefault();return}if(G.screen!=='play'||!$('modal').hidden){if(e.key==='Escape'&&!$('modal').hidden&&!G.sticky)shut();return}if(e.target.tagName==='INPUT'&&/^Arrow/.test(e.key))return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')turn(-1,true);else if(k==='arrowright'||k==='d')turn(1,true);else if(k==='arrowup'||k==='w')setSheet(G.s.sheet-3);else if(k==='arrowdown'||k==='s')setSheet(G.s.sheet+3);else if(G.m.wild&&(k==='c'||k==='m'))$('camBtn').click();else if(k==='c'||k==='m')$('chartBtn').click();else if(k==='v')$('viewBtn').click();else if(k==='.')speed(1);else if(k===',')speed(-1);else if(k==='escape')G.chart?openChart(false):menu();else return;if(/^arrow/.test(k))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')turn(-1,false);if(k==='arrowright'||k==='d')turn(1,false)});addEventListener('blur',()=>{held[-1]=held[1]=false});
 // drag to look, pinch or scroll to zoom
 const pts=new Map();let pinch=0;const gl=$('gl');
 gl.addEventListener('pointerdown',e=>{audio();pts.set(e.pointerId,[e.clientX,e.clientY]);try{gl.setPointerCapture(e.pointerId)}catch(x){}});
-gl.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1],v=W.view;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)v.dist=clamp(v.dist*pinch/d,9,60);pinch=d;return}if(v.mode==='deck'){v.deck-=dx*.0042;v.tilt=clamp(v.tilt+dy*.0042,-.5,1.45);v.star=v.star?2:0}else{v.yaw-=dx*.006;v.pitch=clamp(v.pitch+dy*.005,.03,1.3)}});
-for(const n of['pointerup','pointercancel'])gl.addEventListener(n,e=>{pts.delete(e.pointerId);pinch=0});gl.addEventListener('wheel',e=>{e.preventDefault();W.view.dist=clamp(W.view.dist*(1+e.deltaY*.001),9,60)},{passive:false});
+gl.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1],v=W.view;G.turnTo=0;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&v.mode==='cam')X.zoom(pinch/d);else if(pinch)v.dist=clamp(v.dist*pinch/d,9,60);pinch=d;return}if(v.mode==='cam')X.drag(dx,dy);else if(v.mode==='deck'){v.deck-=dx*.0042;v.tilt=clamp(v.tilt+dy*.0042,-.5,1.45);v.star=v.star?2:0}else{v.yaw-=dx*.006;v.pitch=clamp(v.pitch+dy*.005,.03,1.3)}});
+for(const n of['pointerup','pointercancel'])gl.addEventListener(n,e=>{pts.delete(e.pointerId);pinch=0});gl.addEventListener('wheel',e=>{e.preventDefault();if(W.view.mode==='cam'){X.zoom(Math.exp(e.deltaY*.0012));return}W.view.dist=clamp(W.view.dist*(1+e.deltaY*.001),9,60)},{passive:false});
 
 // ---------- The round dial: compass, wind, sail and path in one picture ----------
 const D=$('dial'),dx=D.getContext('2d'),C=168;
@@ -190,6 +193,7 @@ function labels(){
  const s=G.s,st=G.st;for(const k in labs)labs[k].live=0;if(G.screen==='play'&&!G.chart){
   if(s.mode==='bay'&&G.mark){const d=S.toward(s,G.mark).m;if(d>9&&(!st.hideFar||d<st.hideFar))label('mark',`${G.mark.name} · ${L.far(d)}`,W.project(G.mark.x-s.x,7,-(G.mark.y-s.y)),'big')}
   if(st.parts){label('bow','Bow (front)',W.local(0,2.4,-5.4));label('st','Stern (back)',W.local(0,2.2,5.2));label('po','Port (left)',W.local(-2.6,1.2,.6));label('sb','Starboard (right)',W.local(2.6,1.2,.6));label('ma','Mast',W.local(0,9,-1.9))}
+  if(s.mode==='ocean'&&W.shore.near<44){const g=G.goal||G.mark;if(g&&g.lat!==undefined&&g.name){const d=S.toward(s,g),p=d.m<60*NM&&W.coastDir(norm(d.to),46);if(p)label('mark',`${g.name} · ${L.far(d.m)}`,p,'big')}}
   if(W.show.dipper&&W.dark>.3){label('pol','⭐ North Star',lift(W.sky(W.star(s,W.POLE)),-24),'star');const c=W.star(s,W.DIPPER[3]);label('dip','Big Dipper',lift(W.sky(c),c.y>0?30:9999),'star')}
   if(G.m.lost&&!G.found)for(const t of G.m.sights)label(t.name,t.name,W.project(t.x-s.x,30,-(t.y-s.y)));
   if(W.show.nogo&&W.view.mode==='top'){const a=(s.tw||s.wind).from*R;label('ng','No-go zone',W.project(Math.sin(a)*17,1,-Math.cos(a)*17))}
@@ -244,7 +248,7 @@ function bar(){const s=G.s,me=seen(),p=G.goal,lost=G.m.lost&&!G.found,oc=s.mode=
  if(oc&&G.m.id!=='stars'&&!lost)b+=`<button class="btn ${G.gps?'on':''}" data-c="gps">🛰️ GPS</button>`;b+='<button class="btn" data-c="x">Close</button>';const k=t+b;if(k===barK)return;barK=k;$('cBar').innerHTML=`<p>${t}</p>${b}`}
 $('cBar').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;audio();const c=b.dataset.c,s=G.s;if(c==='x'){openChart(false);return}
  if(c==='gps'){const n=sats().length;if(!n){sheet(`<h2>🛰️ No GPS yet</h2><p>${rich('{gps|GPS} needs satellites. Fly a satellite mission in Orbit Lab, and your own satellites will help you here!')}</p><p>For now, use the old sailors’ way: the star, the Sun and the clock.</p><div class="more"><button class="btn y" id="x">OK</button></div>`);$('x').onclick=shut;return}G.gps=!G.gps;if(G.gps&&s.dr){s.dr.lat=s.lat;s.dr.lon=s.lon;s.dr.err=0;toast('Your satellites found us!')}beep(990,.1);drawChart();return}
- const d=S.toward(s,G.goal);if(s.anchor)s.anchor=false;if(c==='steer'){s.helm='course';s.want=d.to;s.route=[];if(Math.abs(wrap(d.to-(s.tw||s.wind).from))<S.NOGO)toast('That’s upwind! You’ll need to zigzag');else toast(`Steering ${num(d.to)}°`)}else{Object.assign(s,{helm:'route',tack:0,crew:true,up:1,route:[{...G.goal}]});toast('Captain Waffle takes over!')}openChart(false)};
+ const d=S.toward(s,G.goal);if(s.anchor)s.anchor=false;if(c==='steer'){s.helm='course';s.want=d.to;s.route=[];if(Math.abs(wrap(d.to-(s.tw||s.wind).from))<S.NOGO)toast('That’s upwind! You’ll need to zigzag');else toast(`Steering ${num(d.to)}°`)}else{Object.assign(s,{helm:'route',tack:0,crew:true,up:1,route:s.mode==='ocean'?plan(s,G.goal):[{...G.goal}]});toast('Captain Waffle takes over!')}openChart(false)};
 const cp=new Map();let moved=0,cz=0;
 cv.addEventListener('pointerdown',e=>{cp.set(e.pointerId,[e.offsetX,e.offsetY]);moved=0;cz=0;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
 cv.addEventListener('pointermove',e=>{const p=cp.get(e.pointerId);if(!p)return;const dx=e.offsetX-p[0],dy=e.offsetY-p[1];moved+=Math.abs(dx)+Math.abs(dy);cp.set(e.pointerId,[e.offsetX,e.offsetY]);if(cp.size===2){const[a,b]=[...cp.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(cz)zoom(d/cz);cz=d;moved=99;return}if(moved>7){cv.v.x-=dx/cv.v.k;cv.v.y+=dy/cv.v.k;drawChart()}});
@@ -274,6 +278,38 @@ function exam(l){G.redo=null;const T=G.exam={l,q:L.makeTest(l,P.miss[l.id]||[]),
   $('sheetM').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const ok=q.opts[b.dataset.o]===q.a;T.res.push(ok);tune(ok?[784,1047]:[300,240]);$('sheetM').querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(q.opts[x.dataset.o]===q.a)x.classList.add('yes');else if(x===b)x.classList.add('no')});$('ex').innerHTML=`<p class="tell ${ok?'good':'mid'}">${ok?'Right! ':''}${esc(q.why)}</p><div class="more" style="margin-top:10px"><button class="btn y" id="nq">${T.i<T.q.length-1?'Next question':'See my score'}</button></div>`;$('nq').onclick=()=>{T.i++;T.i<T.q.length?ask():score()};$('nq').focus({preventScroll:true})})}
  function score(){const n=T.res.filter(Boolean).length,ok=n>=L.PASS,miss=T.q.filter((q,i)=>!T.res[i]).map(q=>q.w);P.miss[l.id]=miss;if(ok)P.badges[l.id]=Math.max(P.badges[l.id]||0,n);save();tune(ok?[523,659,784,1047]:[440,494]);sheet(`<h2>${ok?`${l.icon} You earned ${l.name}!`:'So close! Try again'}</h2><p>You got <b>${n} of ${T.q.length}</b> right.${ok?'':` You need ${L.PASS}.`}</p>${miss.length?`<p>Words to look at again:</p><div class="wl">${[...new Set(miss)].map(w=>`<p class="tell mid"><b>${esc(L.WORDS[w][0])}:</b> ${esc(L.WORDS[w][2])}</p>`).join('')}</div>`:'<p>Every one right! 🌟</p>'}<div class="more"><button class="btn y" id="sc">Sailor’s School</button><button class="btn" id="ta">🔁 Try again</button></div>`,1);$('sc').onclick=school;$('ta').onclick=()=>exam(l)}}
 
+// ---------- Land and ports ----------
+const NMI=60,mercY=a=>Math.log(Math.tan(Math.PI/4+a*R/2))/R,go2=(p,to,nm)=>({lat:p.lat+Math.cos(to*R)*nm/NMI,lon:wrap(p.lon+Math.sin(to*R)*nm/NMI/Math.cos(p.lat*R))}),miles=(a,b)=>S.rhumb(a,b).nm;
+// is the straight chart line from a to b all water?
+function clear(a,b,step=5){const y0=mercY(a.lat),dy=mercY(b.lat)-y0,dl=wrap(b.lon-a.lon),n=Math.max(1,Math.ceil(miles(a,b)/step));for(let i=1;i<=n;i++){const y=(y0+dy*i/n)*R,la=(2*Math.atan(Math.exp(y))-Math.PI/2)/R;if(MAP.onLand(la,wrap(a.lon+dl*i/n)))return false}return true}
+// the closest open water to a point (many ports sit a little way inside the coast)
+function water(p,gap=5){const wet=q=>!MAP.onLand(q.lat,q.lon);for(let r=0;r<1800;r+=r<40?4:20)for(let b=0;b<360;b+=r?20:360){const q=go2(p,b,r);if(Math.abs(q.lat)<78&&wet(q)&&(!gap||[0,60,120,180,240,300].every(a=>wet(go2(q,a,gap)))))return q}return p}
+// Captain Waffle's route: straight if he can, or around the land if he can't. He thinks in squares half a degree wide.
+const cells={},open=(i,j)=>cells[i+','+j]??(cells[i+','+j]=[[0,0],[.16,.16],[.16,-.16],[-.16,.16],[-.16,-.16],[.23,0],[-.23,0],[0,.23],[0,-.23]].every(o=>!MAP.onLand(i/2+o[0],wrap(j/2+o[1])))),spot=c=>({lat:c[0]/2,lon:c[1]/2}),wj=j=>((j+360)%720+720)%720-360;
+const roomy=(a,b)=>{const to=S.rhumb(a,b).to;return [0,-90,90].every(k=>clear(go2(a,to+k,k?4:0),go2(b,to+k,k?4:0),k?3:1))}; // a line with some space on both sides
+function plan(s,goal){const end=water(goal),last={...goal,...end,r:(goal.name?8:12)*NM},from={lat:s.lat,lon:s.lon};if(clear(from,end))return[last];
+ const near=p=>{let b=null,bd=1e9;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const c=[Math.round(p.lat*2)+i,wj(Math.round(p.lon*2)+j)];if(Math.abs(c[0])>148||!open(...c))continue;const q=spot(c),d=miles(p,q)+(clear(p,q,2)?0:5000);if(d<bd){bd=d;b=c}}return b},a=near(from),z=near(end);if(!a||!z)return[last];
+ const key=c=>c[0]+','+c[1],g={[key(a)]:0},back={},done=new Set(),Q=[[0,a]],zs=spot(z),h=c=>S.gc(spot(c),zs).nm*1.08,push=e=>{let i=Q.push(e)-1;while(i){const u=i-1>>1;if(Q[u][0]<=Q[i][0])break;[Q[u],Q[i]]=[Q[i],Q[u]];i=u}},pop=()=>{const t=Q[0],e=Q.pop();if(Q.length){Q[0]=e;let i=0;for(;;){let k=2*i+1;if(k>=Q.length)break;if(k+1<Q.length&&Q[k+1][0]<Q[k][0])k++;if(Q[i][0]<=Q[k][0])break;[Q[k],Q[i]]=[Q[i],Q[k]];i=k}}return t};
+ let ok=false;while(Q.length){const c=pop()[1],k=key(c);if(done.has(k))continue;done.add(k);if(k===key(z)){ok=true;break}const tight=(i,j)=>!open(c[0]+i,wj(c[1]+j));for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){if(!i&&!j)continue;const n=[c[0]+i,wj(c[1]+j)],m=key(n);if(Math.abs(n[0])>148||done.has(m)||!open(...n))continue;const by=tight(i-1,j)||tight(i+1,j)||tight(i,j-1)||tight(i,j+1);if(by&&!clear(spot(c),spot(n),1))continue;const d=g[k]+30*Math.hypot(i,j*Math.cos(c[0]/2*R))*(by?1.5:1);if(d<(g[m]??1e9)){g[m]=d;back[m]=c;push([d+h(n),n])}}}
+ if(!ok)return[last];const path=[];for(let c=z;c;c=back[key(c)])path.unshift({...spot(c),r:9*NM});path.push(last);
+ const out=[];let p=from,i=0;while(i<path.length){let k=i,q=1;while(i+q<path.length&&q<130&&roomy(p,path[i+q])){k=i+q;q=q<8?q+1:q+6}out.push(path[k]);p=path[k];i=k+1}return out}
+// close to the port we picked? Then we made it, whoever is steering. Sailing past it counts too
+function inPort(s){if(!G.m.free||G.m.wild)return null;if(G.left&&miles(s,G.left)>60)G.left=null;const g=G.goal;if(!g||!g.name)return null;const d=miles(s,g);if(G.nearOf!==g){G.nearOf=g;G.nearest=1e9}G.nearest=Math.min(G.nearest,d);return d<9||d<35&&d>G.nearest+3?g:null}
+function arrive(p,lay){const s=G.s;tune([523,659,784,1047]);G.port={name:p.name,lat:p.lat,lon:p.lon};G.goal=null;L.landfall(s,G,p.name,lay);G.line=lay?'Land ho! You found a wild coast.':`Land ho! You made it to ${p.name}.`;G.say=lay?'Nobody lives on this beach. Look around, or go back out to sea.':'Look around the harbor, or go back out to sea.';W.act('Wave');openChart(false);coach();keep()}
+// slow down when the coast we want comes into view, so he can watch it rise
+function landAhead(s){const h=W.shore,g=G.goal||G.mark;if(s.motor&&h.near>44)s.motor=0;const ours=g&&g.lat!==undefined&&miles(s,g)<60;if(h.near>40){if(h.near>1e8)G.ho=false;return}
+ if((ours||s.helm!=='route')&&s.warp>900&&(ours||Math.abs(wrap(h.to-s.cog))<50)){s.warp=900;if(!G.ho){G.ho=true;toast('Land ho!',2600);tune([523,784]);W.act('Wave');coach();if(W.view.mode==='chase'&&!W.view.star)G.turnTo=ours?99:2.2}}}
+// ease the view around so the coast is in the picture
+function faceLand(dt){if(!(G.turnTo>0))return;G.turnTo-=dt;const s=G.s,v=W.view,g=G.goal||G.mark,to=g&&g.lat!==undefined&&miles(s,g)<60?S.toward(s,g).to:W.shore.to;if(W.shore.near>50||v.mode!=='chase')return;const want=wrap(to-s.h)*R+.2;v.yaw+=Math.atan2(Math.sin(want-v.yaw),Math.cos(want-v.yaw))*Math.min(1,dt*3);v.pitch+=(.1-v.pitch)*Math.min(1,dt*3)}
+function depart(){const s=G.s,p=G.port;audio();let q=water(p,12);G.left=p;G.port=null;shut();start(G.m,null,{lat:q.lat,lon:q.lon});G.left=p;for(const k of['t','t0','water','wx','sw'])if(s[k]!=null)G.s[k]=s[k];toast(`Goodbye, ${p.name}!`)}
+// we touched a coast. Returns true if that was the end of the trip
+function ashore(s){const g=G.goal;s.u=Math.min(s.u,1);
+ if(G.m.free){const p=L.PLACES.map(a=>({name:a[0],lat:a[1],lon:a[2]})).find(a=>miles(s,a)<45&&!(G.left&&G.left.name===a.name));if(p){arrive(p);return true}
+  const wildly=!(g&&g.name)&&(!g||MAP.onLand(g.lat,g.lon)||miles(s,g)<60)&&(s.helm!=='route'||s.route.length<2)&&!(!g&&G.left);if(wildly){const k=W.kind(s.lat,s.lon);arrive({name:'the coast',lat:s.lat,lon:s.lon},k==='green'?'beach':k);return true}}
+ // not our stop: turn along the coast, the way that is closest to where we were going
+ const want=s.route[0]?S.toward(s,s.route[0]).to:s.h;let to=null;for(let d=0;d<=180&&to===null;d+=10)for(const k of[1,-1]){const h=norm(want+k*d);if(clear(s,go2(s,h,14),2)){to=h;break}}if(to===null)to=norm(s.h+180);
+ s.h=to;s.tack=0;if(s.helm==='route'&&s.route.length){if(!s.motor){s.motor=1;toast('Close to the rocks! Captain Waffle starts the motor',3200)}const out=go2(s,to,14),end=s.route.at(-1);s.route=[{...out,r:4*NM},...(s.mode==='ocean'&&end?plan({...s,...out},end):[])]}else{s.helm='course';s.want=to;s.warp=Math.min(s.warp,60);toast(G.m.free&&g?'Land is in the way! Captain Waffle knows a way around':'Land ahead! Turning along the coast',3400);beep(140,.3)}return false}
+
 // ---------- The clock that runs it all ----------
 let last=0,tick=0,saveT=0,trackT=0;
 function update(dt){ // one frame of sailing
@@ -283,14 +319,15 @@ function update(dt){ // one frame of sailing
  const rud=(held[1]?1:0)-(held[-1]?1:0);if(s.helm==='hand'){s.rud+=clamp(rud-s.rud,-dt*4,dt*4);if(s.warp>S.SLOW)s.h=norm(s.h+rud*50*dt)}else s.rud=0;
  const was=[s.x,s.y,s.lat,s.lon];S.step(s,dt);
  // don't run onto the land
- if(!oc){for(const o of G.lay){const r=o.kind==='rocks'?9:o.r?W.coast(o)(Math.atan2(s.y-o.y,s.x-o.x))*.99+4:0;if(!r)continue;const d=Math.hypot(s.x-o.x,s.y-o.y);if(d<r){const k=(r+.5)/Math.max(d,.1);s.x=o.x+(s.x-o.x)*k;s.y=o.y+(s.y-o.y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast('Bump! Too shallow. Turn away');beep(140,.3)}}}}
- else if(MAP.onLand(s.lat,s.lon)){[s.x,s.y,s.lat,s.lon]=was;s.u=0;s.warp=1;s.route=[];s.helm='course';s.want=s.h=norm(s.h+180);toast('Land ahead! We turned around',3000);beep(140,.3)}
+ if(!oc){for(const o of G.lay){const r=o.kind==='rocks'?9:o.size?o.size+2:o.r?W.coast(o)(Math.atan2(s.y-o.y,s.x-o.x))*.99+4:0;if(!r)continue;const d=Math.hypot(s.x-o.x,s.y-o.y);if(d<r){const k=(r+.5)/Math.max(d,.1);s.x=o.x+(s.x-o.x)*k;s.y=o.y+(s.y-o.y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast('Bump! Too shallow. Turn away');beep(140,.3)}}}}
+ else{const p=inPort(s);if(p){arrive(p);return}if(MAP.onLand(s.lat,s.lon)){[s.x,s.y,s.lat,s.lon]=was;if(ashore(s))return}}
  if(s.water<=0){s.water=12;toast('A rain cloud filled the water tank!',3000)}
  for(const e of s.events){if(e.k==='tack'){toast('Tack!',1100);beep(500,.1)}if(e.k==='jibe'){G.jibed=true;toast(e.v?'JIBE! Watch your head!':'Jibe!',1300);beep(330,.15)}}s.events.length=0;
  if(s.over>4&&!G.leaned){G.leaned=1;toast('She’s leaning too far! Reef the sail',2600)}if(s.over<=0)G.leaned=0;
  trackT+=dt;if(trackT>(oc?.4:1.2)){trackT=0;const p=seen();if(!(G.m.lost&&!G.found))G.track.push(oc?[p.lat,G.track.length?G.track.at(-1)[1]+wrap(p.lon-G.track.at(-1)[1]):p.lon]:[s.x,s.y]);if(G.track.length>600)G.track.splice(0,1)}
- if(oc&&s.warp<=8&&Math.random()<dt/45)W.dolphins();if(oc&&s.warp<=8&&Math.random()<dt/90)W.whale();if(!oc&&s.wind.kn<18&&!s.fog&&Math.random()<dt/60)W.dolphins();
+ if(oc&&s.warp<=8&&Math.random()<dt/45)W.dolphins();if(oc&&s.warp<=8&&Math.random()<dt/90)W.whale();if(!oc&&!G.m.wild&&s.wind.kn<18&&!s.fog&&Math.random()<dt/60)W.dolphins();
  if(G.m.id==='compass'&&G.step===2)s.fog=clamp(Math.max(.0,(S.toward(s,G.mark).m-35)/90),.25,1);
+ if(oc){landAhead(s);faceLand(dt)}
  // is the step done?
  G.idle+=s.helm==='route'||s.warp>60?0:dt;if(st.ok){const ok=st.ok(s,G);G.held=ok?G.held+dt*Math.min(s.warp,4):Math.max(0,G.held-dt*1.5);if(ok&&G.held>=(st.hold||0)){advance();return}}
  saveT+=dt;if(saveT>4){saveT=0;keep()}
@@ -302,9 +339,11 @@ function frame(dt){
  if(!G.paused&&!G.done)update(dt);else if(G.done&&!G.paused)S.step(G.s,dt);if(G.screen!=='play')return;const s=G.s;
  // the star view turns by itself to the North Star, until you drag
  if(W.view.star===1){const v=W.star(s,W.POLE);W.aim(0,clamp(Math.asin(v.y)/R*.72,6,60))}
- W.draw(s,G.paused?0:dt);labels();tick+=dt;if(tick>.09){tick=0;hud();dial();if(!G.done)live();if(G.chart)drawChart();mood(s)}
+ W.draw(s,G.paused?0:dt);if(G.m.wild&&!G.paused)X.frame(dt);labels();tick+=dt;if(tick>.09){tick=0;hud();dial();if(!G.done)live();if(G.chart)drawChart();mood(s)}
 }
-G.frame=frame;G.update=update;G.home=home;G.start=start;G.press=press;G.help=help;G.shut=shut;G.openChart=openChart;G.tap=tap;G.px=px;G.pos=pos;G.brief=brief;G.school=school;G.exam=exam;G.keep=keep;
+G.draw0=()=>W.draw(G.s,0);const shutter=()=>{beep(1900,.03,.05,'square');setTimeout(()=>beep(1300,.05,.05,'square'),60)};
+X=EXPLORER(G,{sheet,shut,beep,tune,toast,speak,esc,store,save,audio,start,shutter});
+G.frame=frame;G.plan=plan;G.clear=clear;G.arrive=arrive;G.depart=depart;G.update=update;G.home=home;G.start=start;G.press=press;G.help=help;G.shut=shut;G.openChart=openChart;G.tap=tap;G.px=px;G.pos=pos;G.brief=brief;G.school=school;G.exam=exam;G.keep=keep;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.screen==='play')keep();if(ac)ac.suspend()}else{last=performance.now();if(ac&&!P.mute)ac.resume()}});addEventListener('pagehide',()=>G.screen==='play'&&keep());
 (async()=>{const bar=$('bar').firstElementChild;try{await W.init($('gl'),p=>{bar.style.width=p*90+'%'})}catch(e){$('loadT').innerHTML='This device can’t show 3D right now. Try another browser or device.<br><br><a class="btn" href="index.html">← Orbit Lab</a>';console.error(e);return}
  home();if(!TEST)requestAnimationFrame(loop);frame(.016);$('load').hidden=true;G.ready=true;if(!TEST)W.captain();if(TEST){const s=document.createElement('script');s.src='ocean-tests.js';document.body.append(s)}})();

@@ -10,8 +10,13 @@ fs.writeFileSync(__dirname+'/../orbit-lab/ocean-map.js',`// Coastlines of the Ea
 (function(root){const D=[
 ${out.map(d=>JSON.stringify(d)).join(',\n')}
 ];
-const LAND=D.map(d=>{const p=[];let x=0,y=0,a=[1e9,1e9,-1e9,-1e9];for(let i=0;i<d.length;i+=2){x+=d[i];y+=d[i+1];const X=x/${Q},Y=y/${Q};p.push([X,Y]);a=[Math.min(a[0],X),Math.min(a[1],Y),Math.max(a[2],X),Math.max(a[3],Y)]}return{p,box:a}});
-const onLand=(lat,lon)=>LAND.some(({p,box:b})=>{if(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3])return false;let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>lat)!==(p[j][1]>lat)&&lon<(p[j][0]-p[i][0])*(lat-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c});
+// Siberia and a few islands cross the edge of the map at 180 degrees. Those are kept in one piece and added twice, once at each edge.
+const LAND=[];for(const d of D){const p=[];let x=0,y=0,off=0,last=null;for(let i=0;i<d.length;i+=2){x+=d[i];y+=d[i+1];const X=x/${Q};if(last!==null&&Math.abs(X-last)>180)off+=X<last?360:-360;last=X;p.push([X+off,y/${Q}])}
+ const w=Math.min(...p.map(q=>q[0])),e=Math.max(...p.map(q=>q[0])),box=[w,Math.min(...p.map(q=>q[1])),e,Math.max(...p.map(q=>q[1]))];LAND.push({p,box});
+ if(w<-180||e>180){const k=e>180?-360:360;LAND.push({p:p.map(q=>[q[0]+k,q[1]]),box:[w+k,box[1],e+k,box[3]]})}}
+// every edge, sorted by shape into 1-degree bands, so asking "is this land?" is quick
+const BAND=Array.from({length:180},()=>[]);for(const{p,box}of LAND){const mine={};for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a[1]===b[1])continue;const lo=Math.max(0,Math.floor(Math.min(a[1],b[1])+90)),hi=Math.min(179,Math.floor(Math.max(a[1],b[1])+90));for(let k=lo;k<=hi;k++){if(!mine[k])BAND[k].push(mine[k]={w:box[0],e:box[2],l:[]});mine[k].l.push(a[0],a[1],b[0],b[1])}}}
+const onLand=(lat,lon)=>{for(const s of BAND[Math.max(0,Math.min(179,Math.floor(lat+90)))]){if(lon<s.w||lon>s.e)continue;const e=s.l;let c=false;for(let i=0;i<e.length;i+=4){const y=e[i+1],v=e[i+3];if((y>lat)!==(v>lat)&&lon<(e[i+2]-e[i])*(lat-y)/(v-y)+e[i])c=!c}if(c)return true}return false};
 if(typeof module!=='undefined')module.exports={LAND,onLand};else{root.SEAMAP={LAND,onLand}}
 })(typeof window!=='undefined'?window:globalThis);
 `);
