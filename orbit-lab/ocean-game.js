@@ -193,7 +193,7 @@ function labels(){
  const s=G.s,st=G.st;for(const k in labs)labs[k].live=0;if(G.screen==='play'&&!G.chart){
   if(s.mode==='bay'&&G.mark){const d=S.toward(s,G.mark).m;if(d>9&&(!st.hideFar||d<st.hideFar))label('mark',`${G.mark.name} · ${L.far(d)}`,W.project(G.mark.x-s.x,7,-(G.mark.y-s.y)),'big')}
   if(st.parts){label('bow','Bow (front)',W.local(0,2.4,-5.4));label('st','Stern (back)',W.local(0,2.2,5.2));label('po','Port (left)',W.local(-2.6,1.2,.6));label('sb','Starboard (right)',W.local(2.6,1.2,.6));label('ma','Mast',W.local(0,9,-1.9))}
-  if(s.mode==='ocean'&&W.shore.near<44){const g=G.goal||G.mark;if(g&&g.lat!==undefined&&g.name){const d=S.toward(s,g),p=d.m<60*NM&&W.coastDir(norm(d.to),46);if(p)label('mark',`${g.name} · ${L.far(d.m)}`,p,'big')}}
+  if(s.mode==='ocean'&&W.shore.near<44){const g=G.goal||G.mark;if(g&&g.lat!==undefined&&g.name){const d=S.toward(s,g),p=d.m<60*NM&&W.coastDir(norm(d.to),46);if(p){const n=Math.max(1,Math.round(d.m/NM)),e=Math.min(120,innerWidth*.32);p.x=clamp(p.x,e,innerWidth-e);label('mark',`${g.name} · ${n} sea mile${n>1?'s':''}`,p,'big')}}}
   if(W.show.dipper&&W.dark>.3){label('pol','⭐ North Star',lift(W.sky(W.star(s,W.POLE)),-24),'star');const c=W.star(s,W.DIPPER[3]);label('dip','Big Dipper',lift(W.sky(c),c.y>0?30:9999),'star')}
   if(G.m.lost&&!G.found)for(const t of G.m.sights)label(t.name,t.name,W.project(t.x-s.x,30,-(t.y-s.y)));
   if(W.show.nogo&&W.view.mode==='top'){const a=(s.tw||s.wind).from*R;label('ng','No-go zone',W.project(Math.sin(a)*17,1,-Math.cos(a)*17))}
