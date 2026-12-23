@@ -68,9 +68,9 @@ function buildSea(){
  const RINGS=92,SEG=132,p=[0,0,0],ix=[];for(let i=1;i<=RINGS;i++){const r=.9*i*(1+Math.pow(i/27,3.05)*1.2);for(let j=0;j<SEG;j++){const a=(j+(i%2)*.5)/SEG*2*Math.PI;p.push(r*Math.cos(a),0,r*Math.sin(a))}}
  for(let j=0;j<SEG;j++)ix.push(0,1+(j+1)%SEG,1+j);for(let i=0;i<RINGS-1;i++)for(let j=0;j<SEG;j++){const a=1+i*SEG+j,b=1+i*SEG+(j+1)%SEG,c=a+SEG,d=1+(i+1)*SEG+(j+1)%SEG;ix.push(a,b,c,b,d,c)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);
- sea=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...U,wv:{value:waves.map(()=>new T.Vector4())},rough:{value:.2},isl:{value:Array.from({length:7},()=>new T.Vector4(0,0,-1,0))},org:{value:new T.Vector2()},deep:{value:col('#0a5fb4')},cap:{value:0}},
+ sea=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...U,wv:{value:waves.map(()=>new T.Vector4())},rough:{value:.2},isl:{value:Array.from({length:7},()=>new T.Vector4(0,0,-1,0))},org:{value:new T.Vector2()},deep:{value:col('#0a5fb4')},cap:{value:0},shelf:{value:null},shelfAt:{value:new T.Vector4(0,0,1,0)}},
  vertexShader:`uniform vec4 wv[6];varying vec3 vP;varying float vD,vH;void main(){vec3 p=position;float r=length(p.xz),k=1.-smoothstep(260.,900.,r);vec2 q=vec2(p.x,-p.z);float h=0.;vec2 s=vec2(0.);for(int i=0;i<4;i++){float a=dot(wv[i].xy,q)+wv[i].z;h+=wv[i].w*sin(a);s-=normalize(wv[i].xy+1e-6)*wv[i].w*cos(a)*-.45;}h*=k;float k2=1.-smoothstep(420.,1300.,r);for(int i=4;i<6;i++)h+=wv[i].w*sin(dot(wv[i].xy,q)+wv[i].z)*k2;p.y=h;p.x-=s.x*k*.8;p.z+=s.y*k*.8;p.y-=r*r*4e-7;vH=h;vP=p;vec4 v=viewMatrix*vec4(p,1.);vD=-v.z;gl_Position=projectionMatrix*v;}`,
- fragmentShader:`uniform vec4 wv[6];uniform vec4 isl[7];uniform vec2 org;uniform vec3 sun,amb,fog,deep;uniform float fogD,rough,time,cap;varying vec3 vP;varying float vD,vH;
+ fragmentShader:`uniform sampler2D shelf;uniform vec4 shelfAt;uniform vec4 wv[6];uniform vec4 isl[7];uniform vec2 org;uniform vec3 sun,amb,fog,deep;uniform float fogD,rough,time,cap;varying vec3 vP;varying float vD,vH;
 float hs(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}
 void main(){vec2 q=vec2(vP.x,-vP.z),w=q+org;vec2 g=vec2(0.);for(int i=0;i<6;i++)g+=wv[i].xy*wv[i].w*cos(dot(wv[i].xy,q)+wv[i].z);
@@ -81,6 +81,7 @@ float f=dot(n,v);float tilt=dot(n,normalize(vec3(sun.x,.25,sun.z)));
 vec3 c=deep;float k=vH/(rough*.75+.12)+(r2-.5)*.9;c=mix(c,vec3(.10,.50,.86),step(-.12,k));c=mix(c,vec3(.20,.66,.94),step(.42,k)*.85);
 c=mix(c,vec3(.42,.83,.98),step(.74,r1+max(0.,k)*.12)*near*.75);
 float sh=0.,sf=0.;for(int i=0;i<7;i++){if(isl[i].z<0.)continue;float d=length(q-isl[i].xy)-isl[i].z;float a=atan(q.y-isl[i].y,q.x-isl[i].x);d+=(ns(vec2(a*4.+isl[i].z,2.))-.5)*isl[i].z*.12;sh=max(sh,1.-smoothstep(0.,isl[i].w,d));float ring=fract(d*.12+time*.16);sf=max(sf,step(d,17.)*step(-3.,d)*step(.80,ring+ns(w*.35)*.28));}
+if(shelfAt.w>.5){vec2 t=(w-shelfAt.xy)/shelfAt.z+.5;if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){float d=texture2D(shelf,t).r*255.-64.;sh=max(sh,1.-smoothstep(0.,34.,d+(ns(w*.05)-.5)*16.));float ring=fract(d*.14+time*.16);sf=max(sf,step(d,8.)*step(-3.,d)*step(.80,ring+ns(w*.35)*.28));}}
 c=mix(c,vec3(.36,.90,.86),step(.30,sh+(r2-.5)*.2)*.8);c=mix(c,vec3(.68,.97,.88),step(.72,sh+(r2-.5)*.15)*.8);
 vec2 gs=vec2(0.);for(int i=4;i<6;i++)gs+=wv[i].xy*wv[i].w*cos(dot(wv[i].xy,q)+wv[i].z);
 float face=dot(gs,normalize(sun.xz*vec2(1.,-1.)+1e-4))*-4.2+vH*.035;face=clamp(floor(face*4.+.5)/4.,-1.,1.);c=mix(c,c*vec3(.45,.55,.80),max(0.,-face)*.75);c=mix(c,c*vec3(1.05,1.2,1.12)+vec3(.05,.09,.07),max(0.,face)*.75);
@@ -188,7 +189,7 @@ let mist=null;function puff(){const a=W.wild&&W.wild.blow&&W.wild.blow();if(!mis
 const lands=(w,b,g1,g2,t,k,t2)=>[w,b,g1,g2,t,k,t2].map((c,i)=>i===5?c:c?col(c):null),LAND={
  ice:lands('#a9cfe6','#dcefff','#ffffff','#e6f3fd','#ffffff',.5,'#d3e6f5'),tundra:lands('#4b4658','#6f687c','#8fb45a','#74a04c','#f4fbff',.72,'#e2eef7'),desert:lands('#d9a968','#f3cd8b','#eebf74','#e6b062'),
  savanna:lands('#d9b070','#ffe3a0','#dcc25e','#c9b050'),jungle:lands('#e6c481','#ffe3a0','#3f9f45','#2f8a42'),swamp:lands('#6b6a4a','#8f8a5a','#6f9a4a','#5a8a48'),pine:lands('#6f677c','#968ea6','#5da04e','#4a8c48','#a59bb8',.86,'#887e9f'),pampa:lands('#8a7f86','#d9c79a','#c9b862','#b5a552')};
-LAND.jungle.many=1.5;LAND.jungle.far=.74;LAND.desert.many=.25;LAND.savanna.many=.35;LAND.swamp.far=.86;LAND.swamp.near=.3;LAND.swamp.many=1.2;LAND.pine.far=.72;LAND.pampa.many=1.6;LAND.pampa.far=.8;LAND.tundra.many=.0;
+LAND.park=lands('#9c94a8','#cdbf9f','#6cc257','#58a84a');LAND.crag=lands('#7d738f','#a59bb8','#a59bb8','#8d84a3');LAND.jungle.many=1.5;LAND.jungle.far=.74;LAND.desert.many=.25;LAND.savanna.many=.35;LAND.swamp.far=.86;LAND.swamp.near=.3;LAND.swamp.many=1.2;LAND.pine.far=.72;LAND.pampa.many=1.6;LAND.pampa.far=.8;LAND.tundra.many=.0;
 const tree=(x,y,z,h,r,c1,c2,n,rn)=>{const o=[cyl(.16*r,.26*r,h,x,y+h/2,z,'#7a5a3a',6)];for(let i=0;i<n;i++){const a=i/n*6.28+rn()*1;o.push(ball(r*(.75+rn()*.4),x+Math.cos(a)*r*.6,y+h+rn()*r*.7,z+Math.sin(a)*r*.6,i%2?c1:c2,1))}return o};
 const PLANTS={
  jungle:(x,y,z,r,i)=>i%4===0?palm(x,y,z,6+r()*4,r()*1.8-.9,r()*6,1.1):tree(x,y,z,3.5+r()*3,1.6+r()*.9,'#2fae55','#49c866',4,r),
@@ -229,7 +230,10 @@ const TOYS={
  rocks(){const r=rnd(11),p=[];for(let i=0;i<7;i++){const s=1.4+r()*2.6;p.push(paint(new T.DodecahedronGeometry(s,0).scale(1,1.25,1).rotateY(r()*3).translate((r()-.5)*11,-.3+r()*.7,(r()-.5)*11),i%2?'#a59bb8':'#887e9f'))}return toy(join(p),{flat:1})}
 };
 W.TOYS=TOYS;
+// a small picture of how far every spot is from the mainland, so the sea knows where the shallows are
+function shelf(list){const u=sea.material.uniforms,P=(list||[]).filter(o=>o.shore).map(o=>o.shore);u.shelfAt.value.w=0;if(!P.length)return;const N=200,Z=2000,[cx,cy]=[...P.flat()].length?[0,0]:[0,0],a=new Uint8Array(N*N),key=P.length+':'+P[0][0].join();if(shelf.key!==key){for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=((i+.5)/N-.5)*Z,y=((j+.5)/N-.5)*Z;let d=1e9;for(const p of P)d=Math.min(d,W.shoreDist(p,x,y)[0]);a[j*N+i]=clamp(d+64,0,255)}if(u.shelf.value)u.shelf.value.dispose();const t=new T.DataTexture(a,N,N,T.RedFormat);t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;u.shelf.value=t;shelf.key=key}u.shelfAt.value.set(cx,cy,Z,1)}
 W.layout=function(list){ // everything near the boat. {kind,x,y,...}
+ shelf(list);
  if(land)scene.remove(land);land=new T.Group();land.items=[];let n=0;const isl=sea.material.uniforms.isl.value;isl.forEach(v=>v.set(0,0,-1,0));
  for(const o of list||[]){let g;if(o.kind==='island'||o.kind==='rock'){g=island(o);o.g=g;if(n<7)isl[n].set(o.x,o.y,o.r*.93,o.r*.4+18);g.isl=n++;for(const t of o.toys||[]){const q=TOYS[t.kind](t.color),[x,y,z]=t.at?g.userData.ground(t.at[0]*R,t.at[1]):[t.x||0,t.up||0,-(t.y||0)];q.position.set(x,y+(t.up||0)*(t.at?1:0),z);q.rotation.y=(t.turn||0)*R;q.scale.setScalar(t.s||1);g.add(q);land.items.push({g:q})}}
   else{g=TOYS[o.kind](o.color,o);g.position.set(o.x,0,-o.y);g.rotation.y=(o.turn||0)*R;g.scale.setScalar(o.s||1)}
@@ -292,7 +296,7 @@ function size(){const c=G.domElement,w=c.clientWidth||innerWidth,h=c.clientHeigh
 W.init=async(canvas,progress=()=>{})=>{
  G=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});G.outputColorSpace=T.LinearSRGBColorSpace;scene=new T.Scene();cam=new T.PerspectiveCamera(46,1,.4,9000);
  mV=mat({vc:1});mF=mat({vc:1,flat:1});mI=ink(2.1,.16);sunL=new T.DirectionalLight(0xffffff,2);hemi=new T.HemisphereLight(0xdff1ff,0x6a80b8,1.5);scene.add(sunL,hemi);
- buildSky();progress(.3);await 0;buildSea();buildBoat();progress(.6);buildAir();buildLife();size();progress(.9);if(W.wild)W.wild.init(W.kit={T,scene,G,paint,join,toy,col,mat,shoot});W.ready=true;
+ buildSky();progress(.3);await 0;buildSea();buildBoat();progress(.6);buildAir();buildLife();size();progress(.9);W.kit={T,scene,G,paint,join,toy,col,mat,shoot,soft,res,TOYS};if(W.city)W.city.init(W.kit);if(W.wild)W.wild.init(W.kit);W.ready=true;
 };
 // draws one little scene off to the side and hands back a picture
 function shoot(sc,cm,w,h,shape){const rt=new T.WebGLRenderTarget(w*2,h*2,{samples:4}),keep=[U.amb.value.clone(),U.fogD.value,U.sun.value.clone(),res.clone()],old=G.getClearColor(new T.Color()),oa=G.getClearAlpha();U.amb.value.setRGB(1,1,1);U.fogD.value=1e6;U.sun.value.set(-.55,.7,-.45).normalize();res.set(w*2,h*2);const flat=shape?new T.MeshBasicMaterial({color:0x8fa3bd}):null;if(flat)sc.overrideMaterial=flat;G.setClearColor(0x000000,0);G.setRenderTarget(rt);G.clear();G.render(sc,cm);const px=new Uint8Array(w*h*16);G.readRenderTargetPixels(rt,0,0,w*2,h*2,px);G.setRenderTarget(null);G.setClearColor(old,oa);rt.dispose();U.amb.value.copy(keep[0]);U.fogD.value=keep[1];U.sun.value.copy(keep[2]);res.copy(keep[3]);

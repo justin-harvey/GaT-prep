@@ -60,11 +60,13 @@ function start(m,f,place,sky={}){
    if(sky.sw)o.sw={H:place?sky.sw.H:1.8,from:place&&place.lat<0?215:325};if(sky.storm){o.reef=2;if(place)o.wx={t0:-1e12,t1:1e12,kn:33};else{o.wind={from:330,kn:30};o.sw={H:2}}}}
   G.s=S.make(o);if(m.free&&place){G.s.h=norm(S.windAt(G.s).from+120);G.s.want=G.s.h}}
  W.wild.set(null);$('camBtn').hidden=!m.wild;$('chartBtn').hidden=!!m.wild;$('play').classList.remove('cam');$('cam').hidden=true;X.on=false;X.target=null;$('play').classList.remove('row');
- if(m.wild)Object.assign(G.s,S.make({h:fair(m.wild.wind.from),want:fair(m.wild.wind.from),helm:'course',crew:true,up:1,u:1.5,wind:{...m.wild.wind},lat:m.wild.lat,t:10*3600,sky0:70,...(m.wild.sea?{sw:{H:m.wild.sea,from:m.wild.wind.from},sea:{H:m.wild.sea,to:norm(m.wild.wind.from+180),L:36+m.wild.sea*9}}:{})}));W.reset();W.shift=[innerWidth>640?-.05:0,innerWidth>640?.15:.045];W.show={nogo:!!m.nogo,wind:true,dipper:false,life:!m.wild};view(m.view);W.layout(G.layName?L.LAYOUTS[G.layName]:m.lay);G.lay=G.layName?L.LAYOUTS[G.layName]:m.lay;cv.ok=false;
+ if(m.wild)Object.assign(G.s,S.make({h:fair(m.wild.wind.from),want:fair(m.wild.wind.from),helm:'course',crew:true,up:1,u:1.5,wind:{...m.wild.wind},lat:m.wild.lat,t:10*3600,sky0:70,...(m.wild.sea?{sw:{H:m.wild.sea,from:m.wild.wind.from},sea:{H:m.wild.sea,to:norm(m.wild.wind.from+180),L:36+m.wild.sea*9}}:{})}));W.reset();W.shift=[innerWidth>640?-.05:0,innerWidth>640?.15:.045];W.show={nogo:!!m.nogo,wind:true,dipper:false,life:!m.wild};view(m.view);W.layout(G.layName?L.LAYOUTS[G.layName]:m.lay);G.lay=G.layName?L.LAYOUTS[G.layName]:m.lay;if(G.lay&&G.lay.view)tall();cv.ok=false;
  enter(!!f);W.act('Wave');save();
 }
 function view(v){Object.assign(W.view,{mode:'chase',yaw:.7,pitch:.22,dist:20,deck:0,tilt:0,star:0},JSON.parse(JSON.stringify(v)))}
-G.setLayout=n=>{G.layName=n;G.lay=L.LAYOUTS[n];W.reset();W.layout(G.lay);view({yaw:.34,pitch:.13,dist:24});cv.ok=false};
+G.setLayout=n=>{G.layName=n;G.lay=L.LAYOUTS[n];W.reset();W.layout(G.lay);G.lay.view?tall():view({yaw:.34,pitch:.13,dist:24});cv.ok=false};
+// in a city port the camera sits low and leaves room for the tops of the towers
+function tall(){const w=innerWidth>640;view(G.lay.view);W.shift=[w?-.08:0,!w?-.02:innerHeight<500?.24:.07]}
 const val=(x,...a)=>typeof x==='function'?x(...a):x;
 function enter(resumed){
  const st=G.st=G.m.steps[G.step],s=G.s;G.held=0;G.idle=0;G.quiz=null;s.wantFull=false;if(!resumed&&(st.id==='star'||st.id==='sight'))G.sight=null;
@@ -209,7 +211,7 @@ $('chartBtn').onclick=()=>{audio();beep(700,.05);openChart(!G.chart);if(G.st.glo
 function size2(){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}cv.d=d;cv.w=w;cv.hh=h}
 const pos=p=>G.s.mode==='bay'?[p.x,p.y]:[p.lon,merc(p.lat)],px=(X,Y)=>[(X-cv.v.x)*cv.v.k+cv.w/2,-(Y-cv.v.y)*cv.v.k+cv.hh/2],un=(x,y)=>[(x-cv.w/2)/cv.v.k+cv.v.x,-(y-cv.hh/2)/cv.v.k+cv.v.y];
 const seen=()=>{const s=G.s;return s.dr&&!G.gps?s.dr:s}; // where the chart THINKS we are
-function fit(){const s=G.s,P=[pos(seen())];if(s.mode==='bay')for(const o of G.lay)P.push([o.x-(o.r||20),o.y-(o.r||20)],[o.x+(o.r||20),o.y+(o.r||20)]);else{if(G.mark)P.push(pos(G.mark));for(const r of s.route)P.push(pos(r));if(G.m.big)P.push([-82,merc(8)],[-6,merc(48)]);if(P.length<2)P.push([P[0][0]-22,P[0][1]-15],[P[0][0]+22,P[0][1]+15])}
+function fit(){const s=G.s,P=[pos(seen())];if(s.mode==='bay')for(const o of G.lay)if(!o.shore&&o.kind!=='city')P.push([o.x-(o.r||20),o.y-(o.r||20)],[o.x+(o.r||20),o.y+(o.r||20)]);else{if(G.mark)P.push(pos(G.mark));for(const r of s.route)P.push(pos(r));if(G.m.big)P.push([-82,merc(8)],[-6,merc(48)]);if(P.length<2)P.push([P[0][0]-22,P[0][1]-15],[P[0][0]+22,P[0][1]+15])}
  const a=P.map(p=>p[0]),b=P.map(p=>p[1]),x0=Math.min(...a),x1=Math.max(...a),y0=Math.min(...b),y1=Math.max(...b);cv.v={x:(x0+x1)/2,y:(y0+y1)/2,k:Math.min((cv.w-40)/Math.max(1e-3,x1-x0),(cv.hh-50)/Math.max(1e-3,y1-y0))};cv.ok=true}
 function drawChart(){
  if(!G.chart||!G.s)return;size2();const s=G.s,g=cx,v=cv.v,bay=s.mode==='bay',w=cv.w,h=cv.hh,now=performance.now()/1000;g.setTransform(cv.d,0,0,cv.d,0,0);g.fillStyle='#bfe6f7';g.fillRect(0,0,w,h);g.font='700 13px "Comic Neue",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
@@ -217,6 +219,7 @@ function drawChart(){
  const line=(P,c,lw,dash=[])=>{g.beginPath();P.forEach((p,i)=>{const q=px(...p);i?g.lineTo(...q):g.moveTo(...q)});g.setLineDash(dash);g.lineWidth=lw;g.strokeStyle=c;g.stroke();g.setLineDash([])};
  const[X0,Y1]=un(0,0),[X1,Y0]=un(w,h);
  if(bay){for(let a=Math.ceil(X0/100)*100;a<X1;a+=100)line([[a,Y0],[a,Y1]],'#8fc9e6',a?1:2);for(let b=Math.ceil(Y0/100)*100;b<Y1;b+=100)line([[X0,b],[X1,b]],'#8fc9e6',b?1:2);
+  for(const[lw,c]of[[Math.max(6,60*v.k),'#d9f3ee'],[2.5,'#130d2b']])for(const o of G.lay)if(o.shore){g.beginPath();o.shore.forEach((p,i)=>{const q=px(...p);i?g.lineTo(...q):g.moveTo(...q)});g.closePath();g.lineWidth=lw;g.strokeStyle=c;g.stroke();if(lw===2.5){g.fillStyle='#f3e6c8';g.fill()}}
   for(const o of G.lay)if(o.r)for(const[k,c]of[[1.35,'#d9f3ee'],[1,'#ffe3a0'],[.7,'#7fce74']]){const f=W.coast(o);g.beginPath();for(let i=0;i<=48;i++){const a=i/48*6.2832,q=px(o.x+Math.cos(a)*f(a)*k,o.y+Math.sin(a)*f(a)*k);i?g.lineTo(...q):g.moveTo(...q)}g.fillStyle=c;g.fill();if(k===1){g.lineWidth=2.5;g.strokeStyle='#130d2b';g.stroke()}}
   for(const o of G.lay){const[x,y]=px(o.x,o.y);if(o.kind==='buoy'){g.beginPath();g.arc(x,y,8,0,7);g.fillStyle=o.color;g.fill();g.lineWidth=2.5;g.strokeStyle='#130d2b';g.stroke()}if(o.kind==='rocks')text('✱',x,y,'#7a4a24','700 26px sans-serif');if(o.kind==='dock'){g.fillStyle='#a5682f';g.fillRect(x-3,y-13*v.k,6,26*v.k)}if(o.name)text(o.name,x,y+(o.r||0)*v.k*.2+4,'#130d2b','700 15px "Comic Neue",sans-serif')}
   for(const t of(G.m.sights||[])){const[x,y]=px(t.x,t.y);text({Lighthouse:'🗼',Windmill:'🎡',Church:'⛪'}[t.name],x,y,'#130d2b','20px sans-serif');text(t.name,x,y+20)}
@@ -297,7 +300,7 @@ function plan(s,goal){const end=water(goal),last={...goal,...end,r:(goal.name?8:
  const out=[];let p=from,i=0;while(i<path.length){let k=i,q=1;while(i+q<path.length&&q<130&&roomy(p,path[i+q])){k=i+q;q=q<8?q+1:q+6}out.push(path[k]);p=path[k];i=k+1}return out}
 // close to the port we picked? Then we made it, whoever is steering. Sailing past it counts too
 function inPort(s){if(!G.m.free||G.m.wild)return null;if(G.left&&miles(s,G.left)>60)G.left=null;const g=G.goal;if(!g||!g.name)return null;const d=miles(s,g);if(G.nearOf!==g){G.nearOf=g;G.nearest=1e9}G.nearest=Math.min(G.nearest,d);return d<9||d<35&&d>G.nearest+3?g:null}
-function arrive(p,lay){const s=G.s;tune([523,659,784,1047]);G.port={name:p.name,lat:p.lat,lon:p.lon};G.goal=null;L.landfall(s,G,p.name,lay);G.line=lay?'Land ho! You found a wild coast.':`Land ho! You made it to ${p.name}.`;G.say=lay?'Nobody lives on this beach. Look around, or go back out to sea.':'Look around the harbor, or go back out to sea.';W.act('Wave');openChart(false);coach();keep()}
+function arrive(p,lay){const s=G.s;tune([523,659,784,1047]);G.port={name:p.name,lat:p.lat,lon:p.lon};G.goal=null;L.landfall(s,G,p.name,lay);G.line=lay?'Land ho! You found a wild coast.':`Land ho! You made it to ${p.name}.`;G.say=lay?'Nobody lives on this beach. Look around, or go back out to sea.':L.CITY&&L.CITY[p.name]?L.CITY[p.name].fact:'Look around the harbor, or go back out to sea.';W.act('Wave');openChart(false);coach();keep()}
 // slow down when the coast we want comes into view, so he can watch it rise
 function landAhead(s){const h=W.shore,g=G.goal||G.mark;if(s.motor&&h.near>44)s.motor=0;const ours=g&&g.lat!==undefined&&miles(s,g)<60;if(h.near>40){if(h.near>1e8)G.ho=false;return}
  if((ours||s.helm!=='route')&&s.warp>900&&(ours||Math.abs(wrap(h.to-s.cog))<50)){s.warp=900;if(!G.ho){G.ho=true;toast('Land ho!',2600);tune([523,784]);W.act('Wave');coach();if(W.view.mode==='chase'&&!W.view.star)G.turnTo=ours?99:2.2}}}
@@ -321,7 +324,8 @@ function update(dt){ // one frame of sailing
  const rud=(held[1]?1:0)-(held[-1]?1:0);if(s.helm==='hand'){s.rud+=clamp(rud-s.rud,-dt*4,dt*4);if(s.warp>S.SLOW)s.h=norm(s.h+rud*50*dt)}else s.rud=0;
  const was=[s.x,s.y,s.lat,s.lon];S.step(s,dt);
  // don't run onto the land
- if(!oc){for(const o of G.lay){const r=o.kind==='rocks'?9:o.size?o.size+(s.row?.9:2):o.r?W.coast(o)(Math.atan2(s.y-o.y,s.x-o.x))*.99+(s.row?1.5:4):0;if(!r)continue;const d=Math.hypot(s.x-o.x,s.y-o.y);if(d<r){const k=(r+.5)/Math.max(d,.1);s.x=o.x+(s.x-o.x)*k;s.y=o.y+(s.y-o.y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast(s.row?'Bump! That’s the shore':'Bump! Too shallow. Turn away');beep(140,.3)}}}}
+ if(!oc){for(const o of G.lay)if(o.shore){const[d,x,y]=W.shoreDist(o.shore,s.x,s.y);if(d<4){const k=(d<0?-1:1)*4.5/Math.max(Math.abs(d),.05);s.x=x+(s.x-x)*k;s.y=y+(s.y-y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast('Bump! That’s the shore. Turn away');beep(140,.3)}}}
+  for(const o of G.lay){const r=o.kind==='rocks'?9:o.size?o.size+(s.row?.9:2):o.r?W.coast(o)(Math.atan2(s.y-o.y,s.x-o.x))*.99+(s.row?1.5:4):0;if(!r)continue;const d=Math.hypot(s.x-o.x,s.y-o.y);if(d<r){const k=(r+.5)/Math.max(d,.1);s.x=o.x+(s.x-o.x)*k;s.y=o.y+(s.y-o.y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast(s.row?'Bump! That’s the shore':'Bump! Too shallow. Turn away');beep(140,.3)}}}}
  else{const p=inPort(s);if(p){arrive(p);return}if(MAP.onLand(s.lat,s.lon)){[s.x,s.y,s.lat,s.lon]=was;if(ashore(s))return}}
  if(s.water<=0){s.water=12;toast('A rain cloud filled the water tank!',3000)}
  for(const e of s.events){if(e.k==='tack'){toast('Tack!',1100);beep(500,.1)}if(e.k==='jibe'){G.jibed=true;toast(e.v?'JIBE! Watch your head!':'Jibe!',1300);beep(330,.15)}}s.events.length=0;

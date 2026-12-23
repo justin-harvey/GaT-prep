@@ -64,7 +64,7 @@ const HOME={kind:'island',x:-150,y:-70,r:72,h:24,seed:9,name:'Home Island',toys:
 const FAR1={kind:'island',x:420,y:330,r:80,h:34,seed:4},FAR2={kind:'rock',x:-380,y:420,r:48,h:42,seed:12};
 const HARBOR={name:'harbor',list:[{kind:'island',x:40,y:560,r:150,h:62,seed:6,name:'Land!',toys:[{kind:'town',at:[272,.78],s:1.3},{kind:'light',at:[215,.72]},{kind:'church',at:[290,.6],s:1.2}]},{kind:'dock',x:30,y:392},{kind:'buoy',x:62,y:352,color:'#ffd93d'},{kind:'rock',x:-210,y:470,r:36,h:26,seed:3}]};
 const BEACH=[{kind:'island',x:40,y:560,r:170,h:58,seed:12,name:'Land!'},{kind:'buoy',x:62,y:340,color:'#ffd93d'},{kind:'rock',x:-190,y:450,r:34,h:24,seed:3},{kind:'rock',x:240,y:420,r:26,h:18,seed:9}];
-const landfall=(s,G,name,lay)=>{const w=s.tw||{kn:13};Object.assign(s,{sw:null,sea:null,mode:'bay',x:0,y:0,h:0,u:2.5,lat:s.lat,wx:null,wind:{from:250,kn:S.clamp(w.kn,11,15)},cur:{to:90,kn:0},dr:null,warp:1,route:[],helm:'course',want:0,crew:true,reef:0,up:1,t:Math.floor(s.t/86400)*86400+9.5*3600});G.setLayout(lay||'harbor');G.landName=name;G.track=[]};
+const landfall=(s,G,name,lay)=>{const w=s.tw||{kn:13},c=lay?null:api.CITY&&api.CITY[name],h=c?c.face:0;Object.assign(s,{sw:null,sea:null,mode:'bay',x:0,y:0,h,u:2.5,lat:s.lat,wx:null,wind:{from:S.norm(h+250),kn:S.clamp(w.kn,11,15)},cur:{to:90,kn:0},dr:null,warp:1,route:[],helm:'course',want:h,crew:true,reef:0,up:1,t:Math.floor(s.t/86400)*86400+(c&&c.hour||9.5)*3600});G.setLayout(lay||(c?'city:'+name:'harbor'));G.landName=name;G.track=[]};
 
 const M=[
 {id:'first',icon:'⛵',name:'First Sail',goal:'Catch the wind and sail to the yellow buoy.',f:'The wind blows from the side, so she can go!',
