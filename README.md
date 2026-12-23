@@ -47,7 +47,8 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
-- **Ocean Lab.** A new part of Orbit Lab where he sails a small boat in a 3D cartoon ocean. Ten voyages teach how sails work, how to steer by chart, compass and stars, and how to cross the real Atlantic on the trade winds. Storms raise swells more than 5 meters tall. Open it from Orbit Lab's start screen. See [Ocean Lab](#ocean-lab-part-of-orbit-lab) below.
+- **Ocean Lab.** A new part of Orbit Lab where he sails a small boat in a 3D cartoon ocean. Ten voyages teach how sails work, how to steer by chart, compass and stars, and how to cross the real Atlantic on the trade winds. Storms raise swells more than 5 meters tall. In Free Sail he can cross any ocean, watch the coast rise on the horizon and land at 27 ports or on any wild shore. Open it from Orbit Lab's start screen. See [Ocean Lab](#ocean-lab-part-of-orbit-lab) below.
+- **Ocean Lab: Explorer Mode.** He sails to 12 wild places around the Atlantic, photographs 50 animals from the water, and fills an explorer's journal with his own photos, facts and questions. There are polar bears in Svalbard, lions and elephants on the beaches of Africa, jaguars at the mouth of the Amazon, penguins in the Falklands and moose in Maine. **In Darwin's Wake** follows Charles Darwin's Atlantic stops on HMS *Beagle*, comparing animals the way he did. See [Explorer Mode](#explorer-mode) below.
 - **Number Catcher and Word Detective: new art.** Number Catcher is now an apple orchard: the numbers are apples, and Captain Waffle runs along with the basket on his head. In the first two rounds the partner number is a golden apple. Word Detective is a detective agency, with Captain Waffle in a fedora, Gizmo with a mustache and a notebook, cases pinned to a corkboard, and a badge that shows how many words are left until the next rank. The numbers, clues, ranks and saved words are unchanged.
 - **Team Up: new art.** Captain Waffle and Gizmo share a high-five on the menu and every time the team wins, with confetti. Each player's sticker sits on a red or blue hero badge, so it's clear whose turn it is. Team Invaders has flying saucers and friendly aliens, Team Catcher is in a sunny meadow, and Team Match has our own characters on the cards. The puzzles, rules, scores and saved puzzles are unchanged.
 - **Beat Lab: a band on stage.** Gizmo plays the keyboard, Circuit Lab's robot is on drums and Captain Waffle is the DJ, and each one moves when their notes play. The grid is now a glowing pad machine right under the stage, every sound has its own picture, each scene button shows a small map of its notes, and the next Music Mission is shown beside PLAY. All the sounds, songs, missions and saved music are unchanged.
@@ -424,13 +425,32 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 | 9 | Cross the Atlantic | Trade winds, dead reckoning, longitude from a clock, swell from a faraway storm |
 | 10 | The Way Home | Westerlies, the Gulf Stream and the gyre |
 
-- **Free Sail** starts in a home harbor or in four seas around the world, with fair weather, giant swells or a storm.
+- **Free Sail** starts in a home harbor or in four seas around the world, with fair weather, giant swells or a storm. The chart has 27 ports. Coasts come into view about 40 sea miles away and grow as he gets closer, and he can go ashore at any port or on any wild coast. Captain Waffle plans routes around land, and uses a motor when the wind pins him against a shore.
 - **Help:** every step says what to do and gives live hints. **Show me** lets Captain Waffle do it. Voyages earn up to 3 stars.
 - **Sailor's School** has three badges covering 49 sea words, with 10 questions in each test.
 - **GPS from his own satellites:** a satellite he has put in orbit in Orbit Lab turns on GPS on the ocean chart.
 - **What's real:** the way wind, sail, keel and rudder work, the belts of wind and the main currents, the coastlines, the bright stars, and the star's height matching the latitude. **What's simpler:** winds and currents follow an average pattern, the North Star sits exactly over the pole, the Sun stays over the Equator, and nobody can sink.
-- Progress is saved inside Orbit Lab's save, so the backup file includes it. A long voyage can be picked up again.
-- Opening `orbit-lab/ocean.html?test` sails every voyage and runs other checks on a throwaway save. `ocean-sim.js` is the physics, `ocean-missions.js` the voyages, words and tests, `ocean-world.js` the drawing, `ocean-map.js` the coastlines (made by `tools/ocean_map.js`) and `ocean-game.js` the controls, chart and sextant.
+- Progress is saved inside Orbit Lab's save, so the backup file includes it. A long voyage can be picked up again. Journal photos are saved separately (about 1 MB for all 50) and are in the backup file too.
+- Opening `orbit-lab/ocean.html?test` runs the checks on a throwaway save. It sails voyages, lands at ports and photographs all 50 animals. `ocean-sim.js` is the physics, `ocean-missions.js` the voyages, words and tests, `ocean-world.js` the drawing, `ocean-map.js` the coastlines (made by `tools/ocean_map.js`) and `ocean-game.js` the controls, chart and sextant. For Explorer Mode, `ocean-wild.js` holds the places, facts, questions, Darwin's stops and badges, `ocean-animals.js` builds and moves the animals, and `ocean-explorer.js` is the camera, journal and maps.
+
+### Explorer Mode
+
+| Part of the Atlantic | Places | Animals |
+|---|---|---|
+| Home Waters | The Canary Islands | 3: bottlenose dolphin, sperm whale, yellow-legged gull |
+| The Arctic | Iceland, East Greenland, Svalbard | 8: polar bear, Arctic fox, puffin, walrus, narwhal, harp seal, Arctic tern, musk ox |
+| Africa | The Skeleton Coast (Namibia), Loango (Gabon) | 14: lion, zebra, desert and forest elephants, giraffe, oryx, fur seal, hippo, forest buffalo and 5 birds |
+| South America | The Amazon's mouth, Patagonia, the Falkland Islands | 14: jaguar, capybara, sloth, toucan, scarlet ibis, pink river dolphin, green turtle, guanaco, right whale, elephant seal, albatross and 3 penguins |
+| North America | The Everglades, Maine, Newfoundland | 11: manatee, alligator, spoonbill, brown pelican, loggerhead turtle, bald eagle, moose, black bear, humpback whale, gannet, caribou |
+
+- **Photos** earn 1 to 3 stars for being close, centered and steady, and for catching the animal doing something. Rushing in scares animals away, so patience wins. The camera turns gently with a moving animal, and big waves make it harder to hold still.
+- **The journal** has a page for each animal, with his best photo, where and when he took it, a fact and a question. Animals he hasn't found show as a gray shape with a clue.
+- **The small boat** is a rowboat for lagoons and beaches. It needs no wind and scares animals less.
+- **Show me** sails to a good spot for the next animal and opens the camera.
+- **A mystery:** the puffin looks like a penguin, but no penguins live in the Arctic. Finding all four kinds in the south solves it.
+- **In Darwin's Wake** has nine stops from Plymouth to the Azores, each with a question and most with two animals to compare. The last page of the journal points to the Pacific and the Galápagos Islands.
+- **12 badges:** one for each part of the Atlantic, plus Night Watch, Steady Hands, Bird Spotter, Penguin Detective, Field Scientist, In Darwin's Wake and Master Naturalist.
+- **What's real:** where each animal lives, the facts, and Darwin's dates and stories. **What's simpler:** animals from the same region share one small bay, and small ones such as puffins and kingfishers are drawn larger than life so he can see them.
 
 ## Team Up (two-player co-op)
 

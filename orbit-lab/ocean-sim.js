@@ -75,7 +75,7 @@ function steer(s,dt,wind){          // sets s.want for the helms that think
  if(g.m<near){s.route.shift();say(s,'mark',p.name||'');s.tack=0;if(!s.route.length){s.helm='course';s.want=s.h}return}
  // aim up-stream so the current doesn't push us off the line
  const c=curAt(s),v=Math.max(1.2,s.u),off=clamp(c.kn*KN*Math.sin((c.to-g.to)*R)/v,-.8,.8),aim=norm(g.to-Math.asin(off)/R+(s.lee||0)*0),rel=wrap(wind.from-aim),lim=s.mode==='bay'?48:52;
- if(Math.abs(rel)>=lim||s.motor){s.tack=0;s.want=aim;return}
+ if(Math.abs(rel)>=lim||s.motor||s.row){s.tack=0;s.want=aim;return}
  // up-wind: zigzag. Change sides when the mark is well past the side of the boat, or when we've gone wide.
  const wide=s.mode==='bay'?(p.wide||95):90*NM,offLine=g.m*Math.sin(wrap(g.to-wind.from)*R); // + means the mark is to the right of straight up-wind
  if(!s.tack)s.tack=rel>0?1:-1;       // 1: wind on the right side, so we point left of the wind
@@ -89,6 +89,9 @@ const SLOW=8;                       // up to this time speed every wave and turn
 function tick(s,dt){
  const wind=windAt(s),c=curAt(s),W=wind.kn*KN;s.tw=wind;s.cw=c;const sw=swell(s,dt,wind),kk=2*Math.PI/sw.L,rel=(sw.to-s.h)*R,slope=sw.H/2*kk*Math.cos(s.sp||0);
  const twa=wrap(wind.from-s.h);if(s.helm!=='route')s.motor=0;steer(s,dt,wind);
+ if(s.row){ // the small boat: oars, no sail. It goes where you point it, even into the wind.
+  const e=wrap(s.want-s.h),k=s.helm==='hand'?s.rud:clamp(e/18,-1,1);s.yaw=(s.yaw||0)+(k*42-(s.yaw||0))*Math.min(1,dt*4);s.h=norm(s.h+s.yaw*dt);s.u+=((s.anchor?0:2.4*(1-Math.abs(k)*.45))-s.u)*Math.min(1,dt*(s.anchor?2.5:.9));const w=air(W,wrap(wind.from-s.h),s.u);
+  Object.assign(s,{heel:s.heel*(1-Math.min(1,dt*2)),over:0,luff:0,at:0,awa:w.a,aws:w.v,twa:wrap(wind.from-s.h),lee:0,surf:0,rudNow:0,boomTo:0});s.boom=(s.boom||0)*(1-Math.min(1,dt*2));move(s,s.u*Math.sin(s.h*R),s.u*Math.cos(s.h*R),dt);return}
  // rudder: water flowing past it turns the boat. A paddle helps when she's almost stopped, so nobody gets stuck.
  let rud=s.rud;if(s.helm!=='hand'){const e=wrap(s.want-s.h);rud=clamp(e/22-(s.yaw||0)/26,-1,1)}
  const flow=Math.max(1.05,Math.min(4,s.u))*7.4;s.yaw=(s.yaw||0)+(rud*flow+slope*26*Math.sin(rel)-(s.yaw||0))*Math.min(1,dt*1.9);s.rudNow=rud;

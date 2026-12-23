@@ -38,7 +38,7 @@ let tT=0;function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.classLis
 let X=null; // Explorer Mode (ocean-explorer.js)
 const stars=id=>P.done[id]||0,starT=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function home(){
- G.screen='home';G.m=null;$('play').classList.remove('cam');$('cam').hidden=true;W.show.life=true;W.show.aurora=false;W.wild.set(null);X.on=false;X.target=null;$('hExp').innerHTML=X.button();G.done=false;G.chart=false;$('home').hidden=false;$('play').hidden=true;$('labels').innerHTML='';labs={};
+ G.screen='home';G.m=null;$('play').classList.remove('cam');$('cam').hidden=true;W.show.life=true;W.show.aurora=false;W.wild.set(null);X.on=false;X.target=null;$('play').classList.remove('row');$('hExp').innerHTML=X.button();G.done=false;G.chart=false;$('home').hidden=false;$('play').hidden=true;$('labels').innerHTML='';labs={};
  const next=L.MISSIONS.find(m=>!m.free&&!stars(m.id));$('list').innerHTML=L.MISSIONS.map(m=>`<button class="btn mis ${m===next?'next':''}" data-m="${m.id}"><span class="i">${m.icon}</span><span><b>${m.name}</b><small>${m.goal}</small></span><span class="s" aria-label="${m.free?'':stars(m.id)+' of 3 stars'}">${m.free?'':starT(stars(m.id))}</span></button>`).join('');
  const b=L.LEVELS.filter(l=>P.badges[l.id]).length;$('hSchool').innerHTML=`<span class="i">🎓</span><span><b>Sailor’s School</b><small>Learn the sea words and earn ${L.LEVELS.length} badges</small></span><span class="s">${b}/${L.LEVELS.length}</span>`;
  const f=read(FKEY);$('resume').hidden=!f||!L.MISSIONS.some(m=>m.id===f.id);if(!$('resume').hidden)$('resume').textContent=`▶ Keep sailing: ${L.MISSIONS.find(m=>m.id===f.id).name}`;
@@ -52,14 +52,15 @@ function launch(m,wt=0){const n=sats().length;sheet(`<h2>🗺️ Free Sail</h2><
 
 // ---------- A voyage ----------
 const fresh=()=>({port:null,left:null,turnTo:0,ho:false,step:0,helps:0,held:0,idle:0,goal:null,bear:[],found:false,sight:null,lonOK:false,jibed:false,trying:0,blow:null,layName:'',way:'',days:0,landName:'',track:[],quiz:null,line:'',done:false,chart:false,mark:null});
+const fair=from=>{const a=wrap(from-5);return Math.abs(a)<58?norm(from-(a<0?-66:66)):5}; // a first heading near north that isn't in the no-go zone
 function start(m,f,place,sky={}){
  $('modal').hidden=true;G.onclose=null;Object.assign(G,fresh(),{m,screen:'play',paused:false,sticky:false});$('home').hidden=true;$('play').hidden=false;$('labels').innerHTML='';labs={};
  if(f){G.s=f.s;for(const k of['step','helps','goal','bear','found','sight','lonOK','layName','way','days','landName','track','line','port','left'])G[k]=f[k]}
  else{const o=JSON.parse(JSON.stringify(m.start));if(m.free)Object.assign(o,place?{mode:'ocean',...place,up:1,crew:true,t:9*3600-place.lon*240,t0:9*3600-place.lon*240,u:2,sky0:40,helm:'course',water:40,dr:{...place,err:0}}:{up:1,crew:true,h:80,wind:{from:330,kn:12},u:2,t:10*3600});if(m.free){ // the weather he picked. By the home islands the waves stay smaller.
    if(sky.sw)o.sw={H:place?sky.sw.H:1.8,from:place&&place.lat<0?215:325};if(sky.storm){o.reef=2;if(place)o.wx={t0:-1e12,t1:1e12,kn:33};else{o.wind={from:330,kn:30};o.sw={H:2}}}}
   G.s=S.make(o);if(m.free&&place){G.s.h=norm(S.windAt(G.s).from+120);G.s.want=G.s.h}}
- W.wild.set(null);$('camBtn').hidden=!m.wild;$('chartBtn').hidden=!!m.wild;$('play').classList.remove('cam');$('cam').hidden=true;X.on=false;X.target=null;
- if(m.wild)Object.assign(G.s,S.make({h:5,want:5,helm:'course',crew:true,up:1,u:1.5,wind:{...m.wild.wind},lat:m.wild.lat,t:10*3600,sky0:70}));W.reset();W.shift=[innerWidth>640?-.05:0,innerWidth>640?.15:.045];W.show={nogo:!!m.nogo,wind:true,dipper:false,life:!m.wild};view(m.view);W.layout(G.layName?L.LAYOUTS[G.layName]:m.lay);G.lay=G.layName?L.LAYOUTS[G.layName]:m.lay;cv.ok=false;
+ W.wild.set(null);$('camBtn').hidden=!m.wild;$('chartBtn').hidden=!!m.wild;$('play').classList.remove('cam');$('cam').hidden=true;X.on=false;X.target=null;$('play').classList.remove('row');
+ if(m.wild)Object.assign(G.s,S.make({h:fair(m.wild.wind.from),want:fair(m.wild.wind.from),helm:'course',crew:true,up:1,u:1.5,wind:{...m.wild.wind},lat:m.wild.lat,t:10*3600,sky0:70,...(m.wild.sea?{sw:{H:m.wild.sea,from:m.wild.wind.from},sea:{H:m.wild.sea,to:norm(m.wild.wind.from+180),L:36+m.wild.sea*9}}:{})}));W.reset();W.shift=[innerWidth>640?-.05:0,innerWidth>640?.15:.045];W.show={nogo:!!m.nogo,wind:true,dipper:false,life:!m.wild};view(m.view);W.layout(G.layName?L.LAYOUTS[G.layName]:m.lay);G.lay=G.layName?L.LAYOUTS[G.layName]:m.lay;cv.ok=false;
  enter(!!f);W.act('Wave');save();
 }
 function view(v){Object.assign(W.view,{mode:'chase',yaw:.7,pitch:.22,dist:20,deck:0,tilt:0,star:0},JSON.parse(JSON.stringify(v)))}
@@ -74,6 +75,7 @@ function enter(resumed){
  openChart(!!st.chart);$('cB').hidden=true;coach();glow();if(P.read&&!TEST)speak((G.line?G.line+' ':'')+G.say);keep();
 }
 function coach(){
+ $('coach').classList.toggle('wildc',!!G.m.wild);
  if(G.m.wild){if(X.place)X.coach();return}
  const m=G.m,st=G.st,s=G.s;$('cT').textContent=m.icon+' '+m.name;$('cN').textContent=m.free?st.t:`Step ${G.step+1} of ${m.steps.length}: ${st.t}`;$('dots').innerHTML=m.free?'':m.steps.map((x,i)=>`<i class="${i<G.step?'d':i===G.step?'n':''}"></i>`).join('');
  $('cD').hidden=!G.line;$('cD').innerHTML='✅ '+rich(G.line);$('cS').innerHTML=rich(G.say);$('cN').hidden=!!m.free;$('cS').hidden=!!m.free&&(!!G.port||s.mode==='ocean'&&(s.dist||0)>4000);const b=[];
@@ -134,7 +136,7 @@ function keep(){const s=G.s;if(!G.m||G.done||G.m.wild||s.mode!=='ocean'&&!G.layN
 
 // ---------- Controls ----------
 const held={};
-function took(){const s=G.s;G.idle=0;if(s.helm==='route'&&s.mode==='ocean'&&G.m.big)toast('You have the helm!');if(s.helm!=='hand'){s.helm='hand';s.route=[]}}
+function took(){const s=G.s;G.idle=0;if(X)X.target=null;if(s.helm==='route'&&s.mode==='ocean'&&G.m.big)toast('You have the helm!');if(s.helm!=='hand'){s.helm='hand';s.route=[]}}
 function turn(d,on){held[d]=on;if(on){audio();took()}}
 for(const[id,d]of[['left',-1],['right',1]]){const b=$(id);b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId)}catch(x){}turn(d,true)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>turn(d,false));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)turn(d,true)});b.addEventListener('keyup',()=>turn(d,false));b.addEventListener('blur',()=>turn(d,false))}
 const setSheet=v=>{const s=G.s;if(s.crew){s.crew=false;toast('You’re trimming now')}s.sheet=clamp(v,S.IN,S.TOP);G.idle=0};
@@ -159,7 +161,7 @@ const D=$('dial'),dx=D.getContext('2d'),C=168;
 function dial(){
  const s=G.s,w=s.tw||s.wind,g=dx;g.clearRect(0,0,336,336);g.save();g.translate(C,C);const at=(a,r)=>[Math.sin((a-s.h)*R)*r,-Math.cos((a-s.h)*R)*r];
  g.beginPath();g.arc(0,0,164,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=5;g.strokeStyle='#130d2b';g.stroke();g.beginPath();g.arc(0,0,126,0,7);g.fillStyle='#4db5f2';g.fill();
- const a0=(w.from-s.h-S.NOGO-90)*R,a1=(w.from-s.h+S.NOGO-90)*R;g.beginPath();g.moveTo(0,0);g.arc(0,0,126,a0,a1);g.closePath();g.fillStyle='#ff5d6ecc';g.fill();g.beginPath();g.arc(0,0,126,0,7);g.lineWidth=4;g.strokeStyle='#130d2b';g.stroke();
+ const a0=(w.from-s.h-S.NOGO-90)*R,a1=(w.from-s.h+S.NOGO-90)*R;if(!s.row){g.beginPath();g.moveTo(0,0);g.arc(0,0,126,a0,a1);g.closePath();g.fillStyle='#ff5d6ecc';g.fill()}g.beginPath();g.arc(0,0,126,0,7);g.lineWidth=4;g.strokeStyle='#130d2b';g.stroke();
  g.textAlign='center';g.textBaseline='middle';for(let a=0;a<360;a+=15){const big=a%90===0,[x,y]=at(a,145);if(a%45===0){g.fillStyle=a?'#130d2b':'#e63946';g.font=(big?'700 28px':'700 17px')+' "Comic Neue",sans-serif';g.fillText(S.ds(a),x,y)}else{const p=at(a,130),q=at(a,140);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.lineWidth=2.5;g.stroke()}}
  // wind: a fat white arrow that blows onto the boat
  {const[x,y]=at(w.from,118),[p,q]=at(w.from,72);arrow(g,x,y,p,q,'#fff',9,20)}
@@ -319,7 +321,7 @@ function update(dt){ // one frame of sailing
  const rud=(held[1]?1:0)-(held[-1]?1:0);if(s.helm==='hand'){s.rud+=clamp(rud-s.rud,-dt*4,dt*4);if(s.warp>S.SLOW)s.h=norm(s.h+rud*50*dt)}else s.rud=0;
  const was=[s.x,s.y,s.lat,s.lon];S.step(s,dt);
  // don't run onto the land
- if(!oc){for(const o of G.lay){const r=o.kind==='rocks'?9:o.size?o.size+2:o.r?W.coast(o)(Math.atan2(s.y-o.y,s.x-o.x))*.99+4:0;if(!r)continue;const d=Math.hypot(s.x-o.x,s.y-o.y);if(d<r){const k=(r+.5)/Math.max(d,.1);s.x=o.x+(s.x-o.x)*k;s.y=o.y+(s.y-o.y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast('Bump! Too shallow. Turn away');beep(140,.3)}}}}
+ if(!oc){for(const o of G.lay){const r=o.kind==='rocks'?9:o.size?o.size+(s.row?.9:2):o.r?W.coast(o)(Math.atan2(s.y-o.y,s.x-o.x))*.99+(s.row?1.5:4):0;if(!r)continue;const d=Math.hypot(s.x-o.x,s.y-o.y);if(d<r){const k=(r+.5)/Math.max(d,.1);s.x=o.x+(s.x-o.x)*k;s.y=o.y+(s.y-o.y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast(s.row?'Bump! That’s the shore':'Bump! Too shallow. Turn away');beep(140,.3)}}}}
  else{const p=inPort(s);if(p){arrive(p);return}if(MAP.onLand(s.lat,s.lon)){[s.x,s.y,s.lat,s.lon]=was;if(ashore(s))return}}
  if(s.water<=0){s.water=12;toast('A rain cloud filled the water tank!',3000)}
  for(const e of s.events){if(e.k==='tack'){toast('Tack!',1100);beep(500,.1)}if(e.k==='jibe'){G.jibed=true;toast(e.v?'JIBE! Watch your head!':'Jibe!',1300);beep(330,.15)}}s.events.length=0;
