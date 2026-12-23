@@ -19,6 +19,6 @@ def make(name,scale,body,head,hr,beak,eye,iris,wing,tail,colors,mark=None,face=N
     tz=body[-1][0]; nk=(0,(body[0][0][1]+head[1])/2,(body[0][0][2]+head[2])/2-.02)
     o=dict(HD=HD,EYE=EYE,body=F,beak=bk,beakpaint=bp,paint=paint,mark=mk if mark else None,hips=((0,0,.04),(0,0,-.14),(0,0,.22),.11),neck=[((0,body[0][0][1],body[0][0][2]-.02),.07),((0,head[1]-.004,head[2]+hr*.8),.05)],
      iris=iris,lid=lid,rim=rim,box=((-.24,-.24,-.62),(.24,.24,.62)),beakbox=((-.05,head[1]-.14,-.75),(.05,head[1]+.08,head[2]-hr*.55)),lens=.12,zoom=2.4,stiff=.10,
-     wing=wing,tail=tail,meta=dict(face=[0,head[1],head[2]-.02],zoom=.62,r=.72,mid=0,height=.5,flies=1,level=0,walk=dict(stride=.25,lift=.03),eat=[0,0],call=[.0,.2],hold=.6)|meta,res=.0092,tris=(4600,1000),least=(.0055,.012),beaktris=(1200,260))
+     wing=wing,tail=tail,meta=dict(face=[0,head[1],head[2]-.02],zoom=.62,r=.72,fit=1.0,mid=0,height=.5,flies=1,level=0,walk=dict(stride=.25,lift=.03),eat=[0,0],call=[.0,.2],hold=.6)|meta,res=.0092,tris=(4600,1000),least=(.0055,.012),beaktris=(1200,260))
     if legs: o['legs']=legs
     bird(name,o,scale)
