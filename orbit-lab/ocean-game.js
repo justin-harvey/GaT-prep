@@ -66,7 +66,7 @@ function start(m,f,place,sky={}){
 function view(v){Object.assign(W.view,{mode:'chase',yaw:.7,pitch:.22,dist:20,deck:0,tilt:0,star:0},JSON.parse(JSON.stringify(v)))}
 G.setLayout=n=>{G.layName=n;G.lay=L.LAYOUTS[n];W.reset();W.layout(G.lay);G.lay.view?tall():view({yaw:.34,pitch:.13,dist:24});cv.ok=false};
 // in a city port the camera sits low and leaves room for the tops of the towers
-function tall(){const w=innerWidth>640;view(G.lay.view);W.shift=[w?-.08:0,!w?-.02:innerHeight<500?.24:.07]}
+function tall(){const w=innerWidth>640;view(G.lay.view);W.shift=[w?-.08:0,!w?-.045:innerHeight<500?.24:.07]}
 const val=(x,...a)=>typeof x==='function'?x(...a):x;
 function enter(resumed){
  const st=G.st=G.m.steps[G.step],s=G.s;G.held=0;G.idle=0;G.quiz=null;s.wantFull=false;if(!resumed&&(st.id==='star'||st.id==='sight'))G.sight=null;
@@ -79,8 +79,8 @@ function enter(resumed){
 function coach(){
  $('coach').classList.toggle('wildc',!!G.m.wild);
  if(G.m.wild){if(X.place)X.coach();return}
- const m=G.m,st=G.st,s=G.s;$('cT').textContent=m.icon+' '+m.name;$('cN').textContent=m.free?st.t:`Step ${G.step+1} of ${m.steps.length}: ${st.t}`;$('dots').innerHTML=m.free?'':m.steps.map((x,i)=>`<i class="${i<G.step?'d':i===G.step?'n':''}"></i>`).join('');
- $('cD').hidden=!G.line;$('cD').innerHTML='✅ '+rich(G.line);$('cS').innerHTML=rich(G.say);$('cN').hidden=!!m.free;$('cS').hidden=!!m.free&&(!!G.port||s.mode==='ocean'&&(s.dist||0)>4000);const b=[];
+ const m=G.m,st=G.st,s=G.s;const city=inCity(),low=innerHeight<500;$('cT').textContent=city?'🏙️ '+(city.title||G.port.name):m.icon+' '+m.name;$('cN').textContent=m.free?st.t:`Step ${G.step+1} of ${m.steps.length}: ${st.t}`;$('dots').innerHTML=m.free?'':m.steps.map((x,i)=>`<i class="${i<G.step?'d':i===G.step?'n':''}"></i>`).join('');
+ $('cD').hidden=!G.line||!!city&&innerWidth<=640;$('cD').innerHTML='✅ '+rich(G.line);$('cS').innerHTML=rich(G.say);$('cN').hidden=!!m.free;$('cS').hidden=!!m.free&&(!!G.port&&(!city||low)||s.mode==='ocean'&&(s.dist||0)>4000);const b=[];
  if(G.quiz)b.push(...G.quiz.o.map((o,i)=>`<button class="btn main" data-q="${i}">${esc(o)}</button>`));
  else if(st.pick)b.push(...st.pick.map((p,i)=>`<button class="btn main" data-p="${i}">${p[0]}</button>`));
  else if(st.act)b.push(`<button class="btn main glow" id="act">${st.act[0]}</button>`);if(m.free&&G.port)b.push('<button class="btn main" id="dep">🌊 Back to sea</button>');
@@ -197,7 +197,7 @@ function labels(){
  const s=G.s,st=G.st;for(const k in labs)labs[k].live=0;if(G.screen==='play'&&!G.chart){
   if(s.mode==='bay'&&G.mark){const d=S.toward(s,G.mark).m;if(d>9&&(!st.hideFar||d<st.hideFar))label('mark',`${G.mark.name} · ${L.far(d)}`,W.project(G.mark.x-s.x,7,-(G.mark.y-s.y)),'big')}
   if(st.parts){label('bow','Bow (front)',W.local(0,2.4,-5.4));label('st','Stern (back)',W.local(0,2.2,5.2));label('po','Port (left)',W.local(-2.6,1.2,.6));label('sb','Starboard (right)',W.local(2.6,1.2,.6));label('ma','Mast',W.local(0,9,-1.9))}
-  if(s.mode==='ocean'&&W.shore.near<44){const g=G.goal||G.mark;if(g&&g.lat!==undefined&&g.name){const d=S.toward(s,g),p=d.m<60*NM&&W.coastDir(norm(d.to),46);if(p){const n=Math.max(1,Math.round(d.m/NM)),e=Math.min(120,innerWidth*.32);p.x=clamp(p.x,e,innerWidth-e);label('mark',`${g.name} · ${n} sea mile${n>1?'s':''}`,p,'big')}}}
+  if(s.mode==='ocean'&&W.shore.near<44){const g=G.goal||G.mark;if(g&&g.lat!==undefined&&g.name){const d=S.toward(s,g),p=d.m<60*NM&&W.coastDir(norm(d.to),W.farCity&&W.farCity.on?92:46);if(p){const n=Math.max(1,Math.round(d.m/NM)),e=Math.min(120,innerWidth*.32);p.x=clamp(p.x,e,innerWidth-e);label('mark',`${g.name} · ${n} sea mile${n>1?'s':''}`,p,'big')}}}
   if(W.show.dipper&&W.dark>.3){label('pol','⭐ North Star',lift(W.sky(W.star(s,W.POLE)),-24),'star');const c=W.star(s,W.DIPPER[3]);label('dip','Big Dipper',lift(W.sky(c),c.y>0?30:9999),'star')}
   if(G.m.lost&&!G.found)for(const t of G.m.sights)label(t.name,t.name,W.project(t.x-s.x,30,-(t.y-s.y)));
   if(W.show.nogo&&W.view.mode==='top'){const a=(s.tw||s.wind).from*R;label('ng','No-go zone',W.project(Math.sin(a)*17,1,-Math.cos(a)*17))}
@@ -211,7 +211,7 @@ $('chartBtn').onclick=()=>{audio();beep(700,.05);openChart(!G.chart);if(G.st.glo
 function size2(){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}cv.d=d;cv.w=w;cv.hh=h}
 const pos=p=>G.s.mode==='bay'?[p.x,p.y]:[p.lon,merc(p.lat)],px=(X,Y)=>[(X-cv.v.x)*cv.v.k+cv.w/2,-(Y-cv.v.y)*cv.v.k+cv.hh/2],un=(x,y)=>[(x-cv.w/2)/cv.v.k+cv.v.x,-(y-cv.hh/2)/cv.v.k+cv.v.y];
 const seen=()=>{const s=G.s;return s.dr&&!G.gps?s.dr:s}; // where the chart THINKS we are
-function fit(){const s=G.s,P=[pos(seen())];if(s.mode==='bay')for(const o of G.lay)if(!o.shore&&o.kind!=='city')P.push([o.x-(o.r||20),o.y-(o.r||20)],[o.x+(o.r||20),o.y+(o.r||20)]);else{if(G.mark)P.push(pos(G.mark));for(const r of s.route)P.push(pos(r));if(G.m.big)P.push([-82,merc(8)],[-6,merc(48)]);if(P.length<2)P.push([P[0][0]-22,P[0][1]-15],[P[0][0]+22,P[0][1]+15])}
+function fit(){const s=G.s,P=[pos(seen())];if(s.mode==='bay')for(const o of G.lay)if(!o.shore&&o.kind!=='city'&&Math.hypot(o.x,o.y)<950)P.push([o.x-(o.r||20),o.y-(o.r||20)],[o.x+(o.r||20),o.y+(o.r||20)]);else{if(G.mark)P.push(pos(G.mark));for(const r of s.route)P.push(pos(r));if(G.m.big)P.push([-82,merc(8)],[-6,merc(48)]);if(P.length<2)P.push([P[0][0]-22,P[0][1]-15],[P[0][0]+22,P[0][1]+15])}
  const a=P.map(p=>p[0]),b=P.map(p=>p[1]),x0=Math.min(...a),x1=Math.max(...a),y0=Math.min(...b),y1=Math.max(...b);cv.v={x:(x0+x1)/2,y:(y0+y1)/2,k:Math.min((cv.w-40)/Math.max(1e-3,x1-x0),(cv.hh-50)/Math.max(1e-3,y1-y0))};cv.ok=true}
 function drawChart(){
  if(!G.chart||!G.s)return;size2();const s=G.s,g=cx,v=cv.v,bay=s.mode==='bay',w=cv.w,h=cv.hh,now=performance.now()/1000;g.setTransform(cv.d,0,0,cv.d,0,0);g.fillStyle='#bfe6f7';g.fillRect(0,0,w,h);g.font='700 13px "Comic Neue",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
@@ -301,6 +301,8 @@ function plan(s,goal){const end=water(goal),last={...goal,...end,r:(goal.name?8:
 // close to the port we picked? Then we made it, whoever is steering. Sailing past it counts too
 function inPort(s){if(!G.m.free||G.m.wild)return null;if(G.left&&miles(s,G.left)>60)G.left=null;const g=G.goal;if(!g||!g.name)return null;const d=miles(s,g);if(G.nearOf!==g){G.nearOf=g;G.nearest=1e9}G.nearest=Math.min(G.nearest,d);return d<9||d<35&&d>G.nearest+3?g:null}
 function arrive(p,lay){const s=G.s;tune([523,659,784,1047]);G.port={name:p.name,lat:p.lat,lon:p.lon};G.goal=null;L.landfall(s,G,p.name,lay);G.line=lay?'Land ho! You found a wild coast.':`Land ho! You made it to ${p.name}.`;G.say=lay?'Nobody lives on this beach. Look around, or go back out to sea.':L.CITY&&L.CITY[p.name]?L.CITY[p.name].fact:'Look around the harbor, or go back out to sea.';W.act('Wave');openChart(false);coach();keep()}
+// in a city, the card shows its name and a fact. On a phone lying on its side there's no space, but the 🔈 button still reads it
+const inCity=()=>G.m.free&&G.port&&G.s.mode==='bay'&&G.layName.startsWith('city:')&&L.CITY[G.port.name]
 // slow down when the coast we want comes into view, so he can watch it rise
 function landAhead(s){const h=W.shore,g=G.goal||G.mark;if(s.motor&&h.near>44)s.motor=0;const ours=g&&g.lat!==undefined&&miles(s,g)<60;if(h.near>40){if(h.near>1e8)G.ho=false;return}
  if((ours||s.helm!=='route')&&s.warp>900&&(ours||Math.abs(wrap(h.to-s.cog))<50)){s.warp=900;if(!G.ho){G.ho=true;toast('Land ho!',2600);tune([523,784]);W.act('Wave');coach();if(W.view.mode==='chase'&&!W.view.star)G.turnTo=ours?99:2.2}}}
@@ -324,8 +326,9 @@ function update(dt){ // one frame of sailing
  const rud=(held[1]?1:0)-(held[-1]?1:0);if(s.helm==='hand'){s.rud+=clamp(rud-s.rud,-dt*4,dt*4);if(s.warp>S.SLOW)s.h=norm(s.h+rud*50*dt)}else s.rud=0;
  const was=[s.x,s.y,s.lat,s.lon];S.step(s,dt);
  // don't run onto the land
- if(!oc){for(const o of G.lay)if(o.shore){const[d,x,y]=W.shoreDist(o.shore,s.x,s.y);if(d<4){const k=(d<0?-1:1)*4.5/Math.max(Math.abs(d),.05);s.x=x+(s.x-x)*k;s.y=y+(s.y-y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast('Bump! That’s the shore. Turn away');beep(140,.3)}}}
-  for(const o of G.lay){const r=o.kind==='rocks'?9:o.size?o.size+(s.row?.9:2):o.r?W.coast(o)(Math.atan2(s.y-o.y,s.x-o.x))*.99+(s.row?1.5:4):0;if(!r)continue;const d=Math.hypot(s.x-o.x,s.y-o.y);if(d<r){const k=(r+.5)/Math.max(d,.1);s.x=o.x+(s.x-o.x)*k;s.y=o.y+(s.y-o.y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast(s.row?'Bump! That’s the shore':'Bump! Too shallow. Turn away');beep(140,.3)}}}}
+ if(!oc){for(const o of G.lay){const r=o.kind==='rocks'?9:o.size?o.size+(s.row?.9:2):o.r?W.coast(o)(Math.atan2(s.y-o.y,s.x-o.x))*.99+(s.row?1.5:4):0;if(!r)continue;const d=Math.hypot(s.x-o.x,s.y-o.y);if(d<r){const k=(r+.5)/Math.max(d,.1);s.x=o.x+(s.x-o.x)*k;s.y=o.y+(s.y-o.y)*k;s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast(s.row?'Bump! That’s the shore':'Bump! Too shallow. Turn away');beep(140,.3)}}}
+  // a mainland can have any shape. In a tight corner one push can lead into the next wall, so look again a few times
+  if(G.lay.some(o=>o.shore)){let hit=0;for(let n=0;n<5;n++){let e=0;for(const o of G.lay)if(o.shore){const[d,x,y]=W.shoreDist(o.shore,s.x,s.y);if(d<4){const k=(d<0?-1:1)*4.4/Math.max(Math.abs(d),.05);s.x=x+(s.x-x)*k;s.y=y+(s.y-y)*k;e=hit=1}}if(!e)break}if(hit){s.u=Math.min(s.u,.5);if(!G.bump||performance.now()-G.bump>4000){G.bump=performance.now();toast('Bump! That’s the shore. Turn away');beep(140,.3)}}}}
  else{const p=inPort(s);if(p){arrive(p);return}if(MAP.onLand(s.lat,s.lon)){[s.x,s.y,s.lat,s.lon]=was;if(ashore(s))return}}
  if(s.water<=0){s.water=12;toast('A rain cloud filled the water tank!',3000)}
  for(const e of s.events){if(e.k==='tack'){toast('Tack!',1100);beep(500,.1)}if(e.k==='jibe'){G.jibed=true;toast(e.v?'JIBE! Watch your head!':'Jibe!',1300);beep(330,.15)}}s.events.length=0;
