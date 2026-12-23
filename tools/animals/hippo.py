@@ -49,7 +49,7 @@ BONES=skeleton(((0,1.0,.80),(0,.98,.95),(0,.98,.55),.45),((0,1.0,.28),(0,.95,.30
  TAIL,[(.38,.60,-.55),((.36,.85,-.55),.17),((.380,.36,-.572),.13),((.37,.13,-.555),.125),((.37,.03,-.63),.12)],
  [(.37,.72,.84),((.34,.90,.82),.22),((.385,.54,.775),.14),((.375,.31,.912),.125),((.37,.14,.905),.12),((.37,.03,.84),.11)],lambda p:(p[2]>1.38)&(p[1]<1.32),)
 BONES.append(bone('jaw','head',JAW,OFF))
-META=dict(lid=EYE.hinge(),face=[0,1.17,-1.50],zoom=.62,kind='quad',r=1.72,mid=.85,height=1.55,eye=EYE.c[1],walk=dict(stride=1.05,lift=.10),grazes=-.35,sniff=-.05,turn=.8,nod=.02,jaw=1.02,**LEGS)
+META=dict(lid=EYE.hinge(),face=[0,1.17,-1.50],zoom=.62,kind='quad',r=1.72,fit=1.3,mid=1.12,height=1.55,eye=EYE.c[1],walk=dict(stride=1.05,lift=.10),grazes=-.07,sniff=.0,turn=.8,nod=.02,jaw=1.02,**LEGS)
 def bite(low):
     """the skin under the corner of the mouth stretches with the jaw, and both pieces agree along the seam"""
     def go(v,w,names):
