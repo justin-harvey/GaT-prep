@@ -9,4 +9,4 @@ if __name__=="__main__":
      dict(S=(.085,.045,-.13),arm=(.27,.33,.20),sweep=(-.01,-.07,.09),chord=(.24,.18,.075),prim=(10,.43,.044),sec=(12,.215,.046),cov=lambda u,c,top:'#8e99a8' if top else '#f3f3f1',col=col,pitch=0),
      dict(base=(0,.018,.33),deg=0,n=9,long=.20,wide=.036,spread=34,col=lambda q,t,top:'#fbfaf7'),dict(back='#8e99a8'),
      mark=lambda p,q,E:np.minimum(np.minimum(p[1]-.052+.03*ss(.1,.3,p[2]),p[2]+.215),.27-p[2]),beakcol=bc,rim='#c8452c',
-     legs=dict(hip=(.050,-.075,.06),heel=(.050,-.19,.10),foot=(.050,-.31,.06),thigh=.034,shank=.0125,color='#efc23a',feathers='#fbfaf7',toes='web',web='#f3cf55',long=(.070,.085,.068),back=0,spread=26))
+     legs=dict(hip=(.050,-.075,.06),heel=(.050,-.135,.085),foot=(.050,-.205,.06),thigh=.030,shank=.0125,color='#efc23a',feathers='#fbfaf7',toes='web',web='#f3cf55',long=(.055,.066,.053),back=0,spread=26))

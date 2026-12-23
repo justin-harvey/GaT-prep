@@ -73,17 +73,17 @@ They are sculpted the way the heroes were, as one smooth shape with no visible j
 - Done: flat moose antlers and branching caribou antlers, the musk ox's skirt of hair, and jaguar rosettes that stay crisp up close.
 - Done: both bears stand up on their back legs, the fox leaps, the alligator opens his mouth, and the sloth hangs by his claws, turns his head and waves.
 
-#### Milestone 4: Birds (18) — done
+#### Milestone 4: Birds (18) (done)
 
-- The four penguins first, then the wading birds, the birds that perch and the birds that soar or dive.
-- Hard parts: wings that fold and open with layered feathers, and the right beak for each bird, because Darwin's questions compare them.
-- **Done when** all 18 can stand, fly or dive as they do now.
+- Done: four penguins, a puffin, the gull, tern, gannet and albatross, two pelicans, the flamingo, spoonbill and scarlet ibis, and the toucan, kingfisher and two eagles.
+- Done: wings are made of separate feathers. They fold against the body, then open to flap or fly, and the tips lag a little behind.
+- Done: each beak is the right shape, because Darwin's questions compare them. The flamingo feeds with his head upside down, and the spoonbill swings his beak from side to side.
 
-#### Milestone 5: Sea animals (13)
+#### Milestone 5: Sea animals (13) (done)
 
-- The three whales, two dolphins, narwhal, manatee, three seals, walrus and two turtles.
-- Hard parts: bodies that bend as they swim, and wet, shiny skin.
-- **Done when** the humpback's jump, the whales' tails and the seals' poses all look right from the boat.
+- Done: three whales, two dolphins, the narwhal, the manatee, three seals, the walrus and two turtles.
+- Done: a wave runs down each swimmer's body to the tail, the skin shines, and the turtles flap their front flippers like wings.
+- Done: the humpback jumps with his long flippers out, the whales lift their tails, and the seals raise their chests and look at the boat.
 
 #### Milestone 6: Everything together
 
