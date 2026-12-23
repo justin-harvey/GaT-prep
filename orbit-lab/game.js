@@ -7,7 +7,7 @@ const store={get(k){if(TEST)return memory[k]||null;try{return localStorage.getIt
 const read=k=>{try{const v=JSON.parse(store.get(k));return v&&typeof v==='object'?v:null}catch(e){return null}};
 const P=Object.assign({stars:{},sats:[],design:{},mute:false,helper:true,guide:true,read:false},read(KEY));
 if(!Array.isArray(P.sats))P.sats=[];P.stars=P.stars||{};P.design=P.design||{};P.acad=P.acad||{};P.know=P.know||{};P.miss=P.miss||{};
-const save=()=>store.set(KEY,JSON.stringify(P));
+const save=()=>{const v=read(KEY);if(v&&v.sea)P.sea=v.sea;store.set(KEY,JSON.stringify(P))}; // Ocean Lab keeps its progress in the same save, under "sea"
 const G={screen:'home',m:null,s:null,step:0,marks:[],guess:null,tab:'plan',said:''};
 window.__orbit={G,P,S,W,L};
 
@@ -57,6 +57,7 @@ function home(){
  $('list').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audio();beep(520);build(L.MISSIONS.find(m=>m.id===b.dataset.m))});
  $('hAcad').innerHTML=`<span class="i">🎓</span><span><b>Space Academy</b><small>Learn the real words and pass the tests</small></span><span class="s" style="letter-spacing:0">🏅 ${badges()}/${A.LEVELS.length}</span>`;
  const f=read(FKEY);$('resume').hidden=!f;if(f)$('resume').textContent='▶ Keep flying: '+(L.MISSIONS.find(m=>m.id===f.m)||{name:''}).name;
+ {const d=Object.keys((P.sea||{}).done||{}).length;$('seaS').textContent=d?'⭐ '+d+'/10':''}
  $('skyNote').textContent=P.sats.length?`You have ${P.sats.length} satellite${P.sats.length>1?'s':''} in the sky. Look for ${P.sats.length>1?'them':'it'} going around!`:'';
  W.setSats(P.sats);W.setNow(null);W.setPlan(null);W.setGoal(0);G.t=G.t||0;
  Object.assign(W.view,{mode:'home',focus:'earth',yaw:.75,pitch:.3});frameHome();

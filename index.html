@@ -4881,7 +4881,7 @@ function home(){
   <button class="btn big buildbtn catchbtn" onclick="go('builds')">🏗️ BUILD LAB <span class="freepill">FREE!</span><br><small>Build wobbly towers and bridges that hold!</small></button>
   <button class="btn big sciencebtn catchbtn" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST <span class="freepill">FREE!</span><br><small>Explore a 3D lab and answer science questions to escape!</small></button>
   <button class="btn big earthbtn catchbtn" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB <span class="freepill">FREE!</span><br><small>Dig for fossils, blast craters and make volcanoes erupt!</small></button>
-  <button class="btn big orbitbtn catchbtn" onclick="location.href='orbit-lab/index.html'">🚀 ORBIT LAB <span class="freepill">FREE!</span><br><small>Build a rocket, circle the Earth and land on the Moon!</small></button>
+  <button class="btn big orbitbtn catchbtn" onclick="location.href='orbit-lab/index.html'">🚀 ORBIT LAB <span class="freepill">FREE!</span><br><small>Build a rocket and land on the Moon, or sail across the ocean!</small></button>
   ${checklist()}
   <section class="panel" style="padding:6px">
     <div class="strip">
@@ -5128,6 +5128,7 @@ function grown(){
     <h3>🚀 Orbit Lab</h3>
     <ul>
       <li>Orbit Lab is a free 3D rocket game about how orbits work. He picks engines, fuel, boosters and launch angles, then flies: first to space and back, then into orbit, then placing satellites, escaping Earth, and landing on the Moon and Mars. Free Flight has no goal.</li>
+      <li>Ocean Lab, inside Orbit Lab, is about sailing and navigation. He learns how sails catch the wind, how to use a chart, a compass and the North Star, and how to cross the Atlantic. Tap Show me on any step for help.</li>
       <li>Each mission starts with a guess (such as "What keeps a satellite up?") and explains the answer at the end. Real words (apoapsis, delta-v, prograde) come with a plain-language card, and a 🔈 button reads each step aloud. A helper can fly any step, or he can fly it all by hand.</li>
       <li><b>Visit the planets</b> is a 3D tour of the Sun and all eight planets, with facts, a true size comparison with Earth and a “mystery planet” guessing game. Mars and Venus can be flown to and landed on, Mercury can be reached with a gravity assist from Venus, and the Grand Tour visits all four giant planets in one flight, the way Voyager 2 did.</li>
       <li>The <b>Space Academy</b> has seven badges, each earned with a 10-question terminology test (8 right to pass): rocket parts, orbits (apogee, perigee, prograde), the eight planets in order, burns, going to the Moon, and two advanced ones. He can retry as often as he likes. The words he missed are listed there under “Words to practise”.</li>
@@ -5225,7 +5226,7 @@ function readBackup(inp){
       const n=v=>v&&typeof v==='object'?Object.keys(v).length:0,w=EARTH_KEYS.slice(2).filter(k=>earth[k]).length;
       earthLine=`Earth Layers Lab: <b>${n(e.missions)}</b> stars, <b>${n(e.found)}</b> kinds of treasure, <b>${w}</b> saved world${w===1?'':'s'}.`;}
     const orbit=orbitIn(o);let orbitLine='';
-    if(orbit){const v=JSON.parse(orbit),st=Object.values(v.stars||{}).reduce((a,x)=>a+(Array.isArray(x)?x.filter(Boolean).length:0),0);orbitLine=`<p>Orbit Lab: <b>${st}</b> stars, <b>${Array.isArray(v.sats)?v.sats.length:0}</b> satellites.</p>`;}
+    if(orbit){const v=JSON.parse(orbit),st=Object.values(v.stars||{}).reduce((a,x)=>a+(Array.isArray(x)?x.filter(Boolean).length:0),0);const sea=Object.keys((v.sea&&v.sea.done)||{}).length;orbitLine=`<p>Orbit Lab: <b>${st}</b> stars, <b>${Array.isArray(v.sats)?v.sats.length:0}</b> satellites${sea?`, <b>${sea}</b> ocean voyage${sea===1?'':'s'}`:''}.</p>`;}
     const waffle=waffleIn(o),wc=waffleCounts(waffle),waffleLine=waffle?`<p>Waffle Works: <b>${wc.memorized}</b> times facts memorized, <b>${wc.known}</b> more known.</p>`:'';
     const m=document.createElement('div');m.className='modal';
     m.innerHTML=`<div class="panel center"><h3 style="font-size:26px">Load this backup?</h3>

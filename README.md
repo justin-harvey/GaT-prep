@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Ocean Lab.** A new part of Orbit Lab where he sails a small boat in a 3D cartoon ocean. Ten voyages teach how sails work, how to steer by chart, compass and stars, and how to cross the real Atlantic on the trade winds. Storms raise swells more than 5 meters tall. Open it from Orbit Lab's start screen. See [Ocean Lab](#ocean-lab-part-of-orbit-lab) below.
 - **Number Catcher and Word Detective: new art.** Number Catcher is now an apple orchard: the numbers are apples, and Captain Waffle runs along with the basket on his head. In the first two rounds the partner number is a golden apple. Word Detective is a detective agency, with Captain Waffle in a fedora, Gizmo with a mustache and a notebook, cases pinned to a corkboard, and a badge that shows how many words are left until the next rank. The numbers, clues, ranks and saved words are unchanged.
 - **Team Up: new art.** Captain Waffle and Gizmo share a high-five on the menu and every time the team wins, with confetti. Each player's sticker sits on a red or blue hero badge, so it's clear whose turn it is. Team Invaders has flying saucers and friendly aliens, Team Catcher is in a sunny meadow, and Team Match has our own characters on the cards. The puzzles, rules, scores and saved puzzles are unchanged.
 - **Beat Lab: a band on stage.** Gizmo plays the keyboard, Circuit Lab's robot is on drums and Captain Waffle is the DJ, and each one moves when their notes play. The grid is now a glowing pad machine right under the stage, every sound has its own picture, each scene button shows a small map of its notes, and the next Music Mission is shown beside PLAY. All the sounds, songs, missions and saved music are unchanged.
@@ -406,6 +407,31 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 - Opening `orbit-lab/index.html?test` flies every mission automatically, checks that the guide can finish one by itself, and runs other checks on a throwaway save.
 - It's a separate page in the `orbit-lab/` folder. It loads nothing from the internet and needs a browser with 3D graphics (WebGL 2). `sim.js` is the physics, `missions.js` the missions and words, `guide.js` the step names and the live commentary, `academy.js` the milestones and tests, `world.js` the drawing, `planets.js` the planet pictures (loaded only when needed, and made by `tools/orbit_planets.py`) and `game.js` the controls.
 
+## Ocean Lab (part of Orbit Lab)
+
+- Ocean Lab teaches sailing and navigation. It opens from Orbit Lab's start screen. The idea of a cozy 3D sailing game with a chart came from [Storm Fishers](https://github.com/TheAlexPG/storm-fishers) by Alex Bromson. Ocean Lab has its own code, art and lessons, and nothing from Storm Fishers is included.
+
+| # | Voyage | What it teaches |
+|---|---|---|
+| 1 | First Sail | Parts of the boat, trimming the sail, steering, stopping |
+| 2 | All Around the Wind | Beam reach, running, close-hauled and the no-go zone |
+| 3 | Zigzag Upwind | Tacking and jibing |
+| 4 | Lost in the Fog | Chart, bearing, heading and compass |
+| 5 | The Sneaky Current | Drift, and aiming upstream |
+| 6 | Where Are We? | Finding your place from two bearings (a fix) |
+| 7 | Follow the North Star | Latitude and the sextant |
+| 8 | Storm Coming! | Reefing, the Beaufort scale, and riding big swells |
+| 9 | Cross the Atlantic | Trade winds, dead reckoning, longitude from a clock, swell from a faraway storm |
+| 10 | The Way Home | Westerlies, the Gulf Stream and the gyre |
+
+- **Free Sail** starts in a home harbor or in four seas around the world, with fair weather, giant swells or a storm.
+- **Help:** every step says what to do and gives live hints. **Show me** lets Captain Waffle do it. Voyages earn up to 3 stars.
+- **Sailor's School** has three badges covering 49 sea words, with 10 questions in each test.
+- **GPS from his own satellites:** a satellite he has put in orbit in Orbit Lab turns on GPS on the ocean chart.
+- **What's real:** the way wind, sail, keel and rudder work, the belts of wind and the main currents, the coastlines, the bright stars, and the star's height matching the latitude. **What's simpler:** winds and currents follow an average pattern, the North Star sits exactly over the pole, the Sun stays over the Equator, and nobody can sink.
+- Progress is saved inside Orbit Lab's save, so the backup file includes it. A long voyage can be picked up again.
+- Opening `orbit-lab/ocean.html?test` sails every voyage and runs other checks on a throwaway save. `ocean-sim.js` is the physics, `ocean-missions.js` the voyages, words and tests, `ocean-world.js` the drawing, `ocean-map.js` the coastlines (made by `tools/ocean_map.js`) and `ocean-game.js` the controls, chart and sextant.
+
 ## Team Up (two-player co-op)
 
 Team Up is for an older child and a younger sibling to play together on one device. It is reached from the "Team Up" button on the home screen (and from the arcade). Everything in it is cooperative: the two players share a score and win together.
@@ -539,4 +565,4 @@ The characters, artwork and questions are original. The puzzle drawings are gene
 
 - The Pong game's physics and computer opponent are adapted from [justin-harvey/test](https://github.com/justin-harvey/test).
 - Fonts: [Bangers](https://github.com/googlefonts/bangers) and [Comic Neue](https://github.com/crozynski/comicneue), plus [Fredoka](https://github.com/hafontia/Fredoka-One) for the numbers (the 1 and 7 in Bangers look nearly alike), all under the SIL Open Font License 1.1. The licenses are in `fonts/`.
-- Orbit Lab draws with [three.js](https://threejs.org) r160 (MIT License, included in `orbit-lab/three.min.js`). Its Earth uses coastlines from [Natural Earth](https://www.naturalearthdata.com) (public domain).
+- Orbit Lab draws with [three.js](https://threejs.org) r160 (MIT License, included in `orbit-lab/three.min.js`). Its Earth and Ocean Lab's chart use coastlines from [Natural Earth](https://www.naturalearthdata.com) (public domain).
