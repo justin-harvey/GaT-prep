@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const W=SEAWORLD,S=SKYSIM,D=Math.PI/180,{clamp,mix}=S,FAR=7000,T=THREE;let K,P,col,paint,join,B,plane=null,town=null,cur=null,puffs=null,rings=[],shadow,hazeT=0;
-const sky=W.air={cam:{mode:0,yaw:0,pitch:0,snap:true}};
+const sky=W.air={extra:[],cam:{mode:0,yaw:0,pitch:0,snap:true}};
 const rnd=s=>()=>(s=Math.imul(s^s>>>15,2246822519)+0x6D2B79F5|0,((s^s>>>13)>>>0)/4294967296);
 
 // ---------- More land than a boat can see: the coast goes on, with suburbs, woods and hills ----------
@@ -16,7 +16,7 @@ function bend(P){const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P
 const LOOK={'Dakar':0,'Sydney':{},'New York':{homes:1},'Tokyo':{homes:1},'Senegal':{f:['#d9c283','#cdb274'],w:['#8fae52','#7c9a48'],homes:.5,trees:.35},'Mumbai':{f:['#a9c46a','#c2b777'],homes:.8},'Chile':{f:['#c2b26f','#a9ad62'],trees:.5},'Lisbon':{f:['#b9bd6c','#a3b35c'],trees:.6},'Cape Town':{f:['#a9b765','#8fae62'],trees:.6},'San Francisco':{f:['#c3b766','#a3b35c'],trees:.6},'Panama':{f:['#52b04c','#3f9f45'],homes:.35,trees:2},'Rio':{f:['#6cbf58','#4fa35a'],trees:1.4},'Perth':{f:['#9dbb62','#86ad58']}};
 const looks=n=>({f:['#86c763','#74b957'],w:['#3f9f57','#58b84f','#2f8a4a'],homes:.7,trees:1,...LOOK[n]});
 const ready={};
-W.city.extra=(X,c,name)=>{if(!sky.on)return;const L=looks(name),r=rnd(77),cell=60,seen=new Set();for(const b of X.box)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)seen.add(Math.round(b.u/cell)+i+','+(Math.round(b.v/cell)+j));
+W.city.extra=(X,c,name)=>{if(!sky.on)return;if(sky.crumble)sky.crumble.take(X,name);const L=looks(name),r=rnd(77),cell=60,seen=new Set();for(const b of X.box)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)seen.add(Math.round(b.u/cell)+i+','+(Math.round(b.v/cell)+j));
  const roofs=[...new Set(X.roof.map(q=>q.c))].slice(0,5),walls=['#fff3dc','#fbf6ea','#ffe0b0','#f0e7d6','#ffd9c4'];if(!roofs.length)roofs.push('#c65b43','#8a93a5','#b87556');
  // neighborhoods: small groups of houses with a gap between them
  for(let v=-1500;v<2900;v+=34)for(let u=-2500;u<2500;u+=34){const x=u+(r()-.5)*10,y=v+(r()-.5)*10,a=r(),b=r(),k=r(),near=Math.exp(-((x/1500)**2+((y-700)/1500)**2)),z=Math.sin(x*.0061+1)*Math.sin(y*.0053+2)+Math.sin(x*.0143+y*.011);if(k>near*L.homes*.95||z<-.15||seen.has(Math.round(x/cell)+','+Math.round(y/cell))||!X.inside(x,y,26)||!X.free(x,y,14)||X.up(x,y)>60)continue;X.house(x,y,11+a*7,9+b*5,5+a*3,{c:walls[Math.floor(b*5)],roof:roofs[Math.floor(k*97)%roofs.length],turn:Math.round(a*3)*90+8,look:0})}
@@ -61,31 +61,40 @@ function solids(X,c){const vox=new Set(),high=new Map(),bins=new Map(),V=(x,y,z)
 const SH=440,SZ=4600; // the picture of the shallows
 function load(name){sky.on=true;const c=W.city.CITY[name];if(!c.wide){c.wide=true;c.land=c.land.map(stretch)}const h=c.face,L=looks(name),fwd=(u,v)=>W.city.turnTo([u,v],h),back=(x,y)=>W.city.turnTo([x,y],-h);
  let R=ready[name];
- if(!R){const g=W.city.build(name),X=g.site,mat=groundMat(c,L);g.ground.material=mat;const G=groveMesh(X,L);if(G)g.add(G);
+ if(!R){const g=W.city.build(name),X=g.site,mat=groundMat(c,L);g.ground.material=mat;const G=groveMesh(X,L);if(G)g.add(G);if(sky.crumble)sky.crumble.build(name,g);
   const a=new Uint8Array(SH*SH),[cx,cy]=fwd(0,500),polys=c.land.map(p=>p.map(q=>fwd(...q)));for(let j=0;j<SH;j++)for(let i=0;i<SH;i++){const x=((i+.5)/SH-.5)*SZ+cx,y=((j+.5)/SH-.5)*SZ+cy;let d=1e9;for(const p of polys){d=Math.min(d,W.shoreDist(p,x,y)[0]);if(d<-64)break}a[j*SH+i]=clamp(d+64,0,255)}
   const t=new T.DataTexture(a,SH,SH,T.RedFormat);t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;
   const hills=c.hills||[],isles=(c.isles||[]).map(i=>({...i,p:fwd(...i.at)})),so=solids(X,c);
   const dry=(x,y)=>{const i=Math.floor(((x-cx)/SZ+.5)*SH),j=Math.floor(((y-cy)/SZ+.5)*SH);if(i<0||j<0||i>=SH||j>=SH)return X.inside(...back(x,y));const d=a[j*SH+i];return d<48||d<80&&X.inside(...back(x,y))};
   const land=(x,y)=>{for(const i of isles)if(Math.hypot(x-i.p[0],y-i.p[1])<i.r*1.02)return i.h+1;const[u,v]=back(x,y);let q=0;for(const k of hills)q=Math.max(q,W.city.hillAt(k,u,v));if(q>2)return q;return dry(x,y)?2.4:-1};
-  R=ready[name]={name,c,g,X,G,mat,shelf:t,at:[cx,cy],fwd,back,env:{land,dry:(x,y)=>land(x,y)>=0,solid:(x,y,z)=>{if(z>260)return false;const[u,v]=back(x,y);return so.solid(u,v,z)},top:(x,y)=>{const[u,v]=back(x,y);return Math.max(so.top(u,v),land(x,y))},mid:fwd(0,620),reach:1750,sea:(x,y)=>W.height(x-(sky.px||0),y-(sky.py||0))}}}
+  R=ready[name]={name,c,g,X,G,mat,shelf:t,at:[cx,cy],fwd,back,env:{land,dry:(x,y)=>land(x,y)>=0,solid:(x,y,z)=>{if(z>260)return false;const[u,v]=back(x,y);return so.solid(u,v,z)||!!sky.crumble&&sky.crumble.solid(name,u,v,z)},top:(x,y)=>{const[u,v]=back(x,y);return Math.max(so.top(u,v),land(x,y),sky.crumble?sky.crumble.top(name,u,v):0)},mid:fwd(0,620),reach:1750,sea:(x,y)=>W.height(x-(sky.px||0),y-(sky.py||0))}}}
  for(const k in ready)if(k!==name){const m=ready[k].mat.uniforms.map;if(m.value){m.value.dispose();m.value=null}} // only one street picture at a time, so tablets don't run out of memory
+ if(sky.crumble&&!R.shaded){R.shaded=true;sky.crumble.shade(name,R.X)}
  cur=R;const b=c.buoys||[0,-420,0,-90],A=fwd(b[0],b[1]),Z=fwd(b[2],b[3]),lane=R.env.lane={x:(A[0]+Z[0])/2,y:(A[1]+Z[1])/2,h:S.norm(Math.atan2(Z[0]-A[0],Z[1]-A[1])/D),len:Math.hypot(Z[0]-A[0],Z[1]-A[1]),wide:56};
  const lay=SEALOG.LAYOUTS['city:'+name].filter(o=>o.kind!=='buoy'),n=5;for(let i=0;i<n;i++)for(const k of[-1,1]){const t=i/(n-1)-.5,a=lane.h*D;lay.push({kind:'buoy',color:i===0||i===n-1?'#ff7a1f':'#ffd93d',s:1.5,x:lane.x+Math.sin(a)*t*lane.len+Math.cos(a)*k*lane.wide/2,y:lane.y+Math.cos(a)*t*lane.len-Math.sin(a)*k*lane.wide/2})}
- W.reset();W.layout(lay);R.mat.uniforms.shelf.value=R.shelf;R.sunKey='';return R}
+ if(sky.crumble)sky.crumble.reset();W.reset();W.layout(lay);R.mat.uniforms.shelf.value=R.shelf;R.sunKey='';return R}
 
 // ---------- The seaplane ----------
-function wingShape(span,root,tip,sweep,th){const s=new T.Shape(),a=span/2;s.moveTo(-a+.5,-tip/2+sweep);s.quadraticCurveTo(-a,-tip/2+sweep,-a,sweep);s.quadraticCurveTo(-a,tip/2+sweep,-a+.6,tip/2+sweep);s.lineTo(0,root/2);s.lineTo(a-.6,tip/2+sweep);s.quadraticCurveTo(a,tip/2+sweep,a,sweep);s.quadraticCurveTo(a,-tip/2+sweep,a-.5,-tip/2+sweep);s.lineTo(0,-root/2);s.closePath();return new T.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelThickness:.05,bevelSize:.07,bevelSegments:2,curveSegments:8}).rotateX(Math.PI/2)}
+// gap: [from, to, depth] leaves room at the back edge for a part that moves
+const back=(x,span,root,tip,sweep)=>root/2+(tip/2+sweep-root/2)*Math.min(1,Math.abs(x)/(span/2-.6));
+function wingShape(span,root,tip,sweep,th,gap){const s=new T.Shape(),a=span/2,e=x=>back(x,span,root,tip,sweep),cut=k=>{if(!gap)return;const l=[[gap[1],0],[gap[1],gap[2]],[gap[0],gap[2]],[gap[0],0]];for(const[x,d]of k<0?l:l.reverse())s.lineTo(k*x,e(x)-d)};s.moveTo(-a+.5,-tip/2+sweep);s.quadraticCurveTo(-a,-tip/2+sweep,-a,sweep);s.quadraticCurveTo(-a,tip/2+sweep,-a+.6,tip/2+sweep);cut(-1);s.lineTo(0,root/2);cut(1);s.lineTo(a-.6,tip/2+sweep);s.quadraticCurveTo(a,tip/2+sweep,a,sweep);s.quadraticCurveTo(a,-tip/2+sweep,a-.5,-tip/2+sweep);s.lineTo(0,-root/2);s.closePath();return new T.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelThickness:.05,bevelSize:.07,bevelSegments:2,curveSegments:8}).rotateX(Math.PI/2)}
+// a flap that swings on its front edge. It sits at the middle of its hinge
+function flap(k,span,root,tip,sweep,th,gap,at,rise,c){const e=x=>back(x,span,root,tip,sweep),m=.1,x0=gap[0]+m,x1=gap[1]-m,mx=(x0+x1)/2,hz=e(mx)-gap[2],s=new T.Shape(),q=[[x0,e(x0)-gap[2]+.1],[x1,e(x1)-gap[2]+.1],[x1,e(x1)],[x0,e(x0)]].map(([x,z])=>[k*(x-mx),z-hz]);if(k>0)q.reverse();s.moveTo(...q[0]);for(const p of q.slice(1))s.lineTo(...p);s.closePath();
+ const g=new T.ExtrudeGeometry(s,{depth:th*.7,bevelEnabled:true,bevelThickness:.04,bevelSize:.05,bevelSegments:1}).rotateX(Math.PI/2).translate(0,-th*.15,0),o=new T.Group(),i=new T.Group();i.add(K.toy(join([paint(g,c)]),{flat:1}));o.add(i);o.position.set(k*mx,at[1]+mx*rise,at[2]+hz);o.rotation.z=k*Math.atan(rise);plane.add(o);return i}
 function buildPlane(){const {lathe,beam}=W.city.shapes,toy=K.toy,box=(w,h,d,x,y,z,c)=>paint(new T.BoxGeometry(w,h,d).translate(x,y,z),c),red='#e63946',cream='#fff6df',yel='#ffd93d',blue='#2F80ED',ink='#22408f';plane=new T.Group();plane.rotation.order='YXZ';
  const spin=(pts,n,f)=>{const g=new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),n).rotateX(Math.PI/2);g.computeVertexNormals();return paint(g,f)}; // pts: [radius, along]; the nose is toward -z
- const body=spin([[0,-3.75],[.62,-3.7],[.86,-3.3],[.98,-2.4],[1.03,-1],[.98,.4],[.8,2],[.55,3.4],[.3,4.6],[.12,5.1],[0,5.15]],22,(x,y,z)=>z<-3?col(yel):Math.abs(y+.12)<.17?col(cream):col(red));
- const wing=paint(wingShape(12.4,2.5,1.7,0,.2),(x,y,z)=>Math.abs(x)>5.2?col(red):Math.abs(x)>4.5?col(yel):col(cream));{const p=wing.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-.38+Math.abs(p.getX(i))*.075);wing.translate(0,0,-.75)}
- const tail=paint(wingShape(4.5,1.35,.9,.15,.13).translate(0,.28,4.35),(x)=>Math.abs(x)>1.7?col(red):col(cream));
+ const body=spin([[0,-3.75],[.62,-3.7],[.86,-3.3],[.93,-2.9],[.99,-2.3],[1.03,-1],[.98,.4],[.8,2],[.55,3.4],[.3,4.6],[.12,5.1],[0,5.15]],24,(x,y,z)=>{const a=Math.atan2(Math.abs(x),-y)/D;return z<-2.9?col(yel):a>75&&a<90?col(cream):col(red)}); // the stripe follows the seams, so its edges are clean
+ const wing=paint(wingShape(12.4,2.5,1.7,0,.2,[2.1,4.7,.62]),(x,y,z)=>Math.abs(x)>5.6?col(red):Math.abs(x)>5?col(yel):col(cream));{const p=wing.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-.38+Math.abs(p.getX(i))*.075);wing.translate(0,0,-.75)}
+ const tail=paint(wingShape(4.5,1.35,.9,.15,.13,[.3,1.55,.42]).translate(0,.28,4.35),(x)=>Math.abs(x)>1.7?col(red):col(cream));
  // the fin has waffle squares
- const fs=new T.Shape();fs.moveTo(-1.35,0);fs.quadraticCurveTo(-.75,1.5,.1,1.95);fs.quadraticCurveTo(.75,2.05,.8,1.4);fs.lineTo(.62,0);fs.closePath();const fin=paint(new T.ExtrudeGeometry(fs,{depth:.16,bevelEnabled:true,bevelThickness:.04,bevelSize:.05,bevelSegments:1}).translate(0,0,-.08).rotateY(-Math.PI/2).translate(0,.2,4.4),yel);
- const grid=[];for(let i=0;i<3;i++){grid.push(box(.27,.07,1.5-i*.28,0,.72+i*.42,4.43+i*.1,'#f0a52e'));grid.push(box(.27,1.25-i*.05,.07,0,.95+i*.2,4.1+i*.33,'#f0a52e'))}
- const fl=[],fp=[[0,-3.5],[.24,-3.3],[.4,-2.6],[.47,-1.4],[.47,.2],[.4,1.6],[.24,2.8],[.1,3.3],[0,3.35]];for(const k of[-1,1]){fl.push(spin(fp,12,(x,y)=>y<-.05?col(blue):col('#ffffff')).scale(1,.92,1).translate(k*2,-1.78,-.35));for(const z of[-1.7,1]){fl.push(beam([k*2,-1.45,z],[k*.75,-.5,z*.75],.15,ink),beam([k*2,-1.45,z],[k*2.3,-.22,z*.7-.2],.13,ink))}}
+ const fs=new T.Shape();fs.moveTo(-1.35,0);fs.quadraticCurveTo(-.75,1.5,.1,1.95);fs.lineTo(.2,1.95);fs.lineTo(.2,0);fs.closePath();const fin=paint(new T.ExtrudeGeometry(fs,{depth:.16,bevelEnabled:true,bevelThickness:.04,bevelSize:.05,bevelSegments:1}).translate(0,0,-.08).rotateY(-Math.PI/2).translate(0,.2,4.4),yel);
+ const grid=[];for(let i=0;i<3;i++){grid.push(box(.27,.07,1.12-i*.24,0,.72+i*.42,4.0+i*.12,'#f0a52e'));if(i<2)grid.push(box(.27,1.05+i*.35,.07,0,.8+i*.2,3.85+i*.4,'#f0a52e'))}
+ const fl=[],fp=[[0,-3.5],[.24,-3.3],[.4,-2.6],[.47,-1.4],[.47,.2],[.4,1.6],[.24,2.8],[.1,3.3],[0,3.35]];for(const k of[-1,1]){fl.push(spin(fp,16,(x,y)=>y<0?col(blue):col('#ffffff')).scale(1,.92,1).translate(k*2,-1.78,-.35));for(const z of[-1.7,1]){fl.push(beam([k*2,-1.45,z],[k*.75,-.5,z*.75],.15,ink),beam([k*2,-1.45,z],[k*2.3,-.22,z*.7-.2],.13,ink))}}
  const seat=[paint(new T.TorusGeometry(.72,.13,8,20).rotateX(Math.PI/2).scale(1,1,1.35).translate(0,.86,.55),'#7a4a24'),paint(new T.CircleGeometry(.7,20).rotateX(-Math.PI/2).scale(1,1,1.35).translate(0,.89,.55),'#3a2a35')];
  plane.add(toy(join([body]),{}),toy(join([wing,tail]),{flat:1}),toy(join([fin,...grid]),{flat:1}),toy(join(fl),{}),toy(join(seat),{ink:0}));
+ // the parts that move: flaps on the wings (ailerons), on the tail (elevator) and on the fin (rudder)
+ const wg=[12.4,2.5,1.7,0,.2,[2.1,4.7,.62],[0,-.38,-.75],.075,red],tg=[4.5,1.35,.9,.15,.13,[.3,1.55,.42],[0,.28,4.35],0,red];plane.flaps=[flap(-1,...wg),flap(1,...wg),flap(-1,...tg),flap(1,...tg)];
+ {const q=new T.Shape();q.moveTo(.06,0);q.lineTo(.06,1.93);q.quadraticCurveTo(.56,1.98,.6,1.4);q.lineTo(.42,0);q.closePath();const u=plane.rudder=new T.Group();u.add(toy(join([paint(new T.ExtrudeGeometry(q,{depth:.12,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1}).translate(0,0,-.06).rotateY(-Math.PI/2),red)]),{flat:1}));u.position.set(0,.24,4.66);plane.add(u)}
  const glass=new T.Mesh(new T.CylinderGeometry(.74,.86,.6,14,1,true,Math.PI*.66,Math.PI*.68).translate(0,1.2,.34),K.mat({color:'#9fe0ff',alpha:.55,side:T.DoubleSide,glow:.4}));plane.add(glass);plane.glass=glass;
  const prop=plane.prop=new T.Group();prop.position.set(0,0,-3.95);prop.add(toy(join([paint(new T.ConeGeometry(.34,.75,12).rotateX(-Math.PI/2).translate(0,0,-.2),red),...[0,1,2].map(i=>paint(new T.BoxGeometry(.26,1.7,.07).translate(0,.95,0).rotateZ(i*2.094),(x,y)=>Math.hypot(x,y)>1.3?col(yel):col('#4a3a44')))]),{flat:1}));plane.add(prop);
  plane.disc=new T.Mesh(new T.RingGeometry(.35,1.85,28),K.mat({color:'#ffffff',alpha:.22,side:T.DoubleSide,glow:1}));plane.disc.position.z=-3.98;plane.add(plane.disc);
@@ -95,12 +104,12 @@ function buildPlane(){const {lathe,beam}=W.city.shapes,toy=K.toy,box=(w,h,d,x,y,
 async function pilotIn(){await W.captain();const h=P().hero;if(!h)return;plane.add(h.object);h.object.position.set(0,1.42,.62);h.object.rotation.set(0,Math.PI,0);h.object.scale.setScalar(.66);sky.hero=h}
 
 // ---------- Puffs: splashes, the white water behind the floats, and stars when a ring is caught ----------
-const NP=150;function buildPuffs(){const g=new T.IcosahedronGeometry(1,1),m=K.mat({color:'#ffffff',glow:.7});puffs=new T.InstancedMesh(paint(g,'#ffffff'),m,NP);puffs.setColorAt(0,new T.Color(1,1,1));puffs.frustumCulled=false;puffs.l=Array.from({length:NP},()=>({t:9,L:1}));puffs.i=0;P().scene.add(puffs)}
+const NP=240;function buildPuffs(){const g=new T.IcosahedronGeometry(1,1),m=K.mat({color:'#ffffff',glow:.7});puffs=new T.InstancedMesh(paint(g,'#ffffff'),m,NP);puffs.setColorAt(0,new T.Color(1,1,1));puffs.frustumCulled=false;puffs.l=Array.from({length:NP},()=>({t:9,L:1}));puffs.i=0;P().scene.add(puffs)}
 function puff(x,y,z,vx,vy,vz,s,L,c,flat){const q=puffs.l[puffs.i];Object.assign(q,{x,y,z,vx,vy,vz,s,L,t:0,flat});puffs.setColorAt(puffs.i,c||white);puffs.instanceColor.needsUpdate=true;puffs.i=(puffs.i+1)%NP}
 const white=new T.Color(1,1,1),gold=new T.Color(1,.85,.24),m4=new T.Matrix4();
 sky.splash=(p,k=1)=>{for(let i=0;i<34;i++){const a=i*2.4,q=(2+Math.random()*6)*k;puff(p.x+Math.cos(a)*2.4,p.y+Math.sin(a)*2.4,.5,Math.cos(a)*q+Math.sin(p.h*D)*p.v*.4,Math.sin(a)*q+Math.cos(p.h*D)*p.v*.4,(3+Math.random()*7)*k,.35+Math.random()*.7*k,.9+Math.random()*.6)}};
 sky.stars=(p,n=22)=>{for(let i=0;i<n;i++){const a=i*2.4,b=Math.random()*2-1,q=5+Math.random()*9;puff(p.x+Math.sin(p.h*D)*6,p.y+Math.cos(p.h*D)*6,p.z,Math.cos(a)*q+Math.sin(p.h*D)*p.v*.8,Math.sin(a)*q+Math.cos(p.h*D)*p.v*.8,b*8,.3+Math.random()*.4,.7+Math.random()*.4,i%3?gold:white)}};
-function movePuffs(p,dt){puffs.l.forEach((q,i)=>{q.t+=dt;if(q.t<q.L){q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(!q.flat){q.vz-=9.8*dt;if(q.z<.1&&q.vz<0&&p.z<30)q.t=q.L}const k=q.t/q.L,s=q.s*(q.flat?.6+k*1.9:1)*(k>.6?(1-k)/.4:1);m4.makeScale(s,q.flat?s*.13:s,s).setPosition(q.x-p.x,q.z,-(q.y-p.y))}else m4.makeScale(0,0,0).setPosition(0,-99,0);puffs.setMatrixAt(i,m4)});puffs.instanceMatrix.needsUpdate=true}
+function movePuffs(p,dt){puffs.l.forEach((q,i)=>{q.t+=dt;if(q.t<q.L){q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(!q.flat){q.vz-=9.8*dt;if(q.z<.1&&q.vz<0&&p.z<30)q.t=q.L}const k=q.t/q.L,s=q.s*(q.flat===2?.5+k*1.5:q.flat?.6+k*1.9:1)*(k>.6?(1-k)/.4:1);m4.makeScale(s,q.flat===true?s*.13:s,s).setPosition(q.x-p.x,q.z,-(q.y-p.y))}else m4.makeScale(0,0,0).setPosition(0,-99,0);puffs.setMatrixAt(i,m4)});puffs.instanceMatrix.needsUpdate=true}
 
 // ---------- Clouds he can fly through ----------
 let clouds=null;function buildClouds(){const r=rnd(31),big=new T.IcosahedronGeometry(1,2),l=[],m=new T.Matrix4();for(let i=0;i<46;i++){const a=r()*6.283,d=250+Math.sqrt(r())*3000,x=Math.cos(a)*d,y=Math.sin(a)*d,z=235+r()*210,s=20+r()*34;for(let k=0;k<5;k++)l.push([x+(k-2)*s*.85,y+(r()-.5)*s*.7,z+(k%2)*s*.2,s*(1-.17*Math.abs(k-2))])}
@@ -118,13 +127,21 @@ sky.init=async()=>{K=W.kit;P=W.parts;({col,paint,join}=K);const q=P();buildPlane
  const a=q.sea.geometry.attributes.position,k=2.15;for(let i=0;i<a.count;i++){a.setX(i,a.getX(i)*k);a.setZ(i,a.getZ(i)*k)}a.needsUpdate=true;q.cam.near=.5;q.cam.far=16000};
 sky.pilot=pilotIn;sky.load=load;sky.now=()=>cur;
 const eye=new T.Vector3(),look=new T.Vector3(),upV=new T.Vector3(0,1,0),v1=new T.Vector3(),head={h:0,p:0,r:0};
+const spin=(v,h)=>v.applyAxisAngle(upV,-h*D),e1=new T.Vector3(),l1=new T.Vector3();
+function placed(C,p,dt,cam,tall){const A=C.at,q=P();l1.set(...A.look);e1.set(...A.eye).sub(l1).multiplyScalar(tall?A.tall||1.3:1);if(C.yaw||C.pitch){const n=e1.length(),a=Math.atan2(e1.x,e1.z)-C.yaw*D,b=clamp(Math.asin(e1.y/n)+C.pitch,.05,1.3);e1.set(Math.sin(a)*Math.cos(b)*n,Math.sin(b)*n,Math.cos(a)*Math.cos(b)*n)}e1.add(l1);spin(e1,p.h);spin(l1,p.h);if(e1.y<.9)e1.y=.9;
+ const f=A.fov||46;if(!C.e||C.cut){C.e=(C.e||new T.Vector3()).copy(e1);C.l=(C.l||new T.Vector3()).copy(l1);C.f=f;C.sh=(A.shift||[0,0]).slice();C.cut=false}const k=1-Math.exp(-dt*3.4);C.e.lerp(e1,k);C.l.lerp(l1,k);C.f+=(f-C.f)*k;const s=A.shift||[0,0];C.sh[0]+=(s[0]-C.sh[0])*k;C.sh[1]+=(s[1]-C.sh[1])*k;
+ cam.fov=C.f;cam.up.set(0,1,0);cam.position.copy(C.e);cam.lookAt(C.l);cam.setViewOffset(q.res.x,q.res.y,C.sh[0]*q.res.x,C.sh[1]*q.res.y,q.res.x,q.res.y);cam.updateProjectionMatrix()}
 function camera(p,dt,real){const C=sky.cam,q=P(),cam=q.cam,asp=q.res.x/q.res.y,tall=asp<.9,k=C.snap?1:1-Math.exp(-dt*3.2);if(C.snap){head.h=p.h;head.p=0;head.r=0}
  head.h=S.norm(head.h+S.wrap(p.h-head.h)*k);const pt=p.trick&&p.trick.k==='loop'?0:p.pitch;head.p+=(pt-head.p)*k;head.r+=(p.roll*(p.trick?0:1)-head.r)*(C.snap?1:1-Math.exp(-dt*4));C.snap=false;
+ if(C.at){placed(C,p,dt,cam,tall);return}
  const cock=C.mode===2,h=(head.h+C.yaw)*D,fov=(cock?68:tall?70:56)+clamp(p.v/S.MAX,0,1.2)*(q.still.matches?4:10);cam.fov=C.fov?C.fov:fov;
  if(cock){plane.updateMatrixWorld(true);v1.set(0,1.75,.15);cam.position.copy(plane.localToWorld(v1));const a=(p.h+C.yaw)*D,b=pt*.8+C.pitch;look.set(Math.sin(a)*Math.cos(b),Math.sin(b)-.05,-Math.cos(a)*Math.cos(b)).add(cam.position);cam.up.set(Math.cos(p.h*D)*Math.sin(p.roll*.8),Math.cos(p.roll*.8),Math.sin(p.h*D)*Math.sin(p.roll*.8));if(p.trick)cam.up.set(0,1,0);cam.lookAt(look)}
  else{const d=(C.mode===1?13:19)*(tall?1.18:1)+(p.v/S.MAX)*3,e=clamp(-head.p*.65+(C.mode===1?.16:.235)+C.pitch,-.35,1.35),c=Math.cos(e);eye.set(-Math.sin(h)*c*d,p.z+Math.sin(e)*d+.6,Math.cos(h)*c*d);
+  // come closer when a building is in the way
+  if(cur&&p.z<230){let k=1;while(k>.4&&(cur.env.solid(p.x+eye.x*k,p.y-eye.z*k,p.z+(eye.y-p.z)*k)||cur.env.solid(p.x+eye.x*k*.75,p.y-eye.z*k*.75,p.z+(eye.y-p.z)*k*.75)))k-=.12;C.near=C.near===undefined||k<C.near?k:C.near+(k-C.near)*Math.min(1,dt*2.5);eye.x*=C.near;eye.z*=C.near;eye.y=p.z+(eye.y-p.z)*C.near}else C.near=1;
   const g=Math.max(1.6,cur?cur.env.land(p.x+eye.x,p.y-eye.z)+2:0);if(eye.y<g)eye.y=g;cam.position.copy(eye);const s=Math.sin(head.r*.32);cam.up.set(Math.cos(h)*s,Math.cos(head.r*.32),Math.sin(h)*s);
   const f=C.yaw?0:9;look.set(Math.sin(head.h*D)*f,p.z+1.4+Math.sin(head.p)*f*.8,-Math.cos(head.h*D)*f);cam.lookAt(look)}
+ if(C.fade>0){C.fade-=dt;const k=Math.max(0,C.fade/C.fadeL),w=k*k*(3-2*k);cam.position.lerp(C.e,w);look.lerp(C.l,w);cam.fov=mix(cam.fov,C.f,w);cam.up.set(0,1,0);cam.lookAt(look)}
  const u=C.shift||[0,cock?0:tall?.075:q.G.domElement.clientHeight<460?.02:-.045];cam.setViewOffset(q.res.x,q.res.y,u[0]*q.res.x,u[1]*q.res.y,q.res.x,q.res.y);cam.updateProjectionMatrix()}
 let foam=0;
 sky.draw=(p,s,dt,o={})=>{const q=P();q.size();q.U.time.value+=dt;const t=q.U.time.value;
@@ -137,12 +154,16 @@ sky.draw=(p,s,dt,o={})=>{const q=P();q.size();q.U.time.value+=dt;const t=q.U.tim
   if(cur.G){const[a,b]=cur.back(p.x,p.y);for(const k of cur.G.parts){const d=Math.hypot(k[0]-a,k[1]-b);k[2].visible=d<3600;k[3].visible=d<1050}}
   const isl=u.isl.value,land=q.land;land.position.set(-p.x,0,p.y);for(const it of land.items){if(it.g.userData.tick)it.g.userData.tick(t);if(it.g.isl!==undefined&&it.g.isl<7){const z=isl[it.g.isl];z.x=it.o.x-p.x;z.y=it.o.y-p.y;z.z=Math.abs(z.z)}if(it.g.userData.bob){const e=it.o.x-p.x,n=it.o.y-p.y;it.g.position.y=W.height(e,n)-.1;it.g.rotation.z=Math.sin(t*1.3+e*0+it.o.x)*.1}}}
  plane.position.set(0,p.z,0);plane.rotation.set(p.pitch,-p.h*D,-p.roll);if(p.wet){plane.rotation.x+=Math.sin(t*1.2)*.012;plane.rotation.z+=Math.sin(t*.9+1)*.02}
- const thr=p.off?0:.35+p.thr;plane.prop.rotation.z+=dt*(6+thr*34)*(p.off?0:1);plane.disc.visible=!p.off&&thr>.45;plane.glass.visible=sky.cam.mode!==2;
+ {const e=1-Math.exp(-dt*12),c=plane.c=plane.c||[0,0,0];[p.cx||0,p.cy||0,p.cr??(p.wet?p.cx||0:p.roll/S.BANK)].forEach((v,i)=>c[i]+=(clamp(v,-1,1)-c[i])*e);const[f0,f1,f2,f3]=plane.flaps;f0.rotation.x=c[0]*.5;f1.rotation.x=-c[0]*.5;f2.rotation.x=f3.rotation.x=-c[1]*.5;plane.rudder.rotation.y=c[2]*.42}
+ const thr=p.off?0:.35+p.thr;if(p.off)plane.prop.rotation.z=.35;else plane.prop.rotation.z+=dt*(6+thr*34);plane.disc.visible=!p.off&&thr>.45;plane.glass.visible=sky.cam.mode!==2;
  const g=cur?Math.max(cur.env.land(p.x,p.y),0,p.z<170?cur.env.solid(p.x,p.y,4)?cur.env.top(p.x,p.y):0:0):0;shadow.position.set(0,g+.35,0);shadow.rotation.y=-p.h*D;const up=p.z-g;shadow.visible=up>1&&up<260&&night<.8;shadow.material.opacity=(p.wet?.2:.36)*clamp(1.15-up/240,0,1);shadow.scale.setScalar(1);
  // white water behind the floats
  if(p.wet&&p.v>2){foam+=dt*p.v;while(foam>1.3){foam-=1.3;for(const k of[-1,1]){const c=Math.cos(p.h*D),n=Math.sin(p.h*D),a=k*2,b=-2.6-Math.random()*2;puff(p.x+c*a+n*b,p.y-n*a+c*b,.12,(Math.random()-.5)+c*k*1.4,(Math.random()-.5)-n*k*1.4,0,.34+p.v*.014,1.5,null,true)}}}
- movePuffs(p,dt);moveRings(p,dt,o.next??-1,t);clouds.position.set(-p.x+(cur?cur.env.mid[0]:0),0,p.y-(cur?cur.env.mid[1]:0));{const a=q.U.amb.value;clouds.m.uniforms.tint.value.setRGB(.25+.75*a.r,.25+.75*a.g,.25+.75*a.b)}
+ for(const f of sky.extra)f(p,dt,t,s);movePuffs(p,dt);moveRings(p,dt,o.next??-1,t);clouds.position.set(-p.x+(cur?cur.env.mid[0]:0),0,p.y-(cur?cur.env.mid[1]:0));{const a=q.U.amb.value;clouds.m.uniforms.tint.value.setRGB(.25+.75*a.r,.25+.75*a.g,.25+.75*a.b)}
  if(sky.hero&&!q.still.matches)sky.hero.update(dt);if(sky.hero)sky.hero.object.visible=sky.cam.mode!==2;camera(p,dt);if(!o.dark)q.G.render(q.scene,q.cam)};
 sky.project=(x,y,z)=>W.project(x-(sky.px||0),z,-(y-(sky.py||0)));
-sky.plane=()=>plane;sky.info=()=>P().G.info.render;
+sky.plane=()=>plane;sky.puff=puff;
+// where a spot on the plane, or on the dock next to it, is on the screen
+sky.onPlane=(x,y,z)=>{plane.updateMatrixWorld(true);const v=plane.localToWorld(v1.set(x,y,z));return W.project(v.x,v.y,v.z)};
+sky.info=()=>P().G.info.render;
 })();
