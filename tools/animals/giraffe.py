@@ -65,7 +65,7 @@ BONES=skeleton(((0,1.95,.45),(0,1.88,.55),(0,1.90,.25),.33),((0,2.08,.12),(0,1.9
  [((0,2.45,-.52),.24),((0,2.95,-.81),.17),((0,3.42,-1.085),.13),(HEADJ,.1)],(HEADJ,HD.out((0,-.03,.10)),HD.out((0,-.03,-.36)),.09),EYE.c,(EAR,HD.out((.13,.05,.20)),HD.out((.21,.11,.23)),.03,lambda p:ears(p)[0]<.008),
  TAIL,[(.200,1.55,-.41),((.195,1.80,-.41),.13),((.176,.92,-.436),.066),((.176,.205,-.437),.054),((.176,.03,-.490),.07)],
  [(.195,1.55,.40),((.165,1.82,.45),.20),((.200,1.42,.360),.11),((.168,.86,.676),.066),((.166,.205,.560),.054),((.166,.03,.495),.07)],lambda p:(p[2]>.76)&(p[1]<2.10))
-META=dict(lid=EYE.hinge(),face=[0,3.99,-1.55],zoom=1.05,kind='quad',r=2.25,mid=2.25,height=4.30,eye=EYE.c[1],walk=dict(stride=2.3,lift=.24,pair=.10),grazes=-.62,sniff=.10,up=.10,nod=.07,**LEGS)
+META=dict(lid=EYE.hinge(),face=[0,3.99,-1.55],zoom=1.05,kind='quad',r=2.25,mid=2.25,height=4.30,eye=EYE.c[1],walk=dict(stride=2.3,lift=.24,pair=.10),grazes=-.62,sniff=.10,up=.22,nod=.07,**LEGS)
 def fine(a,b): return lambda v:np.where(head(tuple(v.T))<.02,a,b)
 if __name__=='__main__':
     names=[b['name'] for b in BONES]; N=len(names); hd=names.index('head'); print(len(C),'patches')

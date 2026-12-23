@@ -1,4 +1,4 @@
-"""What hoofed animals share: a head that can be tilted, legs, hooves, ears, a mane and a skeleton."""
+"""What four-legged animals share: a head that can be tilted, legs, hooves, paws, ears, a mane, horns and a skeleton."""
 from sculpt import *
 def mir(p): return (abs(p[0]),p[1],p[2])
 class Head:
@@ -59,3 +59,21 @@ def lids(names): return names.index('lidR'),names.index('lidL')
 def crease(d,s,deep,wide,k=1.): return d+deep*np.exp(-(s/wide)**2)*k       # a fold in the skin where s is 0
 def blend(a,b,k): return a*(1-k)+b*k
 def flip(l): return [((-q[0],q[1],q[2]),r) for q,r in l]
+def paw(m,cx,cz,r,long=1.,toes=(-.72,-.26,.26,.72),h=1.):
+    """a soft paw with toes. r: half its width"""
+    d=ell(m,(cx,.80*r*h,cz),(r,.78*r*h,r*1.35*long))
+    for t in toes: d=smin(d,ell(m,(cx+t*r,.50*r*h,cz-r*(1.28-.55*t*t)*long),(r*.32,.52*r*h,r*.56)),r*.16)
+    return smax(d,r*.05-m[1],r*.12)
+def claws(cx,cz,r,color,bone_,nb,long=1.,toes=(-.72,-.26,.26,.72),size=.5,y=.42):
+    """the claws of a right and a left paw. bone_: (right, left)"""
+    o=[]
+    for s,b in((1,bone_[0]),(-1,bone_[1])):
+        for t in toes: z=cz-r*(1.70-.55*t*t)*long; o.append(cone((s*(cx+t*r),y*r,z),(s*(cx+t*r*1.04),y*r*.25,z-r*size),r*.11,color,b,nb,seg=5))
+    return o
+def finish(name,F,HD,EYE,paint,BONES,META,tris,box,lens,res,size,iris,lidcol,extra=(),rimcol='#17100e',wide=.2,ring='#1c0f09',white='#1c1210',**k):
+    """adds the eyes and builds the animal"""
+    names=[b['name'] for b in BONES]; N=len(names); hd=names.index('head'); META=dict(META,lid=EYE.hinge(),eye=EYE.c[1]); META.setdefault('kind','quad')
+    ex=[EYE.ball(iris,ring,'#050303',white,hd,N,lids(names),lidcol,rimcol)]+EYE.rim(F,rimcol,hd,N,wide=wide,tear=.2)+(extra(names,N,hd) if callable(extra) else list(extra))
+    k0,z=k.pop('head',F),k.pop('neckz',.14); return build(name,k.pop('parts',None) or [dict(F=F,tris=tris)],paint,BONES,*box,lens,META,ex,stiff=lambda p:ss(z,z*.45,HD(p)[2])*ss(.07*size,.02*size,k0(p)),res=res,size=size,**k)
+def nostril(d,m,c,r,k=.006): return smax(d,-ell(m,c,r),k)
+def slit(d,x,y,z,a,b,r=.002,k=.006): return smax(d,-cap((abs(x)*.35,y,z),(0,*a),(0,*b),r),k)     # the line of a closed mouth

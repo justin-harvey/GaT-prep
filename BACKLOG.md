@@ -67,11 +67,11 @@ They are sculpted the way the heroes were, as one smooth shape with no visible j
 - Done: the two elephants are easy to tell apart. The desert one is bigger and paler, with curved tusks and ears like a map of Africa. The forest one has rounder ears and straight tusks that point down.
 - Done: Namibia and Gabon need about as many triangles as before, and less than half as many drawing steps.
 
-#### Milestone 3: Land animals of the Americas and the Arctic (11)
+#### Milestone 3: Land animals of the Americas and the Arctic (11 more, 19 in all) (done)
 
-- Polar bear, Arctic fox, musk ox, moose, black bear, caribou, jaguar, capybara, guanaco, three-toed sloth and alligator.
-- Hard parts: antlers, shaggy fur made from sculpted locks, and jaguar rosettes.
-- **Done when** all 11 are new, and the bears can stand up on two legs.
+- Done: polar bear, Arctic fox, musk ox, moose, black bear, caribou, jaguar, capybara, guanaco, three-toed sloth and alligator.
+- Done: flat moose antlers and branching caribou antlers, the musk ox's skirt of hair, and jaguar rosettes that stay crisp up close.
+- Done: both bears stand up on their back legs, the fox leaps, the alligator opens his mouth, and the sloth hangs by his claws, turns his head and waves.
 
 #### Milestone 4: Birds (18)
 
