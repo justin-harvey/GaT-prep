@@ -1,0 +1,37 @@
+// Sky Lab tours. A ring is [right, ahead, height, size]; a sight is [name, right, ahead, height, how close, fact].
+// The city is laid out as in ocean-cities.js: the bay where he takes off is at [0, 0] and the city is ahead.
+(()=>{
+'use strict';
+const S=SKYSIM,TOURS={
+'Sydney':{icon:'🎭',where:'Australia',rings:[[0,50,34],[14,300,34],[18,480,16,14],[16,600,11,9.5],[24,760,42],[-40,930,92],[-210,1010,135],[-390,900,165],[-430,680,170],[-370,440,130],[-240,240,85],[-70,130,60],[0,20,46]],
+ sights:[['Opera House',-125,350,30,170,'The roof is covered with more than one million tiles!'],['Harbour Bridge',16,600,30,120,'People call it the Coathanger. Brave climbers walk right over the top of the arch.'],['Sydney Tower',-300,585,110,190,'From the gold top of this tower you can see all the way to the ocean.']]},
+'New York':{icon:'🗽',where:'United States',rings:[[0,50,36],[-46,230,50],[40,390,50],[190,480,42],[231,590,36,14],[246,760,64],[215,960,130],[120,1130,186],[-20,1220,196],[-190,1140,170],[-262,960,120],[-262,740,80],[-205,540,72],[-120,170,62],[-20,30,46]],
+ sights:[['Statue of Liberty',-116,300,40,130,'She was a gift from France. Her copper skin turned green long ago.'],['Brooklyn Bridge',231,590,30,120,'When this bridge was new, 21 elephants walked across it to show it was strong.'],['Empire State Building',8,1010,140,220,'Lightning hits this tower about 20 times every year. It is built to stay safe.']]},
+'San Francisco':{icon:'🌉',where:'United States',rings:[[0,50,34],[0,220,20],[0,350,14,11],[10,500,40],[14,680,72],[110,860,110],[270,1000,150],[430,1030,178],[560,900,178],[520,700,140],[360,570,110],[170,500,84],[30,350,64],[0,150,54],[0,20,46]],
+ sights:[['Golden Gate Bridge',0,350,50,140,'It isn’t gold! It is bright orange, so ships can see it in the fog.'],['Alcatraz',-70,660,30,150,'This rocky island was once a prison. Now lots of seabirds nest here.'],['Pyramid Tower',410,890,110,200,'Its pointy shape lets more sunshine reach the street.']]},
+'Rio':{icon:'⛰️',where:'Brazil',rings:[[10,50,40],[24,280,80],[-6,440,122],[-70,580,134],[-200,680,158],[-310,830,208],[-370,1010,256],[-470,1130,270],[-610,1070,270],[-640,900,256],[-540,730,216],[-430,520,168],[-300,290,116],[-140,130,76],[-14,20,48]],
+ sights:[['Sugarloaf',-120,424,90,170,'A cable car has carried people up this giant rock for more than 100 years.'],['Christ the Redeemer',-490,1000,215,190,'This statue’s arms stretch 92 feet, from one hand to the other.']]},
+'Cape Town':{icon:'🎡',where:'South Africa',rings:[[14,50,38],[90,270,66],[158,430,84],[70,610,150],[-50,770,224],[-80,930,266],[0,1100,272],[180,1210,262],[380,1130,238],[470,940,206],[500,760,160],[420,560,112],[330,400,82],[180,220,64],[30,90,54],[0,-10,44]],
+ sights:[['Big Wheel',158,446,30,130,'The wheel spins by the harbor. Seals like to nap on the docks close by.'],['Table Mountain',-60,1060,200,220,'The top is flat like a table. When a cloud covers it, people say the tablecloth is on.'],['Lion’s Head',600,920,130,200,'People thought this mountain looked like a lion lying down. What do you think?']]},
+'Chile':{icon:'🏘️',where:'Chile',rings:[[0,50,36],[-80,240,58],[-230,320,86],[-400,430,142],[-480,620,190],[-400,820,226],[-220,950,244],[0,980,246],[220,920,232],[300,740,192],[230,560,152],[120,430,104],[50,280,70],[8,130,54],[0,10,44]],
+ sights:[['Painted Houses',-400,640,100,230,'One story says sailors painted the houses with leftover boat paint.'],['Hill Railway',110,515,60,140,'Little railways climb the steep hills here. The first one opened in 1883.']]},
+'Lisbon':{icon:'🏰',where:'Portugal',rings:[[0,50,36],[-66,250,44],[-26,430,24],[4,575,14,11],[16,740,48],[20,930,86],[-50,1110,118],[-200,1200,140],[-360,1110,150],[-410,930,150],[-370,750,140],[-280,560,118],[-180,380,94],[-70,190,66],[0,40,48]],
+ sights:[['Belém Tower',-146,300,25,140,'This little stone tower is about 500 years old. Explorers sailed right past it.'],['25 de Abril Bridge',4,575,40,130,'Cars drive on top of this bridge, and trains run underneath.'],['Castle',-300,930,75,190,'Peacocks live at this old castle, high up on a hill.']]},
+'Mumbai':{icon:'🏛️',where:'India',rings:[[0,50,36],[-30,240,56],[-34,400,84],[50,560,122],[190,720,160],[200,900,178],[30,990,184],[-170,930,184],[-300,760,176],[-330,560,142],[-290,370,104],[-180,220,72],[-50,120,56],[0,0,44]],
+ sights:[['Gateway of India',-37,404,25,130,'This big stone arch has stood by the water for about 100 years.'],['Taj Mahal Palace',95,462,30,140,'It looks like a palace, but it is a grand old hotel!']]},
+'Senegal':{icon:'🕌',where:'Senegal',rings:[[0,50,36],[-60,240,66],[-66,420,112],[30,590,122],[190,740,132],[390,800,142],[540,700,136],[540,520,100],[400,380,64],[220,320,42],[20,320,42],[-170,280,50],[-200,150,54],[-80,50,50],[0,-30,42]],
+ sights:[['Mosque by the Sea',-70,430,50,130,'This mosque has two tall towers and sits right beside the beach.'],['Lighthouse',410,660,85,170,'It stands on a very old volcano, and has guided ships since 1864.'],['Painted Boats',230,385,5,130,'Fishers here paint their long wooden boats in bright colors.']]},
+'Tokyo':{icon:'🗼',where:'Japan',rings:[[8,50,36],[16,290,40],[16,524,42,14],[20,710,86],[10,900,150],[50,1080,206],[130,1240,232],[240,1350,240],[350,1230,230],[320,1040,196],[160,900,176],[-60,840,172],[-270,790,172],[-320,640,160],[-230,490,122],[-110,330,82],[-14,180,58],[0,20,46]],
+ sights:[['Rainbow Bridge',16,524,30,120,'The lights on this bridge run on sunshine that is saved up during the day.'],['Tokyo Skytree',230,1240,200,190,'This is the tallest tower in Japan. Can you see all the way to Mount Fuji?'],['Tokyo Tower',-190,700,100,190,'It is a tiny bit taller than the Eiffel Tower in Paris!']]},
+'Perth':{icon:'🦢',where:'Australia',rings:[[6,50,34],[56,230,34],[10,350,74],[-60,450,120],[0,640,182],[-90,800,190],[-280,780,160],[-430,650,122],[-470,460,96],[-360,290,72],[-190,180,56],[-60,90,50],[0,-20,42]],
+ sights:[['Black Swans',70,295,2,110,'Swans here are black, with bright red beaks!'],['Bell Tower',-66,446,60,120,'This glass tower holds very old bells from a church in London.'],['Kings Park',-400,600,60,190,'This park is even bigger than Central Park in New York.']]},
+'Panama':{icon:'🚢',where:'Panama',rings:[[0,50,36],[0,280,46],[0,470,72],[0,660,84],[10,860,98],[90,1040,130],[260,1120,156],[430,1030,160],[490,840,152],[440,640,136],[340,450,104],[170,340,74],[-20,300,64],[-150,220,58],[-130,90,52],[-30,0,46]],
+ sights:[['Water Stairs',0,620,20,130,'These locks are water stairs. They lift each ship up 85 feet!'],['Gatún Lake',0,850,30,130,'People made this lake so ships could sail right across the land.'],['Cargo Ship',-158,334,20,160,'The boxes hold things from all over the world, like toys and shoes.']]}
+};
+const ORDER=['Sydney','San Francisco','New York','Rio','Tokyo','Cape Town','Lisbon','Panama','Perth','Mumbai','Senegal','Chile'];
+// turns a tour into places in the world. R: the loaded city
+function plan(R){const t=TOURS[R.name],L=R.env.lane,pts=t.rings.map(r=>[...R.fwd(r[0],r[1]),r[2],r[3]||18]),first=[L.x,L.y],n=pts.length;
+ return{rings:pts.map((p,i)=>{const a=i?pts[i-1]:first,b=i<n-1?pts[i+1]:first;return{x:p[0],y:p[1],z:p[2],r:p[3],h:S.norm(Math.atan2(b[0]-a[0],b[1]-a[1])/S.D)}}),
+  sights:t.sights.map(q=>{const[x,y]=R.fwd(q[1],q[2]);return{name:q[0],x,y,z:q[3],near:q[4],fact:q[5]}})}}
+window.SKYTOURS={TOURS,ORDER,plan,title:n=>SEAWORLD.city.CITY[n].title==='Panama Canal'?'Panama Canal':SEAWORLD.city.CITY[n].title||n};
+})();

@@ -2,6 +2,20 @@
 
 What's next for Brain Blasters. The top of each list comes first. Move an item to the README's "Recent updates" when it ships.
 
+## Sky Lab
+
+### Next
+
+1. **Tilt to steer on the iPad.** Tip the iPad to bank and climb, like holding a real control wheel.
+   - Add a **Tilt to fly** button. iPads ask for permission, and only after a tap on a secure (https) page.
+   - Whatever way he's holding it when he taps becomes "level", with a button to set it again.
+   - Tilt feeds the same two numbers as the stick on the screen (`inp.sx` and `inp.sy` in `sky-game.js`), so nothing else has to change. Handle the screen being turned either way.
+2. **Playtest on the real iPad.** So far it has only been tested in a desktop browser at tablet and phone sizes. Is it smooth? Is the lever easy to find? Is the help too much or too little?
+3. **Animals from the air.** Whales, dolphins and flocks of birds from Ocean Lab, with a spotting list.
+4. **Weather.** Skyward has wind, rain and low clouds. Add a gentle version to the time-of-day button.
+5. **Fly between cities.** Choose a city on a globe and see the trip on the way.
+6. **More places.** The islands and wild coasts from Explorer Mode.
+
 ## Orbit Lab
 
 ### Next

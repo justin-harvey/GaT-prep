@@ -292,7 +292,7 @@ W.sky=(v)=>{const p=v.clone().multiplyScalar(4000).add(cam.position);return W.pr
 
 // ---------- Start and draw ----------
 let dprNow=1;
-function size(){const c=G.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;dprNow=Math.min(devicePixelRatio||1,w<700?1.75:2);if(res.x!==Math.round(w*dprNow)||res.y!==Math.round(h*dprNow)){res.set(Math.round(w*dprNow),Math.round(h*dprNow));G.setSize(res.x,res.y,false);cam.aspect=w/h;starsP.material.uniforms.dpr.value=dprNow}}
+function size(){const c=G.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;dprNow=Math.min(devicePixelRatio||1,w<700?1.75:2,W.sharp||9);if(res.x!==Math.round(w*dprNow)||res.y!==Math.round(h*dprNow)){res.set(Math.round(w*dprNow),Math.round(h*dprNow));G.setSize(res.x,res.y,false);cam.aspect=w/h;starsP.material.uniforms.dpr.value=dprNow}}
 W.init=async(canvas,progress=()=>{})=>{
  G=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});G.outputColorSpace=T.LinearSRGBColorSpace;scene=new T.Scene();cam=new T.PerspectiveCamera(46,1,.4,9000);
  mV=mat({vc:1});mF=mat({vc:1,flat:1});mI=ink(2.1,.16);sunL=new T.DirectionalLight(0xffffff,2);hemi=new T.HemisphereLight(0xdff1ff,0x6a80b8,1.5);scene.add(sunL,hemi);
@@ -340,6 +340,8 @@ W.draw=(s,dt,real)=>{
 };
 W.local=(x,y,z)=>{boat.updateMatrixWorld(true);const p=W.body.localToWorld(V3(x,y,z));return W.project(p.x,p.y,p.z)};
 W.gl=()=>G;W.cam=()=>cam;
+// the pieces of the picture, for Sky Lab, which draws the same sea, sky and cities from a plane
+W.parts=()=>({G,scene,cam,sea,sky,land,boat,skiff,clouds,streaks,wake,wedge,rain,birds,pod,whale,hero,U,res,waves,crest,ink,setWaves,light,size,sunL,hemi,V3,still});
 // is a hill in the way?
 W.blocked=p=>land?hidden(cam.position,p,land.position):false;
 // the same question for any two places on the bay: could the camera see that spot from here?

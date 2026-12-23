@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sky Lab · Brain Blasters</title>
+<meta name="description" content="Fly a little seaplane over twelve real cities. Follow the rings, spot the famous sights and splash down in the bay. A free 3D flying lab, part of Orbit Lab.">
+<link rel="stylesheet" href="fonts.css?v=2">
+<style>
+:root{color-scheme:light;--ink:#130d2b;--paper:#fff;--sky:#2b86ee;--yellow:#FFD93D;--red:#E63946;--blue:#2F80ED;--soft:#eaf5ff;--dim:#4d5478}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font:700 16px/1.4 'Comic Neue','Comic Sans MS',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:none}
+h1,h2,h3{font-family:'Bangers','Impact',sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+#app{position:fixed;inset:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+.btn{background:#fff;border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:7px 12px;min-height:44px;cursor:pointer;font-weight:700;line-height:1.15;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible,input:focus-visible,#lever:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.y{background:var(--yellow)}
+[hidden]{display:none!important}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--sky);color:#fff;z-index:30;text-align:center;padding:20px;font-size:20px}#load h1{font-size:56px;color:var(--yellow);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;filter:drop-shadow(4px 4px 0 var(--ink))}#load p{margin:0;text-shadow:0 0 5px var(--ink)}#load.go{background:#2b86eee6}
+#bar{width:220px;height:16px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}#bar i{display:block;height:100%;width:8%;background:var(--yellow);transition:width .2s}
+/* the city list */
+#home{position:absolute;inset:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left)) 24px;touch-action:pan-y;background:linear-gradient(90deg,#0a3f86cc,#0a3f8666 60%,#0a3f8622)}
+#home h1{font-size:clamp(46px,8vw,68px);color:var(--yellow);-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;filter:drop-shadow(4px 4px 0 var(--ink));margin:10px 0 2px}
+#home>p{color:#fff;margin:0 0 12px;font-size:19px;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink)}
+.top{display:flex;gap:8px;flex-wrap:wrap}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:11px;max-width:690px}
+.city{display:grid;grid-template-columns:46px 1fr;gap:9px;align-items:center;text-align:left;padding:9px 11px;justify-content:stretch}.city i{font-style:normal;font-size:33px;text-align:center}.city b{font:400 22px/1.05 'Bangers';letter-spacing:.5px;display:block}.city small{font-size:14px;color:var(--dim);display:block;line-height:1.25}.city .s{font-size:17px;letter-spacing:1px;line-height:1.1}.city.next{background:var(--yellow)}.city.next small{color:#4b3d00}
+/* flying */
+#play{position:absolute;inset:0;pointer-events:none}#play>*{pointer-events:auto}#play>#marks,#play>#nums,#play>#toast{pointer-events:none}
+#coach{position:absolute;left:max(10px,env(safe-area-inset-left));top:10px;max-width:min(370px,calc(100vw - 200px));padding:9px 13px;display:grid;gap:5px}
+#coach .r{display:flex;gap:12px;align-items:center;font:400 21px/1.1 'Bangers';letter-spacing:.5px;white-space:nowrap}#coach p{margin:0;font-size:17px;line-height:1.28}
+#tbar{position:absolute;right:max(10px,env(safe-area-inset-right));top:10px;display:flex;gap:7px}#tbar .btn{width:48px;height:48px;padding:0;font-size:22px;box-shadow:2px 2px 0 var(--ink)}
+#map{position:absolute;right:max(10px,env(safe-area-inset-right));top:68px;width:150px;height:150px;border-radius:50%;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#1b6fd0;display:block}
+#lever{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:76px;height:212px;border-radius:18px;touch-action:none;cursor:ns-resize;background:#ffffffd9;overflow:visible;outline-offset:3px}
+#lever span{position:absolute;left:0;right:0;text-align:center;font:400 17px/1 'Bangers';letter-spacing:.5px;pointer-events:none}#lever .a{top:8px}#lever .b{bottom:8px}
+#slot{position:absolute;left:29px;top:32px;bottom:34px;width:12px;border-radius:8px;border:2px solid var(--ink);background:linear-gradient(0deg,var(--yellow) var(--p,0%),#d5e4f7 var(--p,0%));pointer-events:none}
+#grip{position:absolute;left:6px;width:58px;height:34px;margin-bottom:-17px;bottom:40px;background:var(--red);border:3px solid var(--ink);border-radius:10px;pointer-events:none;box-shadow:2px 2px 0 var(--ink)}
+#stick{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:172px;height:172px;border-radius:50%;background:#ffffffc9;touch-action:none;cursor:pointer}
+#stick span{position:absolute;font:400 15px/1 'Bangers';letter-spacing:.5px;color:var(--ink);pointer-events:none;left:0;right:0;text-align:center}#stick .u{top:9px}#stick .d{bottom:9px}
+#knob{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);pointer-events:none;display:grid;place-items:center;font-size:32px;line-height:1}
+#base{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;width:max-content}
+#tricks{display:flex;gap:8px}#nums{display:grid;grid-template-columns:repeat(3,auto);padding:5px 4px;text-align:center}#nums div{padding:0 13px;line-height:1.1}#nums div+div{border-left:2px solid #d9e4f5}#nums small{display:block;font-size:13px;color:var(--dim)}#nums b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#marks{position:absolute;inset:0;overflow:hidden}.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:16px;line-height:1.1;padding:3px 10px;background:#fff;border:2px solid var(--ink);border-radius:20px;will-change:transform}.lb.ok{background:#d6f8e4}
+#arrow{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px;display:grid;place-items:center;will-change:transform}#arrow svg{width:52px;height:52px;display:block;overflow:visible}
+#toast{position:absolute;left:50%;top:24%;transform:translate(-50%,0) rotate(-2deg);background:var(--yellow);padding:8px 18px;font:400 28px/1.1 'Bangers';letter-spacing:.6px;opacity:0;transition:opacity .25s;text-align:center;width:max-content;max-width:88vw}#toast.on{opacity:1}
+#fact{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(400px,calc(100vw - 20px));padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:start;cursor:pointer;z-index:3}#fact h3{font-size:24px;color:#b0252f}#fact p{grid-column:1/-1;margin:0;font-size:18px;line-height:1.3}#fact .btn{min-height:36px;padding:2px 9px;box-shadow:none;border-width:2px}
+.glow{animation:nudge 1.3s ease-in-out infinite}@keyframes nudge{50%{box-shadow:3px 3px 0 var(--ink),0 0 0 9px #ffd93dcc}}
+#modal{position:absolute;inset:0;background:#06204a99;display:grid;place-items:center;padding:14px;z-index:20;overflow:auto;touch-action:pan-y}
+#sheet{width:min(500px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:18px;display:grid;gap:12px}#sheet h2{font-size:36px}#sheet p{margin:0;font-size:18px;line-height:1.4}.stars{font-size:52px;line-height:1;letter-spacing:4px}
+.more{display:flex;gap:8px;flex-wrap:wrap}.more .btn{flex:1 1 auto}.chk{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:18px}.chk .no{color:var(--dim)}
+.sw{display:flex;gap:11px;align-items:center;cursor:pointer;min-height:44px;font-size:18px;line-height:1.2}.sw input{width:26px;height:26px;accent-color:var(--blue);flex:none}.sw small{display:block;color:var(--dim);font-size:15px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:16.5px}.keys b{background:var(--soft);border:2px solid var(--ink);border-radius:7px;padding:0 8px;text-align:center}
+@media(max-width:1000px),(max-height:460px){#play.told #coach{visibility:hidden}}
+@media(max-width:900px){#fact{top:10px;left:10px;transform:none;width:min(400px,calc(100vw - 200px))}}
+@media(max-width:640px){#map{width:104px;height:104px;top:auto;bottom:206px;right:12px;display:none}#coach{max-width:calc(100vw - 20px);top:66px;right:10px}#coach p{font-size:16.5px}#tbar{right:auto;left:10px}#base{bottom:max(236px,calc(env(safe-area-inset-bottom) + 230px))}#nums b{font-size:17px}#nums div{padding:0 9px}#stick{width:160px;height:160px}#fact{left:10px;width:calc(100vw - 20px);top:66px}#toast{top:34%}#list{grid-template-columns:1fr 1fr}.city{grid-template-columns:34px 1fr;padding:7px 8px}.city i{font-size:26px}.city b{font-size:19px}}
+@media(max-height:460px){#map{width:104px;height:104px;top:66px}#coach{max-width:290px}#coach p{font-size:15.5px;line-height:1.22}#lever{height:172px;width:68px}#slot{left:27px}#grip{width:50px}#stick{width:142px;height:142px}#base{display:flex;align-items:flex-end}#tricks .btn{padding:5px 9px;font-size:15px}#toast{top:30%}#nums div{padding:0 9px}#nums b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="gl" aria-label="3D view of your seaplane. Drag to look around."></canvas>
+<section id="home" hidden>
+ <div class="top"><a class="btn" href="index.html">← Orbit Lab</a><button class="btn" id="hOpt">⚙️ Settings</button></div>
+ <h1>SKY LAB</h1>
+ <p>Captain Waffle has a seaplane! Pick a city to see from the sky.</p>
+ <div id="list"></div>
+</section>
+<section id="play" hidden>
+ <div id="marks"><div id="arrow" hidden><svg viewBox="-26 -26 52 52"><path d="M0-22 18 8 7 6 7 20-7 20-7 6-18 8Z" fill="#FFD93D" stroke="#130d2b" stroke-width="3.5" stroke-linejoin="round"/></svg></div></div>
+ <div id="coach" class="card"><div class="r" id="cR"></div><p id="cT" aria-live="polite"></p></div>
+ <div id="tbar"><button class="btn" id="camB" aria-label="Change the camera">🎥</button><button class="btn" id="sunB" aria-label="Day, sunset or night">☀️</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
+ <canvas id="map" width="300" height="300" role="img" aria-label="Map of the city"></canvas>
+ <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
+ <div id="base"><div id="tricks" hidden><button class="btn" id="loopB">🔄 Loop!</button><button class="btn" id="rollB">🌀 Roll!</button></div><div id="nums" class="card"></div></div>
+ <div id="lever" class="card" role="slider" tabindex="0" aria-label="Speed" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="a">FAST</span><div id="slot"></div><div id="grip"></div><span class="b">SLOW</span></div>
+ <div id="stick" class="card" aria-label="Steering stick"><span class="u" id="sU">UP</span><span class="d" id="sD">DOWN</span><div id="knob">✈️</div></div>
+ <div id="toast" class="card" role="status"></div>
+</section>
+<div id="modal" hidden><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
+<div id="load"><h1>SKY LAB</h1><div id="bar"><i></i></div><p id="loadT">Filling the sky…</p></div>
+</div>
+<script src="three.min.js"></script>
+<script src="../characters/characters.js"></script>
+<script src="ocean-map.js"></script>
+<script src="ocean-sim.js"></script>
+<script src="ocean-missions.js"></script>
+<script src="ocean-world.js"></script>
+<script src="ocean-cities.js"></script>
+<script src="sky-sim.js"></script>
+<script src="sky-world.js"></script>
+<script src="sky-tours.js"></script>
+<script src="sky-game.js"></script>
+</body>
+</html>

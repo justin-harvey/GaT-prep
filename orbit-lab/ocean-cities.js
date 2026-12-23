@@ -241,7 +241,7 @@ ART.boatHouse=c=>[slab([[-17,-5],[17,-5],[21,0],[17,5],[-17,5],[-21,0]],4.6,-.8,
 
 // ---------- Building a city, and telling the game where its shores are ----------
 const built={},turnTo=(p,h)=>{const c=Math.cos(h*R),n=Math.sin(h*R);return[p[0]*c+p[1]*n,-p[0]*n+p[1]*c]};
-function build(name){if(built[name])return built[name];const c=CITY[name];if(!glass)makeGlass();const S=Site(c),g=new T.Group();c.make(S);
+function build(name){if(built[name])return built[name];const c=CITY[name];if(!glass)makeGlass();const S=Site(c),g=new T.Group();c.make(S);if(W.city.extra)W.city.extra(S,c,name);g.site=S;
  const base=c.ground||'#d5cdbf',side='#8f879f',flat=K.mat({vc:1,flat:1}),ground=join([...c.land.map(P=>paint(new T.ExtrudeGeometry(new T.Shape(P.map(p=>new T.Vector2(p[0],p[1]))),{depth:4.2,bevelEnabled:false}).rotateX(-Math.PI/2).translate(0,-2,0),(x,y,z)=>y>2.1?col(base):col(side))),...S.green]);g.ground=new T.Mesh(ground,flat);g.add(g.ground);if(c.hills)g.add(new T.Mesh(join(c.hills.map(hill)),flat));
  const A=crowd(S.box,unitBox()),B=crowd(S.roof,unitRoof());if(A)g.add(A);if(B)g.add(B);if(S.art.length){const a=join(S.art);g.add(new T.Mesh(a,flat),new T.Mesh(K.soft(a),edge2))}for(const[p,tick]of S.live){const m=K.toy(join(p),{flat:1});g.add(m);(g.live=g.live||[]).push([m,tick])}if(g.live)g.userData.tick=t=>g.live.forEach(([m,f])=>f(t,m));g.children.forEach(m=>{m.frustumCulled=false});g.userData.count=[S.box.length,S.roof.length,S.art.length];return built[name]=g}
 for(const n in CITY){const c=CITY[n],h=c.face,at=(u,v)=>{const[x,y]=turnTo([u,v],h);return{x,y}};
@@ -254,7 +254,7 @@ const far=W.farCity={on:false,name:'',to:0,d:1e9};
 function skyline(s){let n=null,d=42;if(s.mode==='ocean')for(const k in where){const p=where[k];if(Math.abs(p[1]-s.lat)>1)continue;const y=(p[1]-s.lat)*60,x=SEA.wrap(p[2]-s.lon)*60*Math.cos(s.lat*R),q=Math.hypot(x,y);if(q<d){d=q;n=k;far.to=(Math.atan2(x,y)/R+360)%360}}
  far.on=!!n;far.name=n||'';far.d=d;if(!farG){if(!n)return;farG=new T.Group();K.scene.add(farG)}farG.visible=!!n;if(!n)return;const g=build(n);if(g.parent!==farG){while(farG.children.length)farG.remove(farG.children[0]);farG.add(g)}
  d=Math.max(d,2.5);const r=mix(300,2500,Math.pow(d/45,.8)),k=Math.tan((.5+9.5*7/(d+7))*1.45*R)*r/(CITY[n].top||150)*ss(42,33,d),e=Math.sin(far.to*R),m=Math.cos(far.to*R);g.ground.visible=false;g.position.set(e*(r-430*k),-r*r*3e-7-(1-ss(42,33,d))*20,-m*(r-430*k));g.rotation.y=-far.to*R;g.scale.setScalar(Math.max(.001,k))}
-W.city={skyline,CITY,LANDS,Site,init(k){K=k;({T,paint,join,col}=k);k.TOYS.city=(c,o)=>{const g=build(o.city);g.ground.visible=true;return g};k.TOYS.main=k.TOYS.mark=()=>new T.Group()},build};
+W.city={skyline,CITY,LANDS,Site,F,hillAt,turnTo,shapes:{box,cyl,ball,beam,slab,lathe,spike,four},init(k){K=k;({T,paint,join,col}=k);k.TOYS.city=(c,o)=>{const g=build(o.city);g.ground.visible=true;return g};k.TOYS.main=k.TOYS.mark=()=>new T.Group()},build};
 })();
 // To add a city: copy the one most like it in CITY and use the port's name from PLACES in ocean-missions.js. Start its coast from LANDS (front, bay or river) or draw your own,
 // add marks for the chart, then build it with S.fill (a patch of town), S.tower, S.trees, S.beach and S.add (a landmark from ART). Open ocean.html?test to check the shores and docks.
