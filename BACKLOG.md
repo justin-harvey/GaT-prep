@@ -38,6 +38,57 @@ What's next for Brain Blasters. The top of each list comes first. Move an item t
    - Continue Darwin's voyage on the Pacific side, and compare finch beaks the way he did.
    - Then plan more of the Pacific, using the same camera, journal and animal builder.
 
+### Smooth animals
+
+Resculpt Explorer Mode's 50 animals with smooth surfaces and true proportions, so they match Captain Waffle and Gizmo.
+
+A test lion shows it works (`tools/animals/lion_test.py`). It is sculpted the way the heroes were, as one smooth shape with no visible joints, and it stands in the real game. The game version has 9,000 triangles and takes about 150 KB. Captain Waffle has 53,000. The test lion doesn't move yet.
+
+**Rules for every milestone**
+
+- Sizes come from published measurements, such as shoulder height and body length. Each animal is compared with photos from the side and the front.
+- Every animal keeps what it does now: walking, its special action, being scared, and the way it earns stars.
+- Each place loads only its own animals, works offline, and keeps today's animal as the fallback if a new one can't load.
+- Saved photos, stars, questions and badges don't change.
+
+#### Milestone 1: One finished lion
+
+- Add a skeleton so the skin bends smoothly when it walks, looks, grazes and roars.
+- Choose the look: no ink outline like the heroes, or a thin one like the islands. Match the light on Captain Waffle.
+- Build the tools the other 49 will share: sculpting, skeleton, packing and a page that shows old and new side by side.
+- **Done when** the lion does everything today's lion does, and a crowd of 25 runs smoothly on a real phone. If it doesn't, faraway animals get a simpler version.
+
+#### Milestone 2: The safari (7 more, 8 in all)
+
+- Zebra, oryx, giraffe, desert elephant, forest elephant, hippo and forest buffalo.
+- Hard parts: crisp zebra stripes and giraffe patches, and trunks that curl.
+- **Done when** all the four-legged animals in Africa are new, and the two elephants are easy to tell apart.
+
+#### Milestone 3: Land animals of the Americas and the Arctic (11)
+
+- Polar bear, Arctic fox, musk ox, moose, black bear, caribou, jaguar, capybara, guanaco, three-toed sloth and alligator.
+- Hard parts: antlers, shaggy fur made from sculpted locks, and jaguar rosettes.
+- **Done when** all 11 are new, and the bears can stand up on two legs.
+
+#### Milestone 4: Birds (18)
+
+- The four penguins first, then the wading birds, the birds that perch and the birds that soar or dive.
+- Hard parts: wings that fold and open with layered feathers, and the right beak for each bird, because Darwin's questions compare them.
+- **Done when** all 18 can stand, fly or dive as they do now.
+
+#### Milestone 5: Sea animals (13)
+
+- The three whales, two dolphins, narwhal, manatee, four seals and walrus, and two turtles.
+- Hard parts: bodies that bend as they swim, and wet, shiny skin.
+- **Done when** the humpback's jump, the whales' tails and the seals' poses all look right from the boat.
+
+#### Milestone 6: Everything together
+
+- New journal pictures, gray shapes and Darwin comparisons from the new models.
+- Photograph all 50 with the robot photographer, and check loading time and smoothness in every place.
+- Update the README and remove the old models that are no longer needed.
+- **Done when** all 50 are new, every check passes and it runs well on the device he uses.
+
 ### Known gaps
 
 - Coasts on the open ocean are cartoon hills shaped by the real coastline. They don't show real mountains or cities.
