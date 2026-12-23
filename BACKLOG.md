@@ -78,7 +78,7 @@ A test lion shows it works (`tools/animals/lion_test.py`). It is sculpted the wa
 
 #### Milestone 5: Sea animals (13)
 
-- The three whales, two dolphins, narwhal, manatee, four seals and walrus, and two turtles.
+- The three whales, two dolphins, narwhal, manatee, three seals, walrus and two turtles.
 - Hard parts: bodies that bend as they swim, and wet, shiny skin.
 - **Done when** the humpback's jump, the whales' tails and the seals' poses all look right from the boat.
 
