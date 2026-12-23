@@ -52,12 +52,12 @@ They are sculpted the way the heroes were, as one smooth shape with no visible j
 - Each place loads only its own animals, works offline, and keeps today's animal as the fallback if a new one can't load.
 - Saved photos, stars, questions and badges don't change.
 
-#### Milestone 1: One finished lion (built, waiting for the phone test)
+#### Milestone 1: One finished lion (done)
 
 - Done: the lion walks with his paws planted, looks at the boat, sniffs, roars and blinks. He has calm, half-lowered eyelids. The light matches the heroes, and he has a soft shadow.
 - Done: the shared tools for sculpting, skeleton, packing and comparing. One lion is about 195 KB, including a lighter copy for far away.
 - Done: 25 smooth lions need fewer drawing steps than 25 of the old ones (78 instead of 333).
-- **Still to do:** run the crowd of 25 on a real phone. If it isn't smooth, simplify the faraway copy.
+- Done: the crowd of 25 ran very smoothly on a real phone.
 
 #### Milestone 2: The safari (7 more, 8 in all)
 
