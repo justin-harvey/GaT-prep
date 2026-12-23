@@ -254,7 +254,7 @@ const far=W.farCity={on:false,name:'',to:0,d:1e9};
 function skyline(s){let n=null,d=42;if(s.mode==='ocean')for(const k in where){const p=where[k];if(Math.abs(p[1]-s.lat)>1)continue;const y=(p[1]-s.lat)*60,x=SEA.wrap(p[2]-s.lon)*60*Math.cos(s.lat*R),q=Math.hypot(x,y);if(q<d){d=q;n=k;far.to=(Math.atan2(x,y)/R+360)%360}}
  far.on=!!n;far.name=n||'';far.d=d;if(!farG){if(!n)return;farG=new T.Group();K.scene.add(farG)}farG.visible=!!n;if(!n)return;const g=build(n);if(g.parent!==farG){while(farG.children.length)farG.remove(farG.children[0]);farG.add(g)}
  d=Math.max(d,2.5);const r=mix(300,2500,Math.pow(d/45,.8)),k=Math.tan((.5+9.5*7/(d+7))*1.45*R)*r/(CITY[n].top||150)*ss(42,33,d),e=Math.sin(far.to*R),m=Math.cos(far.to*R);g.ground.visible=false;g.position.set(e*(r-430*k),-r*r*3e-7-(1-ss(42,33,d))*20,-m*(r-430*k));g.rotation.y=-far.to*R;g.scale.setScalar(Math.max(.001,k))}
-W.city={skyline,init(k){K=k;({T,paint,join,col}=k);k.TOYS.city=(c,o)=>{const g=build(o.city);g.ground.visible=true;return g};k.TOYS.main=k.TOYS.mark=()=>new T.Group()},build};
+W.city={skyline,CITY,LANDS,Site,init(k){K=k;({T,paint,join,col}=k);k.TOYS.city=(c,o)=>{const g=build(o.city);g.ground.visible=true;return g};k.TOYS.main=k.TOYS.mark=()=>new T.Group()},build};
 })();
 // To add a city: copy the one most like it in CITY and use the port's name from PLACES in ocean-missions.js. Start its coast from LANDS (front, bay or river) or draw your own,
 // add marks for the chart, then build it with S.fill (a patch of town), S.tower, S.trees, S.beach and S.add (a landmark from ART). Open ocean.html?test to check the shores and docks.

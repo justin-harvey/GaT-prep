@@ -42,8 +42,8 @@ What's next for Brain Blasters. The top of each list comes first. Move an item t
 ### Known gaps
 
 - On a phone lying on its side, the controls cover most of a city's skyline, and the city's fact is only read aloud by the 🔈 button.
-- Coasts on the open ocean are cartoon hills shaped by the real coastline. They don't show real mountains or cities.
-- Every port uses the same harbor, and wild coasts share one beach in six kinds of landscape.
+- Coasts on the open ocean are cartoon hills shaped by the real coastline. Only the 12 city ports show their real skyline.
+- The 15 island ports share one harbor, and wild coasts share one beach in six kinds of landscape.
 
 ## Everything else
 
