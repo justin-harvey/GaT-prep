@@ -58,6 +58,7 @@ function follow(dt){const a=E.lock||E.best&&E.best.a,l=E.trk;if(!a||!a.vis&&!(E.
 const twin=a=>a.vis||a.d.style==='leap'?a:agents().filter(b=>b.id===a.id&&b.vis).sort((p,q)=>far(p)-far(q))[0]||a;
 function hold(dt){if(!E.lock){E.dull=0;return}
  E.dull=$('cam').dataset.c==='go'?0:(E.dull||0)+dt;if(E.dull>9){E.dull=0;const n=agents().filter(b=>b.id===E.lock.id&&b.vis).sort((p,q)=>far(p)-far(q))[0];if(n&&n!==E.lock){E.lock=n;E.trk=null;aim(n);zoomUI()}} // nothing for a while? Try the closest one of its kind
+ {const v=W.view;if(!isFinite(v.brg+v.tilt+v.fov)){v.brg=G.s.h;v.tilt=.05;v.fov=30}} // never lose the picture
  const v=W.view,l=E.lock,a=twin(l),k=Math.min(1,dt*(a===l&&E.best&&E.best.a===a?3:5)),D=Math.max(4,far(a)),t=Math.atan2(Math.max(a.z,-.6)+a.m.mid*a.big-W.cam().position.y,D);if(!a.vis&&a.d.move==='swim'&&a.d.style!=='leap'){v.brg=norm(v.brg+wrap(where(a)-v.brg)*Math.min(1,dt*2));return}E.lock=a;v.brg=norm(v.brg+wrap(where(a)-v.brg)*k);v.tilt=clamp(v.tilt+(t-v.tilt)*k,-.35,1.1);const j=E.best;if(j&&j.a===a&&j.size<.3&&v.fov>6.5||j&&j.a===a&&j.size>.85){const r=a.m.r*a.big*(a.d.style==='whale'&&a.d.big2!=='breach'?.55:1),f=clamp(2*Math.atan(r/D/(a.d.move==='fly'?.25:a.d.move==='swim'?.32:.42))/R,6.5,50);v.fov+=(f-v.fov)*Math.min(1,dt*2);zoomUI()}}
 function find(){const l=agents().filter(a=>a.vis),n=l.filter(a=>!got(a.id)),v=W.view,a=(n.length?n:l).sort((p,q)=>far(p)+Math.abs(wrap(where(p)-v.brg))*.4-far(q)-Math.abs(wrap(where(q)-v.brg))*.4)[0];if(!a)return;beep(720,.06);aim(a);zoomUI();E.trk=null;E.lock=a}
 $('camT').onclick=find;

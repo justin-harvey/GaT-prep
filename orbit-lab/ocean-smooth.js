@@ -73,7 +73,7 @@ function bird(a,dt,k,s){
   if(ix['wing1'+n]===undefined)continue;const w=T0=>Math.sin(t*fr-T0),amp=(soar?.10:fly?.62:.66)*op*(1-sweep*.9),lift=(soar?.10:fly?.14:.22)*(1-sweep*.5);const c=op>.06;if(ix['fold'+n]!==undefined)D[ix['fold'+n]].scale.setScalar(op<.45?1:.001);D[ix['wing1'+n]].scale.setScalar(c?.30+.70*ss(0,.8,op):.001);
   joint(D[ix['wing1'+n]],P0,0,-g*((1-op)*1.15+sweep*.75),g*(lift+w(0)*amp));joint(D[ix['wing2'+n]],P0,0,g*(sweep*.55+Math.max(0,-w(.2))*0),g*(w(.55)*amp*.45-(soar?.03:.05)));joint(D[ix['wing3'+n]],P0,0,-g*(sweep*1.15+Math.max(0,Math.cos(t*fr-.7))*.28*(soar?0:op)),g*(w(1.1)*amp*.60-(soar?.05:.02)))}
  if(ix.tail1!==undefined){const w=mix(m.tailw||.42,1,op);D[ix.tail1].scale.set(w,1,1);D[ix.tail1].rotation.x=(fly?-.05-.25*sweep*0:.04*Math.sin(t*3+a.i)*(1-op))-.12*flap}
- const R0=M.root;if(d.move==='fly'){R0.rotation.x=e('dv',a.k.dive>0?-1.05:a.k.dive<0?.5:0,dt*7);R0.rotation.z=.22}detail(M,big)}
+ const R0=M.root;if(d.move==='fly'){R0.rotation.x=e('dv',a.k.dive>0?-1.05:a.k.dive<0?.5:0,dt*7);R0.rotation.z=e('bk',d.style==='glide'&&a.doing?.78+.16*Math.sin(t*.9):.22,dt*1.6)}detail(M,big)}
 // whales, dolphins, seals and turtles. In the water a wave runs down the body to the tail. On land a seal lifts his chest and head
 function sea(a,dt,k,s){
  const M=a.m,m=M.m,ix=m.ix,D=M.bones,B=m.bones,d=a.d,big=a.big||1,e=(n,v,r)=>a.k[n]=a.k[n]===undefined?v:a.k[n]+(v-a.k[n])*Math.min(1,r),t=a.ph,wet=d.move==='swim',R0=M.root,act=a.st==='act',set=(n,x,y,z)=>{if(ix[n]!==undefined)D[ix[n]].rotation.set(x,y||0,z||0,'YXZ')},lx=m.lid;
