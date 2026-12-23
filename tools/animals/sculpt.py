@@ -69,10 +69,10 @@ def grad(F,v,e=.0015):
     o=[]
     for i in range(3): d=np.zeros(3,F32); d[i]=e; o.append(F(tuple((v+d).T))-F(tuple((v-d).T)))
     n=np.stack(o,1); return n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9)
-def shade(F,v,n):
+def shade(F,v,n,size=1):
     """how tucked away each spot is: under the chin and between the legs it is darker"""
     o=np.zeros(len(v))
-    for d,w in((.015,.30),(.04,.26),(.09,.22),(.18,.14)): o+=w*np.clip((d-F(tuple((v+n*d).T)))/d,0,1)
+    for d,w in((.015,.30),(.04,.26),(.09,.22),(.18,.14)): d=d*size; o+=w*np.clip((d-F(tuple((v+n*d).T)))/d,0,1)
     return np.clip(1-o,.25,1)
 def skin(v,bones,tau=.028):
     """each spot follows the bones it is closest to. bones: name, parent, joint, [(a,b,r)...], side, reach"""
@@ -80,7 +80,7 @@ def skin(v,bones,tau=.028):
     for i,b in enumerate(bones):
         for a,c,r in b['seg']: E[:,i]=np.minimum(E[:,i],cap(p,a,c,r))
         s=b.get('side',0)
-        if s: E[:,i]+=np.clip(.03-s*p[0],0,1)*14
+        if s: E[:,i]+=np.clip(.03*tau/.028-s*p[0],0,1)*14
         if 'only' in b: E[:,i]+=np.where(b['only'](p),0,9)
         if 'force' in b: E[:,i]=np.where(b['force'](p),-9,E[:,i])
     w=np.exp(-(E-E.min(1,keepdims=True))/tau); return w/w.sum(1,keepdims=True)
@@ -90,10 +90,39 @@ def relax(w,f,n,hold=None,k=6):
     for _ in range(k):
         s=np.zeros_like(w); np.add.at(s,e[:,0],w[e[:,1]]); q=w*.4+s/c*.6; w=q if hold is None else np.where(hold[:,None],w,q)
     return w
-def lighten(v,f,n,lens,F,fix=3):
+def lighten(v,f,n,lens,F,fix=3,size=1):
     V,T=fast_simplification.simplify(lens.fwd(v).astype(F32),f,target_count=n); V=lens.inv(V.astype(F32))
-    for _ in range(fix): V=V-grad(F,V)*np.clip(F(tuple(V.T)),-.01,.01)[:,None]*.8
+    for _ in range(fix): V=V-grad(F,V)*np.clip(F(tuple(V.T)),-.01*size,.01*size)[:,None]*.8
     return V,T.astype(np.int32)
+def refine(V,T,F,look,least,most,rounds=6,tol=.17):
+    """cuts triangles smaller only where a marking has its edge, so markings come out crisp.
+    look: gives a list of edge fields (0 at the edge, -1 to 1) and a running count of stripes or None.
+    least: never cut an edge shorter than this. most: always cut an edge longer than this (a length, or a rule that gives one for each point)"""
+    val=lambda r,v:r(v) if callable(r) else r
+    for _ in range(rounds):
+        e=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1); u,ix=np.unique(e[:,0].astype(np.int64)*len(V)+e[:,1],return_inverse=True); a,b=(u//len(V)).astype(int),(u%len(V)).astype(int)
+        M=(V[a]+V[b])/2; g=np.linalg.norm(V[a]-V[b],axis=1); (f0,c0),(f1,c1)=look(V),look(M); cut=np.zeros(len(u),bool)
+        for m,q in zip(f0,f1): cut|=(np.minimum(np.minimum(abs(m[a]),abs(m[b])),abs(q))*.03<g*.5)&((abs(q-(m[a]+m[b])/2)>tol)|((m[a]>0)==(m[b]>0))&((q>0)!=(m[a]>0)))
+        if c0 is not None: cut|=(abs(c1-(c0[a]+c0[b])/2)>.10)&(f1[1]>-.4)
+        cut=cut&(g>val(least,M))|(g>val(most,M))
+        if not cut.any(): break
+        P=M[cut]
+        for _ in range(2): P=P-grad(F,P)*np.clip(F(tuple(P.T)),-.01,.01)[:,None]
+        new=np.full(len(u),-1); new[cut]=len(V)+np.arange(cut.sum()); V=np.concatenate([V,P.astype(V.dtype)]); k=len(T); E=np.stack([new[ix[:k]],new[ix[k:2*k]],new[ix[2*k:]]],1); n=(E>=0).sum(1); O=[T[n==0]]
+        s=T[n==3]; h=E[n==3]; O+=[np.stack([s[:,0],h[:,0],h[:,2]],1),np.stack([s[:,1],h[:,1],h[:,0]],1),np.stack([s[:,2],h[:,2],h[:,1]],1),h]
+        for i in range(3):
+            j,l=(i+1)%3,(i+2)%3; w=(n==1)&(E[:,i]>=0); s,h=T[w],E[w,i]; O+=[np.stack([s[:,i],h,s[:,l]],1),np.stack([h,s[:,j],s[:,l]],1)]
+            w=(n==2)&(E[:,i]<0); s=T[w]; x,y=E[w,j],E[w,l]; A,B,C=s[:,i],s[:,j],s[:,l]; O+=[np.stack([C,y,x],1)]      # edge i is whole: a quad is left, cut along its shorter diagonal
+            d=np.linalg.norm(V[A]-V[x],axis=1)<np.linalg.norm(V[B]-V[y],axis=1); O+=[np.stack([A,B,x],1)[d],np.stack([A,x,y],1)[d],np.stack([A,B,y],1)[~d],np.stack([B,x,y],1)[~d]]
+        T=np.concatenate(O).astype(np.int32)
+    return V,T
+def snap(V,T,F,look,k=2):
+    """slides the points closest to a marking's edge right onto it, so the edge runs smoothly from point to point"""
+    e=np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]); g=np.linalg.norm(V[e[:,0]]-V[e[:,1]],axis=1); near=np.full(len(V),9.); np.minimum.at(near,e[:,0],g); np.minimum.at(near,e[:,1],g)
+    for _ in range(k):
+        f=np.stack(look(V)[0],0); i=abs(f).argmin(0); pick=lambda v:np.take_along_axis(np.stack(look(v)[0],0),i[None],0)[0]*.03; m=pick(V); G=np.stack([(pick(V+d)-pick(V-d))/.006 for d in np.eye(3)*.003],1); N=grad(F,V); G=G-N*(G*N).sum(1,keepdims=True); q=(G*G).sum(1)
+        s=-m[:,None]*G/(q[:,None]+1e-6); L0=np.linalg.norm(s,axis=1); ok=(L0<near*.42)&(q>.05)&(q<30); V=np.where(ok[:,None],V+s,V).astype(V.dtype); V=V-grad(F,V)*np.clip(F(tuple(V.T)),-.01,.01)[:,None]
+    return V
 def order(T,n):
     """puts triangles and corners in walking order, which packs smaller and draws faster"""
     adj=[[] for _ in range(n)]
@@ -122,9 +151,12 @@ def pack(name,meta,bones,levels):
         def two(a): a=z(d(a)).astype(np.uint16).T.ravel(); return (a&255).astype(np.uint8).tobytes()+(a>>8).astype(np.uint8).tobytes()
         one=lambda a:d(np.round(a).astype(np.int32)).astype(np.uint8).T.tobytes()
         blob+= [two(P),one(n*127),one(np.clip(c,0,1)*255),W.astype(np.uint8).T.tobytes(),wi.astype(np.uint8).T.tobytes(),two(T.reshape(-1,1).astype(np.int32))]
+        if any('k' in l for l in levels): blob.append(one(np.clip(inks(q)[ids],0,1)*255))
+        if any('s' in l for l in levels): S=bands(q)[ids]; blob+=[two(np.round(S[:,:1]*200).astype(np.int32)),one(np.clip(S[:,1:],0,1)*255)]
         info.append(dict(v=len(v),t=len(T),lo=[round(float(x),5) for x in lo],s=round(sz,6)))
+    assert all(l['v']<32768 for l in info),'too many points: '+str([l['v'] for l in info])
     raw=b''.join(blob); z=zlib.compressobj(9,zlib.DEFLATED,-15); data=z.compress(raw)+z.flush()
-    out=dict(meta,bones=[[b['name'],b['up'],[round(float(x),4) for x in b['at']]] for b in bones],levels=info,data=base64.b64encode(data).decode())
+    out=dict(meta,**({'ink':1} if any('k' in l for l in levels) else {}),**({'band':1} if any('s' in l for l in levels) else {}),bones=[[b['name'],b['up'],[round(float(x),4) for x in b['at']]] for b in bones],levels=info,data=base64.b64encode(data).decode())
     f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../orbit-lab/animals',name+'.js')
     open(f,'w').write(f"// A smooth {name} for Explorer Mode. Made by tools/animals/{name}.py.\n(window.SMOOTH=window.SMOOTH||{{}})[{json.dumps(name)}]={json.dumps(out,separators=(',',':'))};\n")
     print(name,'|',', '.join(f"{i['t']} triangles, {i['v']} points" for i in info),'|',os.path.getsize(f)//1024,'KB')
@@ -151,6 +183,7 @@ class Eye:
             put=lambda x,y:s.world(np.stack([x,y,-np.sqrt(np.clip(1.44-x*x-y*y,.05,9))],1),side)*s.r+np.array([s.c[0]*side,s.c[1],s.c[2]])
             o.append(ribbon(F,put(x,y),put(ox,oy),color,solo(bone,nb),closed=True,gloss=.3))
         return o
+    def hinge(s): return [round(float(x),4) for x in s.world([[1,0,0]])[0]]                 # the line the right lid turns around
     def ball(s,iris,ring,pupil,white,bone,nb,lidbone,skincol,rim,seg=18):
         """meshes for both eyes: v,n,c,w,t"""
         V=[];N=[];C=[];W=[];T=[]; r0=np.pi/180
@@ -175,9 +208,11 @@ class Eye:
                 for j in range(m+1): b=(j/m-.5)*168*r0; q.append([np.sin(b)*np.cos(e),np.sin(e),-np.cos(b)*np.cos(e)]); col.append([*hexc(rim if i==0 else skincol),.1])
             for i in range(h):
                 for j in range(m): A=i*(m+1)+j;B=A+1;D=A+m+1;E=D+1; tri+=[[A,B,D],[B,E,D]] if side<0 else [[A,D,B],[B,D,E]]
-            n=world(np.array(q),side); put(c+n*s.r*1.045,n,np.array(col),lidbone,tri)
+            n=world(np.array(q),side); put(c+n*s.r*1.045,n,np.array(col),lidbone if isinstance(lidbone,int) else lidbone[0 if side>0 else 1],tri)
         return dict(v=np.concatenate(V),n=np.concatenate(N),c=np.concatenate(C),w=np.concatenate(W),t=np.concatenate(T))
-def join(a,b): k=len(a['v']); return dict(v=np.concatenate([a['v'],b['v']]),n=np.concatenate([a['n'],b['n']]),c=np.concatenate([a['c'],b['c']]),w=np.concatenate([a['w'],b['w']]),t=np.concatenate([a['t'],b['t']+k]))
+def inks(q): return q['k'] if 'k' in q else np.tile([0,0,0,1.],(len(q['v']),1))   # the second color of each spot, and where the first ends and the second begins
+def bands(q): return q['s'] if 's' in q else np.tile([0,1.,0],(len(q['v']),1))   # a running count of stripes, how much of each is light, and where stripes are allowed
+def join(a,b): k=len(a['v']); return dict(**({'s':np.concatenate([bands(a),bands(b)])} if 's' in a or 's' in b else {}),**({'k':np.concatenate([inks(a),inks(b)])} if 'k' in a or 'k' in b else {}),v=np.concatenate([a['v'],b['v']]),n=np.concatenate([a['n'],b['n']]),c=np.concatenate([a['c'],b['c']]),w=np.concatenate([a['w'],b['w']]),t=np.concatenate([a['t'],b['t']+k]))
 def cone(a,b,r,color,bone,nb,gloss=.7,seg=8):
     """a tooth, a claw or a horn tip"""
     a,b=np.array(a,float),np.array(b,float); d=(b-a)/np.linalg.norm(b-a); u=np.cross(d,[0,0,1.]); u/=np.linalg.norm(u); w=np.cross(d,u); V=[];N=[]
@@ -198,19 +233,28 @@ def ribbon(F,a,b,color,w,out=.0007,closed=False,gloss=.35):
     if (c*N[T[:,0]]).sum()<0: T=T[:,::-1]
     return dict(v=v+N*out,n=N,c=np.tile([*hexc(color),gloss],(2*n,1)),w=w(v) if callable(w) else w,t=T)
 def solo(bone,nb): return lambda v:np.eye(nb,dtype=F32)[np.full(len(v),bone)]
-def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085):
-    """parts: dicts with F (the shape), skin (the whole animal, for shading across a seam), tris for each level, w (changes the bone weights), box"""
-    names=[b['name'] for b in bones]
+def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=None,stripes=None,least=(.012,.03),most=(.05,.12)):
+    """parts: dicts with F (the shape), skin (the whole animal, for shading across a seam), tris for each level, w (changes the bone weights), box
+    size: about how big it is next to the lion. mark: how far inside a dark spot a point is (meters), for crisp markings; paint then gives .ink
+    stripes: a running count (a dark stripe at every whole number), how much is light (0-1), and how far inside the striped part a point is (meters)"""
+    names=[b['name'] for b in bones]; fast=float(os.environ.get('FAST','1')); res*=fast                 # FAST=2 python3 lion.py makes a quick, rough one
     for b in bones: b['up']=names.index(b['up']) if b['up'] else -1
     out=[None]*len(parts[0]['tris'])
     for q in parts:
         t=time.time(); F=q['F']; G=q.get('skin',F); l,h=q.get('box',(lo,hi)); v,f=biggest(*trace(F,l,h,res,lens)); print(f'traced {len(f)} triangles in {time.time()-t:.0f} s')
         for k,n in enumerate(q['tris']):
-            V,T=lighten(v,f,n,lens,F); N=grad(F,V); on=np.abs(G(tuple(V.T)))<.0012; N=np.where(on[:,None],grad(G,V),N); c=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]])
+            V,T=lighten(v,f,n,lens,F,size=size)
+            if mark:
+                def look(v): c=stripes(v) if stripes else None; f=[np.clip(mark(v)/.03,-1,1)]; return (f+[np.clip(c[2]/.03,-1,1)],c[0]) if c else (f,None)
+                V,T=refine(V,T,F,look,least[k],most[k]); V=snap(V,T,F,look)
+            N=grad(F,V); on=np.abs(G(tuple(V.T)))<.0012; N=np.where(on[:,None],grad(G,V),N); c=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]])
             if (c*N[T[:,0]]).sum(1).mean()<0: T=T[:,::-1]
-            P=paint(V,N); ao=shade(G,V,N); ao=1-(1-ao)*(1-P.lit if hasattr(P,'lit') else 1); c=np.concatenate([(P.c**1.25*.86 if k else P.c)*(.45+.55*ao)[:,None],P.g[:,None]],1);   # the far-away copy is a little darker and richer, so it stands out
-            w=relax(skin(V,bones),T,len(V),k=14)
+            P=paint(V,N); ao=shade(G,V,N,size); ao=1-(1-ao)*(1-P.lit if hasattr(P,'lit') else 1); ao=(.45+.55*ao)[:,None]; far=lambda c:c**1.25*.86 if k else c   # the far-away copy is a little darker and richer, so it stands out
+            w=relax(skin(V,bones,.028*size),T,len(V),k=14)
             if 'w' in q: w=q['w'](V,w,names)
-            m=dict(v=V,n=N,c=c,w=w/w.sum(1,keepdims=True),t=T); out[k]=join(out[k],m) if out[k] else m
+            m=dict(v=V,n=N,c=np.concatenate([far(P.c)*ao,P.g[:,None]],1),w=w/w.sum(1,keepdims=True),t=T)
+            if mark: m['k']=np.concatenate([far(P.ink)*ao,.5-.5*np.clip(mark(V)[:,None]/.03,-1,1)],1)
+            if stripes: c=stripes(V); m['s']=np.stack([c[0],c[1]/1.25,.5+.5*np.clip(c[2]/.03,-1,1)],1)
+            out[k]=join(out[k],m) if out[k] else m
     for e in extra: out=[join(o,e) for o in out]
     pack(name,meta,bones,out); return out
