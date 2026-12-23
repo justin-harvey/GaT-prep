@@ -73,7 +73,7 @@ They are sculpted the way the heroes were, as one smooth shape with no visible j
 - Done: flat moose antlers and branching caribou antlers, the musk ox's skirt of hair, and jaguar rosettes that stay crisp up close.
 - Done: both bears stand up on their back legs, the fox leaps, the alligator opens his mouth, and the sloth hangs by his claws, turns his head and waves.
 
-#### Milestone 4: Birds (18)
+#### Milestone 4: Birds (18) — done
 
 - The four penguins first, then the wading birds, the birds that perch and the birds that soar or dive.
 - Hard parts: wings that fold and open with layered feathers, and the right beak for each bird, because Darwin's questions compare them.

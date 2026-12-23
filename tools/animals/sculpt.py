@@ -91,7 +91,7 @@ def relax(w,f,n,hold=None,k=6):
         s=np.zeros_like(w); np.add.at(s,e[:,0],w[e[:,1]]); q=w*.4+s/c*.6; w=q if hold is None else np.where(hold[:,None],w,q)
     return w
 def lighten(v,f,n,lens,F,fix=3,size=1):
-    V,T=fast_simplification.simplify(lens.fwd(v).astype(F32),f,target_count=n); V=lens.inv(V.astype(F32))
+    V,T=fast_simplification.simplify(lens.fwd(v).astype(F32),f,target_count=n) if n<len(f) else (lens.fwd(v),f); V=lens.inv(V.astype(F32))
     for _ in range(fix): V=V-grad(F,V)*np.clip(F(tuple(V.T)),-.01*size,.01*size)[:,None]*.8
     return V,T.astype(np.int32)
 def refine(V,T,F,look,least,most,rounds=6,tol=.17):
@@ -233,7 +233,7 @@ def ribbon(F,a,b,color,w,out=.0007,closed=False,gloss=.35):
     if (c*N[T[:,0]]).sum()<0: T=T[:,::-1]
     return dict(v=v+N*out,n=N,c=np.tile([*hexc(color),gloss],(2*n,1)),w=w(v) if callable(w) else w,t=T)
 def solo(bone,nb): return lambda v:np.eye(nb,dtype=F32)[np.full(len(v),bone)]
-def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=None,stripes=None,stiff=None,least=(.012,.03),most=(.05,.12)):
+def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=None,stripes=None,stiff=None,scale=1.,least=(.012,.03),most=(.05,.12)):
     """parts: dicts with F (the shape), skin (the whole animal, for shading across a seam), tris for each level, w (changes the bone weights), box
     size: about how big it is next to the lion. mark: how far inside a dark spot a point is (meters), for crisp markings; paint then gives .ink
     stripes: a running count (a dark stripe at every whole number), how much is light (0-1), and how far inside the striped part a point is (meters)
@@ -242,21 +242,30 @@ def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=
     for b in bones: b['up']=names.index(b['up']) if b['up'] else -1
     out=[None]*len(parts[0]['tris'])
     for q in parts:
-        t=time.time(); F=q['F']; G=q.get('skin',F); l,h=q.get('box',(lo,hi)); v,f=biggest(*trace(F,l,h,res,lens)); print(f'traced {len(f)} triangles in {time.time()-t:.0f} s')
+        t=time.time(); F=q['F']; G=q.get('skin',F); l,h=q.get('box',(lo,hi)); v,f=biggest(*trace(F,l,h,q.get('res',res),lens)); print(f'traced {len(f)} triangles in {time.time()-t:.0f} s')
         for k,n in enumerate(q['tris']):
             V,T=lighten(v,f,n,lens,F,size=size)
-            if mark:
-                def look(v): c=stripes(v) if stripes else None; f=[np.clip(mark(v)/.03,-1,1)]; return (f+[np.clip(c[2]/.03,-1,1)],c[0]) if c else (f,None)
+            mk=q.get('mark',mark); sp=q.get('stripes',stripes)                                 # a part can have its own markings
+            if mk:
+                def look(v): c=sp(v) if sp else None; f=[np.clip(mk(v)/.03,-1,1)]; return (f+[np.clip(c[2]/.03,-1,1)],c[0]) if c else (f,None)
                 V,T=refine(V,T,F,look,least[k],most[k]); V=snap(V,T,F,look)
             N=grad(F,V); on=np.abs(G(tuple(V.T)))<.0012; N=np.where(on[:,None],grad(G,V),N); c=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]])
             if (c*N[T[:,0]]).sum(1).mean()<0: T=T[:,::-1]
-            P=paint(V,N); ao=shade(G,V,N,size); ao=1-(1-ao)*(1-P.lit if hasattr(P,'lit') else 1); ao=(.45+.55*ao)[:,None]; far=lambda c:c**1.25*.86 if k else c   # the far-away copy is a little darker and richer, so it stands out
+            P=q.get('paint',paint)(V,N); ao=shade(G,V,N,size); ao=1-(1-ao)*(1-P.lit if hasattr(P,'lit') else 1); ao=(.45+.55*ao)[:,None]; far=lambda c:c**1.25*.86 if k else c   # the far-away copy is a little darker and richer, so it stands out
             w=relax(skin(V,bones,.028*size),T,len(V),k=14)
             if stiff: h=names.index('head'); k0=(stiff(tuple(V.T))*(1-sum(w[:,i] for i,n in enumerate(names) if n[:3]=='ear')))[:,None]; w=w*(1-k0); w[:,h]+=k0[:,0]      # the face moves as one piece, so the eyes stay in place
             if 'w' in q: w=q['w'](V,w,names)
             m=dict(v=V,n=N,c=np.concatenate([far(P.c)*ao,P.g[:,None]],1),w=w/w.sum(1,keepdims=True),t=T)
-            if mark: m['k']=np.concatenate([far(P.ink)*ao,.5-.5*np.clip(mark(V)[:,None]/.03,-1,1)],1)
-            if stripes: c=stripes(V); m['s']=np.stack([c[0],c[1]/1.25,.5+.5*np.clip(c[2]/.03,-1,1)],1)
+            if mk: m['k']=np.concatenate([far(P.ink)*ao,.5-.5*np.clip(mk(V)[:,None]/.03,-1,1)],1)
+            if sp: c=sp(V); m['s']=np.stack([c[0],c[1]/1.25,.5+.5*np.clip(c[2]/.03,-1,1)],1)
             out[k]=join(out[k],m) if out[k] else m
-    for e in extra: out=[join(o,e) for o in out]
+    for e in extra: out=[join(o,e if isinstance(e,dict) else e[k]) for k,o in enumerate(out)]     # a pair is one for close up and a lighter one for far away
+    if scale!=1:                                                                                # tiny animals are sculpted big, then shrunk
+        out=[dict(o,v=o['v']*scale) for o in out]; bones=[dict(b,at=tuple(c*scale for c in b['at'])) for b in bones]; meta=dict(meta)
+        for k in('r','fit','mid','height','eye'):
+            if k in meta: meta[k]*=scale
+        if 'face' in meta: meta['face']=[c*scale for c in meta['face']]
+        if 'walk' in meta: meta['walk']=dict(meta['walk'],stride=meta['walk']['stride']*scale,lift=meta['walk']['lift']*scale)
+        for k in('front','hind'):
+            if k in meta and 'ball' in meta[k]: meta[k]=dict(meta[k],ball=[c*scale for c in meta[k]['ball']])
     pack(name,meta,bones,out); return out
