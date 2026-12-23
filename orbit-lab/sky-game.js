@@ -33,7 +33,7 @@ const untell=()=>{$('fact').hidden=true;$('play').classList.remove('told');factT
 // ---------- Starting a flight ----------
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function fly(n,free){audio();shut();$('home').hidden=true;untell();$('load').hidden=false;$('load').classList.add('go');$('loadT').textContent=`Flying to ${name(n)}…`;$('bar').firstElementChild.style.width='60%';G.mode='load';if(!TEST)await wait(60);start(n,free);$('load').hidden=true;audio()}
-function start(n,free){leave();const R=G.R=A.load(n),L=R.env.lane,a=L.h*S.D;G.city=n;G.free=!!free;G.plan=Y.plan(R);G.p=S.make({x:L.x-Math.sin(a)*L.len*.42,y:L.y-Math.cos(a)*L.len*.42,h:L.h});G.ring=G.got=G.miss=0;G.seen=new Set();G.perfect=false;G.phase='takeoff';G.air=G.watch=0;G.done=false;G.paused=false;G.say='';
+function start(n,free){leave();const R=G.R=A.load(n),L=R.env.lane,a=L.h*S.D;G.city=n;G.free=!!free;G.plan=Y.plan(R);G.p=S.make({x:L.x-Math.sin(a)*L.len*.42,y:L.y-Math.cos(a)*L.len*.42,h:L.h});G.ring=G.got=G.miss=0;G.seen=new Set();G.perfect=false;G.phase='takeoff';G.air=G.watch=0;G.hitT=G.lookT=-99;G.done=false;G.paused=false;G.say='';
  Object.assign(G,{s:{mode:'bay',lat:SEALOG.PLACES.find(q=>q[0]===n)[1],lon:0,x:0,y:0,h:0,t:HOURS[G.sun](n)*3600,warp:1,sky0:60,fog:0,wind:{from:L.h,kn:6}}}); // planes take off into the wind
  A.setRings(free?[]:G.plan.rings);Object.assign(A.cam,{mode:G.camMode||0,yaw:0,pitch:0,snap:true,shift:null,fov:0});A.px=G.p.x;A.py=G.p.y;inp.sx=inp.sy=inp.x=inp.y=0;inp.keys.clear();knob();thr(0);
  marks();mapBase();G.mode='fly';$('play').hidden=false;$('home').hidden=true;$('tricks').hidden=true;if(A.hero&&!TEST)A.hero.play('Wave',{once:true});hud(true);guide()}
@@ -72,9 +72,10 @@ function happen(v){const p=G.p;if(G.school&&SC().happen(v))return;
  if(v.k==='shore'&&p.t>(G.shoreT||0)){G.shoreT=p.t+4;thr(0);toast('That’s land! Turn around.',1.8)}
  if(v.k==='land'){splashS(clamp(v.down/6,.2,1));A.splash(p,clamp(.4+v.down/8,.4,1.2));const soft=v.down<2.6;G.down=v;if(G.phase==='land'){G.perfect=v.inLane&&v.score>=60;G.phase='done';toast(G.perfect?'Perfect landing!':soft?'Soft as a feather!':'Splash!',2);G.end=1.9}else{G.phase='wet';toast(soft?'Soft as a feather!':'Splash!',1.8)}}
  if(v.k==='trick'){toast(v.kind==='loop'?'Loop-the-loop!':'Barrel roll!',1.5);tada()}}
-// an easter egg in Just Fly: three towers are made of toy blocks (see sky-crumble.js). They fall when he flies into them, and build themselves back up
+// an easter egg in Just Fly: every tall tower is made of toy blocks (see sky-crumble.js). They fall when he flies into them, and build themselves back up
 A.crumble.on=()=>G.mode==='fly'&&G.free&&!G.school;
-function crumble(v){if(v==='hit'){G.watch=4.2;toast('CRUMBLE!',1.6);sweep(900,260,70,.5,.5,.6);sweep(150,110,45,3.2,.7,.5);for(let i=0;i<14;i++)tone(170+Math.random()*420,.07,.16,'square',.1+Math.random()*2.2)}if(v==='up'){toast('Block by block…',2);for(let i=0;i<22;i++)tone(260*Math.pow(1.0595,i),.09,.13,'triangle',i*.17)}if(v==='done'){toast('Good as new!',1.8);tada()}}
+function crumble(v){if(v==='hit'){ // look back to watch it fall: always for a landmark, but only now and then for a plain tower, so he can see where he's going
+  const t=G.p.t,big=A.crumble.here().big,again=t-G.hitT<.7;G.hitT=t;if(big||!(G.watch>0)&&t-G.lookT>14){G.watch=big?4.2:2.6;G.lookT=t}if(again)return;toast('CRUMBLE!',1.6);sweep(900,260,70,.5,.5,.6);sweep(150,110,45,3.2,.7,.5);for(let i=0;i<14;i++)tone(170+Math.random()*420,.07,.16,'square',.1+Math.random()*2.2)}if(v==='up'){toast('Block by block…',2);for(let i=0;i<22;i++)tone(260*Math.pow(1.0595,i),.09,.13,'triangle',i*.17)}if(v==='done'){toast('Good as new!',1.8);tada()}}
 function trick(k){const p=G.p;if(G.mode!=='fly'||G.paused||G.school||p.wet||p.trick||p.hop)return;const g=Math.max(0,G.R.env.top(p.x,p.y));if(p.z<g+16){toast('Fly higher first!',1.4);return}p.trick={k,t:0,side:inp.x<-.1?-1:1};whoosh();if(A.hero&&!TEST)A.hero.play('Wave',{once:true})}
 
 // ---------- The end of a tour ----------
