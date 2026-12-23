@@ -85,7 +85,7 @@ const PL={
  maine:{name:'The Coast of Maine',where:'on the rocky coast of Maine',lat:44.3,lon:-68.2,icon:'🌲',say:'Pine trees, cool air and gray rocks. Big animals come down to the shore.',wind:{from:240,kn:10},lay:[isl('a','pine',20,235,145,40,{seed:15,open:[[235,75,.62]],toys:[{kind:'snag',at:[298,.84]}]}),isl('b','pine',240,0,90,24,{seed:7,open:[[150,60,.62]]}),{kind:'rocks',x:-60,y:70}],
   who:[walk('moose','a',[244,276],[.8,.9],{n:2,v:.8,act:'headup',graze:1.0,shy:22,step:3}),walk('blackbear','b',[160,200],[.8,.88],{n:2,v:.8,act:'rear',actT:4.4,shy:24,step:3.6}),sit('baldeagle',{isl:'a',a:[298],t:[.84],up:4.2,act:'headup',shy:14,big:1.3})]},
  newfoundland:{name:'Newfoundland',where:'off the cliffs of Newfoundland',lat:47,lon:-54,icon:'⚓',say:'Sea cliffs, whales and a sky full of diving birds. Big waves, too!',wind:{from:220,kn:12},sea:1.8,lay:[isl('a','tundra',40,245,150,56,{seed:18}),isl('b','pine',-240,20,90,26,{seed:11,open:[[320,80,.6]]}),{kind:'rock',x:150,y:60,r:30,h:32,seed:3}],
-  who:[fly('gannet',120,30,{n:5,R:26,gap:5,z:16,v:9,style:'dive',per:9,big:1.2}),swim('humpback',-20,-50,{R:44,v:2,style:'whale',big2:'breach',per:21,brave:1}),walk('caribou','a',[245,290],[.74,.86],{n:5,v:.9,act:'headup',graze:1.05,shy:22})]}
+  who:[fly('gannet',120,30,{n:5,R:20,gap:4,z:14,v:8,style:'dive',per:9,big:1.45}),swim('humpback',-20,-50,{R:44,v:2,style:'whale',big2:'breach',per:21,brave:1}),walk('caribou','a',[245,290],[.74,.86],{n:5,v:.9,act:'headup',graze:1.05,shy:22})]}
 };
 for(const k in PL)PL[k].id=k;
 // Darwin's stops in the Atlantic, in the order the Beagle made them
