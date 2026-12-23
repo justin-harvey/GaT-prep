@@ -59,11 +59,13 @@ They are sculpted the way the heroes were, as one smooth shape with no visible j
 - Done: 25 smooth lions need fewer drawing steps than 25 of the old ones (78 instead of 333).
 - Done: the crowd of 25 ran very smoothly on a real phone.
 
-#### Milestone 2: The safari (7 more, 8 in all)
+#### Milestone 2: The safari (7 more, 8 in all) (done)
 
-- Zebra, oryx, giraffe, desert elephant, forest elephant, hippo and forest buffalo.
-- Hard parts: crisp zebra stripes and giraffe patches, and trunks that curl.
-- **Done when** all the four-legged animals in Africa are new, and the two elephants are easy to tell apart.
+- Done: zebra, oryx, giraffe, desert elephant, forest elephant, hippo and forest buffalo. The fur seal comes with the sea animals in Milestone 5.
+- Done: zebra stripes, giraffe patches and oryx markings that stay crisp up close.
+- Done: the elephants lift and curl their trunks and flap their ears, the hippo yawns with his whole mouth, the buffalo shakes his head, and the grazers reach down to eat.
+- Done: the two elephants are easy to tell apart. The desert one is bigger and paler, with curved tusks and ears like a map of Africa. The forest one has rounder ears and straight tusks that point down.
+- Done: Namibia and Gabon need about as many triangles as before, and less than half as many drawing steps.
 
 #### Milestone 3: Land animals of the Americas and the Arctic (11)
 

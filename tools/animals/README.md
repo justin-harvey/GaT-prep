@@ -12,7 +12,13 @@ That writes `orbit-lab/animals/lion.js`. Then open `compare.html` in a browser t
 | File | What it does |
 |---|---|
 | `sculpt.py` | Shared by every animal: rounded shapes that melt together, a magnifying lens for faces, eyelids that blink, bone weights, shading in tucked-away spots, a lighter copy for far away, and packing |
-| `lion.py` | The lion's measurements, shape, colors and skeleton |
+| `hoofed.py` | What hoofed animals share: tilted heads, legs, hooves, cupped ears, manes, horns and a skeleton |
+| `lion.py`, `zebra.py`, `hippo.py` and so on | One animal's measurements, shape, colors and skeleton |
+| `elephant.py` | Both elephants. `desertelephant.py` and `forestelephant.py` each make one |
 | `compare.html` | The checking page |
 
-**To add an animal:** start from `lion.py`, look up its published height and length, compare its outline with photos from the side and the front, and add its name to `NEW` in `orbit-lab/ocean-smooth.js`. Eyes should look calm: almond-shaped, with lowered lids and a dark rim, and no white showing.
+`FAST=2 python3 tools/animals/zebra.py` makes a quick, rough copy to look at while you work. Run it again without `FAST` before you save.
+
+**Markings** stay crisp because the game draws their edges, not the triangles. For spots, `mark` says how far inside a dark spot a point is. For stripes, `stripes` gives a count that runs along the body, with a dark stripe at every whole number.
+
+**To add an animal:** start from the one most like it, such as `lion.py` for a cat or `zebra.py` for something with hooves, look up its published height and length, compare its outline with photos from the side and the front, and add its name to `NEW` in `orbit-lab/ocean-smooth.js`. Eyes should look calm: almond-shaped, with lowered lids and a dark rim, and no white showing.

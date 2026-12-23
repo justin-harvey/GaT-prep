@@ -15,7 +15,7 @@ const load=id=>NEW[id]?asked[id]||(asked[id]=(async()=>{if(!(window.SMOOTH&&wind
 // ---------- The look: soft light, a gentle shine and a rim of sky, like the heroes ----------
 // Spots: every point knows two colors and how far it is from the edge between them, so the edge stays crisp up close.
 // Stripes: every point knows a running count, and there is a dark stripe at every whole number.
-function look(){const U=K.mat({}).uniforms,M=new T.ShaderMaterial({uniforms:{sun:U.sun,amb:U.amb,fog:U.fog,fogD:U.fogD},vertexShader:`#include <common>
+function look(){const U=K.mat({}).uniforms,M=new T.ShaderMaterial({extensions:{derivatives:true},uniforms:{sun:U.sun,amb:U.amb,fog:U.fog,fogD:U.fogD},vertexShader:`#include <common>
 #include <skinning_pars_vertex>
 attribute vec4 tint,ink;attribute vec3 band;varying vec3 vN,vP,vB;varying vec4 vC,vK;varying float vD;
 void main(){
@@ -42,7 +42,7 @@ function make(id,plain){const m=ready[id];if(!m)return null;if(!mat){mat=look();
  m.bones.forEach((b,i)=>{const p=b[1]<0?[0,0,0]:m.bones[b[1]][2];bones[i].position.set(b[2][0]-p[0],b[2][1]-p[1],b[2][2]-p[2]);(b[1]<0?g:bones[b[1]]).add(bones[i])});
  const inv=m.bones.map(b=>new T.Matrix4().makeTranslation(-b[2][0],-b[2][1],-b[2][2])),sk=new T.Skeleton(bones,inv),lods=m.geo.map((q,i)=>{const e=new T.SkinnedMesh(q,mat);e.bind(sk,new T.Matrix4());e.boundingSphere=new T.Sphere(new T.Vector3(0,m.mid,0),m.r*1.9);e.visible=!i;g.add(e);return e});
  if(!plain){const d=new T.Mesh(dark.g,dark.m);d.scale.set(m.r*.62,1,m.r*1.25);d.position.set(0,.025,-.08);d.renderOrder=1;g.add(d);lods.forEach(e=>e.renderOrder=2)}
- root.add(g);const n=bones.length;return{root,g,kind:'smooth',o:{},id,m,bones,lods,r:m.r,mid:m.mid,L:m.r*2,rx:new Float32Array(n),ry:new Float32Array(n),rz:new Float32Array(n),gt:new Float32Array(n),gy:new Float32Array(n),gz:new Float32Array(n),blink:1+Math.random()*4,ph:Math.random(),free(){sk.dispose()}}}
+ root.add(g);const n=bones.length;return{root,g,kind:'smooth',o:{},id,m,bones,lods,r:m.r*.82,mid:m.mid,L:m.r*2,rx:new Float32Array(n),ry:new Float32Array(n),rz:new Float32Array(n),gt:new Float32Array(n),gy:new Float32Array(n),gz:new Float32Array(n),blink:1+Math.random()*4,ph:Math.random(),free(){sk.dispose()}}}
 // a soft shadow, drawn before the animal and a little closer to the eye, so bumps in the ground don't cut it
 function blob(){const g=new T.CircleGeometry(1,28).rotateX(-Math.PI/2),U=K.mat({}).uniforms;return{g,m:new T.ShaderMaterial({blending:T.CustomBlending,depthWrite:false,uniforms:{amb:U.amb},vertexShader:'varying vec2 u;void main(){u=position.xz;vec4 p=modelViewMatrix*vec4(position,1.);p.xyz*=1.-min(.5,.45/length(p.xyz));gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec2 u;uniform vec3 amb;void main(){float r=length(u);gl_FragColor=vec4(.10,.06,.16,.42*pow(max(0.,1.-r),1.35)*(.4+.6*amb.g));}'})}}
 // ---------- Moving ----------

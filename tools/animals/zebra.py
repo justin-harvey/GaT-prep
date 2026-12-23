@@ -62,7 +62,7 @@ BONES=skeleton(((0,1.08,.42),(0,1.05,.52),(0,1.06,.24),.24),((0,1.08,.12),(0,1.0
  [((0,1.10,-.56),.18),((0,1.285,-.775),.15),(HEADJ,.1)],(HEADJ,HD.out((0,-.04,.08)),HD.out((0,-.05,-.36)),.09),EYE.c,(EAR,HD.out((.09,.11,.18)),HD.out((.13,.18,.20)),.03,lambda p:ears(p)[0]<.008),
  TAIL,[(.138,.74,-.44),((.135,.90,-.43),.095),((.127,.452,-.462),.05),((.127,.135,-.464),.04),((.127,.02,-.505),.05)],
  [(.145,.90,.36),((.115,1.07,.42),.15),((.158,.835,.325),.09),((.136,.475,.612),.05),((.134,.140,.533),.042),((.134,.02,.488),.05)],lambda p:(p[2]>.63)&(p[1]<1.30))
-META=dict(lid=EYE.hinge(),face=[0,1.40,-1.12],zoom=.72,kind='quad',r=1.12,mid=.92,height=1.60,eye=EYE.c[1],walk=dict(stride=1.25,lift=.13),grazes=-1.92,sniff=1.12,bow=.09,**LEGS)
+META=dict(lid=EYE.hinge(),face=[0,1.40,-1.12],zoom=.72,kind='quad',r=1.12,mid=.92,height=1.60,eye=EYE.c[1],walk=dict(stride=1.25,lift=.13),grazes=-1.92,sniff=1.12,bow=.09,up=.24,**LEGS)
 if __name__=='__main__':
     names=[b['name'] for b in BONES]; N=len(names); hd=names.index('head')
     extra=[EYE.ball(('#5a3a24','#2c1a10'),'#1a0f0a','#050303','#1c1210',hd,N,lids(names),'#2a2020','#120c0c')]+EYE.rim(F,'#171011',hd,N,wide=.22,tear=.2)
