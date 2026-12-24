@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Be the Arctic Tern (a secret).** In Explorer Mode in Iceland, tap the Arctic tern three times and he *becomes* one. He hangs still in the air, dives for little fish, brings one to his partner, and chases a fox away from the eggs. Then comes the longest trip any animal makes: he flies with a flock past palm islands, rides an S-shaped river of wind through the night, reaches the icebergs, and comes all the way home.
 - **Be the Bald Eagle (a secret).** In Explorer Mode in Maine, tap the bald eagle three times and he *becomes* one. He rides warm air way up high, uses his eagle eyes to find a moose, swoops down and snatches fish, rows a giant one to shore with his wings, builds a nest that ends up heavier than a car, feeds his chicks, and teaches his young one to fly.
 - **Be the Alligator (a secret).** In Explorer Mode at the Everglades, tap an alligator three times and become one. She floats like a log until a bird lands on her, snaps up fish, digs a pool that other animals share, builds a nest, and bellows so low that the water dances on her back. Then she carries eight babies to the water in a very gentle mouth.
 - **Be the Sloth (a secret).** In Explorer Mode at the Amazon's mouth, tap the sloth three times and he *becomes* one. Everything is slow, and that's how he wins: he climbs hand over hand, holds still when a harpy eagle looks his way, turns his head 270 degrees, does the once-a-week poo dance, swims a river, and gives a baby sloth the slowest high five in the world.
@@ -549,6 +550,16 @@ The eighth secret. In Explorer Mode, sail to Maine and tap the bald eagle three 
 - **What's real:** eagles soar on warm rising air, see much better than people, and really do row to shore when a fish is too heavy to lift. The biggest nest on record was 20 feet deep and weighed over two tons. Young ones stay brown for about five years. **What's simpler:** four sticks stand for 20 years of building, and the chicks grow up in seconds.
 - The woods have more than 3,000 trees. Each one switches between three versions, from detailed to very simple, as he flies past.
 - Opening `orbit-lab/eagle.html?test` runs the checks.
+
+### Be the Arctic Tern
+
+The ninth secret. In Explorer Mode, sail to Iceland and tap an Arctic tern three times. After that, a **Be the tern** button waits there. It's its own page, `orbit-lab/tern.html`.
+
+- **Eight things to do:** hover, catch four fish, give a fish as a gift, chase off a fox, leave with the flock, ride the wind, find krill in Antarctica, and fly home.
+- **Controls:** a stick (or the arrow keys: up climbs, down dives), a round button to hold for hovering (Space on a keyboard), and one yellow button (Land, Give, Take off, Dive at him, Fly south, Fly home). While he hovers, the stick nudges him sideways. When the circle on the water turns green, let go to dive. He can't crash.
+- **The trip:** about a minute and a half stands for about three months. A counter shows the real miles, and a map draws the way down and the way back.
+- **What's real:** Arctic terns fly about 44,000 miles a year, farther than any other animal. They follow the wind in a giant S, see more daylight than anyone, and dive at foxes (and people) who come near their nest. The nest is a shallow dent in the ground, so nobody builds anything. **What's simpler:** the chick grows up in seconds, and Africa and South America are too far away to see.
+- Opening `orbit-lab/tern.html?test` runs the checks.
 
 ### Sky Lab
 

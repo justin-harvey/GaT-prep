@@ -50,8 +50,8 @@ The goal: every kind of wild place in Explorer Mode hides one animal he can beco
 | African forest | Loango | Forest elephant | A trunk that grabs, sprays and shakes down fruit | Built |
 | Swamp | The Everglades | Alligator | Float like a log, then carry the babies in a gentle mouth | Built |
 | Northern woods | Maine | Bald eagle | Swoop for sticks and build a nest until it's huge | Built |
-| Sea cliffs | Iceland | Arctic tern | Hover, dive for fish, then fly to Antarctica | **Next** |
-| Deep sea | Home Waters | Sperm whale | Hunt squid in the dark with clicks | |
+| Sea cliffs | Iceland | Arctic tern | Hover, dive for fish, then fly to Antarctica | Built |
+| Deep sea | Home Waters | Sperm whale | Hunt squid in the dark with clicks | **Next** |
 | Dry grassland | Patagonia | Guanaco | Lookout duty, running and spitting | |
 
 ### Be the Arctic fox: what could come next
@@ -105,7 +105,15 @@ Facts to keep right for the alligator: only mothers care for the nest and babies
 
 Facts to keep right for the eagle: sources disagree on how sharp its eyes are (three to eight times as good as ours), so the game says "about four times." Both parents build, hunt and feed.
 
-Facts to keep right for the others: Arctic terns don't build with sticks. Their nest is a shallow scrape on the ground with a few bits of grass or pebbles, and they hover before they dive (Cornell Lab, Audubon). The rest of the table still needs its facts checked before each game is built.
+### Be the Arctic Tern: what could come next
+
+1. **Teach the chick to fly.** It follows him on its first trip south.
+2. **More of the way.** Whales off Africa, a stormy night, a rest on a floating log.
+3. **Find the leg band.** Scientists put tiny tags on terns to learn where they go.
+
+Facts to keep right for the tern: they don't build with sticks. The nest is a shallow scrape on the ground, and they hover before they dive (Cornell Lab, Audubon). The 44,000 miles come from tiny trackers on birds from Greenland and Iceland (Egevang, 2010). The way home is a giant S that follows the wind.
+
+Facts to keep right for the others: check them before each game is built.
 
 ## Orbit Lab
 
