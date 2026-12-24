@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Be the Sloth (a secret).** In Explorer Mode at the Amazon's mouth, tap the sloth three times and he *becomes* one. Everything is slow, and that's how he wins: he climbs hand over hand, holds still when a harpy eagle looks his way, turns his head 270 degrees, does the once-a-week poo dance, swims a river, and gives a baby sloth the slowest high five in the world.
 - **Be the Forest Elephant (a secret).** In Explorer Mode at Loango in Gabon, tap a forest elephant three times and he *becomes* one. His trunk grabs fruit, slurps up water and sprays his cousin. He takes a mud bath, plants a tree the way elephants really do (plop!), calls his family with a rumble, pulls a stuck calf out of the mud, and walks everyone to the beach at sunset.
 - **Be the Penguin (a secret).** In Explorer Mode at the Falkland Islands, tap a gentoo penguin three times and he *becomes* one. He waddles down the penguin road to the sea, flies underwater at 22 miles an hour, chases fish through the kelp, leaps for air and out-turns a sea lion. Then he surfs a real breaking wave and skids up the beach on his belly. On land he brings pebbles to his partner, catches a neighbor stealing one, and gets chased by his own hungry chicks.
 - **Be the Arctic Fox (a secret).** In Explorer Mode at Svalbard, tap a fox three times and he *becomes* a young Arctic fox. A map shows the trip over the sea ice to Greenland. There he trots through the snow leaving paw prints, turns until both ears match, and pounces nose first until only his legs and tail stick out. He buries a snack, sleeps through a snowstorm under the northern lights, waits for a polar bear's leftovers, and walks home while the snow melts and his white coat turns brown. Six pups are waiting in the den.
@@ -514,6 +515,16 @@ The fifth secret. In Explorer Mode, sail to Loango in Gabon and tap a forest ele
 - Opening `orbit-lab/elephant.html?test` runs the checks. A robot plays the whole game, and another mashes every button.
 
 **Shared by this game and the newer ones:** `animal-rules.js` (math, bumpy ground, walking, friends who follow), `animal-stage.js` (ground, water, plants, splashes, shadows and the camera), `animal-play.js` (buttons, dials, arrow and map) and `animal-checks.js` (the robot's helpers). Each game adds its own `-sim.js` (the rules), `-world.js` (the pictures), `-game.js` (goals, facts and sounds) and `-tests.js`.
+
+### Be the Sloth
+
+The sixth secret. In Explorer Mode, sail to the Amazon's mouth and tap the sloth three times. After that, a **Be the sloth** button waits there. It's its own page, `orbit-lab/sloth.html`.
+
+- **Eight things to do:** climb, munch five bunches of leaves, sneak past the eagle, warm up in the sun, find three friends, climb down for the once-a-week poo, swim the river, and give a high five.
+- **Controls:** a stick (or the arrow keys) and one yellow button. We watch from the side, so up on the stick is up in the tree. Letting go of the stick means holding still, and that matters: when the eagle's eye opens, FREEZE. If she sees him move, he only slips back a little way.
+- **What's real:** sloths are the slowest mammals. A meal can take a month to digest. Harpy eagles hunt them. Algae turns their fur green. Three-toed sloths have extra neck bones and climb down about once a week to poop. They swim about three times as fast as they crawl, and babies ride on Mom for about six months. **What's simpler:** he climbs about 16 times faster than a real sloth, and the sunshine moves along the branch in seconds.
+- His four hands and feet hold on to real spots on the branch, one after the other. The climbing path is a small map of branches, trunks, ground and water in `sloth-sim.js`, and the yellow arrow always knows the way.
+- Opening `orbit-lab/sloth.html?test` runs the checks.
 
 ### Sky Lab
 

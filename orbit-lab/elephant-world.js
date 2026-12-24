@@ -4,26 +4,19 @@
 const T=THREE,W=SEAWORLD,S=ELEPHANTSIM,{D,clamp,mix,ss,hash,ahead,dist}=S;let L,me,cousin,mom,aunt,calf,hippos=[],fruitT=[],apples,dung,baby,flies,mudU={value:0},wetU={value:0},mudC={value:0},wetC={value:0},none={value:0};
 const TR=['trunk1','trunk2','trunk3','trunk4','trunk5','trunk6','trunk7'],TIP=[0,-.144,-.156];
 // ---------- Trees ----------
-const GREEN=[['#5fa23c','#2c5f2c'],['#7fb145','#3b6b2c'],['#4c9150','#22543a']],BARK=['#8a7462','#6d5a4c','#97877a'];
-// a tall forest tree: a bare trunk with roots like fins, then a wide crown
-function tree(k,look){const z=R0(k*7+3),l=[],H=[7.2,6.2,8.4][k],n=look===0?8:look===1?6:5,big=look===0?2:1;const bend=(z()-.5)*.8;l.push(L.limb([[0,-.3,0,.62],[0,.7,0,.42],[bend*.3,H*.4,.1,.33],[bend*.7,H*.75,.05,.28],[bend,H,0,.20]],BARK[k],look?5:8,'#4e4036'));
- if(!look)for(let i=0;i<5;i++){const a=i/5*6.283+z();l.push(L.limb([[Math.cos(a)*1.05,-.25,Math.sin(a)*1.05,.10],[Math.cos(a)*.55,.35,Math.sin(a)*.55,.13],[Math.cos(a)*.18,1.3,Math.sin(a)*.18,.12]],BARK[k],5,'#4e4036'))}
- for(let i=0;i<n;i++){const a=i*2.4+z(),q=i?1.35+1.25*z():0,y=H+.4+(i?(z()-.45)*1.7:1.0),r=(i?1.25+.55*z():1.75)*(look>1?1.18:1);l.push(L.lump(r,bend+Math.cos(a)*q,y,Math.sin(a)*q,GREEN[k][0],{low:GREEN[k][1],sy:.72,d:big,rough:.2,seed:i+k*9}));if(!look&&i&&i<5)l.push(L.limb([[bend*.8,H*.8,0,.13],[bend+Math.cos(a)*q*.55,H*.95,Math.sin(a)*q*.55,.09],[bend+Math.cos(a)*q*.9,y-.1,Math.sin(a)*q*.9,.05]],BARK[k],5))}return L.pack(l)}
-const R0=s=>{let q=s*7919+1;return()=>(q=(q*16807)%2147483647)/2147483647};
-function palm(look){const l=[L.limb([[0,-.2,0,.24],[.12,1.4,0,.17],[.35,3.2,.05,.14],[.75,5.2,.1,.13]],'#a58a68',look?5:7,'#7b644c')],n=look?9:14;for(let i=0;i<n;i++)l.push(L.frond({long:2.5+.5*hash(i,2),wide:.52,up:.75+.55*hash(i,5),drop:1.5,turn:i*2.39996,x:.75,y:5.2,z:.1,n:look?4:7,c:i%3?'#6fae45':'#8dbb50',low:'#3d7434'}));for(let i=0;i<5;i++)l.push(L.lump(.13,.75+Math.cos(i*1.3)*.2,5.0,.1+Math.sin(i*1.3)*.2,'#c98a3a',{d:1,rough:.02}));return addComb(l)}
-const addComb=l=>{for(const g of l)if(!g.attributes.comb)g.setAttribute('comb',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));return L.pack(l)};
+let F;const addComb=l=>F.whole(l);
 // a smaller tree with fruit he can shake down
 function fruitTree(){const l=[L.limb([[0,-.3,0,.30],[.02,1.2,0,.20],[-.05,2.6,.04,.16],[0,3.6,0,.10]],'#8b6f55',8,'#5c4837')];for(let i=0;i<9;i++){const a=i*2.4,q=i?1.0+.55*hash(i,4):0,y=3.9+(i?(hash(i,8)-.4)*1.1:.7);l.push(L.lump(i?.95:1.2,Math.cos(a)*q,y,Math.sin(a)*q,'#86b83e',{low:'#3f7a2e',sy:.8,d:2,rough:.2,seed:i+40}))}return L.pack(l)}
 const HANG=Array.from({length:6},(_,i)=>{const a=i*1.05+.4;return[Math.cos(a)*1.5,3.35+.28*hash(i,3),Math.sin(a)*1.5]}),FC=['#ff9b2e','#ffb52e','#f47f2a'];
-function build(l){L=l;const leaf=(s)=>L.chalk({leaf:s,sway:.0016,see:1}),bark=leaf(5.5),mid=leaf(4),palmM=L.chalk({comb:1,sway:.004,see:1}),z=R0(11);
+function build(l){L=l;F=W.plants(L);const{tree,palm,fern,wide,bush}=F,R0=F.dice;const leaf=(s)=>L.chalk({leaf:s,sway:.0016,see:1}),bark=leaf(5.5),mid=leaf(4),palmM=L.chalk({comb:1,sway:.004,see:1}),z=R0(11);
  for(let k=0;k<3;k++)L.plant(S.TREES.filter(q=>!q.palm&&q.k===k),[{geo:tree(k,0),mat:bark,to:20,max:60},{geo:tree(k,1),mat:mid,to:52,max:110},{geo:tree(k,2),mat:mid,to:190}],{r:7});
  L.plant(S.TREES.filter(q=>q.palm),[{geo:palm(0),mat:palmM,to:36},{geo:palm(1),mat:palmM,to:160}],{r:5});
  const spots=(n,f,s0,s1,r=70,seed=5)=>{const q=R0(seed),o=[];for(let i=0;i<n*14&&o.length<n;i++){const x=S.MID.x+(q()*2-1)*r,y=S.MID.y+(q()*2-1)*r;if(q()<f(x,y))o.push({x,y,h:q()*360,s:mix(s0,s1,q())})}return o},road=(x,y)=>S.ROAD(x,y).d,clear=(x,y)=>S.ground(x,y)>.12&&Math.hypot(x-S.WALLOW.x,y-S.WALLOW.y)>S.WALLOW.r+.8&&Math.hypot(x-S.STUCK.x,y-S.STUCK.y)>S.STUCK.r+.8;
  // ferns and wide leaves on the forest floor
- const fern=(n,q)=>addComb(Array.from({length:n},(_,i)=>L.frond({long:.95+.3*hash(i,1),wide:.24,up:.75,drop:.85,turn:i*2.39996,n:q,c:i%2?'#6db04a':'#58a04a',low:'#2f6b34'}))),wide=(n,q)=>addComb(Array.from({length:n},(_,i)=>{const g=L.frond({long:.8+.35*hash(i,3),wide:.30,up:1.15,drop:.75,turn:i*2.39996,n:q,c:i%2?'#7cbc4c':'#4f9a4c',low:'#2b6a38'});g.attributes.comb.array.fill(0);return g}));const fm=L.chalk({comb:1,sway:.03,see:1});
+ const fm=L.chalk({comb:1,sway:.03,see:1});
  L.plant(spots(330,(x,y)=>clear(x,y)&&road(x,y)>2?S.woods(x,y)*.9:0,.8,1.7),[{geo:fern(9,5),mat:fm,to:18,max:110},{geo:fern(6,2),mat:fm,to:42,max:170}],{r:1.6});
  L.plant(spots(260,(x,y)=>clear(x,y)&&road(x,y)>2.2?S.woods(x,y)*.9:0,.8,2.0,70,8),[{geo:wide(8,5),mat:fm,to:18,max:90},{geo:wide(6,2),mat:fm,to:42,max:140}],{r:1.6});
- const bm=leaf(10),bush=d=>L.pack([[.55,0,.32,0],[.42,.45,.24,.12],[.40,-.35,.22,.25],[.36,.05,.2,-.42]].map((q,i)=>L.lump(q[0],q[1],q[2],q[3],'#76a93f',{low:'#3a6e2e',sy:.8,d,rough:.2,seed:i+70})));
+ const bm=leaf(10);
  L.plant(spots(120,(x,y)=>clear(x,y)&&road(x,y)>2.6&&x>S.coast(y)+15?.2+.5*ss(.05,.5,S.woods(x,y))*ss(.95,.5,S.woods(x,y)):0,.9,2.2,70,14),[{geo:bush(2),mat:bm,to:20,max:40},{geo:bush(1),mat:bm,to:70}],{r:1.2});
  // grass, reeds by the lake
  const gm=L.chalk({two:1,sway:.10}),dry=(x,y)=>clear(x,y)&&road(x,y)>1.7&&x>S.coast(y)+13&&Math.hypot(x-S.LAKE.x,y-S.LAKE.y)>S.LAKE.r+2.5?1-S.woods(x,y):0;

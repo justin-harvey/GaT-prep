@@ -46,9 +46,9 @@ The goal: every kind of wild place in Explorer Mode hides one animal he can beco
 | Desert lagoon | Skeleton Coast | Flamingo | Stomp, eat upside down, dance | Built |
 | Arctic snow | Svalbard, then Greenland | Arctic fox | Listen, then pounce headfirst | Built |
 | Cold southern islands | Falklands | Gentoo penguin | Surfing waves, 22 mph swimming, a nest of pebbles | Built |
-| Rainforest | The Amazon's mouth | Sloth | Everything in slow motion | **Next** |
+| Rainforest | The Amazon's mouth | Sloth | Everything in slow motion | Built |
 | African forest | Loango | Forest elephant | A trunk that grabs, sprays and shakes down fruit | Built |
-| Swamp | The Everglades | Alligator | Float like a log, then carry the babies in a gentle mouth | |
+| Swamp | The Everglades | Alligator | Float like a log, then carry the babies in a gentle mouth | **Next** |
 | Northern woods | Maine | Bald eagle | Swoop for sticks and build a nest until it's huge | |
 | Sea cliffs | Iceland | Arctic tern | Hover, dive for fish, then fly to Antarctica | |
 | Deep sea | Home Waters | Sperm whale | Hunt squid in the dark with clicks | |
@@ -80,6 +80,14 @@ Facts to keep right for the penguin: Falkland gentoos live on sandy beaches and 
 3. **Teach the calf to use his trunk.** Baby elephants trip over theirs at first.
 
 Facts to keep right for the elephant: 40,000 muscles is the usual number (some scientists count far more small bundles). A trunk holds about 5.5 liters (Georgia Tech). Calves have no tusks yet.
+
+### Be the Sloth: what could come next
+
+1. **A nap game.** Find the comfiest branch before the rain starts.
+2. **Sloth moths.** Tiny moths really do live in a sloth's fur. He could count them.
+3. **A slow race** against a tortoise.
+
+Facts to keep right for the sloth: wild sloths sleep about 8 to 10 hours a day, not 20 (Sloth Conservation Foundation, Max Planck). Only moms carry babies.
 
 Facts to keep right for the others: Arctic terns don't build with sticks. Their nest is a shallow scrape on the ground with a few bits of grass or pebbles, and they hover before they dive (Cornell Lab, Audubon). The rest of the table still needs its facts checked before each game is built.
 
