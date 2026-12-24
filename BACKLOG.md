@@ -45,9 +45,9 @@ The goal: every kind of wild place in Explorer Mode hides one animal he can beco
 | Open ocean | Newfoundland | Humpback whale | Bubble nets and giant leaps | Built |
 | Desert lagoon | Skeleton Coast | Flamingo | Stomp, eat upside down, dance | Built |
 | Arctic snow | Svalbard, then Greenland | Arctic fox | Listen, then pounce headfirst | Built |
-| Cold southern islands | Falklands | Gentoo penguin | Belly slides, fast swimming, a nest of pebbles | **Next** |
+| Cold southern islands | Falklands | Gentoo penguin | Surfing waves, 22 mph swimming, a nest of pebbles | Built |
 | Rainforest | The Amazon's mouth | Sloth | Everything in slow motion | |
-| African forest | Loango | Forest elephant | A trunk that grabs, sprays and shakes down fruit | |
+| African forest | Loango | Forest elephant | A trunk that grabs, sprays and shakes down fruit | **Next** |
 | Swamp | The Everglades | Alligator | Float like a log, then carry the babies in a gentle mouth | |
 | Northern woods | Maine | Bald eagle | Swoop for sticks and build a nest until it's huge | |
 | Sea cliffs | Iceland | Arctic tern | Hover, dive for fish, then fly to Antarctica | |
@@ -62,6 +62,16 @@ The goal: every kind of wild place in Explorer Mode hides one animal he can beco
 4. **Walk on to Canada.** The real fox kept going: 2,179 miles in 76 days.
 
 Facts to keep right for the fox: Svalbard has **no lemmings** (Norwegian Polar Institute). In Northeast Greenland the collared lemming is the only small rodent. Pointy noses make the dive safe (Cornell, 2024). Up to 14 pups, and dens as old as 300 years (National Geographic).
+
+### Be the Penguin: what could come next
+
+1. **Playtest on the real iPad.** Is holding the speed button while steering easy with two thumbs? Do the waves run smoothly?
+2. **Belly slide contest.** Other penguins slide too, with flags in the sand for the longest ones.
+3. **Bigger waves.** A stormy day with waves twice as tall.
+4. **Teach the chicks to swim.** First splash, first fish, first wave.
+5. **The other penguins.** King, Magellanic and rockhopper penguins live in the Falklands, too.
+
+Facts to keep right for the penguin: Falkland gentoos live on sandy beaches and grass, **not snow**, so his belly slides are on wet sand. They nest in a ring of stones, grass and feathers, and lay two eggs. The eggs take about 5 weeks to hatch, and the chicks stay in the nest for about 4 to 5 more (Smithsonian, National Geographic, Audubon).
 
 Facts to keep right for the others: Arctic terns don't build with sticks. Their nest is a shallow scrape on the ground with a few bits of grass or pebbles, and they hover before they dive (Cornell Lab, Audubon). The rest of the table still needs its facts checked before each game is built.
 

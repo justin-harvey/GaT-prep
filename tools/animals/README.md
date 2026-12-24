@@ -18,7 +18,7 @@ That writes `orbit-lab/animals/lion.js`. Then open `compare.html` in a browser t
 | `penguin.py`, `seabird.py`, `standing.py`, `eagle.py` | One shape each for the four penguins, the birds that are always in the air, the birds that stand or perch, and the two eagles |
 | `swimmer.py`, `seal.py`, `seaturtle.py` | One shape each for the whales, dolphins and manatee, the seals and the walrus, and the two turtles |
 | `elephant.py` | Both elephants. `desertelephant.py` and `forestelephant.py` each make one |
-| `flamingochick.py` | The gray chick from Be the Flamingo. He isn't one of the 50 animals in the journal |
+| `flamingochick.py`, `gentoochick.py`, `sealion.py` | The chicks from Be the Flamingo and Be the Penguin, and the sea lion who chases the penguin. They aren't among the 50 animals in the journal |
 | `compare.html` | The checking page |
 | `sizes.html` | The big animals side by side at their true size, next to a child, with a line every meter |
 

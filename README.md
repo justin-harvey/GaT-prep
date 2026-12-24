@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Be the Penguin (a secret).** In Explorer Mode at the Falkland Islands, tap a gentoo penguin three times and he *becomes* one. He waddles down the penguin road to the sea, flies underwater at 22 miles an hour, chases fish through the kelp, leaps for air and out-turns a sea lion. Then he surfs a real breaking wave and skids up the beach on his belly. On land he brings pebbles to his partner, catches a neighbor stealing one, and gets chased by his own hungry chicks.
 - **Be the Arctic Fox (a secret).** In Explorer Mode at Svalbard, tap a fox three times and he *becomes* a young Arctic fox. A map shows the trip over the sea ice to Greenland. There he trots through the snow leaving paw prints, turns until both ears match, and pounces nose first until only his legs and tail stick out. He buries a snack, sleeps through a snowstorm under the northern lights, waits for a polar bear's leftovers, and walks home while the snow melts and his white coat turns brown. Six pups are waiting in the den.
 - **Be the Flamingo (a secret).** In Explorer Mode at the Skeleton Coast, tap a flamingo three times and he *becomes* one: gray, young and hungry. He wades a warm lagoon, stomps left, right, left, right until the mud swirls, swings his upside-down beak to catch shrimp, and turns pinker with every meal. Then he copies the flock's dance, builds a mud nest shaped like a little volcano, and hatches a fluffy gray chick who follows him around.
 - **Be the Whale (a secret).** In Explorer Mode at Newfoundland, tap the humpback three times and he *becomes* the whale. He swims a bay above and below the water, comes up to blow a giant spout and fill his air, gulps pink krill with a huge open mouth, blows a net of bubbles, leaps out of the sea and dives 200 feet to an old anchor.
@@ -489,6 +490,17 @@ The third secret. In Explorer Mode, sail to Svalbard and tap an Arctic fox three
 - **Controls:** a stick (or the arrow keys), the paw button (or hold Space), and one yellow button that changes with what's nearby: Listen, Bury, Curl up, Dig, Eat.
 - **What's real:** foxes hear lemmings under the snow and dive in headfirst, and their pointy noses make that safe. They have furry feet, use their tails as blankets, bury food for later, follow polar bears for leftovers, turn from white to brown, and reuse dens for up to 300 years. Svalbard has no lemmings, but Northeast Greenland does. In 2018 a young fox really walked from Svalbard to Greenland, about 940 miles in 21 days. **What's simpler:** winter turns to summer in one walk home, the valley is made up, and the bear is very patient.
 - Opening `orbit-lab/fox.html?test` runs the checks on a throwaway save. A robot plays the whole game, and another mashes every button. `fox-sim.js` is the rules, `fox-world.js` draws the valley, and `fox-game.js` is the game.
+
+### Be the Penguin
+
+The fourth secret. In Explorer Mode, sail to the Falkland Islands and tap a gentoo penguin three times. (A three-star photo of one gives a hint.) After that, a **Be the penguin** button waits there. It's its own page, `orbit-lab/penguin.html`.
+
+- **Eight things to do:** waddle to the sea, hit 22 miles an hour, eat six fish, leap three times, dodge the sea lion, surf a wave, build a nest, and run from the chicks. Each one teaches a short fact.
+- **Controls:** a stick (or the arrow keys), a speed button to hold (or hold Space), and one yellow button that changes with what's nearby: Surf, Push, Pick it up, Give, Take it back, Feed.
+- **Surfing:** he floats where the waves break and taps **Surf** when the WAVE bar turns green. Tapping early is fine: he paddles until the wave comes. Good timing and a few **Push** taps make a longer belly slide, and his best one is saved.
+- **The sea lion** never catches him. When the arrow says TURN, a hard turn either way shakes him off. If he doesn't turn, he only loses a tail feather.
+- **What's real:** gentoos are the fastest swimming birds, at about 22 miles an hour. In the Falklands they ride waves to the beach and skid in on their bellies, sea lions hunt them, they give each other pebbles and steal them, and chicks chase their parents for food. **What's simpler:** the belly slides are longer than real ones, ten weeks pass in nine seconds, four pebbles finish the nest (a real one can take over a thousand), and the beach is made up.
+- Opening `orbit-lab/penguin.html?test` runs the checks on a throwaway save. A robot plays the whole game, and another mashes every button. `penguin-sim.js` is the rules and the waves, `penguin-world.js` draws the beach and the sea, and `penguin-game.js` is the game.
 
 ### Sky Lab
 

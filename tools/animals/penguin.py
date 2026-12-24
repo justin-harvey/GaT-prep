@@ -3,7 +3,7 @@ King: slim, long thin beak with an orange stripe, gold ear patches and a golden 
 Magellanic: two dark bands across the chest. African: one dark band, and pink skin over the eyes."""
 from bird import *
 def make(name,kind,scale):
-    king,gen,mag=kind=='king',kind=='gentoo',kind=='magellanic'; f=1. if king else 1.10; HY=.918 if king else .895; HR=.066 if king else .080
+    chick=kind=='chick'; king,gen,mag=kind=='king',kind=='gentoo' or chick,kind=='magellanic'; f=1. if king else 1.34 if chick else 1.10; HY=.918 if king else .860 if chick else .895; HR=.066 if king else .104 if chick else .080 # a chick is rounder, with a bigger head
     HD=Head((0,HY,-.012),4 if king else 0); hr=HR; EYE=Eye(HD.out((hr*.66,hr*.16,-hr*.56)),.0105 if king else .0120,yaw=-50,pitch=4,roll=-4,up=.36,low=.46)
     def torso(p):
         x,y,z=p; m=mir(p); d=chain((x/.96,y,z),[((0,.795,.012),.080*f),((0,.66,-.004),.120*f),((0,.47,-.012),.150*f),((0,.29,.0),.146*f),((0,.17,.022),.105*f)],.07)
@@ -11,15 +11,17 @@ def make(name,kind,scale):
         return smin(d,cap(p,(0,.80,.008),(0,HY-.03,-.004),.064*f,hr*.90),.05)
     def head(p):
         x,y,z=HD(p); d=ell((x,y,z),(0,0,0),(hr*.88,hr*.92,hr*1.08)); d=smin(d,ell((x,y,z),(0,-hr*.10,-hr*.75),(hr*.42,hr*.38,hr*.55)),.025); return EYE.carve(d,p,1.14)
-    body=lambda p:smin(torso(p),head(p),.035)
+    fluff=lambda p:.0045*(np.sin(p[0]*88+np.sin(p[1]*57)*1.4)*np.sin(p[1]*79+p[2]*36)*np.sin(p[2]*84)) if chick else 0.
+    body=lambda p:smin(torso(p),head(p),.035)+fluff(p)
     if king: BL=[((0,-.004,-.055),.0205),((0,-.002,-.110),.0150),((0,-.010,-.170),.0108),((0,-.030,-.222),.0045)]
+    elif chick: BL=[((0,-.010,-.080),.0270),((0,-.014,-.125),.0190),((0,-.024,-.158),.0090),((0,-.032,-.172),.0040)]
     elif gen: BL=[((0,-.006,-.055),.0215),((0,-.008,-.105),.0155),((0,-.016,-.150),.0095),((0,-.028,-.176),.0035)]
     else: BL=[((0,-.010,-.052),.0275),((0,-.012,-.095),.0225),((0,-.018,-.135),.0165),((0,-.034,-.158),.0050)]
     def beak(p): x,y,z=HD(p); q=(x*1.35,y,z); d=chain(q,BL,.012); d=d if king or gen else smin(d,ell((x,y,z),(0,-.030,-.120),(.013,.012,.030)),.012); w=np.interp(-z,[.05,.11,.17,.23],[-.012,-.010,-.017,-.036] if king else [-.014,-.017,-.028,-.040]); return groove(d,abs(y-w))
     def beakpaint(v,n):
         x,y,z=HD(tuple(v.T)); P=Paint(len(v),'#23202a',); P.g[:]=.5
         if king: P.on('#f58f45',ss(.001,-.002,y-np.interp(-z,[.05,.11,.17,.23],[-.012,-.010,-.017,-.036]))*ss(-.185,-.160,z))
-        elif gen: P.on('#e8662a',ss(-.0,-.004,abs(x)*0+y-.004)*1.+ss(.006,.012,abs(x))); P.on('#2a2228',ss(.004,.010,y)*.9); P.on('#2a2228',ss(-.158,-.170,z)*.7)
+        elif gen: P.on('#e8662a' if not chick else '#e58a52',ss(-.0,-.004,abs(x)*0+y-.004)*1.+ss(.006,.012,abs(x))); P.on('#2a2228',ss(.004,.010,y)*.9); P.on('#2a2228',ss(-.158,-.170,z)*.7)
         else: P.on('#8f8a90',ss(-.118,-.128,z)*ss(-.142,-.132,z)*.8)
         return P
     # what is dark: the back, the head, and bands across the chest
@@ -38,17 +40,18 @@ def make(name,kind,scale):
         return m
     hd_=lambda p:head(p)<.012
     def paint(v,n):
-        p=tuple(v.T.astype(float)); x,y,z=p; X,Y,Z=HD(p); P=Paint(len(v),'#fbfaf6'); K=Paint(len(v),'#262732')
+        p=tuple(v.T.astype(float)); x,y,z=p; X,Y,Z=HD(p); P=Paint(len(v),'#fbfaf6'); K=Paint(len(v),'#262732' if not chick else '#8d9098')
         if king: P.on('#ffb52e',ss(.66,.82,y+.02*np.sin(x*40))*ss(.05,-.03,z)); P.on('#ff9a1f',ss(.80,.85,y)*ss(.04,-.02,z)*.7); P.on('#ffa21f',hd_(p)*1.); K.on('#7f8a9c',ss(.80,.72,y)*.9); K.on('#8f9aaa',ss(.86,.80,y)*ss(-.02,.05,z)*.7); K.on('#5f6a7c',ss(.45,.15,y)*.5); K.on('#1d1d26',(y>.845)*1.)
+        elif chick: P.on('#ffffff',ss(.3,.6,y)*.6); P.on('#e4e2e0',ss(.25,.08,y)*.6); q=np.sin(x*70+np.sin(y*40))*np.sin(y*64+z*30); K.c*=(1+.07*q)[:,None]; K.on('#7d8088',hd_(p)*.7); K.on('#a5a8ae',ss(.72,.40,y)*.6)
         else: K.on('#33364a',ss(.75,.5,y)*.6); K.on('#1c1d27',hd_(p)*.8); P.on('#eceae6',ss(.3,.1,y)*.4)
         if kind=='african': P.on('#f2a0a8',ss(.020,.008,L(abs(X)-hr*.52,Y-hr*.40,Z+hr*.62))); K.on('#f2a0a8',ss(.017,.007,L(abs(X)-hr*.52,Y-hr*.36,Z+hr*.72)))
         if mag: P.on('#e9a6a6',ss(.012,.004,L(abs(X)-hr*.46,Y-hr*.10,Z+hr*.95))*.8)
         near=ss(1.7,1.3,L(*EYE.local(p))/EYE.r); P.lit=np.clip(.6*near,0,1); P.ink=K.c; P.g=np.maximum(P.g,.10); return P
     # flippers
     fa=(.108*f,.735,.012); fl=lambda p:(lambda q:smax(chain((q[0],q[1],q[2]*.52),[((.0,.0,.0),.020),((.018,-.14,.004),.0245),((.024,-.32,.012),.0215),((.024,-.455,.022),.008)],.02),abs(q[0]-np.interp(-q[1],[0,.14,.32,.46],[0,.018,.024,.024]))-.0095,.006))(tuple(p[i]-fa[i] for i in range(3)))
-    def flpaint(v,n): x,y,z=v.T; P=Paint(len(v),'#fbfaf6'); K=Paint(len(v),'#262732' if not king else '#4a5464'); K.on('#1f212b',ss(-.3,-.0,y-.72)*0+.3); P.ink=K.c; P.g[:]=.12; return P
+    def flpaint(v,n): x,y,z=v.T; P=Paint(len(v),'#fbfaf6'); K=Paint(len(v),'#4a5464' if king else '#8d9098' if chick else '#262732'); K.on('#1f212b' if not chick else '#8a8d95',ss(-.3,-.0,y-.72)*0+.3); P.ink=K.c; P.g[:]=.12; return P
     flmark=lambda v:np.where((v[:,2]-.012)*0-(.0) +(v[:,0]-np.interp(fa[1]-v[:,1],[0,.14,.32,.46],[0,.018,.024,.024])-fa[0])>-.001,.02,-.02) if 0 else (v[:,0]-np.interp(fa[1]-v[:,1],[0,.14,.32,.46],[0,.018,.024,.024])-fa[0])*2.+.004+.012*ss(.010,.024,abs((v[:,2]-.012)*.52))*0
-    HJ=(0,HY-.045,.0); feet='#2a2630' if kind!='gentoo' else '#ef8a35'
+    HJ=(0,HY-.045,.0); feet='#2a2630' if not gen else '#ef8a35' if not chick else '#e6a07a'
     o=dict(HD=HD,EYE=EYE,body=body,beak=beak,beakpaint=beakpaint,paint=paint,mark=mark,hips=((0,.40,.0),(0,.62,0),(0,.25,.01),.13),neck=[((0,.755,.010),.075),(HJ,.05)],
      iris=('#5a3420','#2a170d') if kind in('king','magellanic') else('#8a5a30','#3f2512'),lid='#2a2a34' if kind!='african' else '#e9a0a6',box=((-.24,-.004,-.30),(.24,1.02,.25)),beakbox=((-.06,HY-.09,-.30),(.06,HY+.05,-.02)),lens=.13,zoom=2.4,stiff=.10,
      flipper=dict(at=fa,F=fl,paint=flpaint,mark=flmark),
