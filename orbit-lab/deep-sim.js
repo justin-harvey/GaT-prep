@@ -53,7 +53,7 @@ function wake(p,w){const a=(p.h+70)*D;let x=p.x+Math.sin(a)*95,y=p.y+Math.cos(a)
 function giant(p,dt,w){const q=w.giant;if(!q)return;q.t+=dt;q.s+=dt;q.lit=Math.max(0,q.lit-dt*.35);q.known=Math.max(0,q.known-dt);if(q.st==='hide'){q.h=norm(q.h+wrap(to(q,p)+180-q.h)*Math.min(1,dt*.5));if(p.mode==='tug'){const n=nose(p,NOSE+1.4);q.st='hold';q.s=0;q.x=n.x;q.y=n.y;q.z=n.z}}else if(q.st==='hold'){const n=nose(p,NOSE+1.4);q.x=n.x;q.y=n.y;q.z=n.z-.4;q.h=p.h;q.lit=Math.max(q.lit,.75)}else if(q.st==='flee'){const v=mix(26,8,clamp(q.s/2,0,1));q.x+=Math.sin(q.h*D)*v*dt;q.y+=Math.cos(q.h*D)*v*dt;q.z+=(-250-q.z)*dt*.4;q.lit=Math.max(q.lit,ss(1.6,0,q.s));if(q.s>7)q.st='gone'}}
 // a flash of sound from the side, so we can see the tug of war
 function flash(p,w){const n=nose(p,6),q=ahead({x:n.x,y:n.y,h:p.h+78},15);w.pings.push({x:q.x,y:q.y,z:n.z+4,h:p.h,pit:0,t:.02,soft:.95,quiet:true,hit:{}});if(w.pings.length>8)w.pings.shift()}
-function pull(p,w){if(p.mode!=='tug'||(p.wait||0)>p.t)return false;flash(p,w);p.wait=p.t+.16;p.tug=Math.min(1,p.tug+.105);p.pop=1;p.tail=1;say(p,'pull',{k:p.tug});return true}
+function pull(p,w){if(p.mode!=='tug'||(p.wait||0)>p.t)return false;flash(p,w);p.wait=p.t+.16;p.tug=Math.min(1,p.tug+.105);p.pop=1;p.tail=1;say(p,'pull',{u:p.tug});return true}
 // ---------- His family ----------
 const others=[0,1,2,3];
 function family(p,dt,w){for(const f of w.family){let q;const k=f.i,t=p.t;

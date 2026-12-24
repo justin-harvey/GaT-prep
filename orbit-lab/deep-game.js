@@ -26,7 +26,7 @@ function happen(v){const p=G.p,w=G.w;
  if(v.k==='rush')sweep(200,900,1500,.8,.35,.6);
  if(v.k==='gulp'){tone(170,.18,.4,'sine',0,70);sweep(900,300,140,.3,.4,.6);A.bubbles(v.x,v.y,v.z,26,{wide:2.4,s:.2});note(Math.min(6,v.n+1),.2,.12);if(v.n>=4&&!G.done.squid){won('squid');G.wait=5;G.next='giant'}else if(!G.done.squid)toast(`${v.n} of 4!`,1);else toast('Gulp!',.8)}
  if(v.k==='grab'){tone(90,.5,.5,'sawtooth',0,60);sweep(200,700,180,.6,.4,.6);toast('It grabbed you back!',1.6)}
- if(v.k==='pull'){tone(120+90*v.k2,.12,.35,'triangle',0,80);sweep(300,800,250,.16,.25,.7)}
+ if(v.k==='pull'){tone(120+90*v.u,.12,.35,'triangle',0,80);sweep(300,800,250,.16,.25,.7)}
  if(v.k==='free'){const q=w.giant;A.ink(q.x,q.y,q.z);tone(260,.3,.4,'sine',0,70);sweep(1200,300,120,.9,.5,.5);toast('Squirt! It got away!',2);G.free=1.6}
  if(v.k==='join')whoosh(.25);if(v.k==='ring')[110,138,165,220].forEach((f,i)=>moan(f,.12,i*.12));
  if(v.k==='poop'){tone(95,.35,.5,'sawtooth',0,55);tone(140,.22,.35,'square',.10,70);sweep(300,120,80,.7,.4,.6);toast('POOP CLOUD!',1.6)}
@@ -40,7 +40,7 @@ function happen(v){const p=G.p,w=G.w;
  if(v.k==='edge')toast('Let’s stay close to the family.',1.5)}
 function dots(){const c=G.w.chat,on=G.p.mode==='chat'&&c&&c.n<S.PATTERNS.length;$('coda').hidden=!on;if(!on)return;const l=S.PATTERNS[c.n],T=l[l.length-1],row=(n,b)=>`<span>${n}</span><i>${b}</i>`,t0=c.taps[0]||0;$('coda').innerHTML=row('MOM',l.map((v,i)=>`<b class="${c.ph==='say'||c.ph==='hear'&&i<c.i?'on':''}" style="left:${v/T*100}%"></b>`).join(''))+row('YOU',c.ph==='say'?c.taps.map(v=>`<b class="me" style="left:${Math.min(108,(v-t0)/T*100)}%"></b>`).join(''):'')}
 let moanT=5,orcT=2;
-function tick(dt){const p=G.p,w=G.w,g=K.goal(),id=g?g.id:'';K.aim(dt,8);S.step(p,{x:K.inp.x,y:K.inp.y},dt,w);for(const v of p.events.splice(0))happen(v.k==='pull'?{...v,k:'pull',k2:p.tug}:v);
+function tick(dt){const p=G.p,w=G.w,g=K.goal(),id=g?g.id:'';K.aim(dt,8);S.step(p,{x:K.inp.x,y:K.inp.y},dt,w);for(const v of p.events.splice(0))happen(v);
  for(const e of G.echoes||[]){e.t-=dt;if(e.t<=0&&!e.did){e.did=true;tone(1500*e.f,.05,e.v*.6,'sine',0,1100*e.f)}}G.echoes=(G.echoes||[]).filter(e=>!e.did);
  if(!G.done.dive&&G.done.air&&S.feet(p)>=2000)won('dive');if(G.free>0&&(G.free-=dt)<=0)won('giant');if(G.safe>0&&(G.safe-=dt)<=0)won('flower');
  if(G.wait>0&&(G.wait-=dt)<=0&&G.next==='giant'){S.wake(p,w);toast('What was THAT?',2);tone(55,1.6,.5,'sine',0,38)}
