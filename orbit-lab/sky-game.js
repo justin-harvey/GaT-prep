@@ -151,6 +151,6 @@ const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.06,Math.max(.001,(
  // a slow tablet draws a slightly softer picture, so flying stays smooth
  if(G.mode==='fly'&&!G.paused&&!document.hidden){slow+=dt;if(++frames>=100){if(slow/frames>.027&&(W.sharp||Math.min(devicePixelRatio||1,2))>1)W.sharp=Math.max(1,(W.sharp||Math.min(devicePixelRatio||1,2))-.25);slow=frames=0}}else slow=frames=0};let slow=0,frames=0;
 addEventListener('resize',()=>{if(G.p)thr(G.p.thr);knob()});
-(async()=>{const bar=$('bar').firstElementChild;try{await W.init($('gl'),p=>{bar.style.width=p*70+'%'});await A.init();labels()}catch(e){$('loadT').innerHTML='This device can’t show 3D right now. Try another browser or device.<br><br><a class="btn" href="index.html">← Orbit Lab</a>';console.error(e);return}
+(async()=>{const bar=$('bar').firstElementChild;try{await W.init($('gl'),p=>{bar.style.width=p*70+'%'});await A.init();labels()}catch(e){$('loadT').innerHTML='This device can’t show 3D right now. Try another browser or device.<br><br><a class="btn" href="index.html">← Orbit Lab</a>';console.error(e);if(window.STUCK)STUCK(e);return}
  bar.style.width='90%';await wait(20);home();$('load').hidden=true;A.pilot();if(location.hash==='#portland')fly('Portland',true);if(location.hash==='#pier'){try{history.replaceState(null,'',location.pathname)}catch(e){}fly('Portland',true).then(fromPier)}if(TEST){const s=document.createElement('script');s.src='sky-tests.js';document.body.append(s)}else requestAnimationFrame(loop);G.ready=true})();
 })();

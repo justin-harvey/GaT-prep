@@ -112,6 +112,6 @@ let slow=0,frames=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min
  if(!G.paused&&!document.hidden){slow+=dt;if(++frames>=100){if(slow/frames>.027&&(W.sharp||Math.min(devicePixelRatio||1,2))>1)W.sharp=Math.max(1,(W.sharp||Math.min(devicePixelRatio||1,2))-.25);slow=frames=0}}else slow=frames=0};
 addEventListener('resize',()=>{if(G.p)thr(G.p.thr);knob()});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-(async()=>{const bar=$('bar').firstElementChild;save();try{await W.init($('gl'),p=>{bar.style.width=p*55+'%'});await A.init();bar.style.width='75%';await wait(20);await A.load();mapBase()}catch(e){$('loadT').innerHTML='This device can’t show 3D right now. Try another browser or device.<br><br><a class="btn" href="ocean.html">← Ocean Lab</a>';console.error(e);return}
+(async()=>{const bar=$('bar').firstElementChild;save();try{await W.init($('gl'),p=>{bar.style.width=p*55+'%'});await A.init();bar.style.width='75%';await wait(20);await A.load();mapBase()}catch(e){$('loadT').innerHTML='This device can’t show 3D right now. Try another browser or device.<br><br><a class="btn" href="ocean.html">← Ocean Lab</a>';console.error(e);if(window.STUCK)STUCK(e);return}
  bar.style.width='95%';start();$('load').hidden=true;G.ready=true;if(TEST){const s=document.createElement('script');s.src='whale-tests.js';document.body.append(s)}else requestAnimationFrame(loop)})();
 })();

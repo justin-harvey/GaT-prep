@@ -55,6 +55,9 @@ Facts to keep right: the narrow gauge railroad runs along the **Eastern** Promen
 | 113 big fishing schooners and 38 smaller boats | 1883 | *The New Waterfront* study (core.ac.uk 56689613) |
 | Grain elevators: a wooden one, and a steel one 175 feet high | 1896 to 1943; 1902 to 1974 | *American Colossus: The Grain Elevator* blog |
 | 37 million bushels of grain loaded | 1916 | Press Herald |
+| Portland Bridge, a flat wooden toll bridge about 25 feet wide. Two cents to walk, six for a horse, free after 1851 | 1822 or 1823 | Press Herald; Maine Memory Network 25606 |
+| The Million Dollar Bridge: concrete arches and a steel drawbridge, with streetcars | 1916 to 1997 or 1998 | Maine Memory Network 76186; Wikipedia |
+| Casco Bay Bridge | 1997 | Wikipedia; Press Herald |
 | Grand Trunk station; its office, still standing | 1903 to 1966; 1903 | Wikipedia; SAH Archipedia |
 | Canada moves its grain trade to its own ports | 1923 | Press Herald |
 | Two to three dozen draggers; 92 fishing boats | 1956; 1987 | *The New Waterfront* study |
@@ -66,6 +69,8 @@ Facts to keep right: the narrow gauge railroad runs along the **Eastern** Promen
 - Ordinary houses, stores and sheds. Their spots come from today's map, and their years from the neighborhood they're in.
 - The exact line of the old shore, the length of the old wharves, and the years for the wharves not in the table.
 - The edges of the fire, and where the tents stood.
+- When the wooden bridge got its iron swinging middle. A photo shows it around 1890, so the game says 1880. The number of arches on the 1916 bridge, and what its little towers looked like, are guesses too.
+- The sheds at the west end of Commercial Street, before the container yard.
 - The colors of nearly everything, and how many ships were tied up on any one day.
 - The camp long ago stands for many camps over thousands of years. It isn't a real place on the map.
 - Buildings look taller than they should, because the harbor is a bit over half its real size and the heights are full size.

@@ -46,6 +46,8 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 **Live site:** https://justin-harvey.github.io/GaT-prep/
 
+**Before every commit that changes Orbit Lab files:** run `python3 tools/stamp.py`. It gives each changed file a new address in the pages, so nobody gets a mix of old and new files after an update (`--check` only looks). `orbit-lab/ready.js` is the backup: if a page can't start, it gets fresh files and tries again once, and then shows a **Try again** button.
+
 ## Recent updates
 
 - **The Fish Pier.** He can sail up or land the seaplane at the real Fish Pier in Portland, Maine, and step ashore. He tours the *Blueberry*, a fishing boat with a working winch and net. He measures lobsters by Maine's rules. At the Gulf of Maine Research Institute he meets 12 sea animals, builds a food chain, tests a net that lets cod swim free, solves the case of the mystery fish, reads a temperature map, and counts a tank to make a bar graph. See [The Fish Pier](#the-fish-pier) below.
@@ -485,6 +487,7 @@ Its own page, `orbit-lab/harbor.html`. Tap **Time machine** at the Fish Pier.
 
 - **The slider** has nine stops: long ago, 1826, 1853, 1866, 1883, 1916, 1956, 1987 and today. He can stop at any year in between. **▶** lets time run, and holding **👁 Today** shows the harbor now.
 - **Look closer:** every stop has one place and one fishing boat to visit, each with a short story he can have read to him.
+- **Three bridges:** a wooden toll bridge, the Million Dollar Bridge of 1916 and today's Casco Bay Bridge. He can open the ones with a moving middle, and a ship sails through while the cars wait.
 - **Time detective:** he slides to find six moments, such as the brand-new street or the two grain elevators.
 - **Line them up:** he puts four boats in order, from old to new, three times.
 - **The big idea:** the boats changed and the fish changed, but fishing never left.

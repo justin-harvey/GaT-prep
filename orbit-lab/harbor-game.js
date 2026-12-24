@@ -35,6 +35,14 @@ const BOATS=[
  {t:'Lobster boat',f:'🦞 lobster',d:'Just one or two people work each boat. As many as 250 lobster boats fish from Portland in a busy season!'}];
 // a short line for the time between two stops
 const BETWEEN=G.BETWEEN=['People cut down trees and built a little town by the water.','More ships, more wharves, more stores!','Trains and ships kept the new street very busy.','Bang, bang, bang! Everybody was building with brick.','Here come the steamships! They have engines, so they don’t need wind.','Cars drove down the street, and fishing boats got engines, too.','The giant grain elevators came down. Many wharves were old and quiet.','People fixed up the old brick buildings. New shops moved in!'];
+// the bridges to South Portland: [from this stop on, tag, title, words]
+const SPANS=G.SPANS=[[1,'🌉 Toll bridge','You had to pay to cross!','People built this flat wooden bridge in 1823. It cost two cents to walk across, and six cents for a horse. Back then, South Portland was called Cape Elizabeth.'],
+ [2,'🌉 Old bridge','Free at last','In 1851, people stopped paying to cross. Wagons rolled over this wooden bridge all day long.'],
+ [4,'🌉 Swing bridge','The bridge that turned','The middle was made of iron. It could swing to the side like a gate, so tall ships could sail by. Try it!'],
+ [5,'🌉 New bridge!','The Million Dollar Bridge','It opened in 1916 and cost about a million dollars! White arches held up the road, and streetcars rode across. The middle lifts up for ships!'],
+ [6,'🌉 Drawbridge','The Million Dollar Bridge','This bridge stood for more than 80 years. When a ship came, the middle lifted up, and all the cars had to wait.'],
+ [8,'🌉 Casco Bay Bridge','The Casco Bay Bridge','This one opened in 1997. It is much higher than the old bridge, but the middle still lifts up for big ships!']];
+const spanAt=i=>SPANS.filter(q=>q[0]<=i).pop();
 G.STOPS=STOPS;G.BOATS=BOATS;const N=STOPS.length-1;
 // the slider: every stop is the same distance from the next one
 X.pans=STOPS.map(s=>s.pan);const toYear=q=>{const i=Math.min(N-1,Math.floor(q)),t=q-i;return STOPS[i].y+(STOPS[i+1].y-STOPS[i].y)*t},label=(q,y)=>q>=N-.02?'Today':y<1700?'Long ago':String(Math.floor(y));
@@ -45,10 +53,10 @@ let btns=[],tags=[],pics=null;const show=(id,on)=>{$(id).hidden=!on};
 function row(l){btns=l.filter(Boolean);$('row').innerHTML=btns.map((q,i)=>q.pic?`<button class="btn pic ${q.c||''}" data-i="${i}"><img src="${q.pic}" alt=""><span>${q.t}</span></button>`:`<button class="btn ${q.sm?'sm':'go'} ${q.c||''}" data-i="${i}">${q.t}</button>`).join('');for(const e of $('row').children){e.onclick=()=>press(+e.dataset.i);e.onkeydown=v=>{if(v.code==='Space')v.preventDefault()}}}
 function press(i){const q=btns[i];if(!q||G.paused)return false;K.audio();q.on();return true}G.press=press;G.btns=()=>btns;
 function spots(l){tags=l;$('spots').innerHTML=l.map((q,i)=>`<button class="btn tag ${q.c||''}" data-i="${i}">${q.t}</button>`).join('');[...$('spots').children].forEach((e,i)=>{e.style.visibility='hidden';e.onclick=()=>{if(!G.paused){K.audio();tags[i].on()}}})}G.tags=()=>tags;
-const place=()=>{const low=innerHeight-$('time').offsetHeight-($('row').offsetHeight||0)-46,top=innerWidth<=640?172:innerHeight<=460?100:128,P1=[];tags.forEach((q,i)=>{const e=$('spots').children[i];if(!e)return;const v=X.see(...q.at),w=e.offsetWidth/2+8;let x=clamp(v.x,w,innerWidth-w),y=clamp(v.y,top,Math.max(180,low));
+const place=()=>{const low=innerHeight-$('time').offsetHeight-($('row').offsetHeight||0)-46,top=innerWidth<=640?172:innerHeight<=460?100:128,P1=[];tags.forEach((q,i)=>{const e=$('spots').children[i];if(!e)return;const v=X.see(...q.at),w=e.offsetWidth/2+8;let x=clamp(v.x,w,innerWidth-w),y=clamp(v.y,top,Math.max(180,low));if(q.pin&&(v.on===false||v.x<w)){x=w+2;y=clamp(innerHeight*(innerWidth<=640?.36:.47),top,Math.max(180,low));v.on=true}
  for(const[a,b,c]of P1)if(Math.abs(x-a)<w+c&&Math.abs(y-b)<48)y=b+48<low+20?b+48:b-48;P1.push([x,y,w]);e.style.visibility=v.on===false?'hidden':'';e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`})};
 const click=()=>tone(700,.07,.14,'triangle'),no=()=>{tone(230,.2,.16,'triangle',0,170)};
-function clean(){X.close=false;$('play').classList.remove('close');show('card',false);$('toast').classList.remove('on');spots([]);row([]);K.untell();G.play=false;playB()}
+function clean(){X.close=false;X.s.t=10.6*3600;$('play').classList.remove('close');show('card',false);$('toast').classList.remove('on');spots([]);row([]);K.untell();G.play=false;playB()}
 const back=f=>{G.back=f;$('backB').hidden=!f};$('backB').onclick=()=>{if(!G.paused&&G.back){K.audio();tone(520,.12,.14,'triangle',0,390);G.back()}};
 function key(c){if(c==='ArrowLeft'||c==='ArrowRight'){if($('time').hidden)return true;touchTime(G.want+(c==='ArrowRight'?.25:-.25));return true}if(c==='Home'||c==='End'){if(!$('time').hidden)touchTime(c==='End'?N:0);return true}if(c==='Space'){if(!$('time').hidden&&G.at==='bay')$('goB').click();else press(0);return true}if(/^Digit[1-9]$/.test(c))return press(+c[5]-1);if(c==='Enter'&&(document.activeElement===document.body||document.activeElement===$('tR')))return press(0);return false}
 
@@ -68,14 +76,16 @@ function bay(cut){clean();G.at='bay';lastI=-1;back(null);show('time',true);X.go(
 G.bay=bay;const panAt=q=>{const i=Math.min(N-1,Math.floor(q)),t=q-i,e=t*t*(3-2*t);return mix(STOPS[i].pan,STOPS[i+1].pan,e)};
 const buttons=()=>row([{t:'🕵️ Time detective',c:G.done.find?'ok':'b',on:()=>detective()},{t:'🧩 Line them up',c:G.done.line?'ok':'',on:()=>line()}]);
 function arrive(i){lastI=i;const s=STOPS[i],b=X.berth(i);if(G.at!=='bay')return;coach(s.say);if(!P.seen[i]){P.seen[i]=1;save();chime()}
- const L=s.see;spots([{t:L.n,c:P.look[i]?'ok':'',at:L.at,on:()=>look(i)},{t:'🎣 '+BOATS[i].t,c:P.boats[i]?'ok':'y',at:[b[0],b[1],Math.min(24,X.length()*.9+3)],on:()=>boat(i)}]);if(STOPS.every((_,k)=>P.seen[k]))win('ride');check()}
+ const L=s.see;spots([{t:L.n,c:P.look[i]?'ok':'',at:L.at,on:()=>look(i)},{t:'🎣 '+BOATS[i].t,c:P.boats[i]?'ok':'y',at:[b[0],b[1],Math.min(24,X.length()*.9+3)],on:()=>boat(i)},i?{t:spanAt(i)[1],c:P.span&&P.span[i]?'ok':'',at:[1290,2300,14],pin:true,on:()=>bridge(i)}:null].filter(Boolean));if(STOPS.every((_,k)=>P.seen[k]))win('ride');check()}
 function card(h,sub,d,read){$('card').innerHTML=`<h3>${h}</h3>${sub?`<div class="sz">${sub}</div>`:''}<p>${d}</p>`;show('card',true);if(P.read)speak(h+'. '+d)}
 const say=(h,d)=>({t:'🔈 Read it',sm:true,on:()=>speak(h+'. '+d)});
 function look(i){clean();G.want=G.q=i;$('tR').value=i;$('play').classList.add('close');X.close=true;if(i===2)X.callTrain(...STOPS[2].see.l);G.at='look';G.i=i;const s=STOPS[i],L=s.see;show('time',false);back(()=>bay());coach(s.t&&i?'Today':s.t||`The year ${Math.floor(s.y)}`);const f=L.e,dx=f[0]-L.l[0],dy=f[1]-L.l[1];X.go({eye:f,look:L.l,fov:44,shift:[-.10,0],eyeTall:L.et||[L.l[0]+dx*1.35,L.l[1]+dy*1.35,f[2]*1.35],lookTall:L.lt,fovTall:56,shiftTall:[0,-.02]});card(L.h,'',L.d);click();P.look[i]=1;save();
  row([{t:'OK ▶',c:'g',on:()=>bay()},say(L.h,L.d),i===N?{t:'🐟 Fish Pier',sm:true,on:()=>K.leave()}:null]);}
 function boat(i){clean();G.want=G.q=i;$('tR').value=i;$('play').classList.add('close');X.close=true;G.at='boat';G.i=i;const b=BOATS[i],q=X.berth(i),z=X.length();show('time',false);back(()=>bay());coach(`The fishing boat of ${i===0?'long ago':i===N?'today':Math.floor(STOPS[i].y)}`);const d=z*1.55+9,h=z*.42+3,c=z*.26+.6;X.go({eye:[q[0]+.90*d,q[1]+.40*d,h],look:[q[0],q[1],c],fov:42,shift:[-.10,0],eyeTall:[q[0]+.90*d*1.35,q[1]+.40*d*1.35,h*1.35],fovTall:52,shiftTall:[0,-.04]});card(b.t,`Catch: ${b.f}`,b.d);tone(196,.7,.14,'sawtooth',0,190);P.boats[i]=1;save();
  row([{t:'OK ▶',c:'g',on:()=>bay()},say(b.t,b.d)]);}
-G.look=look;G.boat=boat;
+function bridge(i){clean();G.want=G.q=i;$('tR').value=i;$('play').classList.add('close');X.close=true;G.at='bridge';G.i=i;const b=spanAt(i),now=i===N;show('time',false);back(()=>bay());coach(now?'Today':`The year ${Math.floor(STOPS[i].y)}`);const eye=now?[1440,2208,44]:i<4?[1322,2098,20]:[1408,2226,24],lk=now?[1236,2284,13]:i<4?[1216,2142,5]:[1286,2294,6];X.go({eye,look:lk,fov:46,shift:[-.10,-.04],eyeTall:[lk[0]+(eye[0]-lk[0])*1.5,lk[1]+(eye[1]-lk[1])*1.5,eye[2]*1.5],lookTall:lk,fovTall:56,shiftTall:[0,-.05]});X.s.t=8.7*3600;card(b[2],'',b[3]);click();(P.span=P.span||{})[i]=1;save();
+ row([STOPS[i].y>=1880?{t:i<5?'⛵ Swing it open!':'🚢 Open it up!',c:'b',on:()=>{if(X.ship==null){X.openUp();for(let k=0;k<5;k++)tone(k%2?660:880,.18,.16,'square',k*.22);sweep(200,320,180,3,.2,.6,1.1)}}}:null,{t:'OK ▶',c:'g',on:()=>bay()},say(b[2],b[3])])}
+G.look=look;G.boat=boat;G.bridge=bridge;
 
 // ---------- Time detective: slide until you find it ----------
 const ASK=G.ASK=[
