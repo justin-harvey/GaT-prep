@@ -16,6 +16,22 @@ What's next for Brain Blasters. The top of each list comes first. Move an item t
 5. **Fly between cities.** Choose a city on a globe and see the trip on the way.
 6. **More places.** The islands and wild coasts from Explorer Mode.
 
+## Portland, Maine
+
+### Next
+
+1. **Playtest on the real iPad.** It's the biggest city in the game, with up to twice as much to draw as the others. Is it smooth, by boat and by plane? If it stutters, draw fewer trees and houses on small screens.
+2. **Ride the train.** Sit by the window, or drive the engine and blow the whistle, all the way to the North Pole.
+3. **More of the coast.** Portland Head Light in Cape Elizabeth, Ram Island Ledge Light, and Peaks Island.
+4. **His own places.** Home, school or a favorite park. Send the spot and it can be built by hand.
+5. **Fireworks** over the Eastern Promenade in summer.
+
+6. **The Fish Pier: what could come next.** Go out on the *Blueberry* for a real day of fishing. Haul lobster traps. Dig clams at low tide. Add seals, puffins and right whales to the food chain. A microscope to sort plankton. A field notebook that keeps his guesses, clues and graphs in one place.
+
+Facts to keep right at the Fish Pier: lobster sizes are Maine law and can change, so check them now and then. Lobster was about three quarters of the value of Maine's catch in 2024 and 2025 (Maine DMR). Don't use the institute's logo or say it made the game.
+
+Facts to keep right: the narrow gauge railroad runs along the **Eastern** Promenade (the East End). Spring Point Ledge Light stands at the end of a 900-foot breakwater. The Christmas ride's real name belongs to a film, so the game calls it the Christmas train.
+
 ## Be the Whale
 
 ### Next
@@ -165,7 +181,7 @@ Facts to keep right for the guanaco: zoos give 35 to 40 miles an hour, so the ga
    - Play a voyage and a photo trip on the phone or tablet it will really be used on. Check that the sea, the coasts and the animals move smoothly, and listen to the sounds.
    - Watch how he finds an animal without **Show me**. Are the clue and the direction enough?
    - Is a 3-star photo hard enough to feel good, and easy enough not to frustrate him?
-   - Sail into Valparaíso and Tokyo, the two busiest cities. If they stutter, draw fewer houses on small screens.
+   - Sail into Portland, Valparaíso and Tokyo, the busiest cities. If they stutter, draw fewer houses on small screens.
 2. **Explorer Mode: the Pacific.** The journal's last page already points there.
    - Start with the Galápagos Islands, where Darwin landed in 1835: giant tortoises, marine iguanas, blue-footed boobies, finches, and the only penguins that live at the Equator.
    - Continue Darwin's voyage on the Pacific side, and compare finch beaks the way he did.
@@ -174,7 +190,7 @@ Facts to keep right for the guanaco: zoos give 35 to 40 miles an hour, so the ga
 ### Known gaps
 
 - On a phone lying on its side, the controls cover most of a city's skyline, and the city's fact is only read aloud by the 🔈 button.
-- Coasts on the open ocean are cartoon hills shaped by the real coastline. Only the 12 city ports show their real skyline.
+- Coasts on the open ocean are cartoon hills shaped by the real coastline. Only the 13 city ports show their real skyline.
 - The 15 island ports share one harbor, and wild coasts share one beach in six kinds of landscape.
 
 ## Everything else

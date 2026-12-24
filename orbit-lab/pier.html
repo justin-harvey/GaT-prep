@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Fish Pier · Brain Blasters</title>
+<link rel="icon" type="image/png" href="icons/pier.png">
+<link rel="apple-touch-icon" href="icons/pier.png">
+<meta name="description" content="Tie up at the Fish Pier in Portland, Maine. Tour a fishing boat, measure lobsters, and meet the sea animals that Maine's fishing depends on. Part of Ocean Lab.">
+<link rel="stylesheet" href="fonts.css?v=2">
+<link rel="stylesheet" href="animal-kit.css">
+<style>:root{--sky:#1f6f95}#load.go{background:#1f6f95e6}#stick,#map{display:none!important}
+#play>#row,#play>#spots{pointer-events:none}#row{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:flex-end;flex-wrap:wrap;padding:0 max(10px,env(safe-area-inset-left))}#row .btn{pointer-events:auto}
+#row .go{font:400 27px/1 'Bangers';letter-spacing:.6px;padding:10px 24px;min-height:62px;border-radius:16px;box-shadow:4px 4px 0 var(--ink);background:var(--yellow)}#row .go.g{background:#8fe3a8}#row .go.b{background:#8fd3ff}#row .sm{min-height:50px;font-size:18px}
+#row .place{display:grid;grid-template-columns:auto 1fr;column-gap:10px;text-align:left;padding:9px 16px 9px 12px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);max-width:270px;justify-items:start;align-items:center}#row .place i{grid-row:1/3;font-style:normal;font-size:36px;line-height:1}#row .place b{font:400 23px/1 'Bangers';letter-spacing:.5px;align-self:end}#row .place small{font-size:15px;line-height:1.15;align-self:start;color:var(--dim)}#row .place.ok{background:#d6f8e4}
+#row .pic{display:grid;justify-items:center;gap:0;padding:4px 10px 7px;font-size:17px;line-height:1.05;width:132px;border-radius:14px;box-shadow:4px 4px 0 var(--ink)}#row .pic img{width:92px;height:92px;display:block;background:radial-gradient(circle at 50% 40%,#bfeaf7,#5fb0d0);border:2.5px solid var(--ink);border-radius:50%;margin:3px 0 5px}#row .pic span.e{width:92px;height:92px;display:grid;place-items:center;font-size:56px;line-height:1;background:#ffe9a8;border:2.5px solid var(--ink);border-radius:50%;margin:3px 0 5px}#row .pic.no{opacity:.45}
+#spots{position:absolute;inset:0;overflow:hidden}.tag{position:absolute;left:0;top:0;pointer-events:auto!important;will-change:transform;white-space:nowrap;font:400 21px/1 'Bangers'!important;letter-spacing:.5px;padding:7px 14px!important;border-radius:20px!important}
+#chain{position:absolute;left:50%;top:122px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;pointer-events:none!important}#chain div{display:grid;justify-items:center;width:96px;font-size:15px;line-height:1.05;text-align:center;transition:opacity .8s,filter .8s;color:#fff;text-shadow:0 0 4px var(--ink),0 0 4px var(--ink),0 0 4px var(--ink)}#chain img,#chain span{width:80px;height:80px;border:3px solid var(--ink);border-radius:50%;background:radial-gradient(circle at 50% 40%,#bfeaf7,#5fb0d0);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;font-size:46px;line-height:1;margin-bottom:5px}#chain span{background:#ffe9a8}#chain em{font-style:normal;font-size:28px;line-height:1;color:#fff;margin-top:-22px;text-shadow:0 0 4px var(--ink)}#chain .bad{opacity:.28;filter:grayscale(1)}
+#card{position:absolute;left:max(10px,env(safe-area-inset-left));top:126px;width:372px;padding:11px 14px;display:grid;gap:5px}#card h3{font-size:29px;color:#b0252f}#card .sz{font-size:16px;color:var(--dim)}#card p{margin:0;font-size:18px;line-height:1.3}#card .job{background:#e3f5ff;border:2px solid var(--ink);border-radius:9px;padding:4px 9px;font-size:16.5px;line-height:1.25}
+#rule{position:absolute;right:max(10px,env(safe-area-inset-right));top:68px;width:290px;padding:10px 13px;font-size:17px;line-height:1.3}#rule b{font:400 21px/1.1 'Bangers';letter-spacing:.5px}#rule ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:3px}
+#score{position:absolute;right:max(10px,env(safe-area-inset-right));top:68px;padding:9px 13px;font-size:17px;line-height:1.25}#score table{border-collapse:collapse}#score td,#score th{padding:3px 8px;text-align:center}#score th{font:400 19px/1.1 'Bangers';letter-spacing:.4px}#score td:first-child{text-align:left}
+#clues{position:absolute;right:max(10px,env(safe-area-inset-right));top:68px;width:270px;padding:10px 13px;font-size:17px;line-height:1.25}#clues b,#graph>b{font:400 21px/1.1 'Bangers';letter-spacing:.5px}#clues ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:3px}
+#play>#nums{position:absolute;inset:0;overflow:hidden;pointer-events:none}#nums span{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);background:var(--yellow);font:400 22px/32px 'Bangers';text-align:center;will-change:transform}
+#graph{position:absolute;right:max(10px,env(safe-area-inset-right));top:68px;width:290px;padding:9px 12px 8px;pointer-events:none!important}#graph .gr{position:relative;height:170px;margin:6px 0 0 20px;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink)}#graph .ln{position:absolute;left:0;right:0;height:0;border-top:1.5px solid #d3dbea;font-style:normal}#graph .ln em{position:absolute;left:-20px;top:-9px;font-style:normal;font-size:14px;line-height:18px}#graph .cols{position:absolute;inset:0;display:flex;gap:8px;padding:0 6px;align-items:flex-end}#graph .col{flex:1;height:100%;display:flex;align-items:flex-end}#graph u{display:block;width:100%;border:2.5px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;text-decoration:none;color:#fff;font:400 19px/1 'Bangers';text-align:center;padding-top:3px;transition:height .35s;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink);min-height:0;overflow:hidden}#graph .pics{display:flex;gap:8px;margin:4px 0 0 23px;padding:0 6px}#graph .pics img{flex:1;width:0;aspect-ratio:1;object-fit:contain;background:radial-gradient(circle at 50% 40%,#bfeaf7,#5fb0d0);border:2px solid var(--ink);border-radius:50%}
+#heat{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(560px,calc(100vw - 20px));display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 14px;font:400 18px/1.15 'Bangers';letter-spacing:.4px;text-align:center}#heat div{position:relative;padding-bottom:20px}#heat b{position:absolute;bottom:-3px;left:41.7%;transform:translateX(-50%);font-weight:400}#heat input{width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer;touch-action:none}#heat input::-webkit-slider-runnable-track{height:20px;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(90deg,#2447a8,#46c4d8 42%,#ffe07a 66%,#e8503a)}#heat input::-moz-range-track{height:14px;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(90deg,#2447a8,#46c4d8 42%,#ffe07a 66%,#e8503a)}#heat input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-13px;border-radius:50%;border:4px solid var(--ink);background:#e63946;box-shadow:inset 0 0 0 5px #fff}#heat input::-moz-range-thumb{width:32px;height:32px;border-radius:50%;border:4px solid var(--ink);background:#e63946}#heat input:focus-visible{outline:3px solid var(--blue);border-radius:12px}
+#row.six{max-width:860px;margin:0 auto;gap:8px}#row.six .place{width:270px}#ticks{flex-wrap:nowrap}
+#toast{z-index:4}#fact{z-index:5}
+@media(max-width:1000px){#card{width:min(400px,calc(100vw - 20px));top:96px}#play.told #card{visibility:hidden}#rule{width:250px;font-size:16px}#chain{top:128px}#chain div{width:80px}#chain img,#chain span{width:64px;height:64px;font-size:36px}}
+@media(max-width:640px){#coach{top:66px}#card{top:166px;left:10px;right:10px;width:auto}#card h3{font-size:25px}#card p{font-size:16.5px}#rule{top:auto;bottom:108px;left:10px;right:10px;width:auto;font-size:15px;line-height:1.22}#rule ul{grid-template-columns:1fr 1fr}#row{gap:8px}#row .place{max-width:none;width:calc(100vw - 24px);padding:6px 12px}#row .place i{font-size:30px}#row .go{font-size:23px;padding:9px 16px;min-height:56px}#row .pic{width:84px;font-size:14px;padding:3px 4px 6px}#row .pic img,#row .pic span.e{width:70px;height:70px;font-size:42px}#chain{top:178px;gap:1px}#chain div{width:62px;font-size:12.5px}#chain img,#chain span{width:50px;height:50px;font-size:28px;border-width:2px}#chain em{font-size:18px}#score{top:176px;right:10px;font-size:15px}#toast{top:42%}#row.six{gap:7px}#row.six .place{width:calc(50vw - 16px);padding:7px 9px;column-gap:7px}#row.six .place small{display:none}#row.six .place b{font-size:18px;grid-row:1/3;align-self:center}#row.six .place i{font-size:26px}#ticks{gap:4px}#clues{top:172px;left:10px;right:10px;width:auto;font-size:15.5px}#graph{top:150px;left:10px;right:10px;width:auto;padding:6px 10px}#graph>b{display:none}#graph .gr{height:104px;margin-top:4px}#graph .pics{margin-top:3px}#graph .pics img{flex:none;width:34px;height:34px;margin:0 auto}#heat{font-size:15px;padding:6px 10px;gap:7px}.tag{font-size:18px!important;padding:6px 11px!important}}
+@media(max-height:460px){#card{top:86px;width:300px;padding:7px 11px;gap:2px}#card h3{font-size:22px}#card p{font-size:14.5px;line-height:1.2}#card .job,#card .sz{font-size:13.5px}#row .place{padding:5px 11px;max-width:225px}#row .place i{font-size:26px}#row .place b{font-size:19px}#row .place small{font-size:13px}#row .go{min-height:46px;font-size:21px;padding:6px 16px}#row .pic{width:92px;font-size:14px;padding:2px 6px 4px}#row .pic img,#row .pic span.e{width:52px;height:52px;font-size:30px;margin:2px 0 3px}#chain{top:66px;left:auto;right:10px;transform:none}#chain div{width:60px;font-size:12.5px}#chain img,#chain span{width:46px;height:46px;font-size:26px;border-width:2px}#rule{width:225px;font-size:13.5px;line-height:1.2;top:64px;padding:6px 10px}#score{font-size:14px;top:64px;padding:5px 9px}#row.six .place{width:215px;padding:4px 10px}#row.six .place small{display:none}#row.six .place b{grid-row:1/3;align-self:center}#clues{width:225px;font-size:13.5px;top:64px;padding:6px 10px}#graph{width:205px;top:64px;padding:5px 9px}#graph>b{font-size:16px}#graph .gr{height:92px}#graph u{font-size:15px}#heat{padding:3px 12px;font-size:14px}#heat div{padding-bottom:14px}#ticks i{width:26px;height:26px;font-size:14px}#ticks{gap:3px}}
+@media(prefers-reduced-motion:reduce){#chain div{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="load"><img class="who" src="icons/pier.webp" alt=""><h1>THE FISH PIER</h1><div id="bar"><i></i></div><p id="loadT">Tying up at the pier…</p></div>
+<canvas id="gl" aria-label="The Fish Pier in Portland, Maine, in 3D. Drag to look around."></canvas>
+<section id="play" hidden>
+ <div id="spots"></div>
+ <div id="coach" class="card"><div id="ticks" aria-hidden="true"></div><p id="cT" aria-live="polite"></p></div>
+ <div id="tbar"><button class="btn" id="backB" aria-label="Go back" hidden>↩</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
+ <div id="chain" hidden></div>
+ <div id="card" class="card" hidden></div>
+ <div id="rule" class="card" hidden></div>
+ <div id="score" class="card" hidden></div>
+ <div id="clues" class="card" hidden></div>
+ <div id="graph" class="card" hidden></div>
+ <div id="heat" class="card" hidden><span>❄️<br>Cooler</span><div><input type="range" id="hR" min="-5" max="7" step="0.25" value="0" aria-label="How warm the sea is"><b>Today</b></div><span>☀️<br>Warmer</span></div>
+ <div id="nums"></div>
+ <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
+ <div id="row"></div>
+ <div id="stick" class="card" hidden><div id="knob"></div></div>
+ <div id="toast" class="card" role="status"></div>
+</section>
+<div id="modal" hidden><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
+</div>
+<script src="three.min.js"></script>
+<script src="../characters/characters.js"></script>
+<script src="ocean-map.js"></script>
+<script src="ocean-sim.js"></script>
+<script src="ocean-missions.js"></script>
+<script src="ocean-world.js"></script>
+<script src="ocean-cities.js"></script>
+<script src="portland-map.js"></script>
+<script src="portland.js"></script>
+<script src="portland-sights.js"></script>
+<script src="portland-pier.js"></script>
+<script src="sky-sim.js"></script>
+<script src="sky-world.js"></script>
+<script src="sky-crumble.js"></script>
+<script src="animal-kit.js"></script>
+<script src="pier-life.js"></script>
+<script src="pier-world.js"></script>
+<script src="pier-game.js"></script>
+</body>
+</html>

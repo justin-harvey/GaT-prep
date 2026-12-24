@@ -6,12 +6,13 @@ const T=THREE,S=SEA,{R}=S,W=window.SEAWORLD={},V3=(x,y,z)=>new T.Vector3(x,y,z),
 T.ColorManagement.enabled=false;
 let G,scene,cam,boat,sky,sea,starsP,lines,land,clouds,streaks,wake,wedge,rain,birds,pod,whale,sunL,hemi,hero=null,res=new T.Vector2(1,1),still=matchMedia('(prefers-reduced-motion: reduce)');
 const U={sun:{value:V3(.4,.8,.3)},amb:{value:col('#ffffff')},fog:{value:col('#cfeeff')},fogD:{value:2600},res:{value:res},time:{value:0}};
+W.snow={value:0}; // 1 when snow lies on the roofs (Portland in winter)
 W.view={yaw:.55,pitch:.3,dist:19,mode:'chase'};W.show={nogo:false,wind:true,dipper:false};
 const rnd=s=>()=>(s=Math.imul(s^s>>>15,2246822519)+0x6D2B79F5|0,((s^s>>>13)>>>0)/4294967296);
 
 // ---------- Comic materials ----------
 const FOG='c=mix(c,fog,1.-exp(-pow(vD/fogD,2.)));';
-function toon(o={}){return new T.ShaderMaterial({uniforms:{...U,tint:{value:col(o.color||'#ffffff')},glow:{value:o.glow||0}},vertexColors:!!o.vc,side:o.side||T.FrontSide,transparent:!!o.alpha,defines:{...(o.flat?{FLAT:1}:{}),...(o.sail?{SAIL:1}:{}),...(o.alpha?{ALPHA:o.alpha.toFixed(2)}:{})},
+function toon(o={}){return new T.ShaderMaterial({uniforms:{...U,tint:{value:col(o.color||'#ffffff')},glow:{value:o.glow||0},...(o.snow?{snow:W.snow}:{})},vertexColors:!!o.vc,side:o.side||T.FrontSide,transparent:!!o.alpha,defines:{...(o.flat?{FLAT:1}:{}),...(o.snow?{SNOW:1}:{}),...(o.sail?{SAIL:1}:{}),...(o.alpha?{ALPHA:o.alpha.toFixed(2)}:{})},
  vertexShader:`varying vec3 vN,vP,vC;varying float vD;void main(){vC=vec3(1.);
 #ifdef USE_COLOR
 vC=color;
@@ -24,11 +25,18 @@ p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
 vC*=instanceColor;
 #endif
 p=modelMatrix*p;vP=p.xyz;vN=mat3(modelMatrix)*n;p=viewMatrix*p;vD=-p.z;gl_Position=projectionMatrix*p;}`,
- fragmentShader:`uniform vec3 tint,sun,amb,fog;uniform float fogD,glow;varying vec3 vN,vP,vC;varying float vD;void main(){vec3 n=normalize(vN);
+ fragmentShader:`uniform vec3 tint,sun,amb,fog;uniform float fogD,glow;varying vec3 vN,vP,vC;varying float vD;
+#ifdef SNOW
+uniform float snow;
+#endif
+void main(){vec3 n=normalize(vN);
 #ifdef FLAT
 n=normalize(cross(dFdx(vP),dFdy(vP)));
 #endif
 if(!gl_FrontFacing)n=-n;float l=dot(n,sun)*.75+n.y*.25;float b=l>.42?1.:l>.08?.84:l>-.2?.66:.52;vec3 c=tint*vC;
+#ifdef SNOW
+c=mix(c,vec3(.95,.975,1.),snow*step(.62,n.y)*step(1.2,vP.y));
+#endif
 #ifdef SAIL
 vec2 g=abs(fract(vC.xy*vec2(5.,9.))-.5);float e=step(.44,max(g.x,g.y));c=mix(vec3(1.,.97,.88),vec3(1.,.80,.42),e);if(vC.z>.5)c=vC.y<.13?vec3(.90,.22,.27):vec3(1.,.97,.9);b=mix(b,1.,.55);
 #endif
@@ -231,9 +239,9 @@ const TOYS={
 };
 W.TOYS=TOYS;
 // a small picture of how far every spot is from the mainland, so the sea knows where the shallows are
-function shelf(list){const u=sea.material.uniforms,P=(list||[]).filter(o=>o.shore).map(o=>o.shore);u.shelfAt.value.w=0;if(!P.length)return;const N=200,Z=2000,[cx,cy]=[...P.flat()].length?[0,0]:[0,0],a=new Uint8Array(N*N),key=P.length+':'+P[0][0].join();if(shelf.key!==key){for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=((i+.5)/N-.5)*Z,y=((j+.5)/N-.5)*Z;let d=1e9;for(const p of P)d=Math.min(d,W.shoreDist(p,x,y)[0]);a[j*N+i]=clamp(d+64,0,255)}if(u.shelf.value)u.shelf.value.dispose();const t=new T.DataTexture(a,N,N,T.RedFormat);t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;u.shelf.value=t;shelf.key=key}u.shelfAt.value.set(cx,cy,Z,1)}
+function shelf(list){const u=sea.material.uniforms,P=(list||[]).filter(o=>o.shore).map(o=>o.shore);u.shelfAt.value.w=0;if(!P.length)return;if(list.depth){const d=list.depth(),key='own'+d.N;if(shelf.key!==key){if(u.shelf.value)u.shelf.value.dispose();const t=new T.DataTexture(d.a,d.N,d.N,T.RedFormat);t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;u.shelf.value=t;shelf.key=key}u.shelfAt.value.set(d.x,d.y,d.Z,1);return}const N=200,Z=2000,[cx,cy]=[...P.flat()].length?[0,0]:[0,0],a=new Uint8Array(N*N),key=P.length+':'+P[0][0].join();if(shelf.key!==key){for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=((i+.5)/N-.5)*Z,y=((j+.5)/N-.5)*Z;let d=1e9;for(const p of P)d=Math.min(d,W.shoreDist(p,x,y)[0]);a[j*N+i]=clamp(d+64,0,255)}if(u.shelf.value)u.shelf.value.dispose();const t=new T.DataTexture(a,N,N,T.RedFormat);t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;u.shelf.value=t;shelf.key=key}u.shelfAt.value.set(cx,cy,Z,1)}
 W.layout=function(list){ // everything near the boat. {kind,x,y,...}
- shelf(list);
+ shelf(list);W.snow.value=0;
  if(land)scene.remove(land);land=new T.Group();land.items=[];let n=0;const isl=sea.material.uniforms.isl.value;isl.forEach(v=>v.set(0,0,-1,0));
  for(const o of list||[]){let g;if(o.kind==='island'||o.kind==='rock'){g=island(o);o.g=g;if(n<7)isl[n].set(o.x,o.y,o.r*.93,o.r*.4+18);g.isl=n++;for(const t of o.toys||[]){const q=TOYS[t.kind](t.color),[x,y,z]=t.at?g.userData.ground(t.at[0]*R,t.at[1]):[t.x||0,t.up||0,-(t.y||0)];q.position.set(x,y+(t.up||0)*(t.at?1:0),z);q.rotation.y=(t.turn||0)*R;q.scale.setScalar(t.s||1);g.add(q);land.items.push({g:q})}}
   else{g=TOYS[o.kind](o.color,o);g.position.set(o.x,0,-o.y);g.rotation.y=(o.turn||0)*R;g.scale.setScalar(o.s||1)}

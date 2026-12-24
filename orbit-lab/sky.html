@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Sky Lab · Brain Blasters</title>
-<meta name="description" content="Fly a little seaplane over twelve real cities. Follow the rings, spot the famous sights and splash down in the bay. A free 3D flying lab, part of Orbit Lab.">
+<meta name="description" content="Fly a little seaplane over thirteen real cities. Follow the rings, spot the famous sights and splash down in the bay. A free 3D flying lab, part of Orbit Lab.">
 <link rel="stylesheet" href="fonts.css?v=2">
 <style>
 :root{color-scheme:light;--ink:#130d2b;--paper:#fff;--sky:#2b86ee;--yellow:#FFD93D;--red:#E63946;--blue:#2F80ED;--soft:#eaf5ff;--dim:#4d5478}
@@ -89,10 +89,10 @@ button,input{font:inherit;color:inherit}
  <div id="clip" class="card" hidden></div>
  <div id="talk" class="card" hidden><img id="talkF" alt=""><h3><span id="talkN"></span><button class="btn" id="talkR" aria-label="Read it to me">🔈</button></h3><p id="talkT" aria-live="polite"></p><div id="talkB"></div></div>
  <div id="coach" class="card"><div class="r" id="cR"></div><p id="cT" aria-live="polite"></p></div>
- <div id="tbar"><button class="btn" id="camB" aria-label="Change the camera">🎥</button><button class="btn" id="sunB" aria-label="Day, sunset or night">☀️</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
+ <div id="tbar"><button class="btn" id="camB" aria-label="Change the camera">🎥</button><button class="btn" id="snowB" aria-label="Snow or summer" hidden>❄️</button><button class="btn" id="sunB" aria-label="Day, sunset or night">☀️</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
  <canvas id="map" width="300" height="300" role="img" aria-label="Map of the city"></canvas>
  <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
- <div id="base"><div id="tricks" hidden><button class="btn" id="loopB">🔄 Loop!</button><button class="btn" id="rollB">🌀 Roll!</button></div><div id="nums" class="card"></div></div>
+ <div id="base"><button class="btn y glow" id="tieB" hidden>⚓ Tie up at the Fish Pier</button><div id="tricks" hidden><button class="btn" id="loopB">🔄 Loop!</button><button class="btn" id="rollB">🌀 Roll!</button></div><div id="nums" class="card"></div></div>
  <div id="lever" class="card" role="slider" tabindex="0" aria-label="Speed" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="a">FAST</span><div id="slot"></div><div id="grip"></div><span class="b">SLOW</span></div>
  <div id="stick" class="card" aria-label="Steering stick"><span class="u" id="sU">UP</span><span class="d" id="sD">DOWN</span><div id="knob">✈️</div></div>
  <div id="toast" class="card" role="status"></div>
@@ -107,6 +107,10 @@ button,input{font:inherit;color:inherit}
 <script src="ocean-missions.js"></script>
 <script src="ocean-world.js"></script>
 <script src="ocean-cities.js"></script>
+<script src="portland-map.js"></script>
+<script src="portland.js"></script>
+<script src="portland-sights.js"></script>
+<script src="portland-pier.js"></script>
 <script src="sky-sim.js"></script>
 <script src="sky-world.js"></script>
 <script src="sky-tours.js"></script>

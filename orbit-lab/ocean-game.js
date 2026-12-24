@@ -38,14 +38,14 @@ let tT=0;function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.classLis
 let X=null; // Explorer Mode (ocean-explorer.js)
 const stars=id=>P.done[id]||0,starT=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function home(){
- G.screen='home';G.m=null;$('play').classList.remove('cam');$('cam').hidden=true;W.show.life=true;W.show.aurora=false;W.wild.set(null);X.on=false;X.target=null;$('play').classList.remove('row');$('hExp').innerHTML=X.button();G.done=false;G.chart=false;$('home').hidden=false;$('play').hidden=true;$('labels').innerHTML='';labs={};
+ G.screen='home';G.m=null;$('play').classList.remove('cam');$('cam').hidden=true;W.show.life=true;W.show.aurora=false;W.wild.set(null);X.on=false;X.target=null;$('play').classList.remove('row');$('hExp').innerHTML=X.button();$('hTrain').innerHTML=harborButton();G.done=false;G.chart=false;$('home').hidden=false;$('play').hidden=true;$('labels').innerHTML='';labs={};
  const next=L.MISSIONS.find(m=>!m.free&&!stars(m.id));$('list').innerHTML=L.MISSIONS.map(m=>`<button class="btn mis ${m===next?'next':''}" data-m="${m.id}"><span class="i">${m.icon}</span><span><b>${m.name}</b><small>${m.goal}</small></span><span class="s" aria-label="${m.free?'':stars(m.id)+' of 3 stars'}">${m.free?'':starT(stars(m.id))}</span></button>`).join('');
  const b=L.LEVELS.filter(l=>P.badges[l.id]).length;$('hSchool').innerHTML=`<span class="i">🎓</span><span><b>Sailor’s School</b><small>Learn the sea words and earn ${L.LEVELS.length} badges</small></span><span class="s">${b}/${L.LEVELS.length}</span>`;
  const f=read(FKEY);$('resume').hidden=!f||!L.MISSIONS.some(m=>m.id===f.id);if(!$('resume').hidden)$('resume').textContent=`▶ Keep sailing: ${L.MISSIONS.find(m=>m.id===f.id).name}`;
  G.s=S.make({h:70,up:1,crew:true,wind:{from:335,kn:12},helm:'course',want:70,u:2.5,t:16.6*3600});W.reset();W.layout(L.MISSIONS[0].lay);W.shift=innerWidth>640?[-.17,0]:[0,.22];Object.assign(W.view,{mode:'chase',yaw:-.95,pitch:.16,dist:20});W.show={nogo:false,wind:true,dipper:false};sndT();
 }
 $('list').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;audio();const m=L.MISSIONS.find(m=>m.id===b.dataset.m);if(m.free)launch(m);else brief(m)};
-$('hWords').onclick=()=>words();$('hSnd').onclick=()=>{P.mute=!P.mute;save();audio();sndT();beep(660)};$('hSchool').onclick=()=>school();$('hExp').onclick=()=>{audio();X.places()};
+$('hWords').onclick=()=>words();$('hSnd').onclick=()=>{P.mute=!P.mute;save();audio();sndT();beep(660)};$('hSchool').onclick=()=>school();$('hExp').onclick=()=>{audio();X.places()};$('hTrain').onclick=()=>{audio();$('loadT').textContent='Sailing to Portland…';$('load').hidden=false;setTimeout(()=>{toPortland();$('load').hidden=true},60)};
 $('resume').onclick=()=>{const f=read(FKEY);if(!f)return;audio();const m=L.MISSIONS.find(x=>x.id===f.id);start(m,f)};
 function brief(m){sheet(`<h2>${m.icon} ${m.name}</h2><p>${m.goal}</p><p class="tell mid">${m.f}</p><ol class="fp">${m.steps.map((x,i)=>`<li><span>${i+1}</span>${x.t}</li>`).join('')}</ol><div class="more"><button class="btn y" id="goB">⛵ SET SAIL</button><button class="btn" id="x">Back</button></div>`);$('x').onclick=shut;$('goB').onclick=()=>{shut();start(m)}}
 function launch(m,wt=0){const n=sats().length;sheet(`<h2>🗺️ Free Sail</h2><p>Pick the weather:</p><div class="more">${L.WEATHER.map((w,i)=>`<button class="btn ${i===wt?'on':''}" data-w8="${i}">${w[0]}</button>`).join('')}</div><p>Then pick where to start:</p><div class="opts">${L.LAUNCH.map((l,i)=>`<button class="btn" data-i="${i}">${l[0]}</button>`).join('')}</div><p class="tell mid">${n?`🛰️ Your ${n} satellite${n>1?'s':''} from Orbit Lab can give you GPS on the chart!`:'🛰️ Put a satellite in orbit in Orbit Lab, and you’ll get GPS on your chart.'}</p><div class="more"><button class="btn" id="x">Back</button></div>`);$('x').onclick=shut;$('sheetM').querySelectorAll('[data-w8]').forEach(b=>b.onclick=()=>{beep(620,.06);launch(m,+b.dataset.w8)});$('sheetM').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=L.LAUNCH[b.dataset.i][1];shut();start(m,null,p,L.WEATHER[wt][1])})}
@@ -83,9 +83,9 @@ function coach(){
  $('cD').hidden=!G.line||!!city&&innerWidth<=640;$('cD').innerHTML='✅ '+rich(G.line);$('cS').innerHTML=rich(G.say);$('cN').hidden=!!m.free;$('cS').hidden=!!m.free&&(!!G.port&&(!city||low)||s.mode==='ocean'&&(s.dist||0)>4000);const b=[];
  if(G.quiz)b.push(...G.quiz.o.map((o,i)=>`<button class="btn main" data-q="${i}">${esc(o)}</button>`));
  else if(st.pick)b.push(...st.pick.map((p,i)=>`<button class="btn main" data-p="${i}">${p[0]}</button>`));
- else if(st.act)b.push(`<button class="btn main glow" id="act">${st.act[0]}</button>`);if(m.free&&G.port)b.push('<button class="btn main" id="dep">🌊 Back to sea</button>');
+ else if(st.act)b.push(`<button class="btn main glow" id="act">${st.act[0]}</button>`);if(home2())b.push(...harborButtons());if(m.free&&G.port)b.push('<button class="btn main" id="dep">🌊 Back to sea</button>');
  if(st.help)b.push('<button class="btn" id="help">✨ Show me</button>');
- $('cA').innerHTML=b.join('');if($('dep'))$('dep').onclick=depart;if($('act'))$('act').onclick=press;if($('help'))$('help').onclick=help;
+ $('cA').innerHTML=b.join('');if($('dep'))$('dep').onclick=depart;if($('hbGo'))$('hbGo').onclick=()=>takeMe();if($('hbTie'))$('hbTie').onclick=tieUp;if($('hbPier'))$('hbPier').onclick=()=>takeMe('fish');if($('hbSn'))$('hbSn').onclick=()=>{beep(700,.08);PORTLAND.setSnow(!PORTLAND.snowOn);toast(PORTLAND.snowOn?'Brrr! It’s Christmastime!':'Hello, summer!');coach()};if($('act'))$('act').onclick=press;if($('help'))$('help').onclick=help;
  $('cA').querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{audio();beep(740);st.pick[x.dataset.p][1](s,G);advance()});
  $('cA').querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{audio();if(G.quiz.o[x.dataset.q]===G.quiz.a){beep(880,.15);G.takeLon()}else{beep(220,.2);x.disabled=true;$('cB').hidden=false;$('cB').textContent='Not quite. Count the hours after 12, then multiply by 15.'}});
  $('coach').scrollTop=0;live();
@@ -99,7 +99,7 @@ function advance(){
  enter();
 }
 function live(){
- const st=G.st,s=G.s,box=$('cL');if(!st)return;if(G.m.wild){X.live();return}let x=st.live?st.live(s,G):null;
+ const st=G.st,s=G.s,box=$('cL');if(!st)return;if(G.m.wild){X.live();return}let x=st.live?st.live(s,G):home2()?hunt(s):null;
  if(!x&&st.far&&G.mark)x={i:s.helm==='route'?'✨':'🎯',t:s.helm==='route'?'Captain Waffle is steering. Watch how he does it!':aimWord(s,G.mark),n:`${L.far(S.toward(s,G.mark).m)} to go`};
  if(!x&&st.hold)x={i:G.held>0?'👏':'👀',t:G.held>0?'That’s it! Hold it there.':'Not yet. Keep trying!'};
  if(!x&&s.warp>60)x=L.ocean(s);if(!x&&G.m.free&&s.mode==='ocean')x=L.ocean(s);
@@ -211,7 +211,7 @@ $('chartBtn').onclick=()=>{audio();beep(700,.05);openChart(!G.chart);if(G.st.glo
 function size2(){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}cv.d=d;cv.w=w;cv.hh=h}
 const pos=p=>G.s.mode==='bay'?[p.x,p.y]:[p.lon,merc(p.lat)],px=(X,Y)=>[(X-cv.v.x)*cv.v.k+cv.w/2,-(Y-cv.v.y)*cv.v.k+cv.hh/2],un=(x,y)=>[(x-cv.w/2)/cv.v.k+cv.v.x,-(y-cv.hh/2)/cv.v.k+cv.v.y];
 const seen=()=>{const s=G.s;return s.dr&&!G.gps?s.dr:s}; // where the chart THINKS we are
-function fit(){const s=G.s,P=[pos(seen())];if(s.mode==='bay')for(const o of G.lay)if(!o.shore&&o.kind!=='city'&&Math.hypot(o.x,o.y)<950)P.push([o.x-(o.r||20),o.y-(o.r||20)],[o.x+(o.r||20),o.y+(o.r||20)]);else{if(G.mark)P.push(pos(G.mark));for(const r of s.route)P.push(pos(r));if(G.m.big)P.push([-82,merc(8)],[-6,merc(48)]);if(P.length<2)P.push([P[0][0]-22,P[0][1]-15],[P[0][0]+22,P[0][1]+15])}
+function fit(){const s=G.s,P=[pos(seen())];if(s.mode==='bay')for(const o of G.lay)if(!o.shore&&o.kind!=='city'&&Math.hypot(o.x,o.y)<(G.lay.wide||950))P.push([o.x-(o.r||20),o.y-(o.r||20)],[o.x+(o.r||20),o.y+(o.r||20)]);else{if(G.mark)P.push(pos(G.mark));for(const r of s.route)P.push(pos(r));if(G.m.big)P.push([-82,merc(8)],[-6,merc(48)]);if(P.length<2)P.push([P[0][0]-22,P[0][1]-15],[P[0][0]+22,P[0][1]+15])}
  const a=P.map(p=>p[0]),b=P.map(p=>p[1]),x0=Math.min(...a),x1=Math.max(...a),y0=Math.min(...b),y1=Math.max(...b);cv.v={x:(x0+x1)/2,y:(y0+y1)/2,k:Math.min((cv.w-40)/Math.max(1e-3,x1-x0),(cv.hh-50)/Math.max(1e-3,y1-y0))};cv.ok=true}
 function drawChart(){
  if(!G.chart||!G.s)return;size2();const s=G.s,g=cx,v=cv.v,bay=s.mode==='bay',w=cv.w,h=cv.hh,now=performance.now()/1000;g.setTransform(cv.d,0,0,cv.d,0,0);g.fillStyle='#bfe6f7';g.fillRect(0,0,w,h);g.font='700 13px "Comic Neue",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
@@ -317,6 +317,23 @@ function ashore(s){const g=G.goal;s.u=Math.min(s.u,1);
  const want=s.route[0]?S.toward(s,s.route[0]).to:s.h;let to=null;for(let d=0;d<=180&&to===null;d+=10)for(const k of[1,-1]){const h=norm(want+k*d);if(clear(s,go2(s,h,14),2)){to=h;break}}if(to===null)to=norm(s.h+180);
  s.h=to;s.tack=0;if(s.helm==='route'&&s.route.length){if(!s.motor){s.motor=1;toast('Close to the rocks! Captain Waffle starts the motor',3200)}const out=go2(s,to,14),end=s.route.at(-1);s.route=[{...out,r:4*NM},...(s.mode==='ocean'&&end?plan({...s,...out},end):[])]}else{s.helm='course';s.want=to;s.warp=Math.min(s.warp,60);toast(G.m.free&&g?'Land is in the way! Captain Waffle knows a way around':'Land ahead! Turning along the coast',3400);beep(140,.3)}return false}
 
+// ---------- Portland Harbor: seven things to find, and the Christmas train ----------
+const HB=window.PORTLAND,home2=()=>!!(HB&&G.port&&G.port.name===HB.NAME&&G.s.mode==='bay'),got=()=>P.harbor||(P.harbor={}),nextUp=()=>HB.HUNT.find(h=>!got()[h.id]),TRAIN=()=>HB.HUNT.find(h=>h.id==='train');
+const harborButton=()=>{const n=HB.HUNT.filter(h=>got()[h.id]).length;return`<span class="i">🚂</span><span><b>Christmas in Portland, Maine</b><small>Sail past two lighthouses to find the Christmas train!</small></span><span class="s">${n===HB.HUNT.length?'⭐':n+'/'+HB.HUNT.length}</span>`};
+const atPier=()=>!!(HB&&HB.FISH.close(G.s.x,G.s.y));
+const harborButtons=()=>[atPier()?'<button class="btn main glow" id="hbTie">⚓ Tie up at the Fish Pier</button>':'',`<button class="btn main" id="hbGo">✨ ${G.s.helm==='route'?'Sailing there…':'Take me there'}</button>`,`<button class="btn" id="hbSn">${HB.snowOn?'☀️ Summer':'❄️ Snow'}</button>`,got().fish&&!atPier()?'<button class="btn" id="hbPier">🐟 Fish Pier</button>':''];
+function toPortland(){start(L.MISSIONS.find(m=>m.free&&!m.wild),null,{lat:43.5,lon:-70});arrive({name:HB.NAME,lat:43.6,lon:-70.1});G.line='Welcome to Portland Harbor!';coach()}G.toPortland=toPortland;
+function hunt(s){const h=nextUp()||TRAIN(),[x,y]=HB.spot(h),d=S.toward(s,{x,y}),n=HB.HUNT.filter(q=>got()[q.id]).length,all=n===HB.HUNT.length;return{i:h.icon,t:all?'You found it all! The train still toots for you.':`Find ${h.n}!`,n:`${L.far(d.m)} away${s.helm==='route'?'':' · '+aimWord(s,{x,y})}`,f:n/HB.HUNT.length}}
+let huntT=0,wasAt=false;function look2(s,dt){huntT-=dt;if(huntT>0)return;huntT=.4;const at=atPier();if(at!==wasAt){wasAt=at;coach()}for(const h of HB.HUNT){if(got()[h.id])continue;const[x,y]=h.at;if(Math.hypot(s.x-x,s.y-y)>h.near)continue;got()[h.id]=1;save();tune([659,880,1047]);W.act('Jump');toast(`You found ${h.n.replace(/^The/,'the')}!`,2800);G.line=h.icon+' '+h.n;G.say=h.f;s.warp=Math.min(s.warp,2);coach();if(P.read&&!TEST)speak(h.n+'. '+h.f);if(!nextUp()){setTimeout(()=>{if(home2()){tune([523,659,784,1047]);toast('You explored the whole harbor! ⭐',4200)}},TEST?0:3200)}break}}
+// at the Fish Pier he steps ashore (pier.html), and comes back to the same spot
+function tieUp(){beep(520,.1);save();location.href='pier.html'}
+function fromPier(){toPortland();const s=G.s,F=HB.FISH;s.x=F.wait[0];s.y=F.wait[1];s.h=s.want=F.outH;got().fish=1;save();G.line='Back from the Fish Pier!';G.say='Where will you sail next?';coach()}
+function takeMe(id){const s=G.s,h=id?HB.HUNT.find(q=>q.id===id):nextUp()||TRAIN();Object.assign(s,{helm:'route',tack:0,crew:true,up:1,reef:0,motor:1,route:HB.way([s.x,s.y],HB.spot(h)).map(p=>({x:p[0],y:p[1],r:14}))});s.warp=Math.max(s.warp,4);G.going=h.id;beep(880,.12);toast('Captain Waffle takes you there!');coach()}
+// the train is moving, so look again for the way now and then
+let wayT=0;function steer2(s,dt){if(!G.going)return;const h=HB.HUNT.find(q=>q.id===G.going);if(s.helm!=='route'||got()[G.going]&&nextUp()&&!(G.going==='fish'&&!atPier())){G.going=null;if(s.helm==='route'){s.helm='course';s.want=s.h;s.route=[]}s.motor=0;s.warp=Math.min(s.warp,2);coach();return}wayT-=dt;if(wayT>0)return;wayT=5;const[x,y]=HB.spot(h);if(Math.hypot(x-s.x,y-s.y)<34){s.route=[];s.motor=0;s.helm='course';s.want=s.h;s.warp=1;G.going=null;coach();return}s.motor=1;s.route=HB.way([s.x,s.y],[x,y]).map(p=>({x:p[0],y:p[1],r:14}))}
+const whistle=()=>{const c=[466,554,698],go=(t,d)=>setTimeout(()=>c.forEach((f,i)=>beep(f,d,.028,i?'triangle':'square')),t);go(0,.35);go(420,.35);go(860,1.3)};
+if(HB)HB.event=k=>{if(!home2()||G.paused)return;if(k==='whistle')whistle();if(k==='bridge'){[0,350,700,1050].forEach(t=>setTimeout(()=>beep(1175,.25,.05),t));toast('Ding ding! The bridge is opening for you!',2600)}};
+
 // ---------- The clock that runs it all ----------
 let last=0,tick=0,saveT=0,trackT=0;
 function update(dt){ // one frame of sailing
@@ -336,7 +353,7 @@ function update(dt){ // one frame of sailing
  trackT+=dt;if(trackT>(oc?.4:1.2)){trackT=0;const p=seen();if(!(G.m.lost&&!G.found))G.track.push(oc?[p.lat,G.track.length?G.track.at(-1)[1]+wrap(p.lon-G.track.at(-1)[1]):p.lon]:[s.x,s.y]);if(G.track.length>600)G.track.splice(0,1)}
  if(oc&&s.warp<=8&&Math.random()<dt/45)W.dolphins();if(oc&&s.warp<=8&&Math.random()<dt/90)W.whale();if(!oc&&!G.m.wild&&s.wind.kn<18&&!s.fog&&Math.random()<dt/60)W.dolphins();
  if(G.m.id==='compass'&&G.step===2)s.fog=clamp(Math.max(.0,(S.toward(s,G.mark).m-35)/90),.25,1);
- if(oc){landAhead(s);faceLand(dt)}
+ if(oc){landAhead(s);faceLand(dt)}else if(home2()){look2(s,dt);steer2(s,dt)}
  // is the step done?
  G.idle+=s.helm==='route'||s.warp>60?0:dt;if(st.ok){const ok=st.ok(s,G);G.held=ok?G.held+dt*Math.min(s.warp,4):Math.max(0,G.held-dt*1.5);if(ok&&G.held>=(st.hold||0)){advance();return}}
  saveT+=dt;if(saveT>4){saveT=0;keep()}
@@ -355,5 +372,5 @@ X=EXPLORER(G,{sheet,shut,beep,tune,toast,speak,esc,store,save,audio,start,shutte
 G.frame=frame;G.plan=plan;G.clear=clear;G.arrive=arrive;G.depart=depart;G.update=update;G.home=home;G.start=start;G.press=press;G.help=help;G.shut=shut;G.openChart=openChart;G.tap=tap;G.px=px;G.pos=pos;G.brief=brief;G.school=school;G.exam=exam;G.keep=keep;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.screen==='play')keep();if(ac)ac.suspend()}else{last=performance.now();if(ac&&!P.mute)ac.resume()}});addEventListener('pagehide',()=>G.screen==='play'&&keep());
 (async()=>{const bar=$('bar').firstElementChild;try{await W.init($('gl'),p=>{bar.style.width=p*90+'%'})}catch(e){$('loadT').innerHTML='This device can’t show 3D right now. Try another browser or device.<br><br><a class="btn" href="index.html">← Orbit Lab</a>';console.error(e);return}
- home();{const w=/wild=(\w+)/.exec(location.hash);if(w&&WILD.PL[w[1]]){try{history.replaceState(null,'',location.pathname)}catch(e){}X.go(w[1])}else if(location.hash==='#journal')X.places()}if(!TEST)requestAnimationFrame(loop);frame(.016);$('load').hidden=true;G.ready=true;if(!TEST)W.captain();if(TEST){const s=document.createElement('script');s.src='ocean-tests.js';document.body.append(s)}})();
+ home();{const w=/wild=(\w+)/.exec(location.hash);if(w&&WILD.PL[w[1]]){try{history.replaceState(null,'',location.pathname)}catch(e){}X.go(w[1])}else if(location.hash==='#journal')X.places();else if(location.hash==='#portland')toPortland();else if(location.hash==='#pier'){try{history.replaceState(null,'',location.pathname)}catch(e){}fromPier()}}if(!TEST)requestAnimationFrame(loop);frame(.016);$('load').hidden=true;G.ready=true;if(!TEST)W.captain();if(TEST){const s=document.createElement('script');s.src='ocean-tests.js';document.body.append(s)}})();
 })();
