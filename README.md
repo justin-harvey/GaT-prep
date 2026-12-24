@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Be the Flamingo (a secret).** In Explorer Mode at the Skeleton Coast, tap a flamingo three times and he *becomes* one: gray, young and hungry. He wades a warm lagoon, stomps left, right, left, right until the mud swirls, swings his upside-down beak to catch shrimp, and turns pinker with every meal. Then he copies the flock's dance, builds a mud nest shaped like a little volcano, and hatches a fluffy gray chick who follows him around.
 - **Be the Whale (a secret).** In Explorer Mode at Newfoundland, tap the humpback three times and he *becomes* the whale. He swims a bay above and below the water, comes up to blow a giant spout and fill his air, gulps pink krill with a huge open mouth, blows a net of bubbles, leaps out of the sea and dives 200 feet to an old anchor.
 - **Sky Lab.** A new part of Orbit Lab where he flies a red seaplane with Captain Waffle over the 12 cities from Ocean Lab. He takes off from the harbor, follows rings past the Opera House, under the Golden Gate Bridge and around the Statue of Liberty, learns a short fact at each famous sight, and splashes down between the buoys. Nothing can crash. Flight School comes first: he checks the plane with Gizmo, learns the controls from Captain Waffle, and earns his pilot wings. He can also just fly around, do loops and rolls, sit in the pilot's seat, and see the city lights at night. It works with a keyboard, or two thumbs on a tablet or phone. Dives have no speed limit.
 - **True-to-size animals.** The big animals in Ocean Lab are now as big as large real ones: a 54-foot sperm whale, a 50-foot humpback, an 11-foot elephant and a 17-foot giraffe. `tools/animals/sizes.html` shows them side by side.
@@ -466,6 +467,16 @@ A secret inside Ocean Lab. In Explorer Mode, sail to Newfoundland and tap the hu
 - **Air:** a full breath is 10 whale minutes, about 75 seconds in the game. Each blow fills part of it. When it's nearly gone the whale swims up without help, so he can't lose.
 - **What's real:** his size and long flippers, the 10 to 16 foot blow, several breaths after a dive, bristles called baleen, the throat that stretches, bubble nets, and water that gets bluer and darker with depth. **What's simpler:** he swims faster than a real humpback, one whale makes the whole net, krill are drawn many times too big, and the bay is made up.
 - Opening `orbit-lab/whale.html?test` runs the checks on a throwaway save. A robot plays the whole game, and another mashes every button. `whale-sim.js` is the swimming, breathing and krill, `whale-world.js` draws the bay, `whale-game.js` is the game, and `ocean-explorer.js` has the secret way in.
+
+### Be the Flamingo
+
+The second secret. In Explorer Mode, sail to the Skeleton Coast in Namibia and tap a flamingo three times. (A three-star photo of one gives a hint.) After that, a **Be the flamingo** button waits there. It's its own page, `orbit-lab/flamingo.html`.
+
+- **Seven things to do:** wade, stomp, eat upside down, rest on one leg, turn pink, dance and build a nest. Each one teaches a short fact. Going from gray to all pink takes about 4 to 8 meals.
+- **Controls:** a stick to wade (or the arrow keys), two big foot buttons for stomping, dancing and swinging the beak (or left and right), and one yellow button that changes with where he stands: Stomp, Dance, Build, Mud, Sit (or Space). In the dance, **Look** and **Wings** are the up and down arrows.
+- **The dance:** the flock shows 2 moves, then 3, then 4, and waits as long as he needs. After a wrong move they show the same dance again. Nothing is ever lost.
+- **What's real:** the stomping, the upside-down beak that works like a strainer, pink that comes from food, resting on one leg, group dances before nesting, the 17-inch mud nest, one egg, about 28 days of sitting with mom and dad taking turns, and a gray chick with a straight beak. **What's simpler:** real flamingos take a few years to turn pink, shrimp are drawn many times too big, the 28 days pass in 12 seconds, the chick leaves the nest right away, and the lagoon is made up.
+- Opening `orbit-lab/flamingo.html?test` runs the checks on a throwaway save. A robot plays the whole game, and another mashes every button. `flamingo-sim.js` is the rules, `flamingo-world.js` draws the lagoon, and `flamingo-game.js` is the game. `animal-kit.js` and `animal-kit.css` hold what the next animal can reuse: the stick, sounds, cards, facts, saving and the ending.
 
 ### Sky Lab
 

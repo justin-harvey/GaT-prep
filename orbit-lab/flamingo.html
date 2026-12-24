@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Be the Flamingo · Brain Blasters</title>
+<meta name="description" content="Wade as a gray young flamingo: stomp the mud, eat shrimp upside down, turn pink, copy the flock's dance and build a nest. A secret part of Ocean Lab.">
+<link rel="stylesheet" href="fonts.css?v=2">
+<link rel="stylesheet" href="animal-kit.css">
+<style>
+:root{--sky:#f29bb0}#load.go{background:#f29bb0e6}#map{background:#e9b06a}
+.foot{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));width:152px;height:152px;border-radius:50%;border:4px solid var(--ink);background:#ffb3c1;box-shadow:5px 5px 0 var(--ink);font:400 27px/1 'Bangers';letter-spacing:.6px;color:var(--ink);cursor:pointer;touch-action:none;display:grid;place-content:center;justify-items:center;gap:4px;padding:0}.foot i{font-style:normal;font-size:50px;line-height:1}.foot:active,.foot.hit{transform:translate(3px,3px) scale(.96);box-shadow:1px 1px 0 var(--ink);background:#ff8fa5}.foot:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+#bL{left:max(16px,env(safe-area-inset-left))}#bR{right:max(16px,env(safe-area-inset-right))}#bL i{transform:scaleX(-1)}
+.foot.next{animation:beat .7s ease-in-out infinite}@keyframes beat{50%{box-shadow:5px 5px 0 var(--ink),0 0 0 12px #ffd93dcc}}
+#moves{display:flex;gap:10px}#moves .btn{font:400 25px/1 'Bangers';letter-spacing:.6px;min-height:64px;padding:8px 20px;border-radius:16px;background:#c9f0ff;box-shadow:4px 4px 0 var(--ink)}#moves i{font-style:normal;font-size:29px}
+#pinkI{background:linear-gradient(90deg,#b9b2b4,#f3b6c0 55%,#ff6f91)!important;background-size:190px 100%!important}#stirI{background:#a9794a!important}
+#cue{position:absolute;left:50%;top:19%;transform:translateX(-50%);font-size:78px;line-height:1;filter:drop-shadow(3px 4px 0 var(--ink));transition:opacity .15s;opacity:0;pointer-events:none;white-space:nowrap}#cue.on{opacity:1}
+#dots{display:flex;gap:7px;justify-content:center}#dots i{width:19px;height:19px;border-radius:50%;border:3px solid var(--ink);background:#fff}#dots i.ok{background:#ff8fa5}
+.sun{font:400 40px/1 'Bangers'}
+@media(max-width:640px){.foot{width:132px;height:132px;font-size:23px}#play.feet #base{bottom:max(166px,calc(env(safe-area-inset-bottom) + 160px))}#moves .btn{font-size:21px;padding:6px 13px;min-height:56px}}
+@media(max-height:460px){.foot{width:126px;height:126px;font-size:21px}.foot i{font-size:38px}#base{gap:6px!important}#moves .btn{min-height:46px;font-size:20px;padding:4px 14px}#cue{font-size:56px;top:15%}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="gl" aria-label="3D view of your flamingo. Drag to look around."></canvas>
+<section id="play" hidden>
+ <div id="marks"><div id="arrow" hidden><svg viewBox="-26 -26 52 52"><path d="M0-22 18 8 7 6 7 20-7 20-7 6-18 8Z" fill="#FFD93D" stroke="#130d2b" stroke-width="3.5" stroke-linejoin="round"/></svg></div></div>
+ <div id="cue" aria-hidden="true"></div>
+ <div id="coach" class="card"><div id="ticks" aria-hidden="true"></div><p id="cT" aria-live="polite"></p></div>
+ <div id="tbar"><button class="btn" id="backB" aria-label="Walk away" hidden>↩</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
+ <canvas id="map" width="300" height="300" role="img" aria-label="Map of the lagoon. Pink dots are shrimp."></canvas>
+ <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
+ <div id="base"><div id="dots" hidden></div><button class="btn big1" id="actB" hidden></button><div id="moves" hidden><button class="btn" data-m="look"><i>👀</i>Look</button><button class="btn" data-m="wings"><i>🪽</i>Wings</button></div>
+  <div id="gauge" class="card"><b>PINK</b><div class="bar"><i id="pinkI"></i></div><span id="pinkN"></span><b id="twoB">MUD</b><div class="bar"><i id="stirI"></i></div><span id="twoN"></span></div></div>
+ <button class="foot" id="bL" aria-label="Left" hidden><i>🦶</i><span>LEFT</span></button><button class="foot" id="bR" aria-label="Right" hidden><i>🦶</i><span>RIGHT</span></button>
+ <div id="stick" class="card" aria-label="Walking stick"><div id="knob">🦩</div></div>
+ <div id="toast" class="card" role="status"></div>
+</section>
+<div id="modal" hidden><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
+<div id="load"><h1>BE THE FLAMINGO</h1><div id="bar"><i></i></div><p id="loadT">Shaking out your feathers…</p></div>
+</div>
+<script src="three.min.js"></script>
+<script src="ocean-sim.js"></script>
+<script src="ocean-world.js"></script>
+<script src="ocean-smooth.js"></script>
+<script src="ocean-wild.js"></script>
+<script src="ocean-animals.js"></script>
+<script src="animal-kit.js"></script>
+<script src="flamingo-sim.js"></script>
+<script src="flamingo-world.js"></script>
+<script src="flamingo-game.js"></script>
+</body>
+</html>

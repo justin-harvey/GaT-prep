@@ -27,13 +27,21 @@ What's next for Brain Blasters. The top of each list comes first. Move an item t
 
 Facts to keep right: a humpback's blow is 10 to 16 feet high (a fin whale's can pass 40). Humpbacks usually dive for 4 to 15 minutes and can stay down about 45. A sperm whale's dive often reaches 2,000 feet and lasts about 45 minutes, and its blow leans forward and to the left (NOAA, Alaska Department of Fish and Game).
 
-## More animals to be (secrets like Be the Whale)
+## Be the Flamingo (a secret in Ocean Lab)
 
-Each one hides at the animal's own place in Explorer Mode: tap the animal three times. Not started.
+### Next
 
-1. **Be the flamingo (Namibia).** A warm, shallow lagoon. Tap left foot, right foot to stomp up the mud, then sweep an upside-down beak to catch shrimp. He starts out gray and turns pinker as he eats. The ending: build a mud nest shaped like a little volcano. Needs a new feeding pose (stomp, head upside down) and the lagoon.
-2. **Be the Arctic tern (Iceland).** Sky Lab's flying, but small and quick. Hover, line up a fish under his shadow, dive, and carry it back to a chick. The ending: fly from the Arctic to Antarctica on a map.
-3. **Be the bald eagle (Maine).** Swoop to grab sticks and drop them on the nest until it's huge.
+1. **Playtest on the real iPad.** Do the two foot buttons feel good with two thumbs? Is the dance too easy or too hard?
+2. **Take turns on the egg.** His partner sits while he goes out for shrimp, then they swap.
+3. **Feed the chick.** Flamingo parents make a red milk for their chicks.
+4. **The chick grows up.** He turns pink too, one meal at a time.
+
+## More animals to be (secrets like Be the Whale and Be the Flamingo)
+
+Each one hides at the animal's own place in Explorer Mode: tap the animal three times. `animal-kit.js` has the parts they can share. Not started.
+
+1. **Be the Arctic tern (Iceland).** Sky Lab's flying, but small and quick. Hover, line up a fish under his shadow, dive, and carry it back to a chick. The ending: fly from the Arctic to Antarctica on a map.
+2. **Be the bald eagle (Maine).** Swoop to grab sticks and drop them on the nest until it's huge.
 
 Facts to keep right: Arctic terns don't build with sticks. Their nest is a shallow scrape on the ground with a few bits of grass or pebbles, and they hover before they dive (Cornell Lab, Audubon). Flamingos stomp to stir up food, feed with the beak upside down, get their pink from food, and build a mud nest with room for one egg (Smithsonian's National Zoo). Chicks hatch gray or white and take years to turn pink.
 
