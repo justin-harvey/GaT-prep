@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Be the Arctic Fox · Brain Blasters</title>
+<meta name="description" content="Trot through Greenland as a young Arctic fox: listen for lemmings, pounce nose first into the snow, sleep through a storm and go home to a den full of pups. A secret part of Ocean Lab.">
+<link rel="stylesheet" href="fonts.css?v=2">
+<link rel="stylesheet" href="animal-kit.css">
+<style>
+:root{--sky:#5b86c9}#load.go{background:#5b86c9e6}#map{background:#f3f8ff}
+#pounce{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:168px;height:168px;border-radius:50%;border:4px solid var(--ink);background:conic-gradient(#ff9f43 calc(var(--p,0)*1turn),#ffd93d 0);box-shadow:5px 5px 0 var(--ink);font:400 28px/1 'Bangers';letter-spacing:.6px;color:var(--ink);cursor:pointer;touch-action:none;display:grid;place-content:center;justify-items:center;gap:5px;padding:0}#pounce i{font-style:normal;font-size:44px;line-height:1}#pounce b{font-weight:400;background:#fff;border:3px solid var(--ink);border-radius:50%;width:122px;height:122px;display:grid;place-content:center;justify-items:center;gap:3px}#pounce.down{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}#pounce:focus-visible{outline:4px solid var(--blue);outline-offset:3px}#pounce.ready{animation:beat .8s ease-in-out infinite}@keyframes beat{50%{box-shadow:5px 5px 0 var(--ink),0 0 0 13px #ffd93dcc}}
+#ears{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:246px;height:112px;overflow:visible;pointer-events:none!important}#ears .s{opacity:.16;transition:opacity .12s}#ears .s.on{opacity:1}#ears .in{transition:fill .15s}
+#foodI{background:#ff8f6b!important}#twoI{background:#5cc06f!important}
+.mapbox{border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#cfe6f7;line-height:0}.mapbox svg{width:100%;height:auto;display:block}
+@media(max-width:640px){#pounce{width:146px;height:146px;font-size:24px}#pounce b{width:106px;height:106px}#ears{width:220px;height:100px;top:152px}}
+@media(max-height:460px){#pounce{width:128px;height:128px;font-size:21px;border-width:3px}#pounce b{width:94px;height:94px}#pounce i{font-size:32px}#ears{width:158px;height:72px;top:8px;left:52%}#base{gap:5px!important}.mapbox svg{max-height:118px;margin:auto;width:auto}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="gl" aria-label="3D view of your Arctic fox. Drag to look around."></canvas>
+<section id="play" hidden>
+ <div id="marks"><div id="arrow" hidden><svg viewBox="-26 -26 52 52"><path d="M0-22 18 8 7 6 7 20-7 20-7 6-18 8Z" fill="#FFD93D" stroke="#130d2b" stroke-width="3.5" stroke-linejoin="round"/></svg></div></div>
+ <div id="coach" class="card"><div id="ticks" aria-hidden="true"></div><p id="cT" aria-live="polite"></p></div>
+ <div id="tbar"><button class="btn" id="backB" aria-label="Walk away" hidden>↩</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
+ <canvas id="map" width="300" height="300" role="img" aria-label="Map of the valley. Blue dots are lemmings under the snow."></canvas>
+ <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
+ <div id="base">
+  <button class="btn big1" id="actB" hidden></button>
+  <div id="gauge" class="card"><b>TUMMY</b><div class="bar"><i id="foodI"></i></div><span id="foodN"></span><b id="twoB"></b><div class="bar"><i id="twoI"></i></div><span id="twoN"></span></div></div>
+ <svg id="ears" viewBox="-123 -78 246 112" role="img" aria-label="How loud it is in each ear" hidden>
+   <g fill="none" stroke-linecap="round" stroke-width="13" stroke="#130d2b"><path class="s" d="M-62-44A46 46 0 0 0-62 4"/><path class="s" d="M-80-56A66 66 0 0 0-80 16"/><path class="s" d="M-99-67A88 88 0 0 0-99 27"/><path class="s" d="M62-44A46 46 0 0 1 62 4"/><path class="s" d="M80-56A66 66 0 0 1 80 16"/><path class="s" d="M99-67A88 88 0 0 1 99 27"/></g>
+   <g fill="none" stroke-linecap="round" stroke-width="7" stroke="#ff9f43"><path class="s" d="M-62-44A46 46 0 0 0-62 4"/><path class="s" d="M-80-56A66 66 0 0 0-80 16"/><path class="s" d="M-99-67A88 88 0 0 0-99 27"/><path class="s" d="M62-44A46 46 0 0 1 62 4"/><path class="s" d="M80-56A66 66 0 0 1 80 16"/><path class="s" d="M99-67A88 88 0 0 1 99 27"/></g>
+   <g stroke="#130d2b" stroke-width="4" stroke-linejoin="round"><path d="M-44-14C-52-44-46-66-34-70-22-70-12-56-8-40L8-40C12-56 22-70 34-70 46-66 52-44 44-14 50 6 34 22 14 28Q0 33-14 28C-34 22-50 6-44-14Z" fill="#fff"/><path class="in" id="eL" d="M-36-34C-40-48-38-58-33-60-26-59-20-50-17-41Z" fill="#e9dfe2" stroke-width="3"/><path class="in" id="eR" d="M36-34C40-48 38-58 33-60 26-59 20-50 17-41Z" fill="#e9dfe2" stroke-width="3"/></g>
+   <g stroke="#130d2b" stroke-width="4" stroke-linecap="round" fill="none"><path d="M-27-6Q-20-1-13-5M27-6Q20-1 13-5"/><path d="M0 14V19M-7 22Q0 25 7 22" stroke-width="3"/></g><ellipse cx="0" cy="10" rx="7" ry="5" fill="#130d2b"/>
+  </svg>
+ <button id="pounce" aria-label="Hold to crouch, let go to pounce" hidden><b><i>🐾</i><span id="pT">HOLD</span></b></button>
+ <div id="stick" class="card" aria-label="Walking stick"><div id="knob">🐾</div></div>
+ <div id="toast" class="card" role="status"></div>
+</section>
+<div id="modal" hidden><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
+<div id="load"><h1>BE THE ARCTIC FOX</h1><div id="bar"><i></i></div><p id="loadT">Fluffing up your winter coat…</p></div>
+</div>
+<script src="three.min.js"></script>
+<script src="ocean-sim.js"></script>
+<script src="ocean-map.js"></script>
+<script src="ocean-world.js"></script>
+<script src="ocean-smooth.js"></script>
+<script src="ocean-wild.js"></script>
+<script src="ocean-animals.js"></script>
+<script src="animal-kit.js"></script>
+<script src="fox-sim.js"></script>
+<script src="fox-world.js"></script>
+<script src="fox-game.js"></script>
+</body>
+</html>

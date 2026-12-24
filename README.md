@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Be the Arctic Fox (a secret).** In Explorer Mode at Svalbard, tap a fox three times and he *becomes* a young Arctic fox. A map shows the trip over the sea ice to Greenland. There he trots through the snow leaving paw prints, turns until both ears match, and pounces nose first until only his legs and tail stick out. He buries a snack, sleeps through a snowstorm under the northern lights, waits for a polar bear's leftovers, and walks home while the snow melts and his white coat turns brown. Six pups are waiting in the den.
 - **Be the Flamingo (a secret).** In Explorer Mode at the Skeleton Coast, tap a flamingo three times and he *becomes* one: gray, young and hungry. He wades a warm lagoon, stomps left, right, left, right until the mud swirls, swings his upside-down beak to catch shrimp, and turns pinker with every meal. Then he copies the flock's dance, builds a mud nest shaped like a little volcano, and hatches a fluffy gray chick who follows him around.
 - **Be the Whale (a secret).** In Explorer Mode at Newfoundland, tap the humpback three times and he *becomes* the whale. He swims a bay above and below the water, comes up to blow a giant spout and fill his air, gulps pink krill with a huge open mouth, blows a net of bubbles, leaps out of the sea and dives 200 feet to an old anchor.
 - **Sky Lab.** A new part of Orbit Lab where he flies a red seaplane with Captain Waffle over the 12 cities from Ocean Lab. He takes off from the harbor, follows rings past the Opera House, under the Golden Gate Bridge and around the Statue of Liberty, learns a short fact at each famous sight, and splashes down between the buoys. Nothing can crash. Flight School comes first: he checks the plane with Gizmo, learns the controls from Captain Waffle, and earns his pilot wings. He can also just fly around, do loops and rolls, sit in the pilot's seat, and see the city lights at night. It works with a keyboard, or two thumbs on a tablet or phone. Dives have no speed limit.
@@ -477,6 +478,17 @@ The second secret. In Explorer Mode, sail to the Skeleton Coast in Namibia and t
 - **The dance:** the flock shows 2 moves, then 3, then 4, and waits as long as he needs. After a wrong move they show the same dance again. Nothing is ever lost.
 - **What's real:** the stomping, the upside-down beak that works like a strainer, pink that comes from food, resting on one leg, group dances before nesting, the 17-inch mud nest, one egg, about 28 days of sitting with mom and dad taking turns, and a gray chick with a straight beak. **What's simpler:** real flamingos take a few years to turn pink, shrimp are drawn many times too big, the 28 days pass in 12 seconds, the chick leaves the nest right away, and the lagoon is made up.
 - Opening `orbit-lab/flamingo.html?test` runs the checks on a throwaway save. A robot plays the whole game, and another mashes every button. `flamingo-sim.js` is the rules, `flamingo-world.js` draws the lagoon, and `flamingo-game.js` is the game. `animal-kit.js` and `animal-kit.css` hold what the next animal can reuse: the stick, sounds, cards, facts, saving and the ending.
+
+### Be the Arctic Fox
+
+The third secret. In Explorer Mode, sail to Svalbard and tap an Arctic fox three times. (A three-star photo of one gives a hint.) After that, a **Be the fox** button waits there. It's its own page, `orbit-lab/fox.html`.
+
+- **Eight things to do:** trot, listen, pounce, bury a snack, sleep through a storm, find the snack again, follow the polar bear, and open the den. Each one teaches a short fact.
+- **Listening:** something scratches under the snow. He turns until both ears on the dial light up the same. The sound really does come from the left or the right, but the dial and the rings on the snow show it too, so it works with the sound off.
+- **Pouncing:** hold the paw button to crouch, and let go when the circle is on the rings. Two taps work as well. After a miss he gets a face full of snow, and the next try is a little easier.
+- **Controls:** a stick (or the arrow keys), the paw button (or hold Space), and one yellow button that changes with what's nearby: Listen, Bury, Curl up, Dig, Eat.
+- **What's real:** foxes hear lemmings under the snow and dive in headfirst, and their pointy noses make that safe. They have furry feet, use their tails as blankets, bury food for later, follow polar bears for leftovers, turn from white to brown, and reuse dens for up to 300 years. Svalbard has no lemmings, but Northeast Greenland does. In 2018 a young fox really walked from Svalbard to Greenland, about 940 miles in 21 days. **What's simpler:** winter turns to summer in one walk home, the valley is made up, and the bear is very patient.
+- Opening `orbit-lab/fox.html?test` runs the checks on a throwaway save. A robot plays the whole game, and another mashes every button. `fox-sim.js` is the rules, `fox-world.js` draws the valley, and `fox-game.js` is the game.
 
 ### Sky Lab
 
