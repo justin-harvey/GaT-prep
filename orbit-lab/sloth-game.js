@@ -1,4 +1,4 @@
-// Be the Sloth: the game. A secret part of Ocean Lab. Everything is slow here, and that is how he wins.
+// Be the Sloth: the game. Part of Ocean Lab. Everything is slow here, and that is how he wins.
 (()=>{
 'use strict';
 const S=SLOTHSIM,W=SEAWORLD,A=W.canopy,G=window.__sloth={mode:'load',done:{}},{clamp,D,ss,mix,EDGE,on}=S,touch=()=>matchMedia('(pointer:coarse)').matches,$=i=>document.getElementById(i);

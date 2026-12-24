@@ -1,4 +1,4 @@
-// Be the Arctic Fox: the game. A secret part of Ocean Lab. A young fox crosses the frozen sea to Greenland, learns to pounce, and ends up with a den full of pups.
+// Be the Arctic Fox: the game. Part of Ocean Lab. A young fox crosses the frozen sea to Greenland, learns to pounce, and ends up with a den full of pups.
 (()=>{
 'use strict';
 const S=FOXSIM,W=SEAWORLD,A=W.tundra,G=window.__fox={mode:'load',done:{}},{clamp,D,ss,mix}=S,at=(o,d)=>Math.hypot(G.p.x-o.x,G.p.y-o.y)<d,near=max=>S.near(G.p,G.w.spots,max);

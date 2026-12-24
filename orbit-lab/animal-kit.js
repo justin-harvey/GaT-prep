@@ -1,5 +1,5 @@
 // What the animal games share: the save, sounds, messages, goals with facts, windows, the stick, and the clock. (Be the Whale came first and has its own copy of these.)
-// ANIMALKIT(G, {key, goals, place, icon, end}) fills in G. key: its name in Orbit Lab's save. place: where in Explorer Mode it is hidden.
+// ANIMALKIT(G, {key, goals, place, icon, end}) fills in G. key: its name in Orbit Lab's save. place: where in Explorer Mode it lives.
 window.ANIMALKIT=(G,o)=>{
 'use strict';
 const $=i=>document.getElementById(i),TEST=/[?&]test/.test(location.search),memory={},clamp=(x,a,b)=>x<a?a:x>b?b:x,W=SEAWORLD;
@@ -28,11 +28,11 @@ function ticks(){const c=goal();$('ticks').innerHTML=o.goals.map(g=>`<i class="$
 function win(id){if(G.done[id])return false;const g=o.goals.find(q=>q.id===id);G.done[id]=true;P.done[id]=1;save();chime();toast(g.yes,1.8);fact(g.fact);ticks();G.say='';return true}
 // ---------- Windows ----------
 function sheet(h){$('sheet').innerHTML=h;$('modal').hidden=false;G.paused=true;const b=$('sheet').querySelector('button');if(b)b.focus({preventScroll:true})}function shut(){$('modal').hidden=true;G.paused=false}
-function leave(){try{speechSynthesis.cancel()}catch(e){}location.href='ocean.html#wild='+o.place}
+const LAB=/[?&]from=lab\b/.test(location.search),BACK=LAB?'🐾 Animal Lab':'⛵ Back to the boat';function leave(){try{speechSynthesis.cancel()}catch(e){}location.href=LAB?'animal-lab.html':'ocean.html#wild='+o.place}
 const sw=(id,on,t)=>`<label class="sw"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${t}</span></label>`;
-function options(){sheet(`<h2>Taking a rest</h2><div class="more"><button class="btn y" id="mG">▶ Keep playing</button></div><div class="more"><button class="btn" id="mA">↻ Start over</button><button class="btn" id="mL">⛵ Back to the boat</button></div><div>${sw('oM',!P.mute,'Sound')}${sw('oR',P.read,'Read to me')}</div><div class="keys">${o.keys.map(k=>`<b>${k[0]}</b><span>${k[1]}</span>`).join('')}</div>`);
+function options(){sheet(`<h2>Taking a rest</h2><div class="more"><button class="btn y" id="mG">▶ Keep playing</button></div><div class="more"><button class="btn" id="mA">↻ Start over</button><button class="btn" id="mL">${BACK}</button></div><div>${sw('oM',!P.mute,'Sound')}${sw('oR',P.read,'Read to me')}</div><div class="keys">${o.keys.map(k=>`<b>${k[0]}</b><span>${k[1]}</span>`).join('')}</div>`);
  $('oM').onchange=e=>{P.mute=!e.target.checked;save();audio();for(const n in loops)if(P.mute)loops[n].g.gain.value=0};$('oR').onchange=e=>{P.read=e.target.checked;save();if(!P.read)try{speechSynthesis.cancel()}catch(x){}};$('mG').onclick=shut;$('mA').onclick=()=>{shut();G.start()};$('mL').onclick=leave}
-function ending(icon,title,text,more){G.over=true;P.hero=1;save();tada();untell();sheet(`<div class="pic">${icon}</div><h2>${title}</h2><p class="big">${text}</p>${more?`<p>${more}</p>`:''}<div class="more"><button class="btn y" id="mG">▶ Keep playing</button><button class="btn" id="mL">⛵ Back to the boat</button></div>`);$('mG').onclick=shut;$('mL').onclick=leave;if(P.read)speak(title)}
+function ending(icon,title,text,more){G.over=true;P.hero=1;save();tada();untell();sheet(`<div class="pic">${icon}</div><h2>${title}</h2><p class="big">${text}</p>${more?`<p>${more}</p>`:''}<div class="more"><button class="btn y" id="mG">▶ Keep playing</button><button class="btn" id="mL">${BACK}</button></div>`);$('mG').onclick=shut;$('mL').onclick=leave;if(P.read)speak(title)}
 // ---------- Controls ----------
 const inp={keys:new Set(),sx:0,sy:0,x:0,y:0};const st=$('stick');
 st.onpointerdown=e=>{audio();st.setPointerCapture(e.pointerId);st.on=true;push(e)};st.onpointermove=e=>{if(st.on)push(e)};st.onpointerup=st.onpointercancel=()=>{st.on=false;inp.sx=inp.sy=0;knob()};

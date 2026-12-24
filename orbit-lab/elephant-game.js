@@ -1,4 +1,4 @@
-// Be the Forest Elephant: the game. A secret part of Ocean Lab. He eats, splashes and plants his way through Loango, then saves a calf and takes the whole family to the beach.
+// Be the Forest Elephant: the game. Part of Ocean Lab. He eats, splashes and plants his way through Loango, then saves a calf and takes the whole family to the beach.
 (()=>{
 'use strict';
 const S=ELEPHANTSIM,W=SEAWORLD,A=W.loango,G=window.__elephant={mode:'load',done:{}},{clamp,D,ss,mix,dist}=S,touch=()=>matchMedia('(pointer:coarse)').matches;

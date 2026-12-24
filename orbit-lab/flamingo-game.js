@@ -1,4 +1,4 @@
-// Be the Flamingo: the game. A secret part of Ocean Lab. He starts as a gray young flamingo in a lagoon in Namibia, and ends up bright pink with a nest of his own.
+// Be the Flamingo: the game. Part of Ocean Lab. He starts as a gray young flamingo in a lagoon in Namibia, and ends up bright pink with a nest of his own.
 (()=>{
 'use strict';
 const S=FLAMSIM,W=SEAWORLD,A=W.lagoon,G=window.__flam={mode:'load',done:{}},{clamp,D}=S,near=max=>S.near(G.p,G.w.patches,max),at=(o,d)=>Math.hypot(G.p.x-o.x,G.p.y-o.y)<d;

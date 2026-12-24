@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Animal Lab · Brain Blasters</title>
+<meta name="description" content="Play as 11 real animals: a whale, a fox, a sloth, an elephant and more. It opens when an explorer's journal in Ocean Lab is full.">
+<meta name="theme-color" content="#1f7a5c">
+<link rel="stylesheet" href="fonts.css?v=2">
+<style>
+:root{color-scheme:light;--ink:#130d2b;--yellow:#FFD93D;--blue:#2F80ED;--dim:#4d5478}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:700 16px/1.35 'Comic Neue','Comic Sans MS',system-ui,sans-serif;background:#1f7a5c linear-gradient(#2fa37a,#17604a) fixed;padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:1120px;margin:0 auto}
+h1,h2{font-family:'Bangers','Impact',sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+h1{font-size:clamp(46px,9vw,72px);color:var(--yellow);-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;filter:drop-shadow(4px 4px 0 var(--ink));margin:14px 0 6px}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.btn{background:#fff;border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:7px 14px;min-height:44px;cursor:pointer;font:inherit;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.y{background:var(--yellow)}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+a:focus-visible,button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+#say{color:#fff;font-size:19px;margin:0 0 18px;text-shadow:0 1px 3px #0b3a2b}
+#go{background:#fffdf3;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}#go[hidden]{display:none}
+#go p{margin:0;font-size:18px;flex:1 1 260px}#go .bar{height:16px;border:3px solid var(--ink);border-radius:9px;background:#dfe9f5;overflow:hidden;margin-top:7px;max-width:420px}#go .bar i{display:block;height:100%;background:#36c27e}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:18px}
+.card{position:relative;background:#fffdf3;border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;color:inherit;text-decoration:none;display:flex;flex-direction:column;transition:transform .14s}
+a.card:hover{transform:translate(-2px,-3px) rotate(-.6deg)}a.card:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.pic{position:relative;aspect-ratio:3/2;display:grid;place-items:center;border-bottom:3px solid var(--ink);font-size:84px;line-height:1;overflow:hidden}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic em{position:absolute;right:8px;top:8px;font:400 17px/1 'Bangers';letter-spacing:.5px;background:var(--yellow);border:2.5px solid var(--ink);border-radius:8px;padding:5px 8px 4px}
+.txt{padding:11px 14px 13px;display:flex;flex-direction:column;gap:5px;flex:1}.txt h2{font-size:27px}.txt p{margin:0;font-size:16px;color:var(--dim);flex:1}
+.txt b{font:400 21px/1 'Bangers';letter-spacing:.5px;background:var(--yellow);border:3px solid var(--ink);border-radius:9px;padding:9px 10px 7px;text-align:center;margin-top:5px}
+.shut{background:#e3ebe7;box-shadow:3px 3px 0 #130d2b88}.shut .pic{background:#c4d3cc!important;filter:grayscale(1)}.shut .pic span{opacity:.35}.shut .txt b{background:#fff}
+@media(max-width:560px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pic{font-size:58px}.txt{padding:9px 10px 11px}.txt h2{font-size:22px}.txt p{font-size:15px;line-height:1.25}.txt b{font-size:18px}.pic em{font-size:14px;right:5px;top:5px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}a.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><a class="btn" id="back" href="index.html">← Orbit Lab</a><button class="btn y" id="any">🎲 Surprise me!</button></div>
+ <h1>ANIMAL LAB</h1>
+ <p id="say"></p>
+ <div id="go" hidden></div>
+ <div id="cards"></div>
+</main>
+<script src="animal-list.js"></script>
+<script>
+(()=>{'use strict';
+const A=ANIMALS,$=i=>document.getElementById(i),url=a=>a.key+'.html?from=lab',ok=/^data:image\/jpeg;base64,[\w+/=]+$/;
+function show(){const s=A.look(),pics=A.photos(),open=A.list.filter(s.open);
+ $('say').textContent=s.full?'You found all 50 animals! Now you can be one. Who will you be today?':'Fill your explorer’s journal to open every door!';
+ $('go').hidden=s.full;$('go').innerHTML=s.full?'':`<p>You’ve found <b>${s.n} of ${A.ALL}</b> animals.<span class="bar" style="display:block"><i style="width:${s.n/A.ALL*100}%"></i></span></p><a class="btn y" href="ocean.html#journal">📷 Find more animals</a>`;$('any').hidden=!open.length;
+ $('cards').innerHTML=A.list.map(a=>{const y=s.open(a),n=s.goals(a),p=ok.test(pics[a.id])?pics[a.id]:'',in_=`<div class="pic" style="background:linear-gradient(${a.c})"><span aria-hidden="true">${a.icon}</span>${y&&p?`<img alt="" src="${p}">`:''}${y&&s.hero(a)?'<em>★ DONE!</em>':y&&n?`<em>${n} of ${a.n||8}</em>`:''}</div><div class="txt"><h2>${a.name}</h2><p>${y?a.trick:'Take its photo in Explorer Mode to play.'}</p><b>${y?'▶ Play':'🔒 Not yet'}</b></div>`;return y?`<a class="card" href="${url(a)}" data-k="${a.key}">${in_}</a>`:`<div class="card shut" data-k="${a.key}">${in_}</div>`}).join('')}
+$('any').onclick=()=>{const s=A.look(),l=A.list.filter(s.open),f=l.filter(a=>!s.hero(a)),k=f.length?f:l;location.href=url(k[Math.floor(Math.random()*k.length)])};
+addEventListener('pageshow',show);show()})();
+</script>
+</body>
+</html>

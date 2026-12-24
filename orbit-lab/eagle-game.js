@@ -1,4 +1,4 @@
-// Be the Bald Eagle: the game. A secret part of Ocean Lab. He soars, spots, swoops and rows, builds a nest that weighs more than a car, and teaches his young one to fly.
+// Be the Bald Eagle: the game. Part of Ocean Lab. He soars, spots, swoops and rows, builds a nest that weighs more than a car, and teaches his young one to fly.
 (()=>{
 'use strict';
 const S=EAGLESIM,W=SEAWORLD,A=W.maine,G=window.__eagle={mode:'load',done:{}},{clamp,D,ss,mix,dist,NEST,WARM,SNAGS}=S,touch=()=>matchMedia('(pointer:coarse)').matches,$=i=>document.getElementById(i);

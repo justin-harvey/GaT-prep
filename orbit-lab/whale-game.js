@@ -1,4 +1,4 @@
-// Be the Whale: the game. A secret part of Ocean Lab. He is a humpback in a bay off Newfoundland: swim, breathe, gulp krill, blow a net of bubbles, leap, and dive to the bottom.
+// Be the Whale: the game. Part of Ocean Lab. He is a humpback in a bay off Newfoundland: swim, breathe, gulp krill, blow a net of bubbles, leap, and dive to the bottom.
 (()=>{
 'use strict';
 const S=WHALESIM,W=SEAWORLD,A=W.deep,$=i=>document.getElementById(i),{clamp,mix,D}=S,TEST=/[?&]test/.test(location.search),memory={};
@@ -71,10 +71,10 @@ G.gulp=gulp;G.net=net;
 
 // ---------- Windows ----------
 function sheet(h){$('sheet').innerHTML=h;$('modal').hidden=false;G.paused=true;const b=$('sheet').querySelector('button');if(b)b.focus({preventScroll:true})}function shut(){$('modal').hidden=true;G.paused=false}
-function leave(){try{speechSynthesis.cancel()}catch(e){}location.href='ocean.html#wild=newfoundland'}G.leave=leave;
-function finish(){G.over=true;const first=!P.hero;P.hero=1;save();tada();untell();sheet(`<div class="pic">🐋</div><h2>${first?'You’re a real humpback!':'What a whale!'}</h2><p class="big">You swam, you breathed, you ate, you jumped, and you found the old anchor at the bottom of the sea.</p><p>Want to keep going? Try the stone arch, or find the silver fish.</p><div class="more"><button class="btn y" id="mG">▶ Keep swimming</button><button class="btn" id="mL">⛵ Back to the boat</button></div>`);$('mG').onclick=shut;$('mL').onclick=leave;if(P.read&&!TEST)speak('You’re a real humpback!')}
+const LAB=/[?&]from=lab\b/.test(location.search),BACK=LAB?'🐾 Animal Lab':'⛵ Back to the boat';function leave(){try{speechSynthesis.cancel()}catch(e){}location.href=LAB?'animal-lab.html':'ocean.html#wild=newfoundland'}G.leave=leave;
+function finish(){G.over=true;const first=!P.hero;P.hero=1;save();tada();untell();sheet(`<div class="pic">🐋</div><h2>${first?'You’re a real humpback!':'What a whale!'}</h2><p class="big">You swam, you breathed, you ate, you jumped, and you found the old anchor at the bottom of the sea.</p><p>Want to keep going? Try the stone arch, or find the silver fish.</p><div class="more"><button class="btn y" id="mG">▶ Keep swimming</button><button class="btn" id="mL">${BACK}</button></div>`);$('mG').onclick=shut;$('mL').onclick=leave;if(P.read&&!TEST)speak('You’re a real humpback!')}
 const sw=(id,on,t,d='')=>`<label class="sw"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${t}${d?`<small>${d}</small>`:''}</span></label>`;
-function options(){sheet(`<h2>Taking a rest</h2><div class="more"><button class="btn y" id="mG">▶ Keep swimming</button></div><div class="more"><button class="btn" id="mA">↻ Start over</button><button class="btn" id="mL">⛵ Back to the boat</button></div><div>${sw('oM',!P.mute,'Sound')}${sw('oR',P.read,'Read to me')}</div>
+function options(){sheet(`<h2>Taking a rest</h2><div class="more"><button class="btn y" id="mG">▶ Keep swimming</button></div><div class="more"><button class="btn" id="mA">↻ Start over</button><button class="btn" id="mL">${BACK}</button></div><div>${sw('oM',!P.mute,'Sound')}${sw('oR',P.read,'Read to me')}</div>
  <div class="keys"><b>⬅ ➡ ⬆ ⬇</b><span>Steer</span><b>W S</b><span>Faster, slower</span><b>Space</b><span>Gulp!</span><b>B</b><span>Bubbles</span><b>Drag</b><span>Look around</span></div>`);
  $('oM').onchange=e=>{P.mute=!e.target.checked;save();audio();sounds(0)};$('oR').onchange=e=>{P.read=e.target.checked;save();if(!P.read)try{speechSynthesis.cancel()}catch(x){}};$('mG').onclick=shut;$('mA').onclick=start;$('mL').onclick=leave}
 

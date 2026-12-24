@@ -16,18 +16,17 @@ What's next for Brain Blasters. The top of each list comes first. Move an item t
 5. **Fly between cities.** Choose a city on a globe and see the trip on the way.
 6. **More places.** The islands and wild coasts from Explorer Mode.
 
-## Be the Whale (a secret in Ocean Lab)
+## Be the Whale
 
 ### Next
 
-1. **Playtest on the real iPad.** Is it smooth? Is the jump easy? Does he find the secret by himself, or is the hint too hidden?
-2. **Be the sperm whale.** The same game, but deep and dark. Clicks light up what's ahead, and he hunts squid.
-3. **A team bubble net.** Other humpbacks join the ring, as they do in real life.
-4. **Whale song.** A button to sing, and a far-away whale who answers.
+1. **Playtest on the real iPad.** Is it smooth? Is the jump easy?
+2. **A team bubble net.** Other humpbacks join the ring, as they do in real life.
+3. **Whale song.** A button to sing, and a far-away whale who answers.
 
 Facts to keep right: a humpback's blow is 10 to 16 feet high (a fin whale's can pass 40). Humpbacks usually dive for 4 to 15 minutes and can stay down about 45. A sperm whale's dive often reaches 2,000 feet and lasts about 45 minutes, and its blow leans forward and to the left (NOAA, Alaska Department of Fish and Game).
 
-## Be the Flamingo (a secret in Ocean Lab)
+## Be the Flamingo
 
 ### Next
 
@@ -36,9 +35,15 @@ Facts to keep right: a humpback's blow is 10 to 16 feet high (a fin whale's can 
 3. **Feed the chick.** Flamingo parents make a red milk for their chicks.
 4. **The chick grows up.** He turns pink too, one meal at a time.
 
-## One animal to be in every biome (secrets like Be the Whale and Be the Flamingo)
+## One animal to be in every biome
 
-The goal: every kind of wild place in Explorer Mode hides one animal he can become. Tap the animal three times at its home. Each game has one big trick that no other game has. `animal-kit.js` has the parts they can share.
+Done: every kind of wild place in Explorer Mode has one animal he can become. A photo in the journal opens its game, and a full journal opens Animal Lab. Each game has one big trick that no other game has.
+
+### Animal Lab: what could come next
+
+1. **Playtest on the real iPad.** All 11 games, one at a time. Which are too easy or too hard?
+2. **More animals.** Every other animal in the journal could get a game. Polar bear, narwhal, manatee and jaguar would each bring a new trick.
+3. **A trophy shelf.** A small statue in Animal Lab for each game he finishes.
 
 | Biome | Place | Animal | The big trick | Status |
 |---|---|---|---|---|
@@ -51,8 +56,8 @@ The goal: every kind of wild place in Explorer Mode hides one animal he can beco
 | Swamp | The Everglades | Alligator | Float like a log, then carry the babies in a gentle mouth | Built |
 | Northern woods | Maine | Bald eagle | Swoop for sticks and build a nest until it's huge | Built |
 | Sea cliffs | Iceland | Arctic tern | Hover, dive for fish, then fly to Antarctica | Built |
-| Deep sea | Home Waters | Sperm whale | Hunt squid in the dark with clicks | **Next** |
-| Dry grassland | Patagonia | Guanaco | Lookout duty, running and spitting | |
+| Deep sea | Home Waters | Sperm whale | Hunt squid in the dark with clicks | Built |
+| Dry grassland | Patagonia | Guanaco | Lookout duty, running and spitting | Built |
 
 ### Be the Arctic fox: what could come next
 
@@ -113,7 +118,21 @@ Facts to keep right for the eagle: sources disagree on how sharp its eyes are (t
 
 Facts to keep right for the tern: they don't build with sticks. The nest is a shallow scrape on the ground, and they hover before they dive (Cornell Lab, Audubon). The 44,000 miles come from tiny trackers on birds from Greenland and Iceland (Egevang, 2010). The way home is a giant S that follows the wind.
 
-Facts to keep right for the others: check them before each game is built.
+### Be the Sperm Whale: what could come next
+
+1. **More to find in the dark.** A whale skeleton full of little animals, a hot spring, a sleeping shark.
+2. **The baby's first dive.** It follows him down a little deeper each time.
+3. **Make up a pattern.** He taps his own click pattern, and the family answers with it.
+
+Facts to keep right for the sperm whale: only family groups in warm water have babies, so the game is set near the Canary Islands. Orcas really do hunt sperm whales. The circle is called a marguerite, the French word for daisy (International Whaling Commission). Naps are 10 to 15 minutes. A giant squid's eye is up to 10 inches across (Smithsonian).
+
+### Be the Guanaco: what could come next
+
+1. **Neck wrestling.** Males push with their necks and chests to win land.
+2. **Snow.** The herd walks down from the hills before winter.
+3. **Swim.** Guanacos are strong swimmers.
+
+Facts to keep right for the guanaco: zoos give 35 to 40 miles an hour, so the game says "about 35." Spit goes up to 6 feet (San Diego Zoo). Male guanacos lead the family groups, and lookouts are often males.
 
 ## Orbit Lab
 

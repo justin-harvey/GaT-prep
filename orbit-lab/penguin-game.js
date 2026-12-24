@@ -1,4 +1,4 @@
-// Be the Penguin: the game. A secret part of Ocean Lab. One big day (and ten weeks) for a gentoo penguin in the Falkland Islands.
+// Be the Penguin: the game. Part of Ocean Lab. One big day (and ten weeks) for a gentoo penguin in the Falkland Islands.
 (()=>{
 'use strict';
 const S=PENGSIM,W=SEAWORLD,A=W.falklands,G=window.__peng={mode:'load',done:{}},{clamp,D,ss,mix}=S,at=(o,d)=>S.near(G.p,o,d),wet=p=>['swim','fly','wait'].includes(p.mode);

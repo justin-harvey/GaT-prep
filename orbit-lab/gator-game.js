@@ -1,4 +1,4 @@
-// Be the Alligator: the game. A secret part of Ocean Lab. A mother alligator floats, snaps, digs and bellows, and then carries eight babies to the water in her mouth.
+// Be the Alligator: the game. Part of Ocean Lab. A mother alligator floats, snaps, digs and bellows, and then carries eight babies to the water in her mouth.
 (()=>{
 'use strict';
 const S=GATORSIM,W=SEAWORLD,A=W.glades,G=window.__gator={mode:'load',done:{}},{clamp,D,ss,mix,dist,NEST,HOLE}=S,touch=()=>matchMedia('(pointer:coarse)').matches;

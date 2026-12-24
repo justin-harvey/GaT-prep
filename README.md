@@ -34,6 +34,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 | [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions and three lab sizes | Free |
 | [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the five layers of the Earth, with 10 missions, fossils, minerals and volcanoes | Free |
 | [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator with 14 missions, including landings on the Moon, Mars and Venus, a gravity assist to Mercury, an orbit around Jupiter and a Grand Tour of the giant planets, plus Free Flight, a tour of all eight planets and a Space Academy | Free |
+| [Animal Lab](#animal-lab-and-playing-as-an-animal) | Be 11 real animals: a whale, a fox, a sloth, an elephant and more. It appears when all 50 animals are in the explorer's journal | Free |
 
 **Arcade and team play**
 
@@ -47,15 +48,18 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
-- **Be the Arctic Tern (a secret).** In Explorer Mode in Iceland, tap the Arctic tern three times and he *becomes* one. He hangs still in the air, dives for little fish, brings one to his partner, and chases a fox away from the eggs. Then comes the longest trip any animal makes: he flies with a flock past palm islands, rides an S-shaped river of wind through the night, reaches the icebergs, and comes all the way home.
-- **Be the Bald Eagle (a secret).** In Explorer Mode in Maine, tap the bald eagle three times and he *becomes* one. He rides warm air way up high, uses his eagle eyes to find a moose, swoops down and snatches fish, rows a giant one to shore with his wings, builds a nest that ends up heavier than a car, feeds his chicks, and teaches his young one to fly.
-- **Be the Alligator (a secret).** In Explorer Mode at the Everglades, tap an alligator three times and become one. She floats like a log until a bird lands on her, snaps up fish, digs a pool that other animals share, builds a nest, and bellows so low that the water dances on her back. Then she carries eight babies to the water in a very gentle mouth.
-- **Be the Sloth (a secret).** In Explorer Mode at the Amazon's mouth, tap the sloth three times and he *becomes* one. Everything is slow, and that's how he wins: he climbs hand over hand, holds still when a harpy eagle looks his way, turns his head 270 degrees, does the once-a-week poo dance, swims a river, and gives a baby sloth the slowest high five in the world.
-- **Be the Forest Elephant (a secret).** In Explorer Mode at Loango in Gabon, tap a forest elephant three times and he *becomes* one. His trunk grabs fruit, slurps up water and sprays his cousin. He takes a mud bath, plants a tree the way elephants really do (plop!), calls his family with a rumble, pulls a stuck calf out of the mud, and walks everyone to the beach at sunset.
-- **Be the Penguin (a secret).** In Explorer Mode at the Falkland Islands, tap a gentoo penguin three times and he *becomes* one. He waddles down the penguin road to the sea, flies underwater at 22 miles an hour, chases fish through the kelp, leaps for air and out-turns a sea lion. Then he surfs a real breaking wave and skids up the beach on his belly. On land he brings pebbles to his partner, catches a neighbor stealing one, and gets chased by his own hungry chicks.
-- **Be the Arctic Fox (a secret).** In Explorer Mode at Svalbard, tap a fox three times and he *becomes* a young Arctic fox. A map shows the trip over the sea ice to Greenland. There he trots through the snow leaving paw prints, turns until both ears match, and pounces nose first until only his legs and tail stick out. He buries a snack, sleeps through a snowstorm under the northern lights, waits for a polar bear's leftovers, and walks home while the snow melts and his white coat turns brown. Six pups are waiting in the den.
-- **Be the Flamingo (a secret).** In Explorer Mode at the Skeleton Coast, tap a flamingo three times and he *becomes* one: gray, young and hungry. He wades a warm lagoon, stomps left, right, left, right until the mud swirls, swings his upside-down beak to catch shrimp, and turns pinker with every meal. Then he copies the flock's dance, builds a mud nest shaped like a little volcano, and hatches a fluffy gray chick who follows him around.
-- **Be the Whale (a secret).** In Explorer Mode at Newfoundland, tap the humpback three times and he *becomes* the whale. He swims a bay above and below the water, comes up to blow a giant spout and fill his air, gulps pink krill with a huge open mouth, blows a net of bubbles, leaps out of the sea and dives 200 feet to an old anchor.
+- **Animal Lab, and 11 animals to be.** Eleven of the animals in the explorer's journal have a 🎮 sign. Photograph one, and a **Be the…** button opens a game where he *is* that animal. When all 50 animals are in the journal, a new **Animal Lab** appears on the home screen and in Orbit Lab, with all 11 games in one place and his own photos on the cards.
+- **Be the Guanaco.** He *becomes* the llama's wild cousin in Patagonia. He eats a cactus, stands guard on a hill, spots a puma in the grass, warns everyone with a laughing alarm, and runs 35 miles an hour with the herd. Then there's the family poop pile, a dust bath, a spitting contest, and a brand-new baby who needs help standing up.
+- **Be the Sperm Whale.** He *becomes* the biggest hunter in the sea. The deep is pitch black, so he sends out clicks, and each one lights up the sea floor as it goes by: a sunken ship, rock towers, a coral garden, and squid. He wrestles a giant squid, joins a circle of whales to keep the baby safe from orcas (with a poop cloud, which is real), learns to talk in clicks, and naps standing up.
+- **Be the Arctic Tern.** He *becomes* the Arctic tern he photographed in Iceland. He hangs still in the air, dives for little fish, brings one to his partner, and chases a fox away from the eggs. Then comes the longest trip any animal makes: he flies with a flock past palm islands, rides an S-shaped river of wind through the night, reaches the icebergs, and comes all the way home.
+- **Be the Bald Eagle.** He *becomes* the bald eagle he photographed in Maine. He rides warm air way up high, uses his eagle eyes to find a moose, swoops down and snatches fish, rows a giant one to shore with his wings, builds a nest that ends up heavier than a car, feeds his chicks, and teaches his young one to fly.
+- **Be the Alligator.** He *becomes* a mother alligator in the Everglades. She floats like a log until a bird lands on her, snaps up fish, digs a pool that other animals share, builds a nest, and bellows so low that the water dances on her back. Then she carries eight babies to the water in a very gentle mouth.
+- **Be the Sloth.** He *becomes* the sloth he photographed in the Amazon. Everything is slow, and that's how he wins: he climbs hand over hand, holds still when a harpy eagle looks his way, turns his head 270 degrees, does the once-a-week poo dance, swims a river, and gives a baby sloth the slowest high five in the world.
+- **Be the Forest Elephant.** He *becomes* a forest elephant at Loango in Gabon. His trunk grabs fruit, slurps up water and sprays his cousin. He takes a mud bath, plants a tree the way elephants really do (plop!), calls his family with a rumble, pulls a stuck calf out of the mud, and walks everyone to the beach at sunset.
+- **Be the Penguin.** He *becomes* a gentoo penguin in the Falkland Islands. He waddles down the penguin road to the sea, flies underwater at 22 miles an hour, chases fish through the kelp, leaps for air and out-turns a sea lion. Then he surfs a real breaking wave and skids up the beach on his belly. On land he brings pebbles to his partner, catches a neighbor stealing one, and gets chased by his own hungry chicks.
+- **Be the Arctic Fox.** He *becomes* a young Arctic fox in Svalbard. A map shows the trip over the sea ice to Greenland. There he trots through the snow leaving paw prints, turns until both ears match, and pounces nose first until only his legs and tail stick out. He buries a snack, sleeps through a snowstorm under the northern lights, waits for a polar bear's leftovers, and walks home while the snow melts and his white coat turns brown. Six pups are waiting in the den.
+- **Be the Flamingo.** He *becomes* a flamingo on the Skeleton Coast: gray, young and hungry. He wades a warm lagoon, stomps left, right, left, right until the mud swirls, swings his upside-down beak to catch shrimp, and turns pinker with every meal. Then he copies the flock's dance, builds a mud nest shaped like a little volcano, and hatches a fluffy gray chick who follows him around.
+- **Be the Whale.** He *becomes* the humpback whale he photographed off Newfoundland. He swims a bay above and below the water, comes up to blow a giant spout and fill his air, gulps pink krill with a huge open mouth, blows a net of bubbles, leaps out of the sea and dives 200 feet to an old anchor.
 - **Sky Lab.** A new part of Orbit Lab where he flies a red seaplane with Captain Waffle over the 12 cities from Ocean Lab. He takes off from the harbor, follows rings past the Opera House, under the Golden Gate Bridge and around the Statue of Liberty, learns a short fact at each famous sight, and splashes down between the buoys. Nothing can crash. Flight School comes first: he checks the plane with Gizmo, learns the controls from Captain Waffle, and earns his pilot wings. He can also just fly around, do loops and rolls, sit in the pilot's seat, and see the city lights at night. It works with a keyboard, or two thumbs on a tablet or phone. Dives have no speed limit.
 - **True-to-size animals.** The big animals in Ocean Lab are now as big as large real ones: a 54-foot sperm whale, a 50-foot humpback, an 11-foot elephant and a 17-foot giraffe. `tools/animals/sizes.html` shows them side by side.
 - **Ocean Lab.** A new part of Orbit Lab where he sails a small boat in a 3D cartoon ocean. Ten voyages teach how sails work, how to steer by chart, compass and stars, and how to cross the real Atlantic on the trade winds. Storms raise swells more than 5 meters tall. In Free Sail he can cross any ocean, watch the coast rise on the horizon and land at 27 ports or on any wild shore. Open it from Orbit Lab's start screen. See [Ocean Lab](#ocean-lab-part-of-orbit-lab) below.
@@ -465,9 +469,16 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 - **12 badges:** one for each part of the Atlantic, plus Night Watch, Steady Hands, Bird Spotter, Penguin Detective, Field Scientist, In Darwin's Wake and Master Naturalist.
 - **What's real:** where each animal lives, the facts, and Darwin's dates and stories. **What's simpler:** animals from the same region share one small bay, and small ones such as puffins and kingfishers are drawn larger than life so he can see them.
 
+### Animal Lab and playing as an animal
+
+- **How to open them:** 11 of the 50 animals in Explorer Mode have a 🎮 sign in the journal. A photo of one opens its game, from the photo itself, from its page in the journal, and from a button at the place where it lives. A game always goes back to where he came from.
+- **Animal Lab** (`orbit-lab/animal-lab.html`) shows up on the home screen and in Orbit Lab once all 50 animals are in the journal. It has all 11 games on one page, with his own photos, a count of what he has done in each, and a **Surprise me!** button that picks one he hasn't finished.
+- `orbit-lab/animal-list.js` is the one list of playable animals. The journal, the menus and Animal Lab all read it. To add an animal, add a line there, its colors (`.plunge`) in `ocean.html`, and its page.
+- The newer games share `animal-rules.js` (rules), `animal-stage.js` (ground, water, plants, camera), `animal-plants.js`, `animal-play.js` (buttons and maps), `animal-kit.js` (goals, facts, sounds) and `animal-checks.js`.
+
 ### Be the Whale
 
-A secret inside Ocean Lab. In Explorer Mode, sail to Newfoundland and tap the humpback three times. (A three-star photo of him gives a hint.) After that, a **Be the whale** button waits there. It's its own page, `orbit-lab/whale.html`.
+Photograph the humpback whale at Newfoundland in Explorer Mode to open it. It's its own page, `orbit-lab/whale.html`.
 
 - **Six things to do:** swim, breathe, gulp krill, blow a bubble net, leap, and find the anchor at the bottom. Each one teaches a short fact. Then he can swim as long as he likes, through the stone arch and past the silver fish.
 - **Controls:** the same speed lever and stick as Sky Lab, or W and S with the arrow keys. **Gulp!** (Space) aims itself at krill that are close. **Bubbles** (B) swims a ring around them.
@@ -477,7 +488,7 @@ A secret inside Ocean Lab. In Explorer Mode, sail to Newfoundland and tap the hu
 
 ### Be the Flamingo
 
-The second secret. In Explorer Mode, sail to the Skeleton Coast in Namibia and tap a flamingo three times. (A three-star photo of one gives a hint.) After that, a **Be the flamingo** button waits there. It's its own page, `orbit-lab/flamingo.html`.
+Photograph a flamingo at the Skeleton Coast in Namibia in Explorer Mode to open it. It's its own page, `orbit-lab/flamingo.html`.
 
 - **Seven things to do:** wade, stomp, eat upside down, rest on one leg, turn pink, dance and build a nest. Each one teaches a short fact. Going from gray to all pink takes about 4 to 8 meals.
 - **Controls:** a stick to wade (or the arrow keys), two big foot buttons for stomping, dancing and swinging the beak (or left and right), and one yellow button that changes with where he stands: Stomp, Dance, Build, Mud, Sit (or Space). In the dance, **Look** and **Wings** are the up and down arrows.
@@ -487,7 +498,7 @@ The second secret. In Explorer Mode, sail to the Skeleton Coast in Namibia and t
 
 ### Be the Arctic Fox
 
-The third secret. In Explorer Mode, sail to Svalbard and tap an Arctic fox three times. (A three-star photo of one gives a hint.) After that, a **Be the fox** button waits there. It's its own page, `orbit-lab/fox.html`.
+Photograph an Arctic fox at Svalbard in Explorer Mode to open it. It's its own page, `orbit-lab/fox.html`.
 
 - **Eight things to do:** trot, listen, pounce, bury a snack, sleep through a storm, find the snack again, follow the polar bear, and open the den. Each one teaches a short fact.
 - **Listening:** something scratches under the snow. He turns until both ears on the dial light up the same. The sound really does come from the left or the right, but the dial and the rings on the snow show it too, so it works with the sound off.
@@ -498,7 +509,7 @@ The third secret. In Explorer Mode, sail to Svalbard and tap an Arctic fox three
 
 ### Be the Penguin
 
-The fourth secret. In Explorer Mode, sail to the Falkland Islands and tap a gentoo penguin three times. (A three-star photo of one gives a hint.) After that, a **Be the penguin** button waits there. It's its own page, `orbit-lab/penguin.html`.
+Photograph a gentoo penguin at the Falkland Islands in Explorer Mode to open it. It's its own page, `orbit-lab/penguin.html`.
 
 - **Eight things to do:** waddle to the sea, hit 22 miles an hour, eat six fish, leap three times, dodge the sea lion, surf a wave, build a nest, and run from the chicks. Each one teaches a short fact.
 - **Controls:** a stick (or the arrow keys), a speed button to hold (or hold Space), and one yellow button that changes with what's nearby: Surf, Push, Pick it up, Give, Take it back, Feed.
@@ -509,7 +520,7 @@ The fourth secret. In Explorer Mode, sail to the Falkland Islands and tap a gent
 
 ### Be the Forest Elephant
 
-The fifth secret. In Explorer Mode, sail to Loango in Gabon and tap a forest elephant three times. After that, a **Be the elephant** button waits there. It's its own page, `orbit-lab/elephant.html`.
+Photograph a forest elephant at Loango in Gabon in Explorer Mode to open it. It's its own page, `orbit-lab/elephant.html`.
 
 - **Eight things to do:** walk the elephant road, eat fruit, win a water fight, get muddy, plant a tree, call the family, save a calf, and go to the beach.
 - **Controls:** a stick (or the arrow keys), one yellow button that changes with what's nearby (Shake, Grab, Throw mud, Plop, Help, Pull), and a round button to hold for the trunk: Slurp by the water, Spray when it's full, Rumble to call the family.
@@ -521,7 +532,7 @@ The fifth secret. In Explorer Mode, sail to Loango in Gabon and tap a forest ele
 
 ### Be the Sloth
 
-The sixth secret. In Explorer Mode, sail to the Amazon's mouth and tap the sloth three times. After that, a **Be the sloth** button waits there. It's its own page, `orbit-lab/sloth.html`.
+Photograph the sloth at the Amazon's mouth in Explorer Mode to open it. It's its own page, `orbit-lab/sloth.html`.
 
 - **Eight things to do:** climb, munch five bunches of leaves, sneak past the eagle, warm up in the sun, find three friends, climb down for the once-a-week poo, swim the river, and give a high five.
 - **Controls:** a stick (or the arrow keys) and one yellow button. We watch from the side, so up on the stick is up in the tree. Letting go of the stick means holding still, and that matters: when the eagle's eye opens, FREEZE. If she sees him move, he only slips back a little way.
@@ -531,7 +542,7 @@ The sixth secret. In Explorer Mode, sail to the Amazon's mouth and tap the sloth
 
 ### Be the Alligator
 
-The seventh secret. In Explorer Mode, sail to the Everglades and tap an alligator three times. After that, a **Be the alligator** button waits there. It's its own page, `orbit-lab/gator.html`. She's a mother, because only mother alligators guard the nest.
+Photograph an alligator at the Everglades in Explorer Mode to open it. It's its own page, `orbit-lab/gator.html`. She's a mother, because only mother alligators guard the nest.
 
 - **Eight things to do:** swim, float like a log, catch four fish, dig a gator hole, build a nest, bellow at a rival, dig up the eggs, and carry the babies.
 - **Controls:** a stick (or the arrow keys), one yellow button (Snap, Dig, Bite, Pile it up, Pick them up, Let them swim), and a round button to hold for the bellow.
@@ -542,7 +553,7 @@ The seventh secret. In Explorer Mode, sail to the Everglades and tap an alligato
 
 ### Be the Bald Eagle
 
-The eighth secret. In Explorer Mode, sail to Maine and tap the bald eagle three times. After that, a **Be the eagle** button waits there. It's its own page, `orbit-lab/eagle.html`.
+Photograph the bald eagle at Maine in Explorer Mode to open it. It's its own page, `orbit-lab/eagle.html`.
 
 - **Eight things to do:** take off, soar, use eagle eyes, catch three fish, row to shore, build a giant nest, feed the chicks, and give a flying lesson.
 - **Controls:** a stick (or the arrow keys: up climbs, down dives), one yellow button (Take off, Swoop, Grab, Row, Land, Share), and a round button to hold for eagle eyes (Shift on a keyboard). He can't crash: near the treetops or the water he levels off by himself.
@@ -553,13 +564,31 @@ The eighth secret. In Explorer Mode, sail to Maine and tap the bald eagle three 
 
 ### Be the Arctic Tern
 
-The ninth secret. In Explorer Mode, sail to Iceland and tap an Arctic tern three times. After that, a **Be the tern** button waits there. It's its own page, `orbit-lab/tern.html`.
+Photograph an Arctic tern at Iceland in Explorer Mode to open it. It's its own page, `orbit-lab/tern.html`.
 
 - **Eight things to do:** hover, catch four fish, give a fish as a gift, chase off a fox, leave with the flock, ride the wind, find krill in Antarctica, and fly home.
 - **Controls:** a stick (or the arrow keys: up climbs, down dives), a round button to hold for hovering (Space on a keyboard), and one yellow button (Land, Give, Take off, Dive at him, Fly south, Fly home). While he hovers, the stick nudges him sideways. When the circle on the water turns green, let go to dive. He can't crash.
 - **The trip:** about a minute and a half stands for about three months. A counter shows the real miles, and a map draws the way down and the way back.
 - **What's real:** Arctic terns fly about 44,000 miles a year, farther than any other animal. They follow the wind in a giant S, see more daylight than anyone, and dive at foxes (and people) who come near their nest. The nest is a shallow dent in the ground, so nobody builds anything. **What's simpler:** the chick grows up in seconds, and Africa and South America are too far away to see.
 - Opening `orbit-lab/tern.html?test` runs the checks.
+
+### Be the Sperm Whale
+
+Photograph the sperm whale in Home Waters in Explorer Mode to open it. It's its own page, `orbit-lab/deep.html`.
+
+- **Eight things to do:** fill up with air, dive 2,000 feet, find three hidden things, catch four squid, wrestle a giant squid, keep the baby safe, learn click talk, and take a nap standing up.
+- **Seeing with sound:** in the dark, hold **CLICK** (Space on a keyboard). Each click is a ball of sound that grows, and whatever it touches lights up and fades. Near a squid the clicks speed up into a buzz, as they do in real life. The round map only shows what his clicks have found.
+- **What's real:** sperm whales make the loudest clicks of any animal, hold their breath for more than an hour, sleep upright for 10 to 15 minutes, form a circle around their young with their heads in and tails out, and have been seen using poop clouds when orcas come near. Each group has its own click pattern. **What's simpler:** the sea is about 3,000 feet deep here and the dive takes 15 seconds instead of half an hour, he never runs out of air, and the circle forms under the water so he can see the flower shape.
+- Opening `orbit-lab/deep.html?test` runs the checks.
+
+### Be the Guanaco
+
+Photograph a guanaco in Patagonia in Explorer Mode to open it. It's its own page, `orbit-lab/guanaco.html`.
+
+- **Eight things to do:** eat lunch, stand guard, sound the alarm, outrun a puma, use the family poop pile, take a dust bath, win a spitting contest, and help a baby take its first steps.
+- **Controls:** a stick (or the arrow keys), one yellow button, and a round button that changes: LOOK on the hill, JUMP in the run, ROLL in the dust, and SPIT in the contest (hold to fill up, let go on green). The puma can get close but never catches anyone.
+- **What's real:** guanacos can run about 35 miles an hour on soft, padded feet, get most of their water from food, use shared dung piles to mark their land, spit up to 6 feet, and sound an alarm that's a bit like a laugh. A newborn, called a chulengo, can stand and run very soon. **What's simpler:** pumas do catch guanacos in real life, and a real baby takes longer than three nudges.
+- Opening `orbit-lab/guanaco.html?test` runs the checks.
 
 ### Sky Lab
 

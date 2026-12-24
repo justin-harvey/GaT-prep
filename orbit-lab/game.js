@@ -57,7 +57,7 @@ function home(){
  $('list').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audio();beep(520);build(L.MISSIONS.find(m=>m.id===b.dataset.m))});
  $('hAcad').innerHTML=`<span class="i">🎓</span><span><b>Space Academy</b><small>Learn the real words and pass the tests</small></span><span class="s" style="letter-spacing:0">🏅 ${badges()}/${A.LEVELS.length}</span>`;
  const f=read(FKEY);$('resume').hidden=!f;if(f)$('resume').textContent='▶ Keep flying: '+(L.MISSIONS.find(m=>m.id===f.m)||{name:''}).name;
- {const d=Object.keys((P.sea||{}).done||{}).length;$('seaS').textContent=d?'⭐ '+d+'/10':'';const k=Object.keys((P.air||{}).stars||{}).length;$('skyS').textContent=k?'⭐ '+k+'/12':''}
+ {const d=Object.keys((P.sea||{}).done||{}).length;$('seaS').textContent=d?'⭐ '+d+'/10':'';const k=Object.keys((P.air||{}).stars||{}).length;$('skyS').textContent=k?'⭐ '+k+'/12':'';const a=ANIMALS.look(),h=ANIMALS.list.filter(a.hero).length;$('hAnimals').hidden=!a.full;$('animalS').textContent=h?'⭐ '+h+'/'+ANIMALS.list.length:''}
  $('skyNote').textContent=P.sats.length?`You have ${P.sats.length} satellite${P.sats.length>1?'s':''} in the sky. Look for ${P.sats.length>1?'them':'it'} going around!`:'';
  W.setSats(P.sats);W.setNow(null);W.setPlan(null);W.setGoal(0);G.t=G.t||0;
  Object.assign(W.view,{mode:'home',focus:'earth',yaw:.75,pitch:.3});frameHome();

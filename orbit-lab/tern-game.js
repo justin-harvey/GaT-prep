@@ -1,4 +1,4 @@
-// Be the Arctic Tern: the game. A secret part of Ocean Lab. A bird as light as a deck of cards hovers, dives, chases off a fox, and flies to Antarctica and back.
+// Be the Arctic Tern: the game. Part of Ocean Lab. A bird as light as a deck of cards hovers, dives, chases off a fox, and flies to Antarctica and back.
 (()=>{
 'use strict';
 const S=TERNSIM,W=SEAWORLD,A=W.iceland,G=window.__tern={mode:'load',done:{}},{clamp,D,ss,mix,dist,MATE,TRIP,FAR,FLOE}=S,touch=()=>matchMedia('(pointer:coarse)').matches,$=i=>document.getElementById(i);
