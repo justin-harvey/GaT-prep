@@ -54,7 +54,7 @@ const A={
  pine(h=6){const p=[cyl(h*.03,h*.04,h*.2,0,h*.1,0,'#6b4a35',5)];for(let k=0;k<4;k++)p.push(paint(new T.ConeGeometry(h*(.30-.055*k),h*.36,8).translate(0,h*(.30+k*.19),0),k%2?'#2c6a48':'#357a52'));return p},
  person(c,hat,arm=.8){return[cyl(.26,.36,1,0,.75,0,c,7),ball(.25,0,1.48,0,'#f0c8a0',1),paint(new T.ConeGeometry(.26,.4,7).translate(0,1.8,0),hat),ball(.09,0,2.02,0,'#ffffff',0),beam([.26,1.05,0],[.72,1.05+arm,.05],.15,c),beam([-.26,1.05,0],[-.45,.6,.05],.15,c)]}
 };
-P0.art=A;
+P0.art=A;P0.path=path;P0.MAIN=MAIN;P0.RAIL=RAIL;
 const bulbs=['#ff4d5a','#ffd23f','#4fd68a','#5fb8ff','#ff9f43'];
 
 P0.sights=S=>{const at=(L,x,y,o={})=>{S.add(L,...E(x,y),{y:rise(...E(x,y))-.3,...o});clear(x,y,o.r||14)},r=rnd(12);

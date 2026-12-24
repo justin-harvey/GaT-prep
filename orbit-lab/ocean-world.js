@@ -165,7 +165,7 @@ function buildBoat(){
 }
 const ring=(g,l)=>{const p=g.attributes.position.array,q=l.geometry.attributes.position.array,w=NU+1;let o=0;const put=k=>{q[o++]=p[k*3];q[o++]=p[k*3+1];q[o++]=p[k*3+2]};for(let i=0;i<=NU;i++)put(i);for(let j=1;j<=NV;j++)put(j*w+NU);for(let i=NU-1;i>=0;i--)put(NV*w+i);for(let j=NV-1;j>=0;j--)put(j*w);l.geometry.attributes.position.needsUpdate=true};
 let tm=0;
-function sails(s,dt){
+W.sails=sails;function sails(s,dt){
  tm+=dt*(1.2+(s.aws||0)*.16);const boom=(s.boom||0),sg=Math.sign(boom)||-(s.side||1),up=s.up,H=9*up*[1,.8,.6][s.reef],full=clamp((s.at||0)/14,0,1)*(1-(s.luff||0)),flap=(s.luff||0)*clamp((s.aws||0)/5,.25,1.4)*(still.matches?.3:1);
  W.boomG.rotation.y=boom*R+(flap?Math.sin(tm*7)*.035*flap:0);
  const p=W.main.attributes.position.array;let o=0;for(let j=0;j<=NV;j++){const v=j/NV,c=4.75*Math.pow(1-v,.82)+.12;for(let i=0;i<=NU;i++){const u=i/NU,b=Math.sin(Math.PI*Math.pow(u,.72));p[o++]=sg*b*c*.17*full*(.45+.55*Math.sin(Math.PI*(v*.75+.2)))+flap*Math.sin(u*7-tm*11+v*4)*u*.42*(1-v*.5);p[o++]=.1+v*H+.0*u;p[o++]=.08+u*c+v*.02}}W.main.attributes.position.needsUpdate=true;W.main.computeVertexNormals();ring(W.main,W.e1);

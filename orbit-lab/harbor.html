@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Harbor Time Machine · Brain Blasters</title>
+<link rel="icon" type="image/png" href="icons/harbor.png">
+<link rel="apple-touch-icon" href="icons/harbor.png">
+<meta name="description" content="Slide through 200 years of Portland, Maine. Watch Commercial Street rise out of the sea, and meet the fishing boat of every age. Part of Ocean Lab.">
+<link rel="stylesheet" href="fonts.css?v=2">
+<link rel="stylesheet" href="animal-kit.css">
+<style>:root{--sky:#1f6f95}#load.go{background:#1f6f95e6}#stick,#map{display:none!important}
+#play>#row,#play>#spots{pointer-events:none}#row{position:absolute;left:0;right:0;bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--th,0px));display:flex;gap:10px;justify-content:center;align-items:flex-end;flex-wrap:wrap;padding:0 max(10px,env(safe-area-inset-left))}#row .btn{pointer-events:auto}
+#row .go{font:400 24px/1 'Bangers';letter-spacing:.6px;padding:8px 20px;min-height:52px;border-radius:15px;box-shadow:4px 4px 0 var(--ink);background:var(--yellow)}#row .go.g{background:#8fe3a8}#row .go.b{background:#8fd3ff}#row .go.ok{background:#d6f8e4}#row .sm{min-height:50px;font-size:18px}
+#row .pic{display:grid;justify-items:center;gap:0;padding:6px 8px 8px;font-size:18px;line-height:1.05;width:176px;border-radius:14px;box-shadow:4px 4px 0 var(--ink)}#row .pic img{width:150px;height:150px;display:block;background:linear-gradient(#cdeeff 0 62%,#3f9ed0 62%);border:2.5px solid var(--ink);border-radius:12px;margin:2px 0 6px}#row .pic span{min-height:38px;display:grid;place-items:center}#row .pic.ok{background:#8fe3a8}
+#time{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(1000px,calc(100vw - 20px));display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:8px 14px}#time[hidden]{display:none}
+#yr{font:400 40px/1 'Bangers';letter-spacing:1px;min-width:146px;text-align:center;color:#b0252f}
+#tw{position:relative;padding:0 14px 24px}#tw input{width:calc(100% + 28px);margin:0 -14px;height:40px;appearance:none;-webkit-appearance:none;background:none;cursor:pointer;touch-action:none;display:block}
+#tw input::-webkit-slider-runnable-track{height:14px;border-radius:9px;border:3px solid var(--ink);background:linear-gradient(90deg,#3f9f57,#e9c46a 18%,#c98d5f 40%,#a4553f 60%,#8f9bab 78%,#5fc3e4)}#tw input::-moz-range-track{height:10px;border-radius:9px;border:3px solid var(--ink);background:linear-gradient(90deg,#3f9f57,#e9c46a 18%,#c98d5f 40%,#a4553f 60%,#8f9bab 78%,#5fc3e4)}
+#tw input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:28px;height:38px;margin-top:-15px;border-radius:10px;background:var(--yellow);border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}#tw input::-moz-range-thumb{width:22px;height:32px;border-radius:10px;background:var(--yellow);border:3px solid var(--ink)}#tw input:focus-visible{outline:3px solid #2F80ED;outline-offset:2px;border-radius:10px}
+#tL{position:absolute;left:14px;right:14px;bottom:0;height:26px}#tL button{position:absolute;bottom:0;transform:translateX(-50%);border:0;background:none;padding:0 3px;height:28px;min-width:34px;font:400 16px/28px 'Bangers';letter-spacing:.3px;color:var(--dim);cursor:pointer;white-space:nowrap}#tL button.ok{color:var(--ink)}#tL button.on{color:#b0252f;font-size:19px}#tL .S{display:none}#yr.w{font-size:33px}
+#time .btn{min-width:54px;min-height:54px;font-size:24px;border-radius:14px;padding:4px 10px}#nowB{touch-action:none;user-select:none;-webkit-user-select:none;font:400 18px/1.05 'Bangers'!important;letter-spacing:.3px}
+#spots{position:absolute;inset:0;overflow:hidden}.tag{position:absolute;left:0;top:0;pointer-events:auto!important;will-change:transform;white-space:nowrap;font:400 21px/1 'Bangers'!important;letter-spacing:.5px;padding:8px 14px!important;min-height:44px;border-radius:22px!important}.tag.y{background:var(--yellow)}.tag.ok{background:#d6f8e4}
+#card{position:absolute;left:max(10px,env(safe-area-inset-left));top:126px;width:360px;padding:12px 15px;display:grid;gap:5px}#card[hidden]{display:none}#card h3{margin:0;font-size:30px;color:#b0252f}#card .sz{font-size:17px;color:var(--dim)}#card p{margin:0;font-size:19px;line-height:1.32}
+#toast{z-index:4}#fact{z-index:5}
+@media(max-width:1000px){#card{width:min(340px,calc(100vw - 20px));top:100px}}
+@media(max-width:640px){#coach{top:66px}#card{top:auto;bottom:86px;left:10px;right:10px;width:auto}#card h3{font-size:25px}#card p{font-size:16.5px}#row{gap:8px}#row .go{font-size:20px;padding:7px 13px;min-height:48px}#row .pic{width:calc(50vw - 20px);font-size:16px}#row .pic img{width:112px;height:112px}
+ #time{grid-template-columns:1fr auto auto;gap:6px 8px;padding:6px 10px}#yr{font-size:32px;min-width:0;text-align:left;padding-left:6px}#tw{grid-column:1/4;grid-row:2;padding:0 12px 22px}#tw input{width:calc(100% + 24px);margin:0 -12px}#tL{left:12px;right:12px}#tL button{font-size:12.5px;min-width:28px;padding:0 1px;letter-spacing:0}#tL button.on{font-size:14.5px}#tL .L{display:none}#tL .S{display:inline}#time .btn{min-height:46px;min-width:48px;font-size:20px}.tag{font-size:18px!important;padding:7px 11px!important}}
+@media(max-height:460px){#card{top:10px;width:320px;padding:8px 12px;gap:2px}#card h3{font-size:22px}#card p{font-size:15px;line-height:1.24}#card .sz{font-size:14px}#row .go{min-height:44px;font-size:19px;padding:5px 14px}#row .sm{min-height:44px;font-size:16px}#row .pic{width:128px;font-size:14px;padding:4px}#row .pic img{width:92px;height:92px;margin:0 0 3px}#row .pic span{min-height:30px}#time{padding:3px 10px;gap:8px}#yr{font-size:30px;min-width:104px}#yr.w{font-size:25px}#play.close #coach{visibility:hidden}#tw input::-webkit-slider-thumb{height:28px;margin-top:-10px}#tw input{height:32px}#tw{padding-bottom:20px}#time .btn{min-height:44px;min-width:46px}.tag{font-size:18px!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="load"><img class="who" src="icons/harbor.webp" alt=""><h1>THE HARBOR TIME MACHINE</h1><div id="bar"><i></i></div><p id="loadT">Winding up the clock…</p></div>
+<canvas id="gl" aria-label="The waterfront of Portland, Maine, in 3D, seen from the bay. Drag to look around."></canvas>
+<section id="play" hidden>
+ <div id="spots"></div>
+ <div id="coach" class="card"><div id="ticks" aria-hidden="true"></div><p id="cT" aria-live="polite"></p></div>
+ <div id="tbar"><button class="btn" id="backB" aria-label="Go back" hidden>↩</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
+ <div id="card" class="card" hidden></div>
+ <div id="time" class="card" hidden><div id="yr" aria-live="off">Long ago</div><div id="tw"><input type="range" id="tR" min="0" max="8" step="0.01" value="0" aria-label="Slide through time"><div id="tL"></div></div><button class="btn" id="goB" aria-label="Let time run">▶</button><button class="btn" id="nowB" aria-label="Hold to see today">👁<br>Today</button></div>
+ <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
+ <div id="row"></div>
+ <div id="stick" class="card" hidden><div id="knob"></div></div>
+ <div id="toast" class="card" role="status"></div>
+</section>
+<div id="modal" hidden><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
+</div>
+<script src="three.min.js"></script>
+<script src="../characters/characters.js"></script>
+<script src="ocean-map.js"></script>
+<script src="ocean-sim.js"></script>
+<script src="ocean-missions.js"></script>
+<script src="ocean-world.js"></script>
+<script src="ocean-cities.js"></script>
+<script src="portland-map.js"></script>
+<script src="portland.js"></script>
+<script src="portland-sights.js"></script>
+<script src="portland-pier.js"></script>
+<script src="sky-sim.js"></script>
+<script src="sky-world.js"></script>
+<script src="sky-crumble.js"></script>
+<script src="animal-kit.js"></script>
+<script src="harbor-world.js"></script>
+<script src="harbor-game.js"></script>
+</body>
+</html>

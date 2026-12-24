@@ -24,7 +24,7 @@ function key(c){if(/^Digit[1-9]$/.test(c))return press(+c[5]-1);if((c==='Enter'|
 function spots(l){tags=l;$('spots').innerHTML=l.map((q,i)=>`<button class="btn tag" data-i="${i}">${q.t}</button>`).join('');[...$('spots').children].forEach((e,i)=>e.onclick=()=>{if(!G.paused&&!(G.busy>0)){K.audio();tags[i].on()}})}
 const place=()=>tags.forEach((q,i)=>{const e=$('spots').children[i],v=X.see(...q.at);if(!e)return;e.style.visibility=v.on===false?'hidden':'';e.style.transform=`translate(${Math.max(60,Math.min(innerWidth-60,v.x)).toFixed(1)}px,${Math.max(v.x>innerWidth-190?96:70,Math.min(innerHeight-110,v.y)).toFixed(1)}px) translate(-50%,-50%)`});
 const show=(id,on)=>{$(id).hidden=!on};
-function clean(){$('toast').classList.remove('on');$('nums').innerHTML='';G.kind=null;$('row').classList.remove('six');G.end=G.busy=G.later=0;G.fin=G.then=null;G.towing=null;for(const i of['card','rule','score','chain','clues','graph','heat'])show(i,false);spots([]);K.untell();K.forget()}
+function clean(){$('toast').classList.remove('on');$('nums').innerHTML='';G.kind=null;$('row').classList.remove('six','four');G.end=G.busy=G.later=0;G.fin=G.then=null;G.towing=null;for(const i of['card','rule','score','chain','clues','graph','heat'])show(i,false);spots([]);K.untell();K.forget()}
 const back=f=>{G.back=f;$('backB').hidden=!f};$('backB').onclick=()=>{if(!G.paused&&G.back){K.audio();tone(520,.12,.14,'triangle',0,390);G.back()}};
 const LABS=['meet','chain','net','myst','map','count'];
 const wait=(s,f)=>{G.later=TEST?.01:s;G.then=f};
@@ -34,9 +34,9 @@ const plop=()=>{tone(300,.12,.2,'sine',0,120);sweep(900,500,260,.25,.2,.7)},clic
 const VIEWS={hub:{eye:[27,11.5,-2.5],look:[-5.5,2.2,16.5],fov:46,tall:1.85,shift:[0,.05],shiftTall:[0,.06]}};
 function hub(cut){clean();G.at='hub';back(null);X.fresh();X.captain('pier',-9.4,2.45,15.5,90);X.hide('gizmo');X.go('pier',VIEWS.hub,cut);const m=Object.keys(P.met).length,labs=LABS.filter(i=>P.done[i]).length;
  coach(G.said?'Where to next?':'Welcome to the Fish Pier! Real fishing boats tie up here.');G.said=true;K.ticks();
- row([{icon:'🚢',t:'Tour the boat',d:'Step aboard the Blueberry',c:P.done.boat?'ok':'',on:()=>stop(0)},{icon:'🦞',t:'Keep or toss?',d:'Measure the lobsters',c:P.done.lob?'ok':'',on:()=>lobsters()},{icon:'🔬',t:'Research Institute',d:labs<6?`Be a scientist! ${labs}/6 done`:'You did it all!',c:labs===6?'ok':'',on:()=>lab()}]);
+ row([{icon:'🚢',t:'Tour the boat',d:'Step aboard the Blueberry',c:P.done.boat?'ok':'',on:()=>stop(0)},{icon:'🦞',t:'Keep or toss?',d:'Measure the lobsters',c:P.done.lob?'ok':'',on:()=>lobsters()},{icon:'🔬',t:'Research Institute',d:labs<6?`Be a scientist! ${labs}/6 done`:'You did it all!',c:labs===6?'ok':'',on:()=>lab()},{icon:'⏳',t:'Time machine',d:'See the harbor long ago',c:past()?'ok':'',on:()=>{location.href='harbor.html'+(SKY?'#sky':'')}}]);$('row').classList.add('four');
  spots([{t:SKY?'🛩️ Leave':'⛵ Leave',at:['pier',0,SKY?6.6:12,0],on:K.leave}])}
-G.hub=hub;
+G.hub=hub;const past=()=>{const h=(G.saved()||{}).harbor;return h&&h.hero};
 
 // ---------- The boat ----------
 const cap=(x,y,z,a)=>X.captain('boat',x,y,z,a);

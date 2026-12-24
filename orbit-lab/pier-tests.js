@@ -6,7 +6,7 @@ X.dark=true; // no need to draw every picture
 const words=t=>t.replace(/[^\p{L}\p{N}’' ]/gu,' ').split(/\s+/).filter(Boolean),main=()=>G.btns().findIndex(b=>!b.sm);
 // ---------- The place ----------
 {const sh=PORTLAND.shore,a=[];for(let z=-11;z<=11;z+=2)for(const x of[-3.2,0,3.2]){const[u,v]=X.spot(F.boat[0]+x*F.W2(z)/3.35,F.boat[1]+z);if(sh(u,v)<-.6)a.push([x,z,+sh(u,v).toFixed(1)])}ok('The Blueberry floats in the water, not on the pier',!a.length,a);ok('He ties up in the water beside the pier',sh(...F.spot)>5&&sh(...F.spot)<14,sh(...F.spot).toFixed(1));ok('The pier is on his left',sh(...X.spot(-14,0))<0&&sh(...X.spot(14,0))>0)}
-G.start();go(.3);ok('Three places to visit from the pier',G.btns().length===3&&G.at==='hub'&&!!$('spots').children[0]);
+G.start();go(.3);ok('Three places to visit from the pier, and a time machine',G.btns().length===4&&G.at==='hub'&&!!$('spots').children[0]);
 // ---------- The boat, by a robot that only taps the big button ----------
 {G.press(0);let taps=0,facts=new Set(),stops=new Set();for(let i=0;i<400&&G.at==='boat';i++){stops.add(G.STOPS[G.i].id);if(!$('fact').hidden)facts.add($('fN').textContent);if(G.btns().length&&!(G.busy>0)){G.press(main());taps++}else if(G.STOPS[G.i].sort)for(const n of['haddock','flounder','cod'])G.pickFish(n);go(.2)}
  ok('The boat tour has eight stops, and each one tells him something',stops.size===8&&facts.size>=8,{stops:stops.size,facts:facts.size,taps});ok('He comes back to the pier with a star',G.at==='hub'&&P.done.boat===1)}

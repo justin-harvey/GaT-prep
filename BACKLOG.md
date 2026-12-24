@@ -32,6 +32,44 @@ Facts to keep right at the Fish Pier: lobster sizes are Maine law and can change
 
 Facts to keep right: the narrow gauge railroad runs along the **Eastern** Promenade (the East End). Spring Point Ledge Light stands at the end of a 900-foot breakwater. The Christmas ride's real name belongs to a film, so the game calls it the Christmas train.
 
+## The Harbor Time Machine
+
+### Next
+
+1. **Playtest on the real iPad.** Does the slider feel smooth? Does he read the stories, or just love moving time?
+2. **Compare it with the old maps.** The 1826, 1852 and 1858 maps are in the Maine Memory Network, and the 1876 bird's-eye picture is at the Library of Congress. Their pages couldn't be opened while this was built, so the shore and the wharves came from today's map and written histories. Lay the old maps over ours and fix what's off.
+3. **Walk down Commercial Street.** Stand on the sidewalk and slide through time from there.
+4. **Then and now photos.** Real old photos next to our picture of the same spot. Ask the Maine Historical Society first.
+5. **A fishing count.** A graph of how many boats there were in each age.
+6. **People and jobs.** Sail makers, barrel makers, sardine packers, train crews.
+7. **Ask the experts.** Show it to the Maine Historical Society, Greater Portland Landmarks and Wabanaki educators, and fix what they find.
+
+### What's known
+
+| What | When | Where it's from |
+|---|---|---|
+| Wabanaki people fish and dig clams in Casco Bay | For about 4,000 years, and still here | Casco Bay Estuary Partnership waterfront signs |
+| Union Wharf; Widgery Wharf | 1793; the 1760s or 1770s | Maine Memory Network; Wikipedia |
+| Commercial Street finished on filled land, about a mile long | 1853 | Greater Portland Landmarks |
+| The Great Fire. Most of the water side of Fore Street and much of Commercial Street stayed standing | July 4, 1866 | Press Herald; Maine Historical Society |
+| 113 big fishing schooners and 38 smaller boats | 1883 | *The New Waterfront* study (core.ac.uk 56689613) |
+| Grain elevators: a wooden one, and a steel one 175 feet high | 1896 to 1943; 1902 to 1974 | *American Colossus: The Grain Elevator* blog |
+| 37 million bushels of grain loaded | 1916 | Press Herald |
+| Grand Trunk station; its office, still standing | 1903 to 1966; 1903 | Wikipedia; SAH Archipedia |
+| Canada moves its grain trade to its own ports | 1923 | Press Herald |
+| Two to three dozen draggers; 92 fishing boats | 1956; 1987 | *The New Waterfront* study |
+| Fish Pier finished; the vote to save the waterfront for marine work | 1983; May 1987 | Greater Portland Landmarks; Island Journal |
+| As many as 250 lobster boats in a busy season | 2010s | National Fisherman |
+
+### What's a guess
+
+- Ordinary houses, stores and sheds. Their spots come from today's map, and their years from the neighborhood they're in.
+- The exact line of the old shore, the length of the old wharves, and the years for the wharves not in the table.
+- The edges of the fire, and where the tents stood.
+- The colors of nearly everything, and how many ships were tied up on any one day.
+- The camp long ago stands for many camps over thousands of years. It isn't a real place on the map.
+- Buildings look taller than they should, because the harbor is a bit over half its real size and the heights are full size.
+
 ## Be the Whale
 
 ### Next

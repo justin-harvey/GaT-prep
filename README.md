@@ -49,6 +49,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 ## Recent updates
 
 - **The Fish Pier.** He can sail up or land the seaplane at the real Fish Pier in Portland, Maine, and step ashore. He tours the *Blueberry*, a fishing boat with a working winch and net. He measures lobsters by Maine's rules. At the Gulf of Maine Research Institute he meets 12 sea animals, builds a food chain, tests a net that lets cod swim free, solves the case of the mystery fish, reads a temperature map, and counts a tank to make a bar graph. See [The Fish Pier](#the-fish-pier) below.
+- **The Harbor Time Machine.** A slider that runs Portland's waterfront from long ago to today, seen from the bay. He watches Commercial Street rise out of the water, giant grain elevators come and go, and the Fish Pier get built. He meets the fishing boat of nine different times, solves six time mysteries, and lines boats up from old to new.
 - **Christmas in Portland, Maine.** Portland and South Portland are a 13th city in Ocean Lab and Sky Lab, built from real government maps: the true shoreline, hills and streets, and about 7,900 buildings. He sails or flies past Spring Point Light, Bug Light, Fort Gorges, Commercial Street's wharves and the Casco Bay Bridge, which opens for tall ships. Along the Eastern Promenade a little steam train with Christmas lights puffs through the snow to the North Pole, where Santa waves. A button changes winter to summer. See [Portland, Maine](#portland-maine) below.
 - **Animal Lab, and 11 animals to be.** Eleven of the animals in the explorer's journal have a 🎮 sign. Photograph one, and a **Be the…** button opens a game where he *is* that animal. When all 50 animals are in the journal, a new **Animal Lab** appears on the home screen and in Orbit Lab, with all 11 games in one place.
 - **Be the Guanaco.** He *becomes* the llama's wild cousin in Patagonia. He eats a cactus, stands guard on a hill, spots a puma in the grass, warns everyone with a laughing alarm, and runs 35 miles an hour with the herd. Then there's the family poop pile, a dust bath, a spitting contest, and a brand-new baby who needs help standing up.
@@ -477,6 +478,18 @@ Its own page, `orbit-lab/pier.html`. In Ocean Lab, sail to the Fish Pier and tap
 - **What's real:** the pier, the auction, the ice house and the institute stand where they really do. The lobster sizes (3¼ to 5 inches, eye socket to the back of the shell) are Maine law. The low net is a real project of the institute: its opening is about 2 feet instead of 6, and in tests it caught about half as many cod and about as many flatfish. **What's made up:** the *Blueberry*, the insides of the boat and the lab, and the numbers of fish. **What's simpler:** on the temperature map, summer water gets cooler in a smooth way toward the north. In the real sea, currents, depth and seasons matter too, and some recent years were cooler than the ones before, even though the long trend is warmer. The institute didn't make or check this game. The mystery fish, the map and the count were inspired by the topics of its LabVenture program, with our own words, pictures and activities. The real building opens to the public only for some events and planned visits.
 - **Sources:** NOAA Fisheries, Maine Department of Marine Resources, Maine law (Title 12, section 6431), Maine Sea Grant, the Gulf of Maine Research Institute, NPR (the net), Island Institute (the ice house), NOAA Climate.gov and Northeastern University (lobsters, sea bass and warming).
 - Opening `orbit-lab/pier.html?test` runs the checks. `pier-life.js` sculpts the animals, `pier-world.js` builds the places, and `pier-game.js` is what he does there.
+
+### The Harbor Time Machine
+
+Its own page, `orbit-lab/harbor.html`. Tap **Time machine** at the Fish Pier.
+
+- **The slider** has nine stops: long ago, 1826, 1853, 1866, 1883, 1916, 1956, 1987 and today. He can stop at any year in between. **▶** lets time run, and holding **👁 Today** shows the harbor now.
+- **Look closer:** every stop has one place and one fishing boat to visit, each with a short story he can have read to him.
+- **Time detective:** he slides to find six moments, such as the brand-new street or the two grain elevators.
+- **Line them up:** he puts four boats in order, from old to new, three times.
+- **The big idea:** the boats changed and the fish changed, but fishing never left.
+- **How it works:** every building, wharf, tree and boat has a year it came and a year it went (`a` and `b` in `harbor-world.js`). `harbor-game.js` is what he does there. Opening `orbit-lab/harbor.html?test` runs the checks, including one that looks for buildings standing in the water.
+- **What's known and what's a guess:** see "The Harbor Time Machine" in [BACKLOG.md](BACKLOG.md).
 
 ### Explorer Mode
 
