@@ -81,8 +81,7 @@ P0.sights=S=>{const at=(L,x,y,o={})=>{S.add(L,...E(x,y),{y:rise(...E(x,y))-.3,..
  for(const[x,y]of[[1592,1668],[1604,1690],[1616,1712],[1628,1732]])dockAt(x,y,-24,5,34,.4);for(const[x,y]of[[1960,1150],[1974,1166],[1990,1182],[2006,1198]])dockAt(x+8,y+14,-46,6,48,.75);for(let i=0;i<5;i++)dockAt(2546+i*2,1880+i*16,12,5,44,.8);for(let i=0;i<4;i++)dockAt(1884-i*20,1858+i*13,62,6,60,.7);
  for(const[x,y,t]of[[1646,1548,50],[1660,1566,50],[1600,1560,45],[1616,1580,45],[1632,1600,45],[1530,1660,48],[1505,1700,55],[1490,1740,55],[1470,1770,55],[1455,1745,55],[1420,1790,55],[1405,1760,55],[1370,1860,40],[1330,1960,35],[1310,1985,35]]){const[u,v]=E(x,y);if(shore(u,v)>2.5)S.art.push(...put(A.lobster(['#e63946','#2F80ED','#3f9f57','#ffd23f','#f1efe8'][Math.floor(r()*5)],x%13),u,v,.1,t))}
  at(A.ferry(),1690,1572,{y:.2,turn:50});at(A.tanker('#2f7f6a'),995,2560,{y:0,turn:-8});at(A.tanker('#2F80ED'),1955,1815,{y:0,turn:56});
- // the container yard and its crane, next to the bridge
- {const c=['#22509f','#2F80ED','#e63946','#f1efe8','#3f9f57','#ff8a2b'];for(let i=0;i<6;i++)for(let j=0;j<4;j++){const n=1+Math.floor(r()*3),[u,v]=E(1112+i*13-j*4,2180+j*9+i*4);if(shore(u,v)>-6)continue;for(let k=0;k<n;k++)S.art.push(...put([box(11,2.7,4,0,1.35+k*2.75,0,c[Math.floor(r()*6)])],u,v,rise(u,v)-.1,18))}clear(1140,2200,40);at(ART.crane('#2F80ED'),1186,2222,{turn:30,s:.8,r:10})}
+ clear(1235,2140,62);clear(1115,2215,62);if(P0.port)P0.port(S); // the container port (portland-port.js)
  // beaches
  S.beach([[2690,2185],[2668,2205],[2652,2240],[2644,2290],[2645,2360],[2650,2410],[2665,2460],[2700,2505],[2738,2530]].map(p=>E(...p)),'#ffe3a0',13);S.beach([[2010,718],[2025,740],[2045,775],[2062,800],[2080,830]].map(p=>E(...p)),'#ffe3a0',9);
  if(P0.wharf)P0.wharf(S,at);bridge(S);small(S,at,r)};

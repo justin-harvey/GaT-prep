@@ -56,7 +56,7 @@ function spots(l){tags=l;$('spots').innerHTML=l.map((q,i)=>`<button class="btn t
 const place=()=>{const low=innerHeight-$('time').offsetHeight-($('row').offsetHeight||0)-46,top=innerWidth<=640?172:innerHeight<=460?100:128,P1=[];tags.forEach((q,i)=>{const e=$('spots').children[i];if(!e)return;const v=X.see(...q.at),w=e.offsetWidth/2+8;let x=clamp(v.x,w,innerWidth-w),y=clamp(v.y,top,Math.max(180,low));if(q.pin&&(v.on===false||v.x<w)){x=w+2;y=clamp(innerHeight*(innerWidth<=640?.36:.47),top,Math.max(180,low));v.on=true}
  for(const[a,b,c]of P1)if(Math.abs(x-a)<w+c&&Math.abs(y-b)<48)y=b+48<low+20?b+48:b-48;P1.push([x,y,w]);e.style.visibility=v.on===false?'hidden':'';e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`})};
 const click=()=>tone(700,.07,.14,'triangle'),no=()=>{tone(230,.2,.16,'triangle',0,170)};
-function clean(){X.close=false;X.s.t=10.6*3600;$('play').classList.remove('close');show('card',false);$('toast').classList.remove('on');spots([]);row([]);K.untell();G.play=false;playB()}
+function clean(){X.close=false;if(G.at==='port')X.portOpen(false);G.crate=null;X.s.t=10.6*3600;$('play').classList.remove('close');show('card',false);$('toast').classList.remove('on');spots([]);row([]);K.untell();G.play=false;playB()}
 const back=f=>{G.back=f;$('backB').hidden=!f};$('backB').onclick=()=>{if(!G.paused&&G.back){K.audio();tone(520,.12,.14,'triangle',0,390);G.back()}};
 function key(c){if(c==='ArrowLeft'||c==='ArrowRight'){if($('time').hidden)return true;touchTime(G.want+(c==='ArrowRight'?.25:-.25));return true}if(c==='Home'||c==='End'){if(!$('time').hidden)touchTime(c==='End'?N:0);return true}if(c==='Space'){if(!$('time').hidden&&G.at==='bay')$('goB').click();else press(0);return true}if(/^Digit[1-9]$/.test(c))return press(+c[5]-1);if(c==='Enter'&&(document.activeElement===document.body||document.activeElement===$('tR')))return press(0);return false}
 
@@ -76,7 +76,7 @@ function bay(cut){clean();G.at='bay';lastI=-1;back(null);show('time',true);X.go(
 G.bay=bay;const panAt=q=>{const i=Math.min(N-1,Math.floor(q)),t=q-i,e=t*t*(3-2*t);return mix(STOPS[i].pan,STOPS[i+1].pan,e)};
 const buttons=()=>row([{t:'🕵️ Time detective',c:G.done.find?'ok':'b',on:()=>detective()},{t:'🧩 Line them up',c:G.done.line?'ok':'',on:()=>line()}]);
 function arrive(i){lastI=i;const s=STOPS[i],b=X.berth(i);if(G.at!=='bay')return;coach(s.say);if(!P.seen[i]){P.seen[i]=1;save();chime()}
- const L=s.see;spots([{t:L.n,c:P.look[i]?'ok':'',at:L.at,on:()=>look(i)},{t:'🎣 '+BOATS[i].t,c:P.boats[i]?'ok':'y',at:[b[0],b[1],Math.min(24,X.length()*.9+3)],on:()=>boat(i)},i?{t:spanAt(i)[1],c:P.span&&P.span[i]?'ok':'',at:[1290,2300,14],pin:true,on:()=>bridge(i)}:null].filter(Boolean));if(STOPS.every((_,k)=>P.seen[k]))win('ride');check()}
+ const L=s.see;spots([{t:L.n,c:P.look[i]?'ok':'',at:L.at,on:()=>look(i)},{t:'🎣 '+BOATS[i].t,c:P.boats[i]?'ok':'y',at:[b[0],b[1],Math.min(24,X.length()*.9+3)],on:()=>boat(i)},i?{t:spanAt(i)[1],c:P.span&&P.span[i]?'ok':'',at:[1290,2300,14],pin:true,on:()=>bridge(i)}:null,i===N?{t:'🚢 Container ship',c:P.port?'ok':'',at:[1243,2165,30],pin:true,on:()=>port()}:null].filter(Boolean));if(STOPS.every((_,k)=>P.seen[k]))win('ride');check()}
 function card(h,sub,d,read){$('card').innerHTML=`<h3>${h}</h3>${sub?`<div class="sz">${sub}</div>`:''}<p>${d}</p>`;show('card',true);if(P.read)speak(h+'. '+d)}
 const say=(h,d)=>({t:'🔈 Read it',sm:true,on:()=>speak(h+'. '+d)});
 function look(i){clean();G.want=G.q=i;$('tR').value=i;$('play').classList.add('close');X.close=true;if(i===2)X.callTrain(...STOPS[2].see.l);G.at='look';G.i=i;const s=STOPS[i],L=s.see;show('time',false);back(()=>bay());coach(s.t&&i?'Today':s.t||`The year ${Math.floor(s.y)}`);const f=L.e,dx=f[0]-L.l[0],dy=f[1]-L.l[1];X.go({eye:f,look:L.l,fov:44,shift:[-.10,0],eyeTall:L.et||[L.l[0]+dx*1.35,L.l[1]+dy*1.35,f[2]*1.35],lookTall:L.lt,fovTall:56,shiftTall:[0,-.02]});card(L.h,'',L.d);click();P.look[i]=1;save();
@@ -85,6 +85,16 @@ function boat(i){clean();G.want=G.q=i;$('tR').value=i;$('play').classList.add('c
  row([{t:'OK ▶',c:'g',on:()=>bay()},say(b.t,b.d)]);}
 function bridge(i){clean();G.want=G.q=i;$('tR').value=i;$('play').classList.add('close');X.close=true;G.at='bridge';G.i=i;const b=spanAt(i),now=i===N;show('time',false);back(()=>bay());coach(now?'Today':`The year ${Math.floor(STOPS[i].y)}`);const eye=now?[1440,2208,44]:i<4?[1322,2098,20]:[1408,2226,24],lk=now?[1236,2284,13]:i<4?[1216,2142,5]:[1286,2294,6];X.go({eye,look:lk,fov:46,shift:[-.10,-.04],eyeTall:[lk[0]+(eye[0]-lk[0])*1.5,lk[1]+(eye[1]-lk[1])*1.5,eye[2]*1.5],lookTall:lk,fovTall:56,shiftTall:[0,-.05]});X.s.t=8.7*3600;card(b[2],'',b[3]);click();(P.span=P.span||{})[i]=1;save();
  row([STOPS[i].y>=1880?{t:i<5?'⛵ Swing it open!':'🚢 Open it up!',c:'b',on:()=>{if(X.ship==null){X.openUp();for(let k=0;k<5;k++)tone(k%2?660:880,.18,.16,'square',k*.22);sweep(200,320,180,3,.2,.6,1.1)}}}:null,{t:'OK ▶',c:'g',on:()=>bay()},say(b[2],b[3])])}
+// the container port: bring in the ship, then unload her
+const PORT=G.PORT=[['A ship from Iceland!','In March 2013, the Reykjafoss sailed in. No ship had linked Maine straight to Europe for over 30 years! Her company is called Eimskip.'],
+ ['Two giant cranes','These cranes drive around on dozens of wheels! Each one can lift 124 tons. That’s as heavy as about 20 elephants!'],
+ ['What’s inside?','Lots of these boxes are giant refrigerators full of fish! This big ship is part of the fishing story, too.']];
+const horn=()=>{tone(116,1.5,.3,'sawtooth',0,114);tone(174,1.5,.16,'sawtooth',0,172)};
+function port(){clean();G.want=G.q=N;$('tR').value=N;$('play').classList.add('close');X.close=true;G.at='port';show('time',false);back(()=>bay());X.portOpen(true);X.s.t=9*3600;const s=X.quay;X.go({eye:[...s(52,172),44],look:[...s(74,-8),13],fov:46,shift:[-.11,0],eyeTall:[...s(66,250),62],lookTall:[...s(64,0),12],fovTall:58,shiftTall:[0,-.06]});click();step(0)}G.port=port;
+// from up high he can see where each box lands
+const above=()=>{const s=X.quay;X.go({eye:[...s(50,104),94],look:[...s(66,-14),6],fov:46,shift:[-.11,0],eyeTall:[...s(60,150),140],lookTall:[...s(60,-10),6],fovTall:54,shiftTall:[0,-.06]})};
+function step(k){G.crate=k;const p=PORT[k];card(p[0],'',p[1]);coach(['Here’s Portland’s container port. The cranes are ready!','She’s here! Can you unload her?','Great unloading! Trucks and trains take the boxes from here.'][k]);if(k===2){P.port=1;save();chime();X.act('Jump')}
+ row([k===0?{t:'🚢 Bring in the ship!',c:'b',on:()=>{if(X.port.phase!=='away')return;X.shipIn();horn();row([say(...p)])}}:k===1?{t:X.port.moved?'🏗️ Two more!':'🏗️ Unload!',c:'b',on:()=>{if(X.unload()){above();for(let i=0;i<6;i++)tone(880,.09,.1,'square',i*.4);sweep(160,240,160,6,.16,.8);row([say(...p)])}}}:null,k?{t:'OK ▶',c:'g',on:()=>bay()}:null,say(...p)])}
 G.look=look;G.boat=boat;G.bridge=bridge;
 
 // ---------- Time detective: slide until you find it ----------
@@ -112,6 +122,7 @@ G.start=()=>{G.mode='play';$('play').hidden=false;G.done={...P.done};G.over=GOAL
 let clickAt=0;
 function frame(dt){K.tidy(dt);if(!G.paused){
   if(G.end>0&&(G.end-=dt)<=0){G.end=0;const f=G.fin;G.fin=null;if(f)f()}
+  if(G.at==='port'&&G.btns().length===1&&!X.portBusy()){if(G.crate===0&&X.port.phase==='docked')step(1);else if(G.crate===1&&X.port.moved)step(X.port.moved>=6?2:1)}
   if(G.at==='bay'||G.at==='find'){
    if(G.play){if(G.rest>0)G.rest-=dt;else{const was=G.want;G.want=Math.min(N,G.want+dt*.24);const i=Math.floor(G.want+1e-6);if(i>Math.floor(was+1e-6)){G.want=i;G.rest=P.read?7:3.4}$('tR').value=G.want;if(G.want>=N){G.play=false;playB()}}}
    const goal=G.peek!=null?N:G.want,k=1-Math.exp(-dt*(G.peek!=null?9:7));G.q+=(goal-G.q)*k;if(Math.abs(goal-G.q)<.004)G.q=goal;

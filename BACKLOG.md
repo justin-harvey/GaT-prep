@@ -57,6 +57,8 @@ Facts to keep right: the narrow gauge railroad runs along the **Eastern** Promen
 | 37 million bushels of grain loaded | 1916 | Press Herald |
 | Portland Bridge, a flat wooden toll bridge about 25 feet wide. Two cents to walk, six for a horse, free after 1851 | 1822 or 1823 | Press Herald; Maine Memory Network 25606 |
 | The Million Dollar Bridge: concrete arches and a steel drawbridge, with streetcars | 1916 to 1997 or 1998 | Maine Memory Network 76186; Wikipedia |
+| The Reykjafoss, 416 feet long, is Eimskip's first ship at the International Marine Terminal, and the first direct link with Europe in more than 30 years | March 13, 2013 | Press Herald; Mainebiz; Bangor Daily News |
+| Two Liebherr mobile harbor cranes, each able to lift 124 tons | July 2018 and January 2021 | Press Herald; Federal Register |
 | Casco Bay Bridge | 1997 | Wikipedia; Press Herald |
 | Grand Trunk station; its office, still standing | 1903 to 1966; 1903 | Wikipedia; SAH Archipedia |
 | Canada moves its grain trade to its own ports | 1923 | Press Herald |
@@ -69,6 +71,7 @@ Facts to keep right: the narrow gauge railroad runs along the **Eastern** Promen
 - Ordinary houses, stores and sheds. Their spots come from today's map, and their years from the neighborhood they're in.
 - The exact line of the old shore, the length of the old wharves, and the years for the wharves not in the table.
 - The edges of the fire, and where the tents stood.
+- The Reykjafoss's green paint comes from a 2006 photo, so her colors in 2013 are a guess. So are the cranes' colors and exactly where each container stands. The game shows one crane from 2013 and two from 2018.
 - When the wooden bridge got its iron swinging middle. A photo shows it around 1890, so the game says 1880. The number of arches on the 1916 bridge, and what its little towers looked like, are guesses too.
 - The sheds at the west end of Commercial Street, before the container yard.
 - The colors of nearly everything, and how many ships were tied up on any one day.

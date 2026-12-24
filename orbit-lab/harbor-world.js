@@ -5,7 +5,7 @@
 (()=>{
 'use strict';
 const W=SEAWORLD,T=THREE,A=W.air,C=W.city,P0=PORTLAND,{E,rise,rnd,ss,X0,Y0}=P0,D=Math.PI/180,{clamp,mix}=SEA,{box,cyl,ball,beam,slab,lathe,spike,put}=C.shapes,END=9999;
-const X=window.HARBOR={year:1600,shown:1600};
+const X=window.HARBOR={year:1600,shown:1600};P0.past=true; // portland-port.js leaves the port to us
 let K,P,U,paint,join,col,cap=null,G=null;
 const paintB=(w,h,d,x,y,z,c)=>box(w,h,d,x,y,z,c);
 
@@ -62,8 +62,8 @@ function town(S){const r=rnd(7),dead=X.replaced;const near=new Map();
   const far=Math.hypot(x-1480,y-1480)/700;if(!flat)return q<.18?1790+t*30:1815+Math.pow(t,.8)*60*far+t*50*Math.min(1.2,far+.3);return 1880+t*90};
  const gab=new Map();for(const g of S.gable)gab.set(g.u.toFixed(2)+','+g.v.toFixed(2),g);
  for(const b of S.box){const x=b.u+X0,y=Y0-b.v;const south=x>1240&&x<1720&&y>2290&&y<2720;if(x<500||x>2140||y<640||!south&&(y>2400||x>1330&&y>2290||x>1740&&y>1720))continue;if(b.h<2||dead.some(([p,q,e])=>Math.hypot(x-p,y-q)<e))continue;
-  const g=gab.get(b.u.toFixed(2)+','+b.v.toFixed(2));b.gab=!!g;const inBay=wet0(x,y),f=inBay&&fillAt(x,y);if(inBay&&!f&&!DECKS.some(k=>k.b>2000&&k.on(x,y)))continue;let a=life(b,x,y);if(inBay&&f)a=Math.max(a,f.b+.4+r()*3);const camp=Math.hypot(x-1700,y-1130)<42;if(camp&&a<1869)a=1869+r()*24;if(inBay)b.y=1.7;else if(burnt(x,y)&&a<BURN)a=1867+r()*12;
-  const c=PORT(x,y)&&a<1900&&r()<.8?pick(BRICK,r()):a<1935&&/b9cbdc|8fbcd6|b9c7a4/.test(b.c)?pick(b.gab?WOOD:BRICK,r()):b.c;B.push({...b,c,a,b:END});if(g)R3.push({...g,lift:b.h,y:b.y+b.h-.12,a,b:END});else if(b.h>7&&a<1930)B.push({u:b.u,v:b.v,w:b.w*1.02,d:b.d*1.02,h:.8,y:b.y+b.h-.05,lift:b.h,turn:b.turn,c:'#ddd0ba',look:0,a,b:END});
+  const g=gab.get(b.u.toFixed(2)+','+b.v.toFixed(2));b.gab=!!g;const inBay=wet0(x,y),f=inBay&&fillAt(x,y);if(inBay&&!f&&!DECKS.some(k=>k.b>2000&&k.on(x,y)))continue;let a=life(b,x,y);const gone=PT.GONE.some(([p,q,e])=>Math.hypot(x-p,y-q)<e)?2012.8:END;if(inBay&&f)a=Math.max(a,f.b+.4+r()*3);const camp=Math.hypot(x-1700,y-1130)<42;if(camp&&a<1869)a=1869+r()*24;if(inBay)b.y=1.7;else if(burnt(x,y)&&a<BURN)a=1867+r()*12;
+  const c=PORT(x,y)&&a<1900&&r()<.8?pick(BRICK,r()):a<1935&&/b9cbdc|8fbcd6|b9c7a4/.test(b.c)?pick(b.gab?WOOD:BRICK,r()):b.c;B.push({...b,c,a,b:gone});if(g)R3.push({...g,lift:b.h,y:b.y+b.h-.12,a,b:gone});else if(b.h>7&&a<1930)B.push({u:b.u,v:b.v,w:b.w*1.02,d:b.d*1.02,h:.8,y:b.y+b.h-.05,lift:b.h,turn:b.turn,c:'#ddd0ba',look:0,a,b:gone});
   // the smaller wooden house that stood here before
   if(!inBay&&a>1838&&!camp){const core=Math.hypot(x-1500,y-1450);if(core<760&&r()<(core<430?.86:.42)){const q=r(),a0=core<430?1716+Math.sqrt(r())*106:1800+r()*45,b0=burnt(x,y)?Math.min(a,BURN+r()*.05):a;const hx=x+(r()-.5)*5,hy=y+(r()-.5)*5;if(b0>a0+4&&!wet0(hx,hy))hut(hx,hy,Math.min(b.w,9+q*5),Math.min(b.d,7+r()*3),4.6+r()*2.6,b.turn||0,pick(WOOD,r()),pick(ROOF,r()),a0,b0,{look:11})}}}
  // stores along Fore Street, right at the old edge of the water
@@ -246,6 +246,30 @@ function bridging(dt,t){const g=X.gate(X.year);if(X.ship!=null){X.ship+=dt;if(!g
  for(const m of X.traffic){if(m.k<=0)continue;const L=m.P.len,k=m.i%2?-1:1,far=(m.m0-m.go)*k,hold=X.ship!=null&&X.ship<20&&far>m.hf+4&&far<m.hf+13+Math.floor(m.i/2)*8;if(!hold)m.go+=dt*m.v*k;if(m.go>L-6)m.go=6;if(m.go<6)m.go=L-6;const s=m.go,[u,v,h]=m.P.at(s),y=m.dy(s),up=Math.atan2(m.dy(Math.min(L,s+2))-m.dy(Math.max(0,s-2)),4);m.g.position.set(u+Math.cos(h)*m.off*k,y,-(v-Math.sin(h)*m.off*k));m.g.rotation.set(up*k,-h+(k<0?Math.PI:0),0,'YXZ')}
  for(const m of X.boats){m.g.visible=m.k>0&&X.ship!=null&&!!g;if(!m.g.visible)continue;const[u,v,h]=g.P.at(g.s+g.off),q=-150+X.ship*14.5,n=[Math.cos(h),-Math.sin(h)];m.g.position.set(u+n[0]*q,Math.sin(t*1.1)*.1,-(v+n[1]*q));m.g.rotation.y=Math.atan2(n[1],n[0])}}
 
+// ---------- The container port: a ship comes in, and two cranes unload her ----------
+const PT=P0.dockyard;X.port={phase:'docked',t:0,jobs:[],moved:0};
+function port(){const S=X.port,mat=K.mat({vc:1,flat:1}),r=rnd(61);mark('apron',PT.apron(),{at:[0,0],h:0,a:1985,b:END,how:'rise',deep:5});
+ const l=PT.yard();G.add(Pop(l.map(q=>({...q,a:2013.1+r()*(q.side==='west'?9:5)+q.y*.05,b:END})).concat(l.filter((q,i)=>i%7===0&&q.y<3&&q.side==='east').map(q=>({...q,a:1991+r()*4,b:2013}))),join(PT.can()),{mat,ink:.4,how:'all',rate:1.6}).g);
+ // the ship. The containers the cranes will lift are separate, so they can leave her
+ const all=PT.cargo(),jobs=[[-27,0],[24.5,1]].map(([x,i])=>all.filter(q=>q.x===x&&q.top).sort((a,b)=>b.z-a.z).slice(0,3).map(q=>({q,i}))),taken=new Set(jobs.flat().map(j=>j.q)),g=new T.Group();
+ g.add(K.toy(join(PT.hull()),{flat:1}),K.toy(join(all.filter(q=>!taken.has(q)).flatMap(q=>one1(q.c).map(p=>p.translate(q.x,q.y,q.z)))),{flat:1}));
+ S.ship=mark('port ship',g,{at:E(...PT.BERTH),h:.1,turn:PT.TURN,a:2013.2,b:END,how:'all'});S.ship.inner=g;S.tug=mark('port tug',SHIP.tug(),{at:E(...PT.BERTH),h:0,a:2013.2,b:END,how:'all',s:1.2});
+ S.cranes=PT.CRANES.map((p,i)=>{const c=new T.Group(),h=new T.Group(),a=new T.Group(),hook=new T.Group(),thin=(w,c)=>new T.Mesh(paint(new T.BoxGeometry(w,1,w),c),mat);c.add(K.toy(join(PT.base()),{flat:1}),h);h.add(K.toy(join(PT.house()),{flat:1}),a,hook);a.add(K.toy(join(PT.arm()),{flat:1}));a.position.set(PT.PIV[0],PT.PIV[1],0);hook.add(K.toy(join(PT.spreader()),{flat:1}));const ropes=[-.6,.6].map(z=>{const m=thin(.16,'#2c2a35');m.position.z=z;h.add(m);return m}),stays=[-.7,.7].map(z=>{const m=thin(.16,'#59636f');m.position.z=z;h.add(m);return m});
+  mark('port crane '+(i+1),c,{at:E(...p),h:2.15,turn:PT.TURN,a:i?2013.15:2018.5,b:END,how:'up'});return{c,h,a,hook,ropes,stays,pos:{aim:i?100:80,r:24,h:22},from:null,steps:[],load:null,i}});
+ S.jobs=jobs.map((l,i)=>l.map((j,k)=>{const m=K.toy(join(one1(j.q.c)),{flat:1}),along=[15,99][i];g.add(m);m.position.set(j.q.x,j.q.y,j.q.z);const da=j.q.x+66-along,dz=21.6-j.q.z,s=i?-1:1,drop=[[24*s,-17],[11.5*s,-18],[24*s,-17]][k];return{m,home:[j.q.x,j.q.y,j.q.z],pick:{aim:Math.atan2(dz,da)/D,r:Math.hypot(da,dz),h:j.q.y-2.05+2.75},drop:{aim:Math.atan2(drop[1],drop[0])/D+(i?360:0),r:Math.hypot(...drop),h:.12+2.75+(k===2?2.75:0)}}}));S.cranes.forEach(pose)}
+const one1=c=>{const q=col(c);return PT.can().map(g=>{const a=g.attributes.color;for(let i=0;i<a.count;i++)a.setXYZ(i,a.getX(i)*q.r,a.getY(i)*q.g,a.getZ(i)*q.b);return g})};
+// put a crane in its pose: aim (which way), r (how far out), h (how high the hook hangs)
+function pose(c){const{aim,r,h}=c.pos,th=PT.lift(r),y=PT.tip(r),R1=PT.PIV[0]+PT.ARM*Math.cos(th);c.h.rotation.y=aim*D;c.a.rotation.z=th;c.hook.position.set(R1,h,0);c.hook.rotation.y=-aim*D;for(const m of c.ropes){m.position.x=R1;m.position.y=(y+h+1)/2;m.scale.y=Math.max(.1,y-h-1)}const p=[.4,33.2],q=[PT.PIV[0]+PT.ARM*.72*Math.cos(th),PT.PIV[1]+PT.ARM*.72*Math.sin(th)];for(const m of c.stays){m.position.x=(p[0]+q[0])/2;m.position.y=(p[1]+q[1])/2;m.scale.y=Math.hypot(q[0]-p[0],q[1]-p[1]);m.rotation.z=Math.atan2(q[1]-p[1],q[0]-p[0])-Math.PI/2}}
+// each lift: over the box, down, grab, up, swing, down, let go, up
+const HIGH=24;function send(c,j){const f=(aim,r,h,t,act)=>({to:{aim,r,h},t,act}),{pick:p,drop:q}=j;c.steps.push(f(p.aim,p.r,HIGH,1.5),f(p.aim,p.r,p.h,.9,()=>{c.hook.add(j.m);j.m.position.set(0,-2.75,0)}),f(p.aim,p.r,HIGH,1),f(q.aim,q.r,HIGH,2.6),f(q.aim,q.r,q.h,1.1,()=>{c.c.add(j.m);const a=q.aim*D;j.m.position.set(Math.cos(a)*q.r,q.h-2.75,-Math.sin(a)*q.r);X.port.moved++}),f(q.aim,q.r,HIGH-4,.8))}
+X.portOpen=on=>{const S=X.port;S.moved=0;S.t=0;S.phase=on?'away':'docked';for(const l of S.jobs)for(const j of l){S.ship.inner.add(j.m);j.m.position.set(...j.home);j.used=false}for(const c of S.cranes){c.steps=[];c.from=null;Object.assign(c.pos,{aim:c.i?100:80,r:24,h:22});pose(c)}};
+X.shipIn=()=>{const S=X.port;if(S.phase==='away'){S.phase='coming';S.t=0}};X.portBusy=()=>X.port.phase==='coming'||X.port.cranes.some(c=>c.steps.length);
+X.unload=()=>{const S=X.port;if(S.phase!=='docked'||X.portBusy())return false;let n=0;S.cranes.forEach((c,i)=>{const j=S.jobs[i].find(q=>!q.used);if(j){j.used=true;send(c,j);n++}});return n>0};
+const RIDE=13;function porting(dt,t){const S=X.port;if(!S.ship||S.ship.k<=0)return;
+ for(const c of S.cranes){const s=c.steps[0];if(!s)continue;if(!c.from){c.from={...c.pos};c.t=-c.i*.35}c.t+=dt;const k=clamp(c.t/s.t,0,1),e=k*k*(3-2*k);for(const q of['aim','r','h'])c.pos[q]=mix(c.from[q],s.to[q],e);if(k>=1){if(s.act)s.act();c.steps.shift();c.from=null}pose(c)}
+ const place=(m,a,o,h,bob)=>{const[u,v]=E(...PT.at(a,o));m.g.position.set(u,bob,-v);m.g.rotation.y=h};let a=66,o=11.6,tilt=0;if(S.phase==='coming'||S.phase==='away'){if(S.phase==='coming')S.t+=dt;const f=k=>{const s=1-Math.pow(1-clamp(k,0,1),2.2);return[mix(-250,66,s),11.6+95*(1-s)*(1-s)]},k=S.t/RIDE,p=f(k),q=f(k+.01);a=p[0];o=p[1];tilt=k<.985?Math.atan2(q[1]-p[1],q[0]-p[0]):0;if(k>=1){S.phase='docked'}}
+ S.ship.g.visible=S.phase!=='away';place(S.ship,a,o,-PT.TURN*D+tilt,.1+Math.sin(t*.7)*.05);S.tug.g.visible=S.phase==='coming'||X.close&&S.moved===0&&S.phase==='docked'&&S.t>0;place(S.tug,a-14,o+19,-PT.TURN*D+tilt*1.2,Math.sin(t*1.3)*.08)}
+
 // ---------- A train right down the middle of the street, wagons and cars ----------
 function street(){const M=P0.MAIN,toy=L=>K.toy(join(L),{flat:1});X.train=[];const loco=[box(6.4,1.5,2,0,1.6,0,'#2c2a35'),cyl(1,1,5,0,0,0,'#2c2a35',12).rotateZ(Math.PI/2).translate(.8,2.7,0),cyl(.35,.5,2,2.7,4.4,0,'#2c2a35',8),ball(.55,.6,3.8,0,'#e9b949',1),box(2.2,2.8,2.4,-2.7,3.3,0,'#a4322f'),box(2.6,.25,2.8,-2.7,4.8,0,'#2c2a35'),...[-2,-.4,1.2,2.6].flatMap(x=>[-1.05,1.05].map(z=>cyl(.6,.6,.2,0,0,0,'#a4322f',10).rotateX(Math.PI/2).translate(x,.7,z)))],car=c=>[box(7.4,2.9,2.5,0,2.5,0,c),box(7.6,.3,2.8,0,4.05,0,'#5b5866'),box(1.7,2.3,2.6,0,2.3,0,'#7a4a3c'),box(7,.5,1.6,0,.8,0,'#2c2a35')];
  [loco,...['#b0583c','#c98d5f','#8f4636','#b0583c','#a87445','#59636f'].map(car)].forEach((L,i)=>{const m=mark('train',L,{at:[0,0],h:2.4,a:1853.4,b:1978,how:'all'});m.i=i;X.train.push(m)});
@@ -269,7 +293,7 @@ Q.land3=(S,g)=>{zone=zoneMap();const m=new T.Mesh(new T.BufferGeometry().setAttr
  const fm=groundLike(false);X.fills=FILLS.map(f=>{const q=new T.Mesh(paint(new T.ExtrudeGeometry(new T.Shape(f.p.map(p=>new T.Vector2(...E(...p)))),{depth:4.4,bevelEnabled:false}).rotateX(-Math.PI/2).translate(0,-2.2,0),(x,y)=>y>2.1?base:side),fm);q.position.y=-6;m.add(q);return{...f,m:q}});return m};
 Q.streets=(S,c,sun)=>P0.streets({box:[]},c,null);
 Q.after=(g,S)=>{G=g;S.box=X.box;S.gable=X.gable;X.replaced=[[1540,1512,17],[1664,1386,13],[1302,1338,15],[1895,1178,38],[1410,1756,20],[1080,1700,13]];for(const q of S.got)if(q.o.r>8){const x=q.u+X0,y=Y0-q.v;if(!wet0(x,y))X.replaced.push([x,y,q.o.r*.8])}
- famous(S);wharves();town(S);G.add(Pop(B,C.shapes?new T.BoxGeometry(1,1,1).translate(0,.5,0):null,{crowd:1}).g,Pop(R3,P0.unitGable(),{crowd:1}).g);docked();bits();sailing();heroes();bridges();street();woods();S.box=[];S.gable=[];S.art=[];
+ famous(S);wharves();town(S);G.add(Pop(B,C.shapes?new T.BoxGeometry(1,1,1).translate(0,.5,0):null,{crowd:1}).g,Pop(R3,P0.unitGable(),{crowd:1}).g);docked();bits();sailing();heroes();bridges();port();street();woods();S.box=[];S.gable=[];S.art=[];
  {const N=620,Z=3720,H=P0.HUB,cut=[CUT.map(p=>E(...p))],bt=q=>FILLS.filter(f=>q.includes(f.id)).map(f=>f.p.map(p=>E(...p))),mk=(c,b)=>Uint8Array.from(P0.measure(N,Z,...H,c,b).D,d=>clamp(Math.round(d+64),0,255));shelves=[[0,mk(cut,[])],[1852,mk(cut,bt(['street']))],[1875,mk(cut,bt(['street','west']))],[1982,mk(cut,bt(['street','west','fish']))]]}
  g.userData.tick=null};
 X.make0=S=>orig(S);
@@ -284,14 +308,14 @@ const local=(x,y,h)=>{const[u,v]=E(x,y);v3.set(u-p.x,h,-(v-p.y)).applyAxisAngle(
 // the view from the bay. a: how far along the shore to look, to the northeast
 X.bay=a=>({eye:[...spotAt(a*.55,392),44],look:[...spotAt(a,0),9],fov:46,shift:[0,.055],eyeTall:[...spotAt(a*1.1,450),62],lookTall:[...spotAt(a*1.25,0),16],fovTall:62,shiftTall:[0,.03]});
 let last=null;X.go=(v,cut)=>{last=v;const q=P().res,tall=q.x/q.y<.9;X.eyeAt=tall&&v.eyeTall||v.eye;A.cam.at={eye:local(...(tall&&v.eyeTall||v.eye)),look:local(...(tall&&v.lookTall||v.look)),fov:(tall&&v.fovTall)||v.fov||44,tall:v.eyeTall?1:(v.tall||1),shift:(tall?v.shiftTall:v.shift)||[0,0]};if(cut)A.cam.cut=true};X.again=()=>last&&X.go(last);
-X.see=(x,y,h)=>{const[u,v]=E(x,y);return W.project(u-p.x,h,-(v-p.y))};
+X.quay=PT.at;X.boxes=PT.yard();X.see=(x,y,h)=>{const[u,v]=E(x,y);return W.project(u-p.x,h,-(v-p.y))};
 let snapNext=true,smokeT=0;
 function years(dt){const y=X.year;if(y!==X.shown||snapNext){X.shown=y;for(const q of pops)q.year(y,snapNext);for(const m of marks){m.want=y>=m.a&&y<m.b?1:0;if(snapNext){m.k=m.want;setMark(m)}}let k=0;shelves.forEach((q,i)=>{if(y>=q[0])k=i});if(k!==shelfK){shelfK=k;const t=A.now().shelf;t.image.data.set(shelves[k][1]);t.needsUpdate=true}snapNext=false}
  for(const q of pops)q.step(dt);for(const m of marks)if(m.k!==m.want){m.k=m.want?Math.min(1,m.k+dt*1.1):Math.max(0,m.k-dt*1.7);setMark(m)}
  for(const f of X.fills){const w=(clamp((y-f.a)/(f.b-f.a),0,1)-1)*5.2,c=f.m.position.y;f.m.position.y=c+(w-c)*(1-Math.exp(-dt*5));f.m.visible=f.m.position.y>-5}
  X.sand.visible=y<1800;const wl=1-ss(1690,1790,y),lt=mix(.30,1,ss(1870,1960,y));wild.value+=(wl-wild.value)*(1-Math.exp(-dt*4));lots.value+=(lt-lots.value)*(1-Math.exp(-dt*4))}
 X.snap=()=>{snapNext=true};
-function moving(dt,t){bridging(dt,t);const calm=P().still.matches;for(const m of X.sailing){if(m.k<=0)continue;const[rx,ry,v,ph,mid,out]=m.loop,a=ph+t*v*(calm?.35:1),[x,y]=spotAt(mid+Math.cos(a)*rx,out+Math.sin(a)*ry),hx=-Math.sin(a)*rx,hy=Math.cos(a)*ry,dxm=hx*AX[0]+hy*OUT[0],dym=hx*AX[1]+hy*OUT[1],[u,w]=E(x,y);{const e=X.eyeAt;m.g.visible=!(X.close&&(m.near||e&&Math.hypot(x-e[0],y-e[1])<70||Math.hypot(x-BERTH[0],y-BERTH[1])<46))}m.g.position.set(u,Math.sin(t*1.1+ph)*.12,-w);m.g.rotation.set(m.tilt+Math.sin(t*.8+ph)*.02,-Math.atan2(dym,dxm),Math.sin(t*.9+ph*2)*.02,'YXZ');if(m.smoke)m.puff=[u,w,dxm,dym]}
+function moving(dt,t){bridging(dt,t);porting(dt,t);const calm=P().still.matches;for(const m of X.sailing){if(m.k<=0)continue;const[rx,ry,v,ph,mid,out]=m.loop,a=ph+t*v*(calm?.35:1),[x,y]=spotAt(mid+Math.cos(a)*rx,out+Math.sin(a)*ry),hx=-Math.sin(a)*rx,hy=Math.cos(a)*ry,dxm=hx*AX[0]+hy*OUT[0],dym=hx*AX[1]+hy*OUT[1],[u,w]=E(x,y);{const e=X.eyeAt;m.g.visible=!(X.close&&(m.near||e&&Math.hypot(x-e[0],y-e[1])<70||Math.hypot(x-BERTH[0],y-BERTH[1])<46))}m.g.position.set(u,Math.sin(t*1.1+ph)*.12,-w);m.g.rotation.set(m.tilt+Math.sin(t*.8+ph)*.02,-Math.atan2(dym,dxm),Math.sin(t*.9+ph*2)*.02,'YXZ');if(m.smoke)m.puff=[u,w,dxm,dym]}
  {const i=HERO.findIndex(q=>X.year>=q[1]&&X.year<q[2]);BERTH=X.BERTH=X.berth(i<0?0:i)}for(const m of X.hero)if(m.k>0){m.g.position.y=Math.sin(t*1.05)*.10;m.g.rotation.set(Math.sin(t*.8)*.02,28*D,Math.sin(t*.95)*.02)}
  const M=P0.MAIN,L=M.len,room=L-60;if(X.train[0].k>0){const go=(((t-X.trainT)*9)%(room+90)+room+90)%(room+90);X.train.forEach((m,i)=>{const s=go-(i?5.6+i*8.2-1.6:0),on=s>4&&s<room;m.g.visible=m.k>0&&on;if(!on)return;const[u,v,h]=M.at(L-s-8);m.g.position.set(u,2.35,-v);m.g.rotation.y=-h-Math.PI/2+Math.PI;if(!i)m.puff=[u,v]})}
  for(const m of X.cars){if(m.k<=0)continue;const k=m.i%2?1:-1,o=m.i*L/8,q=((t*m.v+o)%(L-16)+L-16)%(L-16)+8,[u,v,h]=M.at(k>0?q:L-q),e=4.2;m.g.position.set(u+Math.cos(h)*e*k,2.3,-(v-Math.sin(h)*e*k));m.g.rotation.y=-h+(k>0?Math.PI/2:-Math.PI/2)}

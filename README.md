@@ -492,6 +492,7 @@ Its own page, `orbit-lab/harbor.html`. Tap **Time machine** at the Fish Pier.
 - **Line them up:** he puts four boats in order, from old to new, three times.
 - **The big idea:** the boats changed and the fish changed, but fishing never left.
 - **How it works:** every building, wharf, tree and boat has a year it came and a year it went (`a` and `b` in `harbor-world.js`). `harbor-game.js` is what he does there. Opening `orbit-lab/harbor.html?test` runs the checks, including one that looks for buildings standing in the water.
+- **The container port:** at Today he brings in the Reykjafoss, the ship that linked Maine straight to Europe again in March 2013, and then two harbor cranes unload her. The same port is in Ocean Lab and Sky Lab (`portland-port.js`).
 - **What's known and what's a guess:** see "The Harbor Time Machine" in [BACKLOG.md](BACKLOG.md).
 
 ### Explorer Mode
