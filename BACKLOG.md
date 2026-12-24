@@ -16,15 +16,14 @@ What's next for Brain Blasters. The top of each list comes first. Move an item t
 5. **Fly between cities.** Choose a city on a globe and see the trip on the way.
 6. **More places.** The islands and wild coasts from Explorer Mode.
 
-## Be the Whale (an Ocean Lab easter egg)
+## Be the Whale (a secret in Ocean Lab)
 
-He swims as the humpback in a small bay off Newfoundland, above and below the water. Not started.
+### Next
 
-1. **Under the sea.** A small bay with a sea floor, rocks, kelp, light from above and water that gets bluer with depth. Today the sea is only a surface, so this is the biggest piece.
-2. **Swim, breathe, jump.** Sky Lab's stick and lever, steering a whale. An air bar empties on a dive (about 10 whale minutes in 60 to 90 seconds). At the surface, each big blow fills part of it. Swimming up fast makes the whale jump. When the air gets low, the whale heads up without help, so nothing can go wrong.
-3. **Krill.** Pink drifting clouds to gulp with a wide-open mouth, then a ring of bubbles to round them up.
-4. **The secret way in.** Found in Explorer Mode at Newfoundland. Short facts along the way, and checks.
-5. **Later: the sperm whale.** The same game, but deep and dark. Clicks light up what's ahead, and he hunts squid.
+1. **Playtest on the real iPad.** Is it smooth? Is the jump easy? Does he find the secret by himself, or is the hint too hidden?
+2. **Be the sperm whale.** The same game, but deep and dark. Clicks light up what's ahead, and he hunts squid.
+3. **A team bubble net.** Other humpbacks join the ring, as they do in real life.
+4. **Whale song.** A button to sing, and a far-away whale who answers.
 
 Facts to keep right: a humpback's blow is 10 to 16 feet high (a fin whale's can pass 40). Humpbacks usually dive for 4 to 15 minutes and can stay down about 45. A sperm whale's dive often reaches 2,000 feet and lasts about 45 minutes, and its blow leans forward and to the left (NOAA, Alaska Department of Fish and Game).
 

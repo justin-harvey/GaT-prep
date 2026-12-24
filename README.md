@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Be the Whale (a secret).** In Explorer Mode at Newfoundland, tap the humpback three times and he *becomes* the whale. He swims a bay above and below the water, comes up to blow a giant spout and fill his air, gulps pink krill with a huge open mouth, blows a net of bubbles, leaps out of the sea and dives 200 feet to an old anchor.
 - **Sky Lab.** A new part of Orbit Lab where he flies a red seaplane with Captain Waffle over the 12 cities from Ocean Lab. He takes off from the harbor, follows rings past the Opera House, under the Golden Gate Bridge and around the Statue of Liberty, learns a short fact at each famous sight, and splashes down between the buoys. Nothing can crash. Flight School comes first: he checks the plane with Gizmo, learns the controls from Captain Waffle, and earns his pilot wings. He can also just fly around, do loops and rolls, sit in the pilot's seat, and see the city lights at night. It works with a keyboard, or two thumbs on a tablet or phone. Dives have no speed limit.
 - **True-to-size animals.** The big animals in Ocean Lab are now as big as large real ones: a 54-foot sperm whale, a 50-foot humpback, an 11-foot elephant and a 17-foot giraffe. `tools/animals/sizes.html` shows them side by side.
 - **Ocean Lab.** A new part of Orbit Lab where he sails a small boat in a 3D cartoon ocean. Ten voyages teach how sails work, how to steer by chart, compass and stars, and how to cross the real Atlantic on the trade winds. Storms raise swells more than 5 meters tall. In Free Sail he can cross any ocean, watch the coast rise on the horizon and land at 27 ports or on any wild shore. Open it from Orbit Lab's start screen. See [Ocean Lab](#ocean-lab-part-of-orbit-lab) below.
@@ -455,6 +456,16 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 - **In Darwin's Wake** has nine stops from Plymouth to the Azores, each with a question and most with two animals to compare. The last page of the journal points to the Pacific and the Galápagos Islands.
 - **12 badges:** one for each part of the Atlantic, plus Night Watch, Steady Hands, Bird Spotter, Penguin Detective, Field Scientist, In Darwin's Wake and Master Naturalist.
 - **What's real:** where each animal lives, the facts, and Darwin's dates and stories. **What's simpler:** animals from the same region share one small bay, and small ones such as puffins and kingfishers are drawn larger than life so he can see them.
+
+### Be the Whale
+
+A secret inside Ocean Lab. In Explorer Mode, sail to Newfoundland and tap the humpback three times. (A three-star photo of him gives a hint.) After that, a **Be the whale** button waits there. It's its own page, `orbit-lab/whale.html`.
+
+- **Six things to do:** swim, breathe, gulp krill, blow a bubble net, leap, and find the anchor at the bottom. Each one teaches a short fact. Then he can swim as long as he likes, through the stone arch and past the silver fish.
+- **Controls:** the same speed lever and stick as Sky Lab, or W and S with the arrow keys. **Gulp!** (Space) aims itself at krill that are close. **Bubbles** (B) swims a ring around them.
+- **Air:** a full breath is 10 whale minutes, about 75 seconds in the game. Each blow fills part of it. When it's nearly gone the whale swims up without help, so he can't lose.
+- **What's real:** his size and long flippers, the 10 to 16 foot blow, several breaths after a dive, bristles called baleen, the throat that stretches, bubble nets, and water that gets bluer and darker with depth. **What's simpler:** he swims faster than a real humpback, one whale makes the whole net, krill are drawn many times too big, and the bay is made up.
+- Opening `orbit-lab/whale.html?test` runs the checks on a throwaway save. A robot plays the whole game, and another mashes every button. `whale-sim.js` is the swimming, breathing and krill, `whale-world.js` draws the bay, `whale-game.js` is the game, and `ocean-explorer.js` has the secret way in.
 
 ### Sky Lab
 

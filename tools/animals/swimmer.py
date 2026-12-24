@@ -42,25 +42,26 @@ def flipper(O,out,back,line,T,c=.03):
     """out: the way it points, back: toward its trailing edge. line: (how far out, how far back)"""
     u=unit(out); b=unit(np.array(back,float)-u*np.dot(back,u)); ln=rounded(line); return dict(at=tuple(O),u=u,F=lambda p:plate(mir(p),O,u,b,ln,T,c),long=max(q[0] for q in line))
 def swimmer(name,o,long):
-    """o: prof, eye=(x, y, z, size), fins [(F, how softly it melts)], flip (from flipper), paint(P,K,p,n,E), and more. long: true length in meters"""
+    """o: prof, eye=(x, y, z, size), fins [(F, how softly it melts)], flip (from flipper), paint(P,K,p,n,E), and more.
+    For a mouth that opens: cut(d,p) hollows it out, bones adds the jaw, and weigh(v,w,names) says what moves with it. long: true length in meters"""
     R=rows(o['prof']); ex_,ey_,ez_,er=o['eye']; E=Eye((ex_,ey_,ez_),er,yaw=-70,pitch=0,roll=o.get('roll',4),up=.34,low=.44); fl=o['flip']
     def F0(p):
         d=R(p)
         for f,k in o.get('bumps',()): d=smin(d,f(p),k)
         for f,k in o.get('fins',()): d=smin(d,f(p),k)
         d=smin(d,fl['F'](p),o.get('fk',.035)); return o['shape'](d,p) if 'shape' in o else d
-    seat(E,F0,o.get('deep',.45)); F=lambda p:E.carve(F0(p),p,o.get('lidr',1.14)); hz=o.get('headz',-.52); b1,b2,b3=o.get('joints',(.22,.50,.80)); y=lambda z:float(R.at(z)[0]); fe=tuple(np.array(fl['at'])+fl['u']*fl['long']*.92); f0=tuple(np.array(fl['at'])+fl['u']*fl['long']*.22); r=lambda z:float(min(R.at(z)[1:]))
+    seat(E,F0,o.get('deep',.45)); whole=lambda p:E.carve(F0(p),p,o.get('lidr',1.14)); F=(lambda p:o['cut'](whole(p),p)) if 'cut' in o else whole; hz=o.get('headz',-.52); b1,b2,b3=o.get('joints',(.22,.50,.80)); y=lambda z:float(R.at(z)[0]); fe=tuple(np.array(fl['at'])+fl['u']*fl['long']*.92); f0=tuple(np.array(fl['at'])+fl['u']*fl['long']*.22); r=lambda z:float(min(R.at(z)[1:]))
     s=lambda q,k:(k*q[0],q[1],q[2]); fr=o.get('fr',.03)
     B=[bone('hips',None,(0,0,-.10),[((0,y(-.34),-.34),(0,y(.08),.08),r(-.1)*.8)]),bone('head','hips',(0,y(hz),hz),[((0,y(hz-.14),hz-.14),(0,y(-.94),-.94),r(hz-.14)*.8)]),bone('lidR','head',E.c,OFF),bone('lidL','head',(-E.c[0],*E.c[1:]),OFF),
        bone('back1','hips',(0,y(b1),b1),[((0,y(b1+.05),b1+.05),(0,y(b2-.05),b2-.05),r(b1)*.8)]),bone('back2','back1',(0,y(b2),b2),[((0,y(b2+.05),b2+.05),(0,y(b3-.05),b3-.05),r(b2)*.8)]),bone('tail1','back2',(0,y(b3),b3),[((0,y(b3+.05),b3+.05),(0,y(.96),1.02),.02)]),
-       *[bone('flip'+n,'hips',s(fl['at'],k),[(s(f0,k),s(fe,k),fr)],k) for n,k in(('R',1),('L',-1))]]
+       *[bone('flip'+n,'hips',s(fl['at'],k),[(s(f0,k),s(fe,k),fr)],k) for n,k in(('R',1),('L',-1))],*o.get('bones',())]
     names=[b['name'] for b in B]; N=len(names); hd=names.index('head')
     def paint(v,n):
-        p=tuple(v.T.astype(float)); P=Paint(len(v),o['colors'][0]); K=Paint(len(v),o['colors'][1]); P.g[:]=o.get('gloss',.50); o['paint'](P,K,p,n,E); near=ss(1.8,1.3,L(*E.local(p))/E.r); P.lit=np.clip(.6*near,0,1); P.ink=K.c; return P
+        p=tuple(v.T.astype(float)); P=Paint(len(v),o['colors'][0]); K=Paint(len(v),o['colors'][1]); P.g[:]=o.get('gloss',.50); o['paint'](P,K,p,n,E); near=ss(1.8,1.3,L(*E.local(p))/E.r); P.lit=np.clip(np.maximum(.6*near,getattr(P,'lit',0)),0,1); P.ink=K.c; return P
     mk=(lambda v:o['mark'](tuple(np.asarray(v,float).T),E)*1.) if 'mark' in o else None; st=(lambda v:o['stripes'](tuple(np.asarray(v,float).T))) if 'stripes' in o else None
     ex=[E.ball(o.get('iris',('#4a3426','#21140c')),'#1c0f09','#050303','#2a1c16',hd,N,lids(names),o['lid'],o.get('rim','#1a1a20'))]+E.rim(F,o.get('rim','#1a1a20'),hd,N,wide=.18,tear=.1)+(o['extra'](names,N,F) if 'extra' in o else [])
     M=dict(kind='sea',swim=1,lid=E.hinge(),eye=E.c[1],face=[0,E.c[1],E.c[2]-.12],zoom=o.get('look',.42),r=1.02,mid=0,height=.4,L=long,**o.get('meta',{}))
-    build(name,[dict(F=F,tris=o.get('tris',(9000,2200)))],paint,B,*o.get('box',((-.75,-.5,-1.1),(.75,.5,1.12))),Lens((0,E.c[1],E.c[2]-.05),o.get('lens',.22),o.get('zoom',1.8)),M,ex,res=o.get('res',.0105),size=1.,mark=mk,stripes=st,stiff=lambda p:ss(.16,.07,L(abs(p[0])-E.c[0],p[1]-E.c[1],p[2]-E.c[2])),scale=long/2,least=o.get('least',(.008,.018)),most=o.get('most',(.12,.22)))
+    build(name,[dict(F=F,tris=o.get('tris',(9000,2200)),**({'w':o['weigh']} if 'weigh' in o else {}))],paint,B,*o.get('box',((-.75,-.5,-1.1),(.75,.5,1.12))),Lens((0,E.c[1],E.c[2]-.05),o.get('lens',.22),o.get('zoom',1.8)),M,ex,res=o.get('res',.0105),size=1.,mark=mk,stripes=st,stiff=lambda p:ss(.16,.07,L(abs(p[0])-E.c[0],p[1]-E.c[1],p[2]-E.c[2])),scale=long/2,least=o.get('least',(.008,.018)),most=o.get('most',(.12,.22)))
 def flukes(line,y,T=.016,c=.05):
     """the tail fin, from half of its outline: (out from the middle, back)"""
     ln=rounded(line); return lambda p:smax((lambda e:smax(e,abs(p[1]-y)-T*np.sqrt(np.clip(-e/c,0,1)),.005))(poly(abs(p[0]),p[2],ln)),-9+0*p[0],.001)
