@@ -2,8 +2,8 @@
 Savanna elephant (the desert ones of Namibia): a big bull, 3.3 m at the shoulder (most are 3.0-3.4), with a dip in his back, tusks that curve out and up, and ears shaped like a map of Africa, big enough to cover his shoulders.
 Forest elephant: a big bull, 2.4 m at the shoulder (they average 2.3), with rounder and smaller ears and thin straight tusks that point down (San Diego Zoo Wildlife Alliance, National Geographic)."""
 from hoofed import *
-def make(name,S,forest,skin_,dust,dark,crease_):
-    """S: size next to a 3 m elephant. Everything below is drawn for the 3 m one."""
+def make(name,S,forest,skin_,dust,dark,crease_,tusks=True,tris=(12500,2700),ear=(1500,420)):
+    """S: size next to a 3 m elephant. Everything below is drawn for the 3 m one. A calf has no tusks yet."""
     small=lambda F:lambda p:F(tuple(q/S for q in p))*S
     TR=[((0,2.06,-1.98),.290),((0,1.74,-2.13),.225),((0,1.42,-2.17),.188),((0,1.10,-2.14),.160),((0,.78,-2.08),.134),((0,.50,-2.03),.112),((0,.28,-2.04),.094),((0,.135,-2.13),.080),((0,.100,-2.235),.070)]
     def along(p):
@@ -34,7 +34,7 @@ def make(name,S,forest,skin_,dust,dark,crease_):
         x,y,z=p; m=mir(p)
         d=ell(p,(0,2.40,-1.68),(.44,.46,.43)); d=smin(d,ell(p,(0,2.18,-1.90),(.345,.42,.30)),.16); d=smin(d,ell(m,(.25,2.02,-1.68),(.175,.38,.29)),.12); d=smin(d,ell(m,(.19,2.62,-1.62),(.21,.20,.27)),.14)
         d=smin(d,chain(m,[((.13,1.72,-1.60),.165),((.045,1.565,-1.80),.110),((.0,1.500,-1.94),.050)],.10),.10)                                   # jaw and pointed lower lip
-        d=smin(d,chain(m,[((.20,2.00,-1.93),.135),((TB[0],1.76,-1.985),.108)],.08),.09)                                                         # the sheath of the tusk
+        d=smin(d,chain(m,[((.20,2.00,-1.93),.135),((TB[0],1.76,-1.985),.108)],.08),.09) if tusks else d                                                         # the sheath of the tusk
         d=smin(d,cap(m,(.27,2.40,-1.90),(.365,2.36,-1.72),.055,.06),.09); d=smax(d,-ell(m,(.42,2.47,-1.66),(.06,.13,.13)),.12)                    # brow, and the hollow behind it
         return d
     def trunk(p):
@@ -88,7 +88,7 @@ def make(name,S,forest,skin_,dust,dark,crease_):
     if forest: tk=[(TB,.052),((.225,1.42,-2.10),.050),((.232,1.12,-2.19),.043),((.225,.90,-2.26),.030),((.217,.74,-2.32),.016),((.215,.68,-2.345),.003)]
     else: tk=[(TB,.066),((.265,1.47,-2.13),.064),((.325,1.31,-2.32),.055),((.355,1.235,-2.53),.042),((.350,1.250,-2.73),.022),((.340,1.285,-2.83),.003)]
     tk=[(mid(a),r*S) for a,r in tk]
-    extra=[big.ball(('#8a5a2c','#4a2c14'),'#2a180c','#0a0605','#2a1c16',hd,N,lids(names),dark,'#2a201d')]+big.rim(F,'#2c211f',hd,N,wide=.18,tear=.2)+[tube(h,'#e6d8b8' if not forest else '#e2cfa8',hd,N,'#fbf4e2',gloss=.55,seg=12,steps=12) for h in(tk,flip(tk))]
+    extra=[big.ball(('#8a5a2c','#4a2c14'),'#2a180c','#0a0605','#2a1c16',hd,N,lids(names),dark,'#2a201d')]+big.rim(F,'#2c211f',hd,N,wide=.18,tear=.2)+[tube(h,'#e6d8b8' if not forest else '#e2cfa8',hd,N,'#fbf4e2',gloss=.55,seg=12,steps=12) for h in((tk,flip(tk)) if tusks else ())]
     ew=lambda b:lambda v,w,names:(lambda k:np.eye(N,dtype=F32)[np.full(len(v),names.index(b))]*k+np.eye(N,dtype=F32)[np.full(len(v),hd)]*(1-k))(ss(-.03,.13,ears(tuple(v.T/S))[1][2])[:,None].astype(F32))
-    ear_=lambda s,b:dict(F=small(one(s)),skin=small(whole),tris=(1500,420),w=ew(b),box=((min(s*.05,s*1.45)*S,1.2*S,-1.85*S),(max(s*.05,s*1.45)*S,3.2*S,-.3*S)))
-    build(name,[dict(F=F,tris=(12500,2700)),ear_(1,'earR'),ear_(-1,'earL')],paint,BONES,(-1.35*S,-.02*S,-2.45*S),(1.35*S,3.25*S,1.82*S),Lens(mid((0,2.0,-1.98)),.55*S,2.),META,extra,stiff=lambda p:ss(.34*S,.17*S,L(abs(p[0])-big.c[0],p[1]-big.c[1],p[2]-big.c[2])),res=.020*S,size=2.*S,mark=mark,stripes=stripes,least=(.030*S,.06*S),most=(.16*S,.30*S))
+    ear_=lambda s,b:dict(F=small(one(s)),skin=small(whole),tris=ear,w=ew(b),box=((min(s*.05,s*1.45)*S,1.2*S,-1.85*S),(max(s*.05,s*1.45)*S,3.2*S,-.3*S)))
+    build(name,[dict(F=F,tris=tris),ear_(1,'earR'),ear_(-1,'earL')],paint,BONES,(-1.35*S,-.02*S,-2.45*S),(1.35*S,3.25*S,1.82*S),Lens(mid((0,2.0,-1.98)),.55*S,2.),META,extra,stiff=lambda p:ss(.34*S,.17*S,L(abs(p[0])-big.c[0],p[1]-big.c[1],p[2]-big.c[2])),res=.020*S,size=2.*S,mark=mark,stripes=stripes,least=(.030*S,.06*S),most=(.16*S,.30*S))

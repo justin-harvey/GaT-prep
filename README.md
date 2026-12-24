@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Be the Forest Elephant (a secret).** In Explorer Mode at Loango in Gabon, tap a forest elephant three times and he *becomes* one. His trunk grabs fruit, slurps up water and sprays his cousin. He takes a mud bath, plants a tree the way elephants really do (plop!), calls his family with a rumble, pulls a stuck calf out of the mud, and walks everyone to the beach at sunset.
 - **Be the Penguin (a secret).** In Explorer Mode at the Falkland Islands, tap a gentoo penguin three times and he *becomes* one. He waddles down the penguin road to the sea, flies underwater at 22 miles an hour, chases fish through the kelp, leaps for air and out-turns a sea lion. Then he surfs a real breaking wave and skids up the beach on his belly. On land he brings pebbles to his partner, catches a neighbor stealing one, and gets chased by his own hungry chicks.
 - **Be the Arctic Fox (a secret).** In Explorer Mode at Svalbard, tap a fox three times and he *becomes* a young Arctic fox. A map shows the trip over the sea ice to Greenland. There he trots through the snow leaving paw prints, turns until both ears match, and pounces nose first until only his legs and tail stick out. He buries a snack, sleeps through a snowstorm under the northern lights, waits for a polar bear's leftovers, and walks home while the snow melts and his white coat turns brown. Six pups are waiting in the den.
 - **Be the Flamingo (a secret).** In Explorer Mode at the Skeleton Coast, tap a flamingo three times and he *becomes* one: gray, young and hungry. He wades a warm lagoon, stomps left, right, left, right until the mud swirls, swings his upside-down beak to catch shrimp, and turns pinker with every meal. Then he copies the flock's dance, builds a mud nest shaped like a little volcano, and hatches a fluffy gray chick who follows him around.
@@ -501,6 +502,18 @@ The fourth secret. In Explorer Mode, sail to the Falkland Islands and tap a gent
 - **The sea lion** never catches him. When the arrow says TURN, a hard turn either way shakes him off. If he doesn't turn, he only loses a tail feather.
 - **What's real:** gentoos are the fastest swimming birds, at about 22 miles an hour. In the Falklands they ride waves to the beach and skid in on their bellies, sea lions hunt them, they give each other pebbles and steal them, and chicks chase their parents for food. **What's simpler:** the belly slides are longer than real ones, ten weeks pass in nine seconds, four pebbles finish the nest (a real one can take over a thousand), and the beach is made up.
 - Opening `orbit-lab/penguin.html?test` runs the checks on a throwaway save. A robot plays the whole game, and another mashes every button. `penguin-sim.js` is the rules and the waves, `penguin-world.js` draws the beach and the sea, and `penguin-game.js` is the game.
+
+### Be the Forest Elephant
+
+The fifth secret. In Explorer Mode, sail to Loango in Gabon and tap a forest elephant three times. After that, a **Be the elephant** button waits there. It's its own page, `orbit-lab/elephant.html`.
+
+- **Eight things to do:** walk the elephant road, eat fruit, win a water fight, get muddy, plant a tree, call the family, save a calf, and go to the beach.
+- **Controls:** a stick (or the arrow keys), one yellow button that changes with what's nearby (Shake, Grab, Throw mud, Plop, Help, Pull), and a round button to hold for the trunk: Slurp by the water, Spray when it's full, Rumble to call the family.
+- **What's real:** the trunk has about 40,000 muscles and holds more than a gallon. Seeds in elephant dung grow into new trees. Elephants make rumbles too low for people to hear and feel them through their feet. Mud keeps off sun and bugs. In Loango they really walk on the beach. **What's simpler:** the tree grows in six seconds, and Loango is squeezed into a place you can cross in half a minute.
+- The trunk isn't a recorded movement. Its seven joints bend by themselves until the tip touches the fruit, the water or the calf (`reach` in `animal-stage.js`).
+- Opening `orbit-lab/elephant.html?test` runs the checks. A robot plays the whole game, and another mashes every button.
+
+**Shared by this game and the newer ones:** `animal-rules.js` (math, bumpy ground, walking, friends who follow), `animal-stage.js` (ground, water, plants, splashes, shadows and the camera), `animal-play.js` (buttons, dials, arrow and map) and `animal-checks.js` (the robot's helpers). Each game adds its own `-sim.js` (the rules), `-world.js` (the pictures), `-game.js` (goals, facts and sounds) and `-tests.js`.
 
 ### Sky Lab
 
