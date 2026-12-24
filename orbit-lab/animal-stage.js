@@ -59,17 +59,24 @@ gl_FragColor=vec4(mix(e,fog,1.-exp(-pow(vD/fogD,2.))),a);}`});const e=new T.Mesh
 
 // ---------- Things made of wood, leaves, stone and clay ----------
 // sway: leaves move in the wind. leaf: ragged leafy edges. comb: cut into leaflets (palms and ferns). see: turns see-through when it stands between him and the camera
-const chalk=L.chalk=(f={})=>new T.ShaderMaterial({extensions:{derivatives:true},vertexColors:true,side:f.comb||f.two?T.DoubleSide:T.FrontSide,defines:{...(f.flat?{FLAT:1}:{}),...(f.sway?{SWAY:f.sway.toFixed(3)}:{}),...(f.leaf?{LEAF:f.leaf.toFixed(2)}:{}),...(f.comb?{COMB:1}:{}),...(f.see?{SEE:1}:{}),...(f.gloss?{GLOSS:f.gloss.toFixed(2)}:{})},uniforms:{...U,org,focus,hole,...(f.u||{})},
- vertexShader:`uniform float time;uniform vec2 org;varying vec3 vC,vN,vP,vL;varying float vD;varying vec2 vQ;
+const chalk=L.chalk=(f={})=>new T.ShaderMaterial({extensions:{derivatives:true},vertexColors:true,side:f.comb||f.two?T.DoubleSide:T.FrontSide,defines:{...(f.flat?{FLAT:1}:{}),...(f.sway?{SWAY:f.sway.toFixed(3)}:{}),...(f.leaf?{LEAF:f.leaf.toFixed(2)}:{}),...(f.comb?{COMB:1}:{}),...(f.see?{SEE:1}:{}),...(f.tintLeaf?{TINTLEAF:1}:{}),...(f.gloss?{GLOSS:f.gloss.toFixed(2)}:{})},uniforms:{...U,org,focus,hole,...(f.u||{})},
+ vertexShader:`uniform float time;uniform vec2 org;varying vec3 vC,vN,vP,vL;varying float vD,vO2;varying vec2 vQ;
 #ifdef COMB
 attribute vec2 comb;
 #endif
-void main(){vC=color;vec4 p=vec4(position,1.);vec3 n=normal;vL=position;vQ=vec2(0.);
+void main(){vC=color;vec4 p=vec4(position,1.);vec3 n=normal;vL=position;vQ=vec2(0.);vO2=0.;
+#ifdef TINTLEAF
+vO2=color.r>color.b+.05?0.:1.;
+#endif
 #ifdef COMB
 vQ=comb;
 #endif
 #ifdef USE_INSTANCING_COLOR
+#ifdef TINTLEAF
+vC*=color.r>color.b+.05?vec3(1.):instanceColor;
+#else
 vC*=instanceColor;
+#endif
 #endif
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
@@ -79,7 +86,7 @@ p=modelMatrix*p;
 {vec2 w=vec2(p.x+org.x,org.y-p.z);float a=SWAY*(sin(time*1.15+w.x*.35+w.y*.27)+.45*sin(time*2.7+w.x*1.3-w.y*.9)),b=position.y*position.y;p.x+=a*b;p.z+=a*b*.6;}
 #endif
 vP=p.xyz;vN=mat3(modelMatrix)*n;p=viewMatrix*p;vD=-p.z;gl_Position=projectionMatrix*p;}`,
- fragmentShader:`uniform vec3 sun,amb,fog,focus;uniform float fogD,hole;varying vec3 vC,vN,vP,vL;varying float vD;varying vec2 vQ;${LIGHT}float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+ fragmentShader:`uniform vec3 sun,amb,fog,focus;uniform float fogD,hole;varying vec3 vC,vN,vP,vL;varying float vD,vO2;varying vec2 vQ;${LIGHT}float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 void main(){vec3 n=normalize(vN),v=cameraPosition-vP;float vl=length(v);v/=vl;
 #ifdef SEE
 {vec3 a=focus-cameraPosition;float l=length(a);a/=l;float t=dot(-v,a)*vl,r=length(-v*vl-a*t),q=h3(floor(vec3(gl_FragCoord.xy,1.)));float cut=t<l*.93?smoothstep(hole*mix(.55,1.,t/l)*.75,hole*mix(.55,1.,t/l)*1.25,r):1.;cut=min(cut,smoothstep(.5,1.4,vl));if(q>cut)discard;}
@@ -93,7 +100,7 @@ n=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(n,v)<0.)n=-n;
 #endif
 vec3 c=vC;
 #ifdef LEAF
-float nr=smoothstep(60.,9.,vD);if(vC.g>vC.r+.01){vec3 a=abs(n);vec2 u=(a.y>.62?vL.xz:a.x>a.z?vL.zy:vL.xy)*LEAF;float nv=dot(n,v),k=0.,h=.5;for(int i=0;i<2;i++){vec2 g=u*(1.+.37*float(i))+float(i)*vec2(3.7,1.9),id=floor(g);float q=h3(vec3(id,float(i)*7.+2.)),t=q*6.283;vec2 d=fract(g)-.5-(vec2(h3(vec3(id,5.)),h3(vec3(id,9.)))-.5)*.35;d=vec2(d.x*cos(t)+d.y*sin(t),d.y*cos(t)-d.x*sin(t));float e=smoothstep(.50,.40,length(d*vec2(1.,1.9)));if(e>k){k=e;h=q;}}
+float nr=smoothstep(60.,9.,vD);if(vC.g>vC.r+.01||vO2>.5){vec3 a=abs(n);vec2 u=(a.y>.62?vL.xz:a.x>a.z?vL.zy:vL.xy)*LEAF;float nv=dot(n,v),k=0.,h=.5;for(int i=0;i<2;i++){vec2 g=u*(1.+.37*float(i))+float(i)*vec2(3.7,1.9),id=floor(g);float q=h3(vec3(id,float(i)*7.+2.)),t=q*6.283;vec2 d=fract(g)-.5-(vec2(h3(vec3(id,5.)),h3(vec3(id,9.)))-.5)*.35;d=vec2(d.x*cos(t)+d.y*sin(t),d.y*cos(t)-d.x*sin(t));float e=smoothstep(.50,.40,length(d*vec2(1.,1.9)));if(e>k){k=e;h=q;}}
 if(nv<.34&&k<.5&&nv<.10+.24*nr+.1)discard;c*=mix(1.,mix(.62,.88+.36*h,k),nr);c=mix(c,c*vec3(1.20,1.14,.70),step(.70,h)*k*.6*nr);n=normalize(n+(vec3(h,h3(vec3(h*91.,2.,3.)),h3(vec3(h*37.,4.,1.)))-.5)*.5*nr*k);}
 else{float q=h3(floor(vec3(vL.x*9.,vL.y*2.2,vL.z*9.)));c*=mix(1.,.86+.26*q,nr);}
 #endif

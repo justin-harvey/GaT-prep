@@ -1,0 +1,70 @@
+// Be the Bald Eagle: riding warm air, spotting things from far away, snatching fish, rowing with his wings, and building a nest that gets bigger every year.
+// Works in a page (window.EAGLESIM) and in node. x is east, y is north, z is up, in meters. h is the compass heading in degrees.
+(function(root){
+'use strict';
+const R=typeof module!=='undefined'&&module.exports?require('./animal-rules.js'):root.ANIMALRULES,{D,clamp,mix,norm,wrap,ss,hash,bumps,dice,dist,to,ahead,say}=R;
+// ---------- A lake in the woods of Maine ----------
+const WATER=0,MID={x:0,y:0},REACH=265,ISLE={x:20,y:-40,r:12},WARM=[{x:78,y:-84,r:21},{x:-104,y:104,r:21}],NX=-76,NY=14;
+const shore=(x,y)=>Math.hypot(x/64,y/108)*(1+.16*(bumps(x*.03+4,y*.03+4)-.5)*2+.07*(bumps(x*.09,y*.09)-.5)*2); // 1 is the edge of the lake
+function hills(x,y){const e=shore(x,y),r=Math.hypot(x,y);let z=e<1?-7.5*Math.pow(1-e,.75):(e-1)*22*ss(1,1.7,e)+(e-1)*6;z+=ss(1.1,1.9,e)*((bumps(x*.012+7,y*.012)-.35)*38+(bumps(x*.045,y*.045+3)-.5)*6);const i=Math.hypot(x-ISLE.x,(y-ISLE.y)*.8);z=mix(z,3.2*(1-(i/ISLE.r)**2)+(bumps(x*.3,y*.3)-.5)*.8,ss(ISLE.r+4,ISLE.r-2,i));for(const w of WARM){const d=Math.hypot(x-w.x,y-w.y);z=mix(z,Math.max(z,3.5),ss(30,12,d))}return z}
+const land=R.terrain(hills,4,82),ground=land.ground,far=(x,y)=>{const r=Math.hypot(x,y);return hills(x,y)*mix(1,.6,ss(400,900,r))+ss(330,1100,r)*(60*bumps(x*.004+2,y*.004)+34*bumps(x*.011,y*.011+5))+320*Math.max(0,1-Math.hypot(x+300,(y-1050)*1.1)/620)**1.5};
+const woods=(x,y)=>{const e=shore(x,y),i=Math.hypot(x-ISLE.x,(y-ISLE.y)*.8);let k=Math.max(ss(1.05,1.16,e)*(.45+.55*ss(.30,.48,bumps(x*.02+30,y*.02))),ss(ISLE.r-2,ISLE.r-5,i)*.8);for(const w of WARM)k*=ss(w.r-3,w.r+9,Math.hypot(x-w.x,y-w.y));return k};
+const kinds=(x,y)=>{const e=shore(x,y),w=woods(x,y);let rock=ss(1.10,1.0,e)*ss(.86,.96,e);for(const q of WARM)rock=Math.max(rock,ss(q.r+4,q.r-5,Math.hypot(x-q.x,y-q.y)));return[w,rock*.95,ss(.98,.86,e),w*.45]};
+const floor=(x,y)=>Math.max(WATER,ground(x,y))+woods(x,y)*12.5;
+// ---------- Trees, the nest tree and dead trees with good sticks ----------
+const NEST={x:NX,y:NY,g:ground(NX,NY)};NEST.z=NEST.g+24;const SNAGS=[[-34,124],[80,62],[86,-14],[-80,-66],[42,-122]].map(([x,y],i)=>({x,y,i,g:ground(x,y),z:Math.max(0,ground(x,y))+15.5}));
+const TREES=[];{const z=dice(23),cell={},key=(x,y)=>Math.floor(x/9)+','+Math.floor(y/9);for(let i=0;i<26000&&TREES.length<3100;i++){const x=(z()*2-1)*318,y=(z()*2-1)*318,w=woods(x,y);if(z()>w||Math.hypot(x-NX,y-NY)<9||SNAGS.some(s=>Math.hypot(x-s.x,y-s.y)<8))continue;const gap=Math.hypot(x,y)<170?4.6:7,near=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)near.push(...(cell[key(x+a*9,y+b*9)]||[]));if(near.some(q=>Math.hypot(q.x-x,q.y-y)<gap))continue;const t={x,y,h:z()*360,s:mix(.72,1.22,z()),k:z()<.70?0:1,c:z()};TREES.push(t);(cell[key(x,y)]=cell[key(x,y)]||[]).push(t)}}
+const SIGHTS=[{id:'moose',name:'the moose',x:44,y:66,h:200},{id:'blackbear',name:'the bear',x:-58,y:-52,h:120},{id:'fish',name:'a fish',x:14,y:18,h:0}];
+for(const s of SIGHTS)if(s.id!=='fish'){for(let i=0;i<60&&shore(s.x,s.y)>1.02;i++){s.x*=.985;s.y*=.985}for(let i=0;i<60&&shore(s.x,s.y)<.985;i++){s.x*=1.015;s.y*=1.015}}
+const world=()=>({fish:[[14,18],[-20,52],[-12,-30],[30,-4],[4,84],[-30,-72],[36,34]].map(([x,y],i)=>({x,y,gx:x,gy:y,h:i*50,i,rest:0,t:i})),caught:0,seen:[false,false,false],sticks:0,snags:SNAGS.map(()=>1),chicks:0,fed:0,kid:null,high:0,row:0,rowed:false});
+// ---------- The eagle ----------
+// mode: perch, up (taking off), fly, eye, swoop, row, beach, land, place, feed
+const FLY={cruise:14,turn:62,up:27,down:36,slow:8.5,fast:33,trade:26,low:2.2,floor},FEET=.62;
+const make=o=>({x:NX+1.0,y:NY,z:NEST.z+.35,h:90,v:0,pitch:0,bank:0,flap:0,mode:'perch',t:0,s:0,gone:0,lift:0,push:0,carry:null,look:{x:0,y:-14},aim:0,on:false,oar:0,events:[],...o});
+const vel=p=>[Math.sin(p.h*D)*Math.cos(p.pitch*D)*p.v,Math.cos(p.h*D)*Math.cos(p.pitch*D)*p.v,Math.sin(p.pitch*D)*p.v],begin=(p,m)=>{p.mode=m;p.s=0;p.did=false};
+function step(p,inp,dt,w){p.t+=dt;p.s+=dt;ACT[p.mode](p,inp,dt,w);fishes(dt,w,p);kid(p,dt,w);return p}
+// follows a curve, and turns and leans the way it goes
+function along(p,c,dt){const h=norm(Math.atan2(c.vx,c.vy)/D),f=Math.hypot(c.vx,c.vy),b=clamp(wrap(h-p.h)/Math.max(dt,.004)/62,-1,1);p.bank+=(b-p.bank)*Math.min(1,dt*4);if(f>.6)p.h=h;p.pitch=clamp(Math.atan2(c.vz,Math.max(f,.5))/D,-62,50);p.v=Math.hypot(f,c.vz);p.x=c.x;p.y=c.y;p.z=c.z}
+const warm=p=>WARM.find(q=>Math.hypot(p.x-q.x,p.y-q.y)<q.r)||null;
+const ACT={
+ perch(p,inp,dt,w){p.v=0;p.pitch*=.9;p.bank*=.9;p.flap*=.9;if(inp.y>.5&&p.s>.7&&!w.busy)takeOff(p)},
+ up(p,inp,dt){const u=clamp(p.s/1.25,0,1);p.flap=1;p.h=norm(p.h+inp.x*40*dt);p.v=mix(1,12,u);p.pitch=mix(24,6,u);p.x+=Math.sin(p.h*D)*p.v*dt;p.y+=Math.cos(p.h*D)*p.v*dt;p.z+=mix(3.4,1.2,u)*dt;p.gone+=p.v*dt;if(u>=1)p.mode='fly'},
+ fly(p,inp,dt,w){const q=warm(p);p.lift=(p.lift||0)+((q&&p.z<150?5.2:0)-(p.lift||0))*Math.min(1,dt*1.6);if(q&&!p.inw){p.inw=true;say(p,'warm')}if(q&&Math.abs(p.bank)>.3){p.x+=(q.x-p.x)*dt*.3;p.y+=(q.y-p.y)*dt*.3}if(!q)p.inw=false;p.push=p.carry?-1.5:0;let I=inp;const r=dist(p,MID);if(r>REACH){const off=wrap(to(p,MID)-p.h);I={x:clamp(off/40,-1,1),y:inp.y};if(!p.edge){p.edge=true;say(p,'edge')}}else if(r<REACH-25)p.edge=false;R.fly(p,I,dt,FLY);if(p.z>170)p.z+=(170-p.z)*Math.min(1,dt*2);w.high=Math.max(w.high,q?p.z:0);if(p.on&&p.z>10)startEye(p)},
+ // eagle eye: he hangs in the wind and looks through very sharp eyes
+ eye(p,inp,dt,w){p.zoom=Math.min(1,(p.zoom||0)+dt*2.2);p.bank*=.95;p.pitch*=.95;p.flap*=.95;p.x+=Math.sin(p.h*D)*.8*dt;p.y+=Math.cos(p.h*D)*.8*dt;const k=p.near!==null&&p.near!==undefined?.45:1;p.look.x=wrap(p.look.x+inp.x*44*k*dt);p.look.y=clamp(p.look.y+inp.y*26*k*dt,-80,8);let near=null;SIGHTS.forEach((s,i)=>{if(!w.seen[i]&&off(p,sight(i,w)).d<2.0)near=i});if(near!==p.near)p.aim=0;p.near=near;if(near!==null&&(p.aim+=dt/.8)>=1){w.seen[near]=true;p.aim=0;say(p,'spot',{i:near,n:w.seen.filter(Boolean).length})}if(!p.on)stopEye(p)},
+ swoop(p,inp,dt,w){const T=p.T,u=p.s/T;p.flap=0;if(u<1){along(p,R.curve(p.from,p.va,p.end,p.vb,T,u),dt)}else{if(!p.did){const ok=p.tap!==null&&Math.abs(p.tap-T)<WIN;if(!ok&&p.s<T+LATE){p.x+=p.vb[0]*dt;p.y+=p.vb[1]*dt;p.pitch*=.9;return}p.did=true;p.end_=p.s;p.hit=ok;grabbed(p,w)}if(p.mode!=='swoop')return;const k=clamp((p.s-p.end_)/1.5,0,1);p.pitch=mix(0,20,ss(0,.6,k));p.v=mix(Math.hypot(...p.vb),13,k);p.flap=1;p.bank*=.95;p.x+=Math.sin(p.h*D)*p.v*dt;p.y+=Math.cos(p.h*D)*p.v*dt;p.z+=p.v*Math.sin(p.pitch*D)*dt;const f=floor(p.x+Math.sin(p.h*D)*14,p.y+Math.cos(p.h*D)*14)+2;if(p.z<f)p.z+=(f-p.z)*Math.min(1,dt*1.7);if(k>=1){p.mode='fly'}}},
+ // a fish that is too heavy to lift: he rows to shore with his wings
+ row(p,inp,dt,w){p.oar=Math.max(0,p.oar-dt*1.7);p.v+=(0-p.v)*Math.min(1,dt*.75);p.h=norm(p.h+inp.x*62*dt);p.pitch*=.9;p.bank*=.9;p.x+=Math.sin(p.h*D)*p.v*dt;p.y+=Math.cos(p.h*D)*p.v*dt;p.z+=(.10+.05*Math.sin(p.t*2.4)-p.z)*Math.min(1,dt*5);w.row+=p.v*dt;R.keep(p,SIGHTS.slice(0,2).map(q=>({x:q.x,y:q.y,r:8})),1);if(ground(p.x,p.y)>-.45){begin(p,'beach');say(p,'ashore')}if(shore(p.x,p.y)>1.3)p.v=0},
+ beach(p,inp,dt,w){const u=ss(0,1,p.s);p.v*=.9;p.x+=Math.sin(p.h*D)*1.1*dt*(1-u);p.y+=Math.cos(p.h*D)*1.1*dt*(1-u);p.z+=(Math.max(ground(p.x,p.y),-.1)+.02-p.z)*Math.min(1,dt*6);if(p.s>4.2){p.carry=null;p.big=false;w.rowed=true;p.h=norm(to(p,MID));begin(p,'up');p.pitch=20}},
+ land(p,inp,dt,w){const u=p.s/p.T;p.flap=mix(p.flap,u>.55?1:.2,Math.min(1,dt*4));if(u<1)along(p,R.curve(p.from,p.va,p.end,p.vb,p.T,u),dt);else{p.x=p.end[0];p.y=p.end[1];p.z=p.end[2];p.v=0;begin(p,p.carry==='stick'?'place':p.carry==='fish'&&w.chicks?'feed':'perch');if(p.mode==='perch'&&p.carry==='fish')p.carry=null;p.dish=1;say(p,'landed',{what:p.mode})}},
+ place(p,inp,dt,w){turnIn(p,dt);if(!p.did&&p.s>1){p.did=true;p.carry=null;w.sticks++;say(p,'stick',{n:w.sticks})}if(p.s>2.9)begin(p,'perch')},
+ feed(p,inp,dt,w){turnIn(p,dt);p.bite=Math.max(0,(p.bite||0)-dt*1.5);if(w.fed>=FEEDS&&p.bite<=0){p.carry=null;begin(p,'perch');say(p,'full')}}};
+const turnIn=(p,dt)=>{p.v=0;p.pitch*=.9;p.bank*=.9;p.flap*=.9;p.h=norm(p.h+wrap(to(p,NEST)-p.h)*Math.min(1,dt*3))};
+// ---------- Buttons ----------
+function takeOff(p){if(p.mode!=='perch')return false;p.h=75;begin(p,'up');say(p,'up');return true}
+const press=(p,on)=>{p.on=on},startEye=p=>{begin(p,'eye');p.look={x:0,y:-12};p.zoom=0;p.aim=0;p.near=null;say(p,'eye')},stopEye=p=>{if(p.mode==='eye'){p.mode='fly';p.zoom=0;p.near=null}};
+const sight=(i,w)=>{const s=SIGHTS[i];if(s.id!=='fish')return{x:s.x,y:s.y,z:Math.max(0,ground(s.x,s.y))+1.1};const f=w.fish[0];return{x:f.x,y:f.y,z:0}};
+function off(p,q){const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),a=wrap(Math.atan2(dx,dy)/D-p.h-p.look.x),b=Math.atan2(q.z-p.z,d)/D-p.look.y;return{a,b,d:Math.hypot(a*Math.cos(p.look.y*D),b)}}
+// what he could swoop at: a fish near the top of the water, or a stick on a dead tree
+function target(p,w,want){if(p.mode!=='fly'||p.carry)return null;let b=null,m=1e9;const look=(q,k)=>{const d=dist(p,q),a=Math.abs(wrap(to(p,q)-p.h));if(d>14&&d<95&&a<42&&p.z>q.z-(k==='stick'?6:0)&&d+a*.8<m){m=d+a*.8;b={...q,kind:k,d}}};if(want!=='stick')for(const f of w.fish)if(f.rest<=0)look({x:f.x,y:f.y,z:0,f},'fish');if(want==='stick')SNAGS.forEach((s,i)=>{if(w.snags[i])look({x:s.x,y:s.y,z:s.z,i},'stick')});return b}
+const WIN=.42,LATE=.30;
+function swoop(p,w,want){const q=target(p,w,want);if(!q)return false;const h=to(p,q)*D,far=q.d,T=clamp(far/17,1.7,4.4),out=q.kind==='fish'?15:13;begin(p,'swoop');p.goal=q;p.from=[p.x,p.y,p.z];p.va=vel(p);p.T=T;p.tap=null;p.end=[q.x,q.y,q.z+FEET+(q.kind==='fish'?.10:.35)];p.vb=[Math.sin(h)*out,Math.cos(h)*out,q.kind==='fish'?.4:0];if(q.f)q.f.hold=T+1;say(p,'swoop',{what:q.kind});return true}
+function grab(p){if(p.mode!=='swoop'||p.did||p.s<p.T*.35)return false;p.tap=p.s;const e=p.s-p.T;say(p,'tap',{early:e<-WIN});return true}
+function grabbed(p,w){const q=p.goal;if(!p.hit){say(p,'miss',{what:q.kind,x:p.x,y:p.y});if(q.f){q.f.rest=2.5;q.f.hold=0}return}if(q.kind==='stick'){w.snags[q.i]=0;p.carry='stick';say(p,'snap',{x:p.x,y:p.y});return}w.caught++;q.f.rest=16;q.f.hold=0;p.carry='fish';p.big=!!w.bigNext;say(p,'fish',{n:w.caught,big:p.big,x:p.x,y:p.y});if(p.big){begin(p,'row');p.v=3.4;p.z=.2;p.h=norm(p.h);w.row=0}}
+const row=(p)=>{if(p.mode!=='row'||p.oar>.42)return false;p.oar=1;p.v=Math.min(4.2,p.v+1.9);say(p,'row');return true};
+const nearNest=p=>p.mode==='fly'&&Math.hypot(p.x-NX,p.y-NY)<62&&Math.abs(wrap(to(p,NEST)-p.h))<75;
+function landAt(p){if(!nearNest(p))return false;begin(p,'land');const d=Math.hypot(p.x-NX,p.y-NY),a=to(NEST,p)*D;p.from=[p.x,p.y,p.z];p.va=vel(p);p.end=[NX+Math.sin(a)*1.0,NY+Math.cos(a)*1.0,NEST.z+.35];p.vb=[-Math.sin(a)*1.5,-Math.cos(a)*1.5,.6];p.T=clamp((d+Math.abs(p.z-NEST.z)*.6)/11,2,5);say(p,'land');return true}
+const FEEDS=5,feed=(p,w)=>{if(p.mode!=='feed'||p.bite>.35||w.fed>=FEEDS)return false;p.bite=1;w.fed++;say(p,'bite',{n:w.fed});return true};
+// ---------- Fish swim slowly near the top ----------
+function fishes(dt,w,p){for(const f of w.fish){f.t-=dt;if(f.rest>0){f.rest-=dt;if(f.rest<=0&&f.i){const a=hash(f.i,f.t)*6.283;f.x=Math.cos(a)*34;f.y=Math.sin(a)*60}continue}if(f.hold>0){f.hold-=dt;continue}if(f.t<0||Math.hypot(f.gx-f.x,f.gy-f.y)<1){f.t=6+hash(f.i,f.t)*6;const a=hash(f.i+4,f.t)*6.283,r=10+hash(f.i,f.t+3)*14,x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r;if(shore(x,y)<.74&&Math.hypot(x-ISLE.x,y-ISLE.y)>ISLE.r+6){f.gx=x;f.gy=y}}const d=wrap(Math.atan2(f.gx-f.x,f.gy-f.y)/D-f.h);f.h=norm(f.h+clamp(d,-70*dt,70*dt));f.x+=Math.sin(f.h*D)*.8*dt;f.y+=Math.cos(f.h*D)*.8*dt}}
+// ---------- His young one learns to fly by following him ----------
+function lesson(w){w.kid={x:NX-.9,y:NY-.4,z:NEST.z+.4,h:80,v:0,pitch:0,bank:0,flap:0,st:'wait',t:0,gone:0,low:0,high:0,fish:false}}
+function kid(p,dt,w){const k=w.kid;if(!k)return;k.t+=dt;if(k.st==='wait'){k.flap=.5+.5*Math.sin(k.t*1.3);if(p.mode==='fly'&&Math.hypot(p.x-NX,p.y-NY)>16){k.st='fly';k.v=9;k.t=0;say(p,'kidup')}return}if(p.mode==='perch'&&k.st==='fly'&&Math.hypot(p.x-k.x,p.y-k.y)<12){k.v=0;k.x=NX-.9;k.y=NY-.4;k.z=NEST.z+.4;k.st='wait';return}
+ if(k.st==='dive'){const u=k.t/k.T;if(u<1)along(k,R.curve(k.from,k.va,k.end,k.vb,k.T,u),dt);else if(!k.fish){k.fish=true;say(p,'kidfish',{x:k.x,y:k.y})}else{k.pitch=20;k.flap=1;k.v=12;k.x+=Math.sin(k.h*D)*11*dt;k.y+=Math.cos(k.h*D)*11*dt;k.z+=4*dt;if(k.t>k.T+2)k.st='fly'}return}
+ const q=ahead(p,8.5,4.4),z=p.z+.8+.6*Math.sin(k.t*.8),d=Math.hypot(q.x-k.x,q.y-k.y),h=d>3?Math.atan2(q.x-k.x,q.y-k.y)/D:p.h,off=wrap(h-k.h);k.bank+=(clamp(off/35,-1,1)-k.bank)*Math.min(1,dt*3);k.h=norm(k.h+clamp(off*2.2,-95,95)*dt);const v=clamp((p.mode==='fly'||p.mode==='swoop'||p.mode==='up'?p.v:9)+(d*Math.cos(clamp(off,-90,90)*D)-1)*.7,6,38);k.v+=(v-k.v)*Math.min(1,dt*2);const dz=clamp((z-k.z)*1.2,-14,9);k.pitch+=(clamp(Math.atan2(dz,k.v)/D,-45,35)-k.pitch)*Math.min(1,dt*4);k.x+=Math.sin(k.h*D)*k.v*dt;k.y+=Math.cos(k.h*D)*k.v*dt;k.z=Math.max(k.z+dz*dt,floor(k.x,k.y)+1);k.gone+=k.v*dt;k.flap+=((dz>1||Math.sin(k.t*1.7)>.1?1:.1)-k.flap)*Math.min(1,dt*3);
+ if(d<30){if(shore(p.x,p.y)<.92&&p.z<9)k.low+=dt;if(warm(p))k.high+=dt}}
+// he shows how, and the young one dives for a fish
+function show(p,w){const k=w.kid;if(!k||k.st!=='fly'||p.mode!=='fly')return false;let b=null,m=1e9;for(const f of w.fish){const d=dist(k,f),a=Math.abs(wrap(to(k,f)-k.h));if(f.rest<=0&&d>16&&d<120&&a<70&&d<m){m=d;b=f}}if(!b)return false;const h=to(k,b)*D;b.hold=6;k.f=b;k.st='dive';k.t=0;k.T=clamp(m/14,2,5);k.from=[k.x,k.y,k.z];k.va=vel(k);k.end=[b.x,b.y,.7];k.vb=[Math.sin(h)*13,Math.cos(h)*13,.4];say(p,'kiddive');return true}
+const api={D,WATER,MID,REACH,ISLE,WARM,NEST,SNAGS,TREES,SIGHTS,FLY,FEET,WIN,FEEDS,shore,land,ground,far,woods,kinds,floor,world,make,step,takeOff,press,stopEye,sight,off,target,swoop,grab,row,nearNest,landAt,feed,lesson,show,warm,clamp,mix,norm,wrap,ss,dist,to,ahead,bumps,hash,dice};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.EAGLESIM=api;
+})(typeof window!=='undefined'?window:globalThis);

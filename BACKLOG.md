@@ -49,8 +49,8 @@ The goal: every kind of wild place in Explorer Mode hides one animal he can beco
 | Rainforest | The Amazon's mouth | Sloth | Everything in slow motion | Built |
 | African forest | Loango | Forest elephant | A trunk that grabs, sprays and shakes down fruit | Built |
 | Swamp | The Everglades | Alligator | Float like a log, then carry the babies in a gentle mouth | Built |
-| Northern woods | Maine | Bald eagle | Swoop for sticks and build a nest until it's huge | **Next** |
-| Sea cliffs | Iceland | Arctic tern | Hover, dive for fish, then fly to Antarctica | |
+| Northern woods | Maine | Bald eagle | Swoop for sticks and build a nest until it's huge | Built |
+| Sea cliffs | Iceland | Arctic tern | Hover, dive for fish, then fly to Antarctica | **Next** |
 | Deep sea | Home Waters | Sperm whale | Hunt squid in the dark with clicks | |
 | Dry grassland | Patagonia | Guanaco | Lookout duty, running and spitting | |
 
@@ -96,6 +96,14 @@ Facts to keep right for the sloth: wild sloths sleep about 8 to 10 hours a day, 
 3. **Alligator or crocodile?** Spot the difference by the snout. The Everglades has both.
 
 Facts to keep right for the alligator: only mothers care for the nest and babies. How fast they swim isn't well measured (University of Florida), so the game doesn't give a number.
+
+### Be the Bald Eagle: what could come next
+
+1. **Sky pirates.** Eagles steal fish from ospreys. An osprey could be a friendly rival.
+2. **Cartwheels.** Two eagles lock feet and spin down through the sky together.
+3. **Winter.** Fishing through a hole in the ice.
+
+Facts to keep right for the eagle: sources disagree on how sharp its eyes are (three to eight times as good as ours), so the game says "about four times." Both parents build, hunt and feed.
 
 Facts to keep right for the others: Arctic terns don't build with sticks. Their nest is a shallow scrape on the ground with a few bits of grass or pebbles, and they hover before they dive (Cornell Lab, Audubon). The rest of the table still needs its facts checked before each game is built.
 

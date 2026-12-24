@@ -22,7 +22,15 @@ function keep(p,l,r){let hit=null;for(const q of l){const dx=p.x-q.x,dy=p.y-q.y,
 // a friend walks to a place by himself. Returns how far he still has to go
 function roam(a,x,y,fast,dt,near=.3,turn=150){const d=Math.hypot(x-a.x,y-a.y);let v=0;if(d>near){const off=wrap(Math.atan2(x-a.x,y-a.y)/D-a.h);a.h=norm(a.h+clamp(off,-turn*dt,turn*dt));v=Math.min(fast,(d-near)*1.4+.15)*clamp(1.15-Math.abs(off)/95,.08,1)}a.v+=(v-a.v)*Math.min(1,dt*3.5);if(d<=near&&a.v<.03)a.v=0;a.x+=Math.sin(a.h*D)*a.v*dt;a.y+=Math.cos(a.h*D)*a.v*dt;return d}
 const face=(a,x,y,dt,k=3)=>{const d=wrap(Math.atan2(x-a.x,y-a.y)/D-a.h);a.h=norm(a.h+d*Math.min(1,dt*k));return Math.abs(d)};
+// flying: left and right turn, up climbs and down dives. A dive makes him faster and a climb makes him slower. He can't crash: near the treetops or the water he levels off.
+// o: {cruise, turn, up, down, slow, fast, trade, low, floor(x,y)}. p.lift: rising air. p.push: extra speed
+function fly(p,inp,dt,o){const x=clamp(inp.x,-1,1),y=clamp(inp.y,-1,1),R0=p.v*1.0;p.bank+=(x-p.bank)*Math.min(1,dt*3);p.h=norm(p.h+p.bank*o.turn*dt);let want=y>0?y*o.up:y*o.down;const f=Math.max(o.floor(p.x,p.y),o.floor(p.x+Math.sin(p.h*D)*R0*.7,p.y+Math.cos(p.h*D)*R0*.7),o.floor(p.x+Math.sin(p.h*D)*R0*1.5,p.y+Math.cos(p.h*D)*R0*1.5)-2)+o.low,room=p.z-f;want=Math.max(want,-room*5);if(room<0)want=Math.max(want,Math.min(40,-room*9));p.pitch+=(want-p.pitch)*Math.min(1,dt*2.8);
+ const s=Math.sin(p.pitch*D),v=clamp(o.cruise-s*o.trade+(p.push||0),o.slow,o.fast);p.v+=(v-p.v)*Math.min(1,dt*(v>p.v?1.3:.8));p.vz=p.v*s+(p.lift||0);p.z+=p.vz*dt;const hard=Math.max(o.floor(p.x,p.y)+o.low*.55,-1e9);if(p.z<hard)p.z+=(hard-p.z)*Math.min(1,dt*9);const g=p.v*Math.cos(p.pitch*D)*dt;p.x+=Math.sin(p.h*D)*g;p.y+=Math.cos(p.h*D)*g;p.gone+=g;
+ // he flaps when he climbs or slows down, and glides the rest of the time
+ const work=p.pitch>4||p.v<o.cruise-.8?1:p.pitch<-7||p.lift>1?0:Math.sin(p.t*.9)>.35?.8:0;p.flap+=(work-p.flap)*Math.min(1,dt*3)}
+// a smooth curve from where he is (and the way he is going) to a place (and the way he should leave). u goes from 0 to 1
+function curve(a,va,b,vb,T,u){const q=u*u,c=q*u,h0=2*c-3*q+1,h1=c-2*q+u,h2=3*q-2*c,h3=c-q,k=i=>h0*a[i]+h1*T*va[i]+h2*b[i]+h3*T*vb[i],d=i=>((6*q-6*u)*a[i]+(3*q-4*u+1)*T*va[i]+(6*u-6*q)*b[i]+(3*q-2*u)*T*vb[i])/T;return{x:k(0),y:k(1),z:k(2),vx:d(0),vy:d(1),vz:d(2)}}
 const say=(p,k,o)=>{p.events.push({k,...o})};
-const api={D,clamp,mix,norm,wrap,ss,hash,bumps,dice,dist,to,ahead,path,terrain,walk,keep,roam,face,say};
+const api={D,clamp,mix,norm,wrap,ss,hash,bumps,dice,dist,to,ahead,path,terrain,walk,keep,roam,face,fly,curve,say};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ANIMALRULES=api;
 })(typeof window!=='undefined'?window:globalThis);

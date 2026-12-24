@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Be the Bald Eagle (a secret).** In Explorer Mode in Maine, tap the bald eagle three times and he *becomes* one. He rides warm air way up high, uses his eagle eyes to find a moose, swoops down and snatches fish, rows a giant one to shore with his wings, builds a nest that ends up heavier than a car, feeds his chicks, and teaches his young one to fly.
 - **Be the Alligator (a secret).** In Explorer Mode at the Everglades, tap an alligator three times and become one. She floats like a log until a bird lands on her, snaps up fish, digs a pool that other animals share, builds a nest, and bellows so low that the water dances on her back. Then she carries eight babies to the water in a very gentle mouth.
 - **Be the Sloth (a secret).** In Explorer Mode at the Amazon's mouth, tap the sloth three times and he *becomes* one. Everything is slow, and that's how he wins: he climbs hand over hand, holds still when a harpy eagle looks his way, turns his head 270 degrees, does the once-a-week poo dance, swims a river, and gives a baby sloth the slowest high five in the world.
 - **Be the Forest Elephant (a secret).** In Explorer Mode at Loango in Gabon, tap a forest elephant three times and he *becomes* one. His trunk grabs fruit, slurps up water and sprays his cousin. He takes a mud bath, plants a tree the way elephants really do (plop!), calls his family with a rumble, pulls a stuck calf out of the mud, and walks everyone to the beach at sunset.
@@ -537,6 +538,17 @@ The seventh secret. In Explorer Mode, sail to the Everglades and tap an alligato
 - **What's real:** eyes and nose on top, ripple-feeling bumps on the jaw, gator holes that other animals depend on, nests that heat up as they rot (warmer ones make boys), the "water dance," eggs that peep, and a mouth gentle enough for babies. **What's simpler:** nine weeks go by in five seconds, and a real mother has 20 to 50 eggs.
 - The ending reminds him to stay far away from real alligators.
 - Opening `orbit-lab/gator.html?test` runs the checks.
+
+### Be the Bald Eagle
+
+The eighth secret. In Explorer Mode, sail to Maine and tap the bald eagle three times. After that, a **Be the eagle** button waits there. It's its own page, `orbit-lab/eagle.html`.
+
+- **Eight things to do:** take off, soar, use eagle eyes, catch three fish, row to shore, build a giant nest, feed the chicks, and give a flying lesson.
+- **Controls:** a stick (or the arrow keys: up climbs, down dives), one yellow button (Take off, Swoop, Grab, Row, Land, Share), and a round button to hold for eagle eyes (Shift on a keyboard). He can't crash: near the treetops or the water he levels off by himself.
+- **Swooping:** when a ring marks a fish or a stick, tap **Swoop**. He dives on his own, and the job is to tap **Grab** when the ring turns green.
+- **What's real:** eagles soar on warm rising air, see much better than people, and really do row to shore when a fish is too heavy to lift. The biggest nest on record was 20 feet deep and weighed over two tons. Young ones stay brown for about five years. **What's simpler:** four sticks stand for 20 years of building, and the chicks grow up in seconds.
+- The woods have more than 3,000 trees. Each one switches between three versions, from detailed to very simple, as he flies past.
+- Opening `orbit-lab/eagle.html?test` runs the checks.
 
 ### Sky Lab
 
