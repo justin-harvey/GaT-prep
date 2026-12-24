@@ -48,8 +48,8 @@ The goal: every kind of wild place in Explorer Mode hides one animal he can beco
 | Cold southern islands | Falklands | Gentoo penguin | Surfing waves, 22 mph swimming, a nest of pebbles | Built |
 | Rainforest | The Amazon's mouth | Sloth | Everything in slow motion | Built |
 | African forest | Loango | Forest elephant | A trunk that grabs, sprays and shakes down fruit | Built |
-| Swamp | The Everglades | Alligator | Float like a log, then carry the babies in a gentle mouth | **Next** |
-| Northern woods | Maine | Bald eagle | Swoop for sticks and build a nest until it's huge | |
+| Swamp | The Everglades | Alligator | Float like a log, then carry the babies in a gentle mouth | Built |
+| Northern woods | Maine | Bald eagle | Swoop for sticks and build a nest until it's huge | **Next** |
 | Sea cliffs | Iceland | Arctic tern | Hover, dive for fish, then fly to Antarctica | |
 | Deep sea | Home Waters | Sperm whale | Hunt squid in the dark with clicks | |
 | Dry grassland | Patagonia | Guanaco | Lookout duty, running and spitting | |
@@ -88,6 +88,14 @@ Facts to keep right for the elephant: 40,000 muscles is the usual number (some s
 3. **A slow race** against a tortoise.
 
 Facts to keep right for the sloth: wild sloths sleep about 8 to 10 hours a day, not 20 (Sloth Conservation Foundation, Max Planck). Only moms carry babies.
+
+### Be the Alligator: what could come next
+
+1. **Sticks on the snout.** Alligators have been seen balancing sticks to fool nest-building birds.
+2. **Night eyes.** A dark swamp where eyes shine red in the moonlight.
+3. **Alligator or crocodile?** Spot the difference by the snout. The Everglades has both.
+
+Facts to keep right for the alligator: only mothers care for the nest and babies. How fast they swim isn't well measured (University of Florida), so the game doesn't give a number.
 
 Facts to keep right for the others: Arctic terns don't build with sticks. Their nest is a shallow scrape on the ground with a few bits of grass or pebbles, and they hover before they dive (Cornell Lab, Audubon). The rest of the table still needs its facts checked before each game is built.
 

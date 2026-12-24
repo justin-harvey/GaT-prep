@@ -47,6 +47,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Be the Alligator (a secret).** In Explorer Mode at the Everglades, tap an alligator three times and become one. She floats like a log until a bird lands on her, snaps up fish, digs a pool that other animals share, builds a nest, and bellows so low that the water dances on her back. Then she carries eight babies to the water in a very gentle mouth.
 - **Be the Sloth (a secret).** In Explorer Mode at the Amazon's mouth, tap the sloth three times and he *becomes* one. Everything is slow, and that's how he wins: he climbs hand over hand, holds still when a harpy eagle looks his way, turns his head 270 degrees, does the once-a-week poo dance, swims a river, and gives a baby sloth the slowest high five in the world.
 - **Be the Forest Elephant (a secret).** In Explorer Mode at Loango in Gabon, tap a forest elephant three times and he *becomes* one. His trunk grabs fruit, slurps up water and sprays his cousin. He takes a mud bath, plants a tree the way elephants really do (plop!), calls his family with a rumble, pulls a stuck calf out of the mud, and walks everyone to the beach at sunset.
 - **Be the Penguin (a secret).** In Explorer Mode at the Falkland Islands, tap a gentoo penguin three times and he *becomes* one. He waddles down the penguin road to the sea, flies underwater at 22 miles an hour, chases fish through the kelp, leaps for air and out-turns a sea lion. Then he surfs a real breaking wave and skids up the beach on his belly. On land he brings pebbles to his partner, catches a neighbor stealing one, and gets chased by his own hungry chicks.
@@ -525,6 +526,17 @@ The sixth secret. In Explorer Mode, sail to the Amazon's mouth and tap the sloth
 - **What's real:** sloths are the slowest mammals. A meal can take a month to digest. Harpy eagles hunt them. Algae turns their fur green. Three-toed sloths have extra neck bones and climb down about once a week to poop. They swim about three times as fast as they crawl, and babies ride on Mom for about six months. **What's simpler:** he climbs about 16 times faster than a real sloth, and the sunshine moves along the branch in seconds.
 - His four hands and feet hold on to real spots on the branch, one after the other. The climbing path is a small map of branches, trunks, ground and water in `sloth-sim.js`, and the yellow arrow always knows the way.
 - Opening `orbit-lab/sloth.html?test` runs the checks.
+
+### Be the Alligator
+
+The seventh secret. In Explorer Mode, sail to the Everglades and tap an alligator three times. After that, a **Be the alligator** button waits there. It's its own page, `orbit-lab/gator.html`. She's a mother, because only mother alligators guard the nest.
+
+- **Eight things to do:** swim, float like a log, catch four fish, dig a gator hole, build a nest, bellow at a rival, dig up the eggs, and carry the babies.
+- **Controls:** a stick (or the arrow keys), one yellow button (Snap, Dig, Bite, Pile it up, Pick them up, Let them swim), and a round button to hold for the bellow.
+- **Being sneaky:** fish swim away from splashes and come close to anything that floats still, so letting go of the stick is a good way to hunt.
+- **What's real:** eyes and nose on top, ripple-feeling bumps on the jaw, gator holes that other animals depend on, nests that heat up as they rot (warmer ones make boys), the "water dance," eggs that peep, and a mouth gentle enough for babies. **What's simpler:** nine weeks go by in five seconds, and a real mother has 20 to 50 eggs.
+- The ending reminds him to stay far away from real alligators.
+- Opening `orbit-lab/gator.html?test` runs the checks.
 
 ### Sky Lab
 

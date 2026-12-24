@@ -52,7 +52,7 @@ void main(){vec2 u=w/span*.5+.5;vec4 t=texture2D(dep,clamp(u,.002,.998));float g
 float far=smoothstep(8.,120.,vD),c1=ns(w*.9+time*vec2(.30,.22)),c2=ns(w*2.3-time*vec2(.42,.3)),c3=ns(w*6.+time*.8);vec2 b=vec2(c1-ns(w*.9+vec2(.4,0.)+time*vec2(.30,.22)),c1-ns(w*.9+vec2(0.,.4)+time*vec2(.30,.22)))+.45*vec2(c2-ns(w*2.3+vec2(.4,0.)-time*vec2(.42,.3)),c2-ns(w*2.3+vec2(0.,.4)-time*vec2(.42,.3)));
 vec3 n=normalize(vec3(b.x*(1.-.7*calm),1.,-b.y*(1.-.7*calm))*vec3(mix(.55,.10,far),1.,mix(.55,.10,far))),v=normalize(cameraPosition-vP);bool under=cameraPosition.y<vP.y;if(under)n=-n;float f=pow(1.-max(dot(n,v),0.),4.);
 vec3 e=mix(clear,deep,1.-exp(-d*k));e*=lamp(amb);vec3 sk=skyC;e=mix(e,sk,clamp(f*.85+.05,0.,.85));vec3 h=normalize(sun+v);e+=lamp(amb)*vec3(1.,.95,.8)*(pow(max(dot(n,h),0.),220.)*.9+pow(max(dot(n,h),0.),40.)*.10);
-float a=mix(.30,.97,1.-exp(-d*k*1.7));a=max(a,f*.9);float edge=smoothstep(.10+.06*c3,.0,d);float fo=edge*${(w.edge??.5).toFixed(2)};
+float a=mix(${(w.thin??.30).toFixed(2)},${(w.thick??.97).toFixed(2)},1.-exp(-d*k*1.7));a=max(a,f*.9);float edge=smoothstep(.10+.06*c3,.0,d);float fo=edge*${(w.edge??.5).toFixed(2)};
 if(surf>.01){float z=d*1.15-time*.55+ns(w*.11)*2.2,s=fract(z),ww=${w.where||'1.'},br=ww*smoothstep(.0,.06,s)*smoothstep(.34,.06,s)*smoothstep(1.9,.25,d)*smoothstep(.02,.12,d);fo=max(fo,br*smoothstep(.30,.62,c2*.5+c3*.5+br*.35)*surf);}
 e=mix(e,vec3(1.)*lamp(amb),fo);a=max(a,fo);if(under){a=mix(.35,.9,f);e=mix(e,sk,.35);}
 gl_FragColor=vec4(mix(e,fog,1.-exp(-pow(vD/fogD,2.))),a);}`});const e=new T.Mesh(g,m);e.position.y=level;e.frustumCulled=false;e.renderOrder=3;P.scene.add(e);L.water=e}
