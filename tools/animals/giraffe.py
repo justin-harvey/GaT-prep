@@ -1,4 +1,5 @@
-"""Angolan giraffe, a female. Published size: 2.7-2.9 m at the shoulder and about 4.3 m to the top of the head (Ciofolo and Le Pendu 2013; Bush 2003).
+"""Angolan giraffe, a full-grown bull. Published size: 3.1-3.5 m at the shoulder and 4.9-5.3 m to the top of the head (San Diego Zoo Wildlife Alliance).
+Sculpted at 4.3 m, the size of a cow, then made 1.22 times as big.
 Big patches with thin pale lines between them. They get small on the legs and fade out toward the hooves."""
 from hoofed import *
 HD=Head((0,4.00,-1.505),-38); EYE=Eye(HD.out((.0860,.004,.0)),.0300,yaw=-62,pitch=0,roll=2,up=.28,low=.42)
@@ -70,4 +71,4 @@ def fine(a,b): return lambda v:np.where(head(tuple(v.T))<.02,a,b)
 if __name__=='__main__':
     names=[b['name'] for b in BONES]; N=len(names); hd=names.index('head'); print(len(C),'patches')
     extra=[EYE.ball(('#4a2d1a','#24130a'),'#170d08','#050303','#1c1210',hd,N,lids(names),'#8a6443','#1a100c')]+EYE.rim(F,'#1a100d',hd,N,wide=.24,tear=.25)
-    build('giraffe',[dict(F=F,tris=(11500,2600))],paint,BONES,(-.50,-.01,-1.98),(.50,4.42,1.05),Lens(HD.out((0,-.02,-.12)),.30,3.),META,extra,stiff=lambda p:ss(.18,.08,HD(p)[2])*ss(.07,.02,head(p)),res=.019,size=1.8,mark=mark,least=(fine(.016,.044),fine(.03,.07)),most=(fine(.06,.14),fine(.12,.24)))
+    build('giraffe',[dict(F=F,tris=(11500,2600))],paint,BONES,(-.50,-.01,-1.98),(.50,4.42,1.05),Lens(HD.out((0,-.02,-.12)),.30,3.),META,extra,stiff=lambda p:ss(.18,.08,HD(p)[2])*ss(.07,.02,head(p)),res=.019,size=1.8,scale=1.22,mark=mark,least=(fine(.016,.044),fine(.03,.07)),most=(fine(.06,.14),fine(.12,.24)))

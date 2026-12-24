@@ -1,6 +1,6 @@
 """Both African elephants, from one shape. desertelephant.py and forestelephant.py pick one.
-Savanna elephant (the desert ones of Namibia): about 3 m at the shoulder here, tusks curve out and up, ears shaped like a map of Africa.
-Forest elephant: about 2.2 m at the shoulder, rounder and smaller ears, thin straight tusks that point down (San Diego Zoo Wildlife Alliance, National Geographic)."""
+Savanna elephant (the desert ones of Namibia): a big bull, 3.3 m at the shoulder (most are 3.0-3.4), with a dip in his back, tusks that curve out and up, and ears shaped like a map of Africa, big enough to cover his shoulders.
+Forest elephant: a big bull, 2.4 m at the shoulder (they average 2.3), with rounder and smaller ears and thin straight tusks that point down (San Diego Zoo Wildlife Alliance, National Geographic)."""
 from hoofed import *
 def make(name,S,forest,skin_,dust,dark,crease_):
     """S: size next to a 3 m elephant. Everything below is drawn for the 3 m one."""
@@ -13,10 +13,10 @@ def make(name,S,forest,skin_,dust,dark,crease_):
             d=[c[i]-a[i] for i in range(3)]; n=sum(x*x for x in d); t=np.clip(sum((p[i]-a[i])*d[i] for i in range(3))/n,0,1); r=L(*(p[i]-a[i]-t*d[i] for i in range(3))); k=np.exp(-np.minimum(r,2.)/.022)+1e-30; s=s+(at+t*n**.5)*k; w=w+k; b=np.minimum(b,r); at+=n**.5
         k=ss(.55,.85,p[1]); return s/w*(1-k)+(2.06-p[1])*1.04*k,b
     def torso(p):
-        x,y,z=p; m=mir(p); q=(x/.80,y,z); dip=0 if forest else .03
-        d=chain(q,[((0,2.07,-.86),.86),((0,1.99-dip,-.28),.895),((0,2.02,.30),.955),((0,2.09,.68),.83)],.35)
-        d=smin(d,ell(m,(.43,2.02,-.95),(.30,.72,.42)),.20); d=smin(d,ell(m,(.40,1.95,.72),(.38,.78,.52)),.20); d=smin(d,ell(p,(0,1.75,-1.22),(.42,.55,.34)),.25); d=smin(d,ell(p,(0,2.86,-.92),(.16,.16,.40)),.22)
-        d=smin(d,ell(p,(0,2.82,.62),(.18,.22,.45)),.25); return smin(d,cap((x/.80,y,z),(0,2.20,-1.15),(0,2.26,-1.55),.62,.48),.20)
+        x,y,z=p; m=mir(p); q=(x/.80,y,z); dip=0 if forest else .07; low=0 if forest else .07
+        d=chain(q,[((0,2.07,-.86),.86),((0,1.99-dip,-.28),.895),((0,2.02-low,.30),.955),((0,2.09-low,.68),.83)],.35)
+        d=smin(d,ell(m,(.43,2.02,-.95),(.30,.72,.42)),.20); d=smin(d,ell(m,(.40,1.95,.72),(.38,.78,.52)),.20); d=smin(d,ell(p,(0,1.75,-1.22),(.42,.55,.34)),.25); d=smin(d,ell(p,(0,2.86 if forest else 2.885,-.92),(.16,.16,.40)),.22)
+        d=smin(d,ell(p,(0,2.82-low*1.3,.62),(.18,.22,.45)),.25); return smin(d,cap((x/.80,y,z),(0,2.20,-1.15),(0,2.26,-1.55),.62,.48),.20)
     FRONT=[((.42,1.95,-.98),.40),((.45,1.48,-1.00),.300),((.44,1.10,-1.03),.230),((.43,.76,-1.055),.200),((.43,.62,-1.065),.200),((.43,.44,-1.05),.178),((.43,.24,-1.045),.188),((.43,.10,-1.06),.205)]
     HIND=[((.38,1.90,.62),.50),((.45,1.32,.60),.335),((.44,1.00,.66),.250),((.42,.70,.84),.190),((.41,.42,.985),.166),((.41,.24,.985),.178),((.41,.10,.955),.196)]
     def foot(m,x,z,r): d=smax(L((m[0]-x),(m[2]-z)/1.08)-r*(1.02-.25*np.clip(m[1]/.2,0,1)),abs(m[1]-.09)-.09,.04); return d
@@ -49,11 +49,11 @@ def make(name,S,forest,skin_,dust,dark,crease_):
         return d+.004*np.sin(q*7.5)*ss(3.2,2.,q)*ss(1.15,1.5,q)                                                                                    # soft wrinkles around the eye
     def ears(p):
         """a big thin sheet that hangs from the back of the head"""
-        q=turned(mir(p),(.400,2.36,-1.50),yaw=25 if not forest else 27,pitch=0,roll=4); w,v,u=q
+        e=1 if forest else 1.18; q=turned(mir(p),(.400,2.36,-1.50),yaw=25 if not forest else 27,pitch=0,roll=4); w,v,u=q[0]/e,(q[1]+.075*(e>1))/e,q[2]/e   # e: how much bigger than the forest elephant's
         if forest: s=smin(ell((u,v,v*0),(.33,.08,0),(.375,.44,9)),ell((u,v,v*0),(.20,-.22,0),(.235,.30,9)),.12)
         else: s=smin(ell((u,v,v*0),(.40,.16,0),(.440,.46,9)),ell((u,v,v*0),(.22,-.36,0),(.215,.42,9)),.16); s=smin(s,ell((u,v,v*0),(.10,.20,0),(.16,.42,9)),.1)
         c=.085+.20*(np.clip(u,0,1)/.8)**2-.03*np.sin(np.clip(u,0,1)*7+v*2)+.022*np.sin(v*11+u*5)*np.clip(u-.2,0,1)*1.6-.10*ss(.40,.62,v)+.09*ss(-.05,-.55,v)
-        return smax(s*.9,abs(w-c)*.85-(.030-.010*ss(.1,.6,u)),.030),q
+        return smax(s*.9,abs(w-c)*.85-(.030-.010*ss(.1,.6,u))/e,.030/e)*e,q
     def F0(p):
         a,b=legs(p); d=smin(torso(p),a,.16); d=smin(d,b,.18); d=smin(d,tail(p),.07); d=smin(d,head(p),.14); x,y,z=p
         d=crease(d,z+1.40+.25*(y-2.2),.018,.035,ss(2.6,2.2,y)*(y>1.2)); d=crease(d,(z+.62-.12*(y-1.6)),.012,.05,ss(2.3,1.8,y)*ss(.9,1.2,y)*(abs(x)>.3)); d=crease(d,(z-.22+.10*(y-1.6)),.014,.05,ss(2.1,1.7,y)*ss(.95,1.2,y)*(abs(x)>.3))

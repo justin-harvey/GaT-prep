@@ -1,4 +1,4 @@
-"""Hippo. Published size: about 3.4 m from nose to rump, 1.4-1.65 m at the shoulder (San Diego Zoo Wildlife Alliance, Wikipedia).
+"""Hippo. Published size: 3-5 m from nose to rump, 1.5-1.65 m at the shoulder (San Diego Zoo Wildlife Alliance).
 A barrel on short legs. Eyes, ears and nostrils sit on top of the head, so they stay dry when the rest is under water. He opens his mouth very wide."""
 from hoofed import *
 HD=Head((0,1.235,-1.36),-20); EYE=Eye(HD.out((.196,.128,-.012)),.0400,yaw=-60,pitch=4,roll=-9,up=.33,low=.42)
@@ -65,4 +65,4 @@ if __name__=='__main__':
         extra+= [tube([(at(s*.120,-.130,-.420),.022),(at(s*.122,-.188,-.425),.018),(at(s*.120,-.208,-.420),.007)],iv,hd,N,tp,steps=5,gloss=.5,seg=8),tube([(at(s*.045,-.130,-.430),.016),(at(s*.045,-.186,-.436),.013),(at(s*.045,-.202,-.436),.005)],iv,hd,N,tp,steps=5,gloss=.5,seg=8)]
         extra+= [cone(at(s*.128,-.130,z),at(s*.128,-.172,z),.016,'#e9d9b0',hd,N,seg=6) for z in(-.30,-.255,-.21)]+[cone(at(s*.112,-.262,z),at(s*.112,-.216,z),.016,'#e9d9b0',jw,N,seg=6) for z in(-.30,-.255,-.21)]
     c=HD.out((0,-.22,-.3)); parts=[dict(F=upper,skin=F,tris=(11500,2500),w=bite(0)),dict(F=lower,skin=F,tris=(2600,500),w=bite(1),box=((-.34,c[1]-.30,c[2]-.38),(.34,c[1]+.34,c[2]+.42)))]
-    build('hippo',parts,paint,BONES,(-.72,-.01,-2.08),(.72,1.75,1.62),Lens(HD.out((0,-.06,-.22)),.40,2.1),META,extra,res=.0145,size=1.6)
+    build('hippo',parts,paint,BONES,(-.72,-.01,-2.08),(.72,1.75,1.62),Lens(HD.out((0,-.06,-.22)),.40,2.1),META,extra,res=.0145,size=1.6,barrel=(-.45,.72,.26),scale=1.05)

@@ -114,4 +114,4 @@ if __name__=='__main__':
         if z<CORNER+.004: L0.append(q[0])
     L0=np.array(L0); tp=ss(CORNER+.002,CORNER-.030,L0[:,2]-H[2])[:,None]; lw=lambda v:(lambda w:w/w.sum(1,keepdims=True))(bite(1)(v,np.eye(N,dtype=F32)[np.full(len(v),hd)],names)); extra.append(ribbon(F,L0+tp*[0,.0008,0]+(1-tp)*[0,.0004,0],L0-tp*[0,.0046,0]-(1-tp)*[0,.0004,0],'#4a2a22',lw,out=.0013))
     parts=[dict(F=upper,skin=F,tris=(11600,2300),w=bite(0)),dict(F=lower,skin=F,tris=(1500,260),w=bite(1),box=((-.12,.80,-1.30),(.12,.96,-1.02)))]
-    build('lion',parts,paint,BONES,(-.34,-.01,-1.34),(.34,1.32,1.26),Lens((0,.96,-1.10),.21,3.1),META,extra)
+    build('lion',parts,paint,BONES,(-.34,-.01,-1.34),(.34,1.32,1.26),Lens((0,.96,-1.10),.21,3.1),META,extra,scale=1.1)

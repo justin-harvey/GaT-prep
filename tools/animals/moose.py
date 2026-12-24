@@ -41,4 +41,4 @@ META=dict(face=[0,1.62,-1.24],zoom=.78,r=1.62,mid=1.25,height=2.0,walk=dict(stri
 if __name__=='__main__':
     lo,hi=(-.36,-.01,-1.72),(.36,2.10,.85); hb=lambda v,w,names:np.eye(len(names),dtype=F32)[np.full(len(v),names.index('head'))]; one=lambda s:(lambda p:np.maximum(antler(p),.02-s*p[0]))
     parts=[dict(F=F,tris=(12000,2600))]+[dict(F=one(s),tris=(1900,520),w=hb,paint=horn,box=((min(s*.0,s*1.05),1.62,-1.45),(max(s*.0,s*1.05),2.45,-.60))) for s in(1,-1)]
-    finish('moose',F,HD,EYE,paint,BONES,META,None,(lo,hi),Lens(HD.out((0,-.03,-.12)),.33,2.),.0155,1.55,('#5a3820','#2c180c'),'#5a4030',parts=parts,head=head,neckz=.17)
+    finish('moose',F,HD,EYE,paint,BONES,META,None,(lo,hi),Lens(HD.out((0,-.03,-.12)),.33,2.),.0155,1.55,('#5a3820','#2c180c'),'#5a4030',parts=parts,head=head,neckz=.17,barrel=(-.38,.40,.26))

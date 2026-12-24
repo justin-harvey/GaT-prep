@@ -26,6 +26,14 @@ def onskin(R,pts,deep=0.):
 def line(dist,ends,wide=.0036):
     """a thin dark line for a closed mouth, as a marking: dist from the line, and how far past its end (above zero is past)"""
     return np.minimum(wide-abs(dist),-ends)
+def curved(h):
+    """turns a height h(z) into a smooth curve and a true distance from it, so a steep line stays as wide as a flat one"""
+    g=np.linspace(-1.1,1.1,2201); H=np.convolve(np.pad(h(g),40,'edge'),np.hanning(83)[1:-1]/np.hanning(83).sum(),'valid'); k=np.sqrt(1+np.gradient(H,g)**2)
+    return (lambda z:np.interp(z,g,H)),(lambda p:(p[1]-np.interp(p[2],g,H))/np.interp(p[2],g,k))
+def along(dist,past,fine=.009,wide=.12):
+    """for most: small triangles along a thin line, so it has no gaps"""
+    def f(v): p=tuple(v.T); return np.where((abs(dist(p))<.022)&(past(p)<.02),fine,wide)
+    return f
 def unit(v): v=np.array(v,float); return v/np.linalg.norm(v)
 def plate(p,O,u,v,line,T,c=.03,k=.006):
     """a fin: a flat outline (along u, along v) with a rounded edge. T: half of its thickness"""
@@ -52,7 +60,7 @@ def swimmer(name,o,long):
     mk=(lambda v:o['mark'](tuple(np.asarray(v,float).T),E)*1.) if 'mark' in o else None; st=(lambda v:o['stripes'](tuple(np.asarray(v,float).T))) if 'stripes' in o else None
     ex=[E.ball(o.get('iris',('#4a3426','#21140c')),'#1c0f09','#050303','#2a1c16',hd,N,lids(names),o['lid'],o.get('rim','#1a1a20'))]+E.rim(F,o.get('rim','#1a1a20'),hd,N,wide=.18,tear=.1)+(o['extra'](names,N,F) if 'extra' in o else [])
     M=dict(kind='sea',swim=1,lid=E.hinge(),eye=E.c[1],face=[0,E.c[1],E.c[2]-.12],zoom=o.get('look',.42),r=1.02,mid=0,height=.4,L=long,**o.get('meta',{}))
-    build(name,[dict(F=F,tris=o.get('tris',(9000,2200)))],paint,B,*o.get('box',((-.75,-.5,-1.1),(.75,.5,1.12))),Lens((0,E.c[1],E.c[2]-.05),o.get('lens',.22),o.get('zoom',1.8)),M,ex,res=o.get('res',.0105),size=1.,mark=mk,stripes=st,stiff=lambda p:ss(.16,.07,L(abs(p[0])-E.c[0],p[1]-E.c[1],p[2]-E.c[2])),scale=long/2,least=o.get('least',(.008,.018)),most=(.12,.22))
+    build(name,[dict(F=F,tris=o.get('tris',(9000,2200)))],paint,B,*o.get('box',((-.75,-.5,-1.1),(.75,.5,1.12))),Lens((0,E.c[1],E.c[2]-.05),o.get('lens',.22),o.get('zoom',1.8)),M,ex,res=o.get('res',.0105),size=1.,mark=mk,stripes=st,stiff=lambda p:ss(.16,.07,L(abs(p[0])-E.c[0],p[1]-E.c[1],p[2]-E.c[2])),scale=long/2,least=o.get('least',(.008,.018)),most=o.get('most',(.12,.22)))
 def flukes(line,y,T=.016,c=.05):
     """the tail fin, from half of its outline: (out from the middle, back)"""
     ln=rounded(line); return lambda p:smax((lambda e:smax(e,abs(p[1]-y)-T*np.sqrt(np.clip(-e/c,0,1)),.005))(poly(abs(p[0]),p[2],ln)),-9+0*p[0],.001)

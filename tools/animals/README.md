@@ -19,8 +19,28 @@ That writes `orbit-lab/animals/lion.js`. Then open `compare.html` in a browser t
 | `swimmer.py`, `seal.py`, `seaturtle.py` | One shape each for the whales, dolphins and manatee, the seals and the walrus, and the two turtles |
 | `elephant.py` | Both elephants. `desertelephant.py` and `forestelephant.py` each make one |
 | `compare.html` | The checking page |
+| `sizes.html` | The big animals side by side at their true size, next to a child, with a line every meter |
 
 `FAST=2 python3 tools/animals/zebra.py` makes a quick, rough copy to look at while you work. Run it again without `FAST` before you save.
+
+**True size.** One unit in a model is one real meter, so an animal can go straight into any scene, and it is already as big as the real one. The big ones are sculpted as large grown-ups:
+
+| Animal | Size here | Real ones |
+|---|---|---|
+| Sperm whale | 16 m long | Bulls about 16 m, cows about 11 m |
+| Southern right whale | 16 m long | 14-18 m |
+| Humpback whale | 15 m long, flippers 5 m | 14-15 m, record about 18 m |
+| Narwhal | 4.7 m, plus a 2.5 m tusk | Males up to about 4.8 m, tusks 2-3 m |
+| Desert elephant | 3.3 m at the shoulder | Bulls 3.0-3.4 m, record 3.96 m |
+| Forest elephant | 2.4 m at the shoulder | Bulls 1.6-2.8 m |
+| Giraffe | 5.2 m tall | Bulls 4.9-5.3 m |
+| Hippo | 3.7 m long, 1.6 m at the shoulder | Bulls 3-5 m, 1.5-1.65 m |
+| Elephant seal | 5.1 m long | Bulls 4.5-6 m |
+| Moose | 2.0 m at the shoulder | 1.4-2.1 m |
+| Polar bear | 2.6 m long | Males 2.4-2.6 m |
+| Lion | 1.2 m at the shoulder | Males about 1.2 m |
+
+`build(..., scale=1.1)` makes a whole animal bigger, and `barrel=(front, back, extra)` makes only its body longer. Ocean Lab's checks measure the big animals, so none of them can shrink by accident. `sky-dock.js` shows how to use an animal outside Ocean Lab: load `ocean-smooth.js`, then call `W.smooth.load(id)`, `make(id)` and `pose(...)`.
 
 **Markings** stay crisp because the game draws their edges, not the triangles. For spots, `mark` says how far inside a dark spot a point is. For stripes, `stripes` gives a count that runs along the body, with a dark stripe at every whole number.
 

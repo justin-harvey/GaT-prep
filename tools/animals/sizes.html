@@ -1,0 +1,19 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Smooth animals: how big they are</title>
+<!-- Open this page to see the big animals side by side at their true size, in front of a wall with a line every meter. The child is 1.25 m (4 ft 1 in) tall. ?i=lion,zebra shows only those. -->
+<body style="margin:0;background:#e9f4fb;font:700 15px sans-serif;color:#130d2b"><canvas id="gl" style="position:fixed;width:300px;height:200px;opacity:0;pointer-events:none"></canvas><div id="o" style="max-width:1800px;margin:auto"></div>
+<script src="../../orbit-lab/three.min.js"></script><script src="../../orbit-lab/ocean-sim.js"></script><script src="../../orbit-lab/ocean-world.js"></script><script src="../../orbit-lab/ocean-smooth.js"></script><script src="../../orbit-lab/ocean-wild.js"></script><script src="../../orbit-lab/ocean-animals.js"></script>
+<script>
+(async()=>{
+const W=SEAWORLD,T=THREE,q=new URLSearchParams(location.search).get('i'),ids=q?q.split(','):['spermwhale','rightwhale','humpback','desertelephant','forestelephant','giraffe','hippo','narwhal','elephantseal','walrus','alligator','moose','muskox','polarbear','lion','forestbuffalo','manatee'];
+await W.init(document.getElementById('gl'));await Promise.all(ids.map(W.smooth.load));
+const WIDE=19,PX=100,GAP=.7,o=document.getElementById('o'),flat=c=>new T.MeshBasicMaterial({color:c}),ft=m=>{const i=Math.round(m*39.37);return m>3.5?Math.round(i/12)+' ft':`${i/12|0} ft ${i%12} in`};
+const rows=[];for(const id of ids){const m=W.wild.build(id),b=(m.m.geo[0].computeBoundingBox(),m.m.geo[0].boundingBox),l=b.max.z-b.min.z,t=b.max.y-b.min.y,a={id,m,b,l,t};let r=rows[rows.length-1];if(!r||r.x+l+GAP>WIDE-1.2)rows.push(r={x:.6,l:[],t:1.6});a.x=r.x;r.x+=l+GAP;r.t=Math.max(r.t,t);r.l.push(a)}
+for(const r of rows){const sc=new T.Scene(),H=Math.ceil(r.t*2)/2+.7,LOW=.25,cam=new T.OrthographicCamera(0,WIDE,H,-LOW,.1,80);cam.position.set(0,0,30);
+ const box=(x,y,w,h,z,c)=>{const e=new T.Mesh(new T.PlaneGeometry(w,h),flat(c));e.position.set(x+w/2,y+h/2,z);sc.add(e)};box(0,-LOW,WIDE,H+LOW,-6,'#e9f4fb');for(let i=0;i<=WIDE;i++)box(i-.01,0,i%5?.012:.03,H,-5.9,i%5?'#cfe2f0':'#a9c6dd');for(let i=0;i<=H;i++)box(0,i-.01,WIDE,i%5?.012:.03,-5.9,i%5?'#cfe2f0':'#a9c6dd');box(0,-LOW,WIDE,LOW,-5.8,'#8fb8a0');
+ const k=1.25,cx=WIDE-.6,kid=(y,w,h,c)=>box(cx-w/2,y,w,h,5,c),head=new T.Mesh(new T.CircleGeometry(.11,32),flat('#d1495b'));head.position.set(cx,k-.11,5);sc.add(head);kid(.56,.27,.44,'#d1495b');kid(0,.105,.6,'#d1495b');box(cx-.12,0,.1,.6,5,'#d1495b');box(cx+.02,0,.1,.6,5,'#d1495b');
+ const c0=document.createElement('canvas'),g=c0.getContext('2d');
+ for(const a of r.l){const sea=!!a.m.m.swim,ag={m:a.m,d:{actT:3.6,move:sea?'swim':'walk'},i:0,big:1,x:0,y:0,h:0,st:'idle',t:1,ph:2.2,fear:0,k:{}};if(!sea)for(let i=0;i<40;i++)W.smooth.pose(ag,1/30,.13,{x:0,y:60});if(a.m.shade)a.m.shade.visible=false;const R=a.m.root;R.position.set(a.x-a.b.min.z,-a.b.min.y,0);R.rotation.set(0,Math.PI/2,0);sc.add(R)}
+ W.smooth.force=0;const s=W.kit.shoot(sc,cam,WIDE*PX,(H+LOW)*PX|0);c0.width=s.width;c0.height=s.height;g.drawImage(s,0,0);const z=c0.width/WIDE;g.fillStyle='#130d2b';g.textBaseline='bottom';
+ for(const a of r.l){const n=WILD.A[a.id][0],tall=a.t,big=a.l>2.05*a.t?`${ft(a.l)} long`:`${ft(tall)} tall`,y=c0.height-(LOW+tall+.1)*z;g.font=`800 ${.2*z}px sans-serif`;g.fillText(n,a.x*z,y-.21*z);g.font=`600 ${.17*z}px sans-serif`;g.fillText(big,a.x*z,y)}
+ c0.style.cssText='width:100%;display:block';o.append(c0)}
+window.OK=1})()</script>

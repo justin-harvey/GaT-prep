@@ -5,7 +5,7 @@
 (function(root){
 'use strict';
 const D=Math.PI/180,K=.22,clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,wrap=a=>((a+180)%360+360)%360-180,norm=a=>(a%360+360)%360;
-const MAX=340*K,CRUISE=60,SLOW=17,LIFT=95*K,GRAVITY=145*K,THRUST=.55,TURN=1.02,BANK=50*D,CLIMB=34*D,CEIL=430,FLOATS=2.2; // FLOATS: from the middle of the plane down to the water
+const MAX=340*K,CRUISE=60,SLOW=17,LIFT=95*K,GRAVITY=145*K,THRUST=.55,COAST=.2,TURN=1.02,BANK=50*D,CLIMB=34*D,CEIL=430,FLOATS=2.2; // FLOATS: from the middle of the plane down to the water
 const make=o=>Object.assign({x:0,y:0,z:FLOATS,h:0,pitch:0,roll:0,v:0,thr:0,vz:0,wet:true,hop:0,trick:null,t:0,air:0,events:[]},o);
 const say=(p,k,o)=>p.events.push({k,...o});
 const noise=t=>Math.sin(t*1.7)*.5+Math.sin(t*2.9+1.3)*.3+Math.sin(t*5.3+.7)*.2;
@@ -14,10 +14,11 @@ const nose=(p,d,s=0)=>[p.x+Math.sin(p.h*D)*d+Math.cos(p.h*D)*s,p.y+Math.cos(p.h*
 // what is in the way at a spot in the air? env.land gives the height of the ground, or -1 over water
 const hit=(env,x,y,z)=>{const g=env.land(x,y);return g>=0&&z<g+2.4||env.solid(x,y,z)};
 // looks a little way ahead along the path
-function ahead(p,env,sec){const n=6,vz=Math.sin(p.pitch)*p.v;for(let i=1;i<=n;i++){const d=p.v*sec*i/n,[x,y]=nose(p,d);if(hit(env,x,y,p.z+vz*sec*i/n))return i/n}return 0}
+function ahead(p,env){const sec=1.5*(CRUISE+Math.max(0,p.v-CRUISE)*.6)/Math.max(CRUISE,p.v),n=Math.max(6,Math.ceil(p.v*sec/15)),vz=Math.sin(p.pitch)*p.v;for(let i=1;i<=n;i++){const d=p.v*sec*i/n,[x,y]=nose(p,d);if(hit(env,x,y,p.z+vz*sec*i/n))return i/n}return 0}
 
 // inp: x is roll (right is +), y is climb (up is +), both from -1 to 1. help: the plane pulls up by itself before it bumps into something
-function step(p,inp,env,dt,help=true){
+function step(p,inp,env,dt,help=true){const n=p.wet?1:Math.max(1,Math.ceil(p.v*dt/3));for(let i=0;i<n;i++)small(p,inp,env,dt/n,help);return p} // in a fast dive, many small steps, so she can't jump through a wall
+function small(p,inp,env,dt,help){
  p.t+=dt;const sea=env.sea?env.sea(p.x,p.y):0;if(p.wet)return onWater(p,inp,env,dt,sea);p.air+=dt;
  let ix=clamp(inp.x,-1,1),iy=clamp(inp.y,-1,1);
  // bumped into something: up and over, like a balloon
@@ -27,14 +28,15 @@ function step(p,inp,env,dt,help=true){
  else{
   // too far from the city: turn back
   const [cx,cy]=env.mid,far=Math.hypot(p.x-cx,p.y-cy);if(far>env.reach){const d=wrap(Math.atan2(cx-p.x,cy-p.y)/D-p.h);ix=Math.abs(d)>20?Math.sign(d)*.9:d/25;if(!p.away){p.away=true;say(p,'home')}}else if(far<env.reach-120)p.away=false;
-  const near=help&&ahead(p,env,1.5);p.warn=near>0;if(near)iy=Math.max(iy,1);
+  const near=help&&ahead(p,env);p.warn=near>0;if(near)iy=Math.max(iy,1);
   const auth=clamp(p.v/(130*K),.35,1);let want=iy>=0?iy*CLIMB:iy*CLIMB*.9;
   want=Math.min(want,clamp((p.v-13)/9,.0,1)*CLIMB);if(p.z>CEIL-60)want=Math.min(want,clamp((CEIL-p.z)/60,-.3,1)*CLIMB);
-  if(!env.dry(p.x,p.y)&&p.z<sea+16&&want<0)want*=clamp((p.z-sea-FLOATS)/14,.16,1); // the air cushion just above the water
+  if(!env.dry(p.x,p.y)&&p.z<sea+Math.max(16,-p.vz)&&want<0)want*=clamp((p.z-sea-FLOATS)/Math.max(14,-p.vz*.8),.16,1); // the air cushion above the water, thicker in a fast dive
   p.roll+=(ix*BANK-p.roll)*(1-Math.exp(-dt*3.4*auth));p.pitch+=(want-p.pitch)*(1-Math.exp(-dt*(near?5:2.6)*auth));
   p.h=norm(p.h+Math.sin(p.roll)*TURN*auth*dt/D);}
  // engine, drag, and trading speed for height
- if(!p.trick){p.v+=(SLOW+p.thr*(CRUISE-SLOW)-p.v)*THRUST*dt;p.v-=Math.sin(p.pitch)*GRAVITY*dt;p.v=clamp(p.v,12,MAX)}
+ // There is no top speed: with the lever up, almost nothing holds her back in a dive, so she gets faster all the way down. Only the height of the sky limits it.
+ if(!p.trick){const extra=Math.max(0,p.v-CRUISE);let push=(SLOW+p.thr*(CRUISE-SLOW)-p.v+extra)*THRUST-extra*COAST;if(push<0)push*=mix(1,mix(.85,.05,p.thr),clamp((-p.pitch/D-8)/16,0,1));p.v=Math.max(12,p.v+push*dt-Math.sin(p.pitch)*GRAVITY*dt)}
  // with the engine almost off she glides down, softly at the end
  const low=clamp((p.z-sea-FLOATS)/14,0,1),glide=p.trick?0:clamp(1-p.thr/.18,0,1)*mix(1.1,4.2,low),gust=p.trick?0:noise(p.t)*.5*(env.bumpy||0);
  const c=Math.cos(p.pitch)*p.v;p.vz=Math.sin(p.pitch)*p.v-glide+gust;const w=env.wind||[0,0];p.x+=(Math.sin(p.h*D)*c+w[0])*dt;p.y+=(Math.cos(p.h*D)*c+w[1])*dt;p.z+=p.vz*dt;

@@ -233,11 +233,13 @@ def ribbon(F,a,b,color,w,out=.0007,closed=False,gloss=.35):
     if (c*N[T[:,0]]).sum()<0: T=T[:,::-1]
     return dict(v=v+N*out,n=N,c=np.tile([*hexc(color),gloss],(2*n,1)),w=w(v) if callable(w) else w,t=T)
 def solo(bone,nb): return lambda v:np.eye(nb,dtype=F32)[np.full(len(v),bone)]
-def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=None,stripes=None,stiff=None,scale=1.,least=(.012,.03),most=(.05,.12)):
+def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=None,stripes=None,stiff=None,scale=1.,barrel=None,least=(.012,.03),most=(.05,.12)):
     """parts: dicts with F (the shape), skin (the whole animal, for shading across a seam), tris for each level, w (changes the bone weights), box
     size: about how big it is next to the lion. mark: how far inside a dark spot a point is (meters), for crisp markings; paint then gives .ink
     stripes: a running count (a dark stripe at every whole number), how much is light (0-1), and how far inside the striped part a point is (meters)
-    stiff: where the skin follows only the head"""
+    stiff: where the skin follows only the head
+    barrel: (front, back, extra) makes the body that much longer between those two spots, and leaves the head and legs alone
+    scale: the whole animal, that many times as big"""
     names=[b['name'] for b in bones]; fast=float(os.environ.get('FAST','1')); res*=fast                 # FAST=2 python3 lion.py makes a quick, rough one
     for b in bones: b['up']=names.index(b['up']) if b['up'] else -1
     out=[None]*len(parts[0]['tris'])
@@ -260,6 +262,12 @@ def build(name,parts,paint,bones,lo,hi,lens,meta,extra=(),res=.0085,size=1,mark=
             if sp: c=sp(V); m['s']=np.stack([c[0],c[1]/1.25,.5+.5*np.clip(c[2]/.03,-1,1)],1)
             out[k]=join(out[k],m) if out[k] else m
     for e in extra: out=[join(o,e if isinstance(e,dict) else e[k]) for k,o in enumerate(out)]     # a pair is one for close up and a lighter one for far away
+    if barrel:
+        z0,z1,more=barrel; far=lambda z:z+more*(ss(z0,z1,z)-.5); pull=lambda z:1+(far(z+1e-4)-far(z-1e-4)-2e-4)/2e-4; mv=lambda c:[*c[:-1],float(far(c[-1]))]; meta=dict(meta,r=meta['r']+more*.4)
+        for o in out: n=o['n']/np.stack([np.ones(len(o['v'])),np.ones(len(o['v'])),pull(o['v'][:,2])],1); o['n']=n/np.linalg.norm(n,axis=1,keepdims=True); o['v']=np.concatenate([o['v'][:,:2],far(o['v'][:,2:])],1)
+        bones=[dict(b,at=mv(b['at'])) for b in bones]; meta['face']=mv(meta['face'])
+        for k in('front','hind'):
+            if k in meta and 'ball' in meta[k]: meta[k]=dict(meta[k],ball=mv(meta[k]['ball']))
     if scale!=1:                                                                                # tiny animals are sculpted big, then shrunk
         out=[dict(o,v=o['v']*scale) for o in out]; bones=[dict(b,at=tuple(c*scale for c in b['at'])) for b in bones]; meta=dict(meta)
         for k in('r','fit','mid','height','eye'):

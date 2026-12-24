@@ -136,9 +136,9 @@ function placed(C,p,dt,cam,tall){const A=C.at,q=P();l1.set(...A.look);e1.set(...
 function camera(p,dt,real){const C=sky.cam,q=P(),cam=q.cam,asp=q.res.x/q.res.y,tall=asp<.9,k=C.snap?1:1-Math.exp(-dt*3.2);if(C.snap){head.h=p.h;head.p=0;head.r=0}
  head.h=S.norm(head.h+S.wrap(p.h-head.h)*k);const pt=p.trick&&p.trick.k==='loop'?0:p.pitch;head.p+=(pt-head.p)*k;head.r+=(p.roll*(p.trick?0:1)-head.r)*(C.snap?1:1-Math.exp(-dt*4));C.snap=false;
  if(C.at){placed(C,p,dt,cam,tall);return}
- const cock=C.mode===2,h=(head.h+C.yaw)*D,fov=(cock?68:tall?70:56)+clamp(p.v/S.MAX,0,1.2)*(q.still.matches?4:10);cam.fov=C.fov?C.fov:fov;
+ const cock=C.mode===2,h=(head.h+C.yaw)*D,fov=(cock?68:tall?70:56)+clamp(p.v/S.MAX,0,2.2)*(q.still.matches?4:10);cam.fov=C.fov?C.fov:fov;
  if(cock){plane.updateMatrixWorld(true);v1.set(0,1.75,.15);cam.position.copy(plane.localToWorld(v1));const a=(p.h+C.yaw)*D,b=pt*.8+C.pitch;look.set(Math.sin(a)*Math.cos(b),Math.sin(b)-.05,-Math.cos(a)*Math.cos(b)).add(cam.position);cam.up.set(Math.cos(p.h*D)*Math.sin(p.roll*.8),Math.cos(p.roll*.8),Math.sin(p.h*D)*Math.sin(p.roll*.8));if(p.trick)cam.up.set(0,1,0);cam.lookAt(look)}
- else{const d=(C.mode===1?13:19)*(tall?1.18:1)+(p.v/S.MAX)*3,e=clamp(-head.p*.65+(C.mode===1?.16:.235)+C.pitch,-.35,1.35),c=Math.cos(e);eye.set(-Math.sin(h)*c*d,p.z+Math.sin(e)*d+.6,Math.cos(h)*c*d);
+ else{const d=(C.mode===1?13:19)*(tall?1.18:1)+Math.min(1.5,p.v/S.MAX)*3,e=clamp(-head.p*.65+(C.mode===1?.16:.235)+C.pitch,-.35,1.35),c=Math.cos(e);eye.set(-Math.sin(h)*c*d,p.z+Math.sin(e)*d+.6,Math.cos(h)*c*d);
   // come closer when a building is in the way
   if(cur&&p.z<230){let k=1;while(k>.4&&(cur.env.wall(p.x+eye.x*k,p.y-eye.z*k,p.z+(eye.y-p.z)*k)||cur.env.wall(p.x+eye.x*k*.75,p.y-eye.z*k*.75,p.z+(eye.y-p.z)*k*.75)))k-=.12;C.near=C.near===undefined||k<C.near?k:C.near+(k-C.near)*Math.min(1,dt*2.5);eye.x*=C.near;eye.z*=C.near;eye.y=p.z+(eye.y-p.z)*C.near}else C.near=1;
   const g=Math.max(1.6,cur?cur.env.land(p.x+eye.x,p.y-eye.z)+2:0);if(eye.y<g)eye.y=g;cam.position.copy(eye);const s=Math.sin(head.r*.32);cam.up.set(Math.cos(h)*s,Math.cos(head.r*.32),Math.sin(h)*s);

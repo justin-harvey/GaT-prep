@@ -1,4 +1,4 @@
-"""The sperm whale: up to 16 m long, and a third of that is his big square head. Wrinkled gray skin, a thin lower jaw and a low bump instead of a back fin (NOAA Fisheries)."""
+"""The sperm whale: 16 m long here, a full-grown bull (cows are about 11 m), and a third of that is his big square head. Wrinkled gray skin, a thin lower jaw and a low bump instead of a back fin (NOAA Fisheries)."""
 from swimmer import *
 PROF=[(-1.0,.012,.078,.115),(-.985,.012,.104,.142),(-.94,.012,.122,.160),(-.80,.012,.136,.174),(-.60,.004,.147,.184),(-.40,-.006,.160,.192),(-.15,-.008,.166,.190),(.12,.0,.146,.168),(.38,.010,.104,.128),(.60,.018,.062,.088),(.78,.022,.032,.056),(.90,.022,.020,.036),(.985,.022,.014,.016)]
 jaw=lambda p:cap((p[0]*.9,p[1],p[2]),(0,-.168,-.905),(0,-.172,-.50),.020,.052)
@@ -11,4 +11,4 @@ if __name__=="__main__":
      bumps=[(lambda p:ell(p,(0,.150,.330),(.034,.050,.105)),.03)]+[(lambda p,z=z,h=h:ell(p,(0,h,z),(.018,.020,.034)),.02) for z,h in((.48,.125),(.57,.112),(.66,.095))],
      fins=[(flukes([(0,.86),(.09,.885),(.20,.935),(.300,1.005),(.305,1.030),(.200,1.050),(.10,1.050),(.012,1.030),(0,1.020)],.018),.025)],
      flip=flipper((.130,-.120,-.350),(.80,-.50,.34),(0,-.2,1),[(-.02,-.048),(.06,-.055),(.150,-.040),(.205,.010),(.190,.065),(.110,.080),(.040,.062),(-.02,.045)],.018),
-     meta=dict(beat=1.3,wave=.055)),14)
+     meta=dict(beat=1.3,wave=.055),tris=(24000,3400),res=.0085),16)

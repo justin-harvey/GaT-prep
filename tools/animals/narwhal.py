@@ -1,4 +1,4 @@
-"""The narwhal: about 4.5 m long, speckled gray, with a round head, no back fin and a twisted tusk that can be 2.5 m or more (NOAA Fisheries)."""
+"""The narwhal: a male 4.7 m long without his tusk, speckled gray, with a round head, no back fin and a twisted tusk that can be 2.5 m or more (NOAA Fisheries)."""
 from swimmer import *
 PROF=[(-1.0,-.012,.030,.034),(-.985,-.010,.062,.066),(-.94,-.006,.092,.098),(-.85,.0,.118,.126),(-.72,.002,.134,.146),(-.55,.0,.152,.166),(-.30,.0,.170,.184),(-.05,.002,.168,.180),(.18,.006,.142,.156),(.40,.012,.100,.114),(.60,.016,.060,.076),(.78,.018,.030,.046),(.90,.018,.018,.030),(.985,.018,.012,.014)]
 def mark(p,E):                                                                    # dark speckles, crowded on the back and head, rare on the belly
@@ -19,4 +19,4 @@ def tusk(names,N,F):
 if __name__=="__main__":
     swimmer('narwhal',dict(prof=PROF,eye=(.118,-.014,-.835,.0110),colors=('#e9ebf0','#5d6479'),lid='#8a90a2',paint=paint,mark=mark,extra=tusk,
      bumps=[(lambda p:ell(p,(0,.040,-.900),(.080,.082,.080)),.04)],fins=[(fin([(-.05,.10),(.08,.183),(.20,.182),(.36,.140),(.44,.08),(.1,.06)],.016),.04),(flukes([(0,.86),(.09,.885),(.19,.935),(.245,.985),(.235,1.035),(.150,1.075),(.060,1.070),(.012,1.035),(0,1.025)],.016),.025)],
-     flip=flipper((.128,-.100,-.520),(.80,-.42,.36),(0,-.1,1),[(-.02,-.048),(.06,-.055),(.140,-.042),(.195,.0),(.190,.050),(.120,.068),(.050,.056),(-.02,.042)],.016),meta=dict(beat=3,wave=.075),tris=(9000,2200),least=(.0065,.075)),4.4)
+     flip=flipper((.128,-.100,-.520),(.80,-.42,.36),(0,-.1,1),[(-.02,-.048),(.06,-.055),(.140,-.042),(.195,.0),(.190,.050),(.120,.068),(.050,.056),(-.02,.042)],.016),meta=dict(beat=3,wave=.075),tris=(9000,2200),least=(.0065,.075)),4.7)
