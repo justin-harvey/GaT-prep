@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const S=GATORSIM,W=SEAWORLD,A=W.glades,G=window.__gator={mode:'load',done:{}},{clamp,D,ss,mix,dist,NEST,HOLE}=S,touch=()=>matchMedia('(pointer:coarse)').matches;
-ANIMALPLAY.page({view:'3D view of your alligator',knob:'🐊',stick:'Swimming stick',map:'Map of the swamp',hold:'Hold to bellow'});
+ANIMALPLAY.page({view:'3D view of your alligator',knob:'<img src="icons/gator.png" alt="">',stick:'Swimming stick',map:'Map of the swamp',hold:'Hold to bellow'});
 const GOALS=[
  {id:'swim',icon:'🐊',yes:'Swish, swish!',fact:['A motor in the back','Your tail is half as long as your whole body! You swish it from side to side to zoom through the water.'],say:()=>touch()?'You’re a mother alligator! Push the stick to swim.':'You’re a mother alligator! Swim with the arrow keys.'},
  {id:'log',icon:'🪵',yes:'What a good log!',fact:['Eyes on top','Your eyes and nose are on top of your head. You can hide your whole body and still see and breathe!'],say:p=>{const b=G.w.bird.st;return b==='sit'?'Shhh! It thinks you’re a log!':b==='come'?'Here comes a bird! Don’t move…':G.w.still>.6?'Good. Stay very, very still…':'Let go, and float like a log.'}},

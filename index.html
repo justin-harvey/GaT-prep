@@ -572,6 +572,7 @@ body.noscroll{overflow:hidden}
 .circhead.gearhead{background:linear-gradient(135deg,#E3F6FF,#FFF3D6)}
 .buildbtn{background:linear-gradient(135deg,#7BD389,#2BB673);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .sciencebtn{background:linear-gradient(135deg,#FFB86B,#FF6B6B);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.animalbtn img{width:58px;height:58px;border:3px solid var(--ink);border-radius:14px;margin:2px 5px 6px;vertical-align:middle}
 .animalbtn{background:linear-gradient(135deg,#2fa37a,#17604a);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .orbitbtn{background:linear-gradient(135deg,#1b1145,#3f3bb8 60%,#FF7A5C);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .wafflebtn{background:linear-gradient(135deg,#1FB5B0,#17807C 55%,#F6A93C);color:#fff;text-shadow:1px 1px 0 var(--ink)}
@@ -4883,7 +4884,7 @@ function home(){
   <button class="btn big sciencebtn catchbtn" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST <span class="freepill">FREE!</span><br><small>Explore a 3D lab and answer science questions to escape!</small></button>
   <button class="btn big earthbtn catchbtn" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB <span class="freepill">FREE!</span><br><small>Dig for fossils, blast craters and make volcanoes erupt!</small></button>
   <button class="btn big orbitbtn catchbtn" onclick="location.href='orbit-lab/index.html'">🚀 ORBIT LAB <span class="freepill">FREE!</span><br><small>Build a rocket, sail across the ocean, or fly a seaplane!</small></button>
-  ${animalsReady()?`<button class="btn big animalbtn catchbtn" onclick="location.href='orbit-lab/animal-lab.html'">🐾 ANIMAL LAB <span class="freepill">YOU OPENED IT!</span><br><small>Be a whale, a fox, a sloth and more!</small></button>`:''}
+  ${animalsReady()?`<button class="btn big animalbtn catchbtn" onclick="location.href='orbit-lab/animal-lab.html'">${['whale','fox','sloth','elephant'].map(k=>`<img src="orbit-lab/icons/${k}.png" alt="" onerror="this.remove()">`).join('')}<br>ANIMAL LAB <span class="freepill">YOU OPENED IT!</span><br><small>Be a whale, a fox, a sloth and more!</small></button>`:''}
   ${checklist()}
   <section class="panel" style="padding:6px">
     <div class="strip">

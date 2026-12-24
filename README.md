@@ -48,7 +48,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
-- **Animal Lab, and 11 animals to be.** Eleven of the animals in the explorer's journal have a 🎮 sign. Photograph one, and a **Be the…** button opens a game where he *is* that animal. When all 50 animals are in the journal, a new **Animal Lab** appears on the home screen and in Orbit Lab, with all 11 games in one place and his own photos on the cards.
+- **Animal Lab, and 11 animals to be.** Eleven of the animals in the explorer's journal have a 🎮 sign. Photograph one, and a **Be the…** button opens a game where he *is* that animal. When all 50 animals are in the journal, a new **Animal Lab** appears on the home screen and in Orbit Lab, with all 11 games in one place.
 - **Be the Guanaco.** He *becomes* the llama's wild cousin in Patagonia. He eats a cactus, stands guard on a hill, spots a puma in the grass, warns everyone with a laughing alarm, and runs 35 miles an hour with the herd. Then there's the family poop pile, a dust bath, a spitting contest, and a brand-new baby who needs help standing up.
 - **Be the Sperm Whale.** He *becomes* the biggest hunter in the sea. The deep is pitch black, so he sends out clicks, and each one lights up the sea floor as it goes by: a sunken ship, rock towers, a coral garden, and squid. He wrestles a giant squid, joins a circle of whales to keep the baby safe from orcas (with a poop cloud, which is real), learns to talk in clicks, and naps standing up.
 - **Be the Arctic Tern.** He *becomes* the Arctic tern he photographed in Iceland. He hangs still in the air, dives for little fish, brings one to his partner, and chases a fox away from the eggs. Then comes the longest trip any animal makes: he flies with a flock past palm islands, rides an S-shaped river of wind through the night, reaches the icebergs, and comes all the way home.
@@ -472,8 +472,8 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 ### Animal Lab and playing as an animal
 
 - **How to open them:** 11 of the 50 animals in Explorer Mode have a 🎮 sign in the journal. A photo of one opens its game, from the photo itself, from its page in the journal, and from a button at the place where it lives. A game always goes back to where he came from.
-- **Animal Lab** (`orbit-lab/animal-lab.html`) shows up on the home screen and in Orbit Lab once all 50 animals are in the journal. It has all 11 games on one page, with his own photos, a count of what he has done in each, and a **Surprise me!** button that picks one he hasn't finished.
-- `orbit-lab/animal-list.js` is the one list of playable animals. The journal, the menus and Animal Lab all read it. To add an animal, add a line there, its colors (`.plunge`) in `ocean.html`, and its page.
+- **Animal Lab** (`orbit-lab/animal-lab.html`) shows up on the home screen and in Orbit Lab once all 50 animals are in the journal. It has all 11 games on one page, with portraits of the real 3D models, a count of what he has done in each, and a **Surprise me!** button that picks one he hasn't finished.
+- `orbit-lab/animal-list.js` is the one list of playable animals. The journal, the menus and Animal Lab all read it. To add an animal, add a line there, its colors (`.plunge`) in `ocean.html`, and its page. Then run `tools/animals/portraits.py`, which photographs the 3D models for `orbit-lab/icons` (cards, buttons and browser tab icons).
 - The newer games share `animal-rules.js` (rules), `animal-stage.js` (ground, water, plants, camera), `animal-plants.js`, `animal-play.js` (buttons and maps), `animal-kit.js` (goals, facts, sounds) and `animal-checks.js`.
 
 ### Be the Whale

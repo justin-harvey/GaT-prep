@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const S=ELEPHANTSIM,W=SEAWORLD,A=W.loango,G=window.__elephant={mode:'load',done:{}},{clamp,D,ss,mix,dist}=S,touch=()=>matchMedia('(pointer:coarse)').matches;
-ANIMALPLAY.page({view:'3D view of your forest elephant',knob:'🐘',map:'Map of Loango. The orange dots are fruit trees.',hold:'Hold to use your trunk'});
+ANIMALPLAY.page({view:'3D view of your forest elephant',knob:'<img src="icons/elephant.png" alt="">',map:'Map of Loango. The orange dots are fruit trees.',hold:'Hold to use your trunk'});
 const GOALS=[
  {id:'stomp',icon:'🐾',yes:'Stomp, stomp!',fact:['Pillow feet','You weigh as much as two cars! But your feet have soft pads like pillows, so your steps are very quiet.'],say:()=>touch()?'You’re a forest elephant! Push the stick to walk down the elephant road.':'You’re a forest elephant! Walk down the elephant road with the arrow keys.'},
  {id:'fruit',icon:'🍊',yes:'Yum, yum!',fact:['Fruit lovers','Forest elephants love fruit. They make paths in the forest that go right to the best trees.'],say:p=>p.mode==='push'?'Shake it!':S.nearFruit(p,G.w)?'Fruit on the ground! Tap GRAB.':S.nearTree(p,G.w)?'This tree is full of fruit. Tap SHAKE!':'Find a fruit tree. Follow the arrow!'},

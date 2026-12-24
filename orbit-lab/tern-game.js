@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const S=TERNSIM,W=SEAWORLD,A=W.iceland,G=window.__tern={mode:'load',done:{}},{clamp,D,ss,mix,dist,MATE,TRIP,FAR,FLOE}=S,touch=()=>matchMedia('(pointer:coarse)').matches,$=i=>document.getElementById(i);
-ANIMALPLAY.page({view:'3D view of your Arctic tern',knob:'🐦',stick:'Flying stick',map:'Map of the bay',hold:'Hold to hover, let go to dive',extra:'<div id="high" class="card" hidden></div>'});
+ANIMALPLAY.page({view:'3D view of your Arctic tern',knob:'<img src="icons/tern.png" alt="">',stick:'Flying stick',map:'Map of the bay',hold:'Hold to hover, let go to dive',extra:'<div id="high" class="card" hidden></div>'});
 const overFish=p=>{const u=S.under(p,G.w);return u?u.d:99},fishing=p=>p.mode==='hover'?overFish(p)<S.REACHF?'The circle is green! LET GO!':overFish(p)<7?'Line up the circle with the fish. Use the stick.':'No fish here. Look for a shiny patch.':p.mode==='dive'?'Splash!':p.mode==='rise'?p.hit?'Got one!':'Missed! Shake it off.':overFish(p)<8?'Fish below! Hold HOVER.':'Little fish make the water ripple. Follow the arrow!';
 const GOALS=[
  {id:'hover',icon:'🪽',yes:'Look at you!',fact:['Hanging in the air','You’re one of the few birds that can hover! You beat your wings fast and hang in the wind over one spot.'],say:p=>p.mode==='hover'?'You’re hovering! Hold on…':S.overSea(p)?'You’re an Arctic tern! Hold HOVER to hang in the air.':'Fly out over the water.'},

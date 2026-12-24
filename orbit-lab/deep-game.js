@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const S=DEEPSIM,W=SEAWORLD,A=W.deepsea,G=window.__deep={mode:'load',done:{}},{clamp,D,ss,mix,dist,RING}=S,$=i=>document.getElementById(i);
-ANIMALPLAY.page({view:'3D view of your sperm whale',knob:'🐋',stick:'Swimming stick',map:'What your clicks have found',hold:'Hold to breathe or to click',extra:'<div id="high" class="card" hidden></div><div id="coda" class="card" hidden aria-hidden="true"></div>'});
+ANIMALPLAY.page({view:'3D view of your sperm whale',knob:'<img src="icons/deep.png" alt="">',stick:'Swimming stick',map:'What your clicks have found',hold:'Hold to breathe or to click',extra:'<div id="high" class="card" hidden></div><div id="coda" class="card" hidden aria-hidden="true"></div>'});
 const n3=v=>v.toLocaleString('en-US'),deep=p=>p.z<S.DARK,known=()=>G.w.squid.some(q=>!(q.rest>0)&&q.known>0),up=p=>p.top?'':p.z<-95?'Push the stick up and swim to the top.':'Your family is up here. Follow the arrow!';
 const GOALS=[
  {id:'air',icon:'💨',yes:'Big breaths!',fact:['Filled to the top','You can hold your breath for more than an hour! First you fill up with lots of big breaths.'],say:p=>p.top?p.on?`Whoosh! ${Math.min(3,G.w.blows)} of 3 breaths.`:'You’re a sperm whale! Hold BREATHE to fill up with air.':'Swim up to the top to breathe.'},
