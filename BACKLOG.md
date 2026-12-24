@@ -36,14 +36,36 @@ Facts to keep right: a humpback's blow is 10 to 16 feet high (a fin whale's can 
 3. **Feed the chick.** Flamingo parents make a red milk for their chicks.
 4. **The chick grows up.** He turns pink too, one meal at a time.
 
-## More animals to be (secrets like Be the Whale and Be the Flamingo)
+## One animal to be in every biome (secrets like Be the Whale and Be the Flamingo)
 
-Each one hides at the animal's own place in Explorer Mode: tap the animal three times. `animal-kit.js` has the parts they can share. Not started.
+The goal: every kind of wild place in Explorer Mode hides one animal he can become. Tap the animal three times at its home. Each game has one big trick that no other game has. `animal-kit.js` has the parts they can share.
 
-1. **Be the Arctic tern (Iceland).** Sky Lab's flying, but small and quick. Hover, line up a fish under his shadow, dive, and carry it back to a chick. The ending: fly from the Arctic to Antarctica on a map.
-2. **Be the bald eagle (Maine).** Swoop to grab sticks and drop them on the nest until it's huge.
+| Biome | Place | Animal | The big trick | Status |
+|---|---|---|---|---|
+| Open ocean | Newfoundland | Humpback whale | Bubble nets and giant leaps | Built |
+| Desert lagoon | Skeleton Coast | Flamingo | Stomp, eat upside down, dance | Built |
+| Arctic snow | Svalbard, then East Greenland | Arctic fox | Listen, then pounce headfirst | **Next** |
+| Cold southern islands | Falklands | Gentoo penguin | Belly slides, fast swimming, a nest of pebbles | |
+| Rainforest | The Amazon's mouth | Sloth | Everything in slow motion | |
+| African forest | Loango | Forest elephant | A trunk that grabs, sprays and shakes down fruit | |
+| Swamp | The Everglades | Alligator | Float like a log, then carry the babies in a gentle mouth | |
+| Northern woods | Maine | Bald eagle | Swoop for sticks and build a nest until it's huge | |
+| Sea cliffs | Iceland | Arctic tern | Hover, dive for fish, then fly to Antarctica | |
+| Deep sea | Home Waters | Sperm whale | Hunt squid in the dark with clicks | |
+| Dry grassland | Patagonia | Guanaco | Lookout duty, running and spitting | |
 
-Facts to keep right: Arctic terns don't build with sticks. Their nest is a shallow scrape on the ground with a few bits of grass or pebbles, and they hover before they dive (Cornell Lab, Audubon). Flamingos stomp to stir up food, feed with the beak upside down, get their pink from food, and build a mud nest with room for one egg (Smithsonian's National Zoo). Chicks hatch gray or white and take years to turn pink.
+### Be the Arctic fox: milestones
+
+1. **The snow.** Greenland in late winter: soft snow that keeps his paw prints, low sun, northern lights at night. The fox trots, runs and leaves tracks.
+2. **Listen.** He stands still and his ears turn. Something scratches under the snow, louder on the left or the right, with rings on the snow so it works with the sound off. Turn until both ears match.
+3. **Pounce.** Hold to crouch, let go to leap, and dive in nose first with his back legs and tail sticking out. A miss is just a face full of snow. (The fox in Explorer Mode already has a pounce to start from.)
+4. **Fox life.** Bury a snack for later and find it again. Curl up in a snowstorm with his tail for a blanket. Follow a polar bear for leftovers.
+5. **Spring.** The snow melts and his white coat turns brown, a bit with each meal, like the flamingo's pink. The ending: a den full of pups.
+6. **The way in, and all the checks.** Tap the fox at Svalbard. A short opening map shows him crossing the sea ice to Greenland.
+
+Facts to keep right for the fox: Svalbard has **no lemmings**, so the pouncing has to happen in Greenland, where the collared lemming is the only small rodent (Norwegian Polar Institute; studies at Zackenberg and Traill Island). In 2018 a young fox really did walk from Svalbard to Greenland, about 940 miles of sea ice in 21 days, and then on to Canada: 2,179 miles in 76 days (Polar Research, 2019). They hunt lemmings, not mice, and find them by ear.
+
+Facts to keep right for the others: Arctic terns don't build with sticks. Their nest is a shallow scrape on the ground with a few bits of grass or pebbles, and they hover before they dive (Cornell Lab, Audubon). The rest of the table still needs its facts checked before each game is built.
 
 ## Orbit Lab
 
