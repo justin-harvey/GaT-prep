@@ -83,7 +83,8 @@ P0.sights=S=>{const at=(L,x,y,o={})=>{S.add(L,...E(x,y),{y:rise(...E(x,y))-.3,..
  at(A.ferry(),1690,1572,{y:.2,turn:50});at(A.tanker('#2f7f6a'),995,2560,{y:0,turn:-8});at(A.tanker('#2F80ED'),1955,1815,{y:0,turn:56});
  clear(1235,2140,62);clear(1115,2215,62);if(P0.port)P0.port(S); // the container port (portland-port.js)
  // beaches
- S.beach([[2690,2185],[2668,2205],[2652,2240],[2644,2290],[2645,2360],[2650,2410],[2665,2460],[2700,2505],[2738,2530]].map(p=>E(...p)),'#ffe3a0',13);S.beach([[2010,718],[2025,740],[2045,775],[2062,800],[2080,830]].map(p=>E(...p)),'#ffe3a0',9);
+ if(P0.drawSouth)P0.drawSouth(S); // Willard Beach, the old fort and the fishing shacks (portland-shore.js)
+ S.beach([[2010,718],[2025,740],[2045,775],[2062,800],[2080,830]].map(p=>E(...p)),'#ffe3a0',9);
  if(P0.wharf)P0.wharf(S,at);bridge(S);small(S,at,r)};
 
 // ---------- Casco Bay Bridge ----------
@@ -183,7 +184,7 @@ P0.HUNT=[
 // where a boat should go to see it: open water, close by
 P0.spot=h=>{let[u,v]=h.at;for(let i=0;i<60&&shore(u,v)<20;i++){const a=shore(u+4,v)-shore(u-4,v),b=shore(u,v+4)-shore(u,v-4),d=Math.hypot(a,b)||1;u+=a/d*4;v+=b/d*4}return[u,v]};
 // the way through the harbor: from spot to spot, always over open water
-const NODES=[[2990,1985],[2880,1790],[2780,1660],[2620,1560],[2380,1530],[2700,1290],[2850,1240],[2300,1220],[2180,1080],[2170,860],[2080,680],[1960,560],[2040,1290],[1890,1480],[1800,1690],[1690,1830],[1560,1990],[1440,2110],[1310,2215],[1160,2380],[960,2500]].map(p=>E(...p)),wet=(a,b)=>{const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/7);for(let i=0;i<=n;i++)if(shore(mix(a[0],b[0],i/n),mix(a[1],b[1],i/n))<(i<3||i>n-3?3:9))return false;return true};
+const NODES=[[2990,1985],[2880,2085],[2800,2330],[2880,1790],[2780,1660],[2620,1560],[2380,1530],[2700,1290],[2850,1240],[2300,1220],[2180,1080],[2170,860],[2080,680],[1960,560],[2040,1290],[1890,1480],[1800,1690],[1690,1830],[1560,1990],[1440,2110],[1310,2215],[1160,2380],[960,2500]].map(p=>E(...p)),wet=(a,b)=>{const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/7);for(let i=0;i<=n;i++)if(shore(mix(a[0],b[0],i/n),mix(a[1],b[1],i/n))<(i<3||i>n-3?3:9))return false;return true};
 P0.way=(a,b)=>{if(wet(a,b))return[b];const N=[a,...NODES,b],n=N.length,D=Array(n).fill(1e9),F=Array(n).fill(-1),done=[];D[0]=0;for(;;){let k=-1;for(let i=0;i<n;i++)if(!done[i]&&D[i]<1e9&&(k<0||D[i]<D[k]))k=i;if(k<0||k===n-1)break;done[k]=1;for(let i=0;i<n;i++){if(done[i])continue;const d=D[k]+Math.hypot(N[k][0]-N[i][0],N[k][1]-N[i][1]);if(d<D[i]&&wet(N[k],N[i])){D[i]=d;F[i]=k}}}if(F[n-1]<0)return[b];const o=[];for(let i=n-1;i>0;i=F[i])o.unshift(N[i]);return o};
 P0.paths={BRIDGE,RAIL,FERRY,MAIN,deck,trackY,SPAN};
 })();

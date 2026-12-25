@@ -78,6 +78,51 @@ Facts to keep right: the narrow gauge railroad runs along the **Eastern** Promen
 - The camp long ago stands for many camps over thousands of years. It isn't a real place on the map.
 - Buildings look taller than they should, because the harbor is a bit over half its real size and the heights are full size.
 
+## The Fort Time Machine
+
+### Next
+
+1. **Show it to people who know.** Wabanaki educators first, then the South Portland Historical Society and the college. Fix what they find.
+2. **Family stories.** A place for a photo or a story about a fisherman from the point, saved only on this device.
+3. **The real shack drawings.** In 2022 an architecture firm measured the last shacks for the historical society. Ask to use the drawings.
+4. **Walk inside the walls.** Stand in one of the nineteen gun rooms and look out at the bay.
+5. **The storms of 1978 and 2024.** Watch the tide rise.
+
+### What's known
+
+| What | When | Where it's from |
+|---|---|---|
+| People harvest shellfish in Casco Bay and leave shell heaps | For at least 4,000 years | Casco Bay Estuary Partnership waterfront signs |
+| Wabanaki families camp on the coast by season, with birchbark canoes and wigwams. The Park Service page is about Mount Desert Island | Thousands of years, and still here | National Park Service; Casco Bay Estuary Partnership |
+| The people of Casco Bay are called the Aucocisco. The name may mean "place of herons." Other meanings are "marshy place" and "slimy mud," and some historians use a different name for the group | 1614 on | Falmouth Historical Society; Wikipedia; Maine Audubon |
+| A sickness kills up to nine out of ten people on this coast. English families settle from the 1630s | 1616 to 1619 | Falmouth Historical Society |
+| The Simonton family's wharf and warehouse on Wharf Point | 1718 on | Press Herald; Willard neighborhood history |
+| Fort Preble: brick, stone and sod, with 14 heavy guns | 1808 to about 1906 | Wikipedia; Coast Defense Study Group |
+| The granite walls, begun and never finished | 1863 | Coast Defense Study Group |
+| The Caleb Cushing is taken, and caught the same day | June 26 and 27, 1863 | Wikipedia |
+| Ten to fifteen fishing schooners in the cove, also called Gurry Cove | 1870s and 1880s | Press Herald |
+| Shacks on the beach, then moved to the point | 1860s; 1880s | Maine Boats, Homes & Harbors; Press Herald |
+| Nine or ten shacks at most, five after World War Two, three after the 1978 storm, none after January 13, 2024 | | Maine Boats, Homes & Harbors; Press Herald |
+| The Willard Beach Casino: three floors, turrets, dance hall, salty baths, roof garden, 10,000 people on the first day | June 1896 to January 1898 | Maine Memory Network |
+| Spring Point Ledge Light; its 900-foot breakwater, 50,000 tons | 1897; 1951 | US Coast Guard; Wikipedia |
+| Two 6-inch guns that sink out of sight | 1906 to 1917 | Wikipedia; Coast Defense Study Group |
+| Navy net depot | Early 1940s | Wikipedia |
+| The fort closes; a school moves in | 1950; 1952 | Wikipedia |
+| Willard Square, once Dog Square in Point Village. A horse trough in the 1920s, a trolley in the 1930s | Named Willard in 1884 | Press Herald (South Portland Historical Society) |
+| Six stones of about 6,000 pounds taken off the walls. Their spots were written down | 2023 | Island Institute; Press Herald |
+
+### What's a guess
+
+- How the camp looked, and where it was. It stands for many camps over thousands of years.
+- The rows and sizes of the wall's stones, how tall the walls are, which stones fell and when. The zigzag and the gun windows come from air photos.
+- The exact spot of the casino, and its colors. The front copies a written description, not a photo.
+- The look and the spots of the stores in Willard Square, and the path of the trolley.
+- Which shack was which, and when each one was lost before 1978.
+- The first fort's exact spot, just behind the walls, and the log house of the 1730s near it.
+- Where the net boat and its net were. The years most houses were built.
+
+Left out: some lists say Wabanaki people here ate lobster. The Park Service says they mostly avoided it, so the camp has clams and fish. Also left out: the soldier who was put to death at the fort in 1863.
+
 ## Be the Whale
 
 ### Next

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Fort Time Machine · Brain Blasters</title>
+<link rel="icon" type="image/png" href="icons/shore.png">
+<link rel="apple-touch-icon" href="icons/shore.png">
+<meta name="description" content="Slide through time at Spring Point in South Portland, Maine. See Fort Preble’s giant walls go up, a casino on Willard Beach, and the fishing shacks on Fisherman’s Point. Part of Ocean Lab.">
+<link rel="stylesheet" href="fonts.css?v=837df6b8">
+<link rel="stylesheet" href="animal-kit.css?v=388dcd75">
+<link rel="stylesheet" href="time-machine.css?v=edda7613">
+</head>
+<body>
+<div id="app"><div id="load"><img class="who" src="icons/shore.webp" alt=""><h1>THE FORT TIME MACHINE</h1><div id="bar"><i></i></div><p id="loadT">Winding up the clock…</p></div>
+<canvas id="gl" aria-label="Fort Preble, Willard Beach and Fisherman’s Point in 3D, seen from the water. Drag to look around."></canvas>
+<section id="play" hidden>
+ <div id="spots"></div>
+ <div id="coach" class="card"><div id="ticks" aria-hidden="true"></div><p id="cT" aria-live="polite"></p></div>
+ <div id="tbar"><button class="btn" id="backB" aria-label="Go back" hidden>↩</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
+ <div id="card" class="card" hidden></div>
+ <div id="time" class="card" hidden><div id="yr" aria-live="off">Long ago</div><div id="tw"><input type="range" id="tR" min="0" max="9" step="0.01" value="0" aria-label="Slide through time"><div id="tL"></div></div><button class="btn" id="goB" aria-label="Let time run">▶</button><button class="btn" id="nowB" aria-label="Hold to see today">👁<br>Today</button></div>
+ <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
+ <div id="row"></div>
+ <div id="stick" class="card" hidden><div id="knob"></div></div>
+ <div id="toast" class="card" role="status"></div>
+</section>
+<div id="modal" hidden><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
+</div>
+<script src="ready.js?v=f24133e4"></script>
+<script src="three.min.js?v=170c6789"></script>
+<script src="../characters/characters.js?v=d0c1bdc5"></script>
+<script src="ocean-map.js?v=1c5045f5"></script>
+<script src="ocean-sim.js?v=f7d1d1e3"></script>
+<script src="ocean-missions.js?v=e70eef02"></script>
+<script src="ocean-world.js?v=bb47e566"></script>
+<script src="ocean-cities.js?v=46937762"></script>
+<script src="portland-map.js?v=5d32b681"></script>
+<script src="portland.js?v=3a2a8504"></script>
+<script src="portland-sights.js?v=02ca828d"></script>
+<script src="portland-pier.js?v=e9d610f3"></script>
+<script src="portland-port.js?v=4ffb5818"></script>
+<script src="portland-shore.js?v=b35d1a6e"></script>
+<script src="sky-sim.js?v=bf6b9d4a"></script>
+<script src="sky-world.js?v=1601ce0a"></script>
+<script src="sky-crumble.js?v=6eb995d0"></script>
+<script src="animal-kit.js?v=d843d8eb"></script>
+<script src="shore-world.js?v=ad8c77a9"></script>
+<script src="harbor-world.js?v=e5c09583"></script>
+<script src="shore-game.js?v=93fefd0d"></script>
+</body>
+</html>

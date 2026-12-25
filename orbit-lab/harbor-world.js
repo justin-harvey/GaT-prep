@@ -5,7 +5,8 @@
 (()=>{
 'use strict';
 const W=SEAWORLD,T=THREE,A=W.air,C=W.city,P0=PORTLAND,{E,rise,rnd,ss,X0,Y0}=P0,D=Math.PI/180,{clamp,mix}=SEA,{box,cyl,ball,beam,slab,lathe,spike,put}=C.shapes,END=9999;
-const X=window.HARBOR={year:1600,shown:1600};P0.past=true; // portland-port.js leaves the port to us
+const X=window.HARBOR={year:1600,shown:1600},SH=window.HARBORSIDE||null; // SH: the other side of the water (shore-world.js) uses the same clock, ground, boats and camera, with its own things to build
+P0.past=true; // portland-port.js leaves the port to us
 let K,P,U,paint,join,col,cap=null,G=null;
 const paintB=(w,h,d,x,y,z,c)=>box(w,h,d,x,y,z,c);
 
@@ -18,13 +19,13 @@ const CUT=[...OLD,...BAY.slice().reverse()];
 const FILLS=[{id:'street',a:1850,b:1853,p:[...OLD.slice(0,22),...EDGE.slice().reverse()]},
  {id:'west',a:1862,b:1885,p:[[1185,2092],...OLD.slice(21),[840,2400],[960,2385],[1040,2365],[1095,2345],[1135,2285],[1190,2230],[1250,2150],[1297,2100],[1262,2066]]},
  {id:'fish',a:1980,b:1983,p:[[1366,1718],[1444,1833],[1430,1851],[1388,1824],[1381,1828],[1484,1928],[1466,1946],[1378,1868],[1347,1900],[1352,1916],[1296,1892],[1325,1820],[1345,1770]]}];
-const MID=[1530,1600],AX=[.69,-.72],OUT=[.72,.69],spotAt=X.spotAt=(a,o)=>[MID[0]+AX[0]*a+OUT[0]*o,MID[1]+AX[1]*a+OUT[1]*o];
+const MID=SH?SH.mid:[1530,1600],AX=SH?SH.ax:[.69,-.72],OUT=SH?SH.out:[.72,.69],spotAt=X.spotAt=(a,o)=>[MID[0]+AX[0]*a+OUT[0]*o,MID[1]+AX[1]*a+OUT[1]*o];
 const inPoly=(p,x,y)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
-const wet0=(x,y)=>inPoly(CUT,x,y),fillAt=(x,y)=>FILLS.find(f=>inPoly(f.p,x,y));
+const wet0=(x,y)=>!SH&&inPoly(CUT,x,y),fillAt=(x,y)=>FILLS.find(f=>inPoly(f.p,x,y));
 // how high the ground is, once it is there
 const upAt=X.upAt=(x,y)=>wet0(x,y)?2.2:rise(...E(x,y));
 const ZN={x:800,y:1060,w:1280,h:1400};
-let zone=null;function zoneMap(){const c=document.createElement('canvas');c.width=ZN.w;c.height=ZN.h;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,ZN.w,ZN.h);g.fillStyle='#fff';g.beginPath();CUT.forEach(([x,y],i)=>i?g.lineTo(x-ZN.x,y-ZN.y):g.moveTo(x-ZN.x,y-ZN.y));g.closePath();g.fill();const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;return t}
+let zone=null;function zoneMap(){const c=document.createElement('canvas');c.width=ZN.w;c.height=ZN.h;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,ZN.w,ZN.h);g.fillStyle='#fff';if(!SH){g.beginPath();CUT.forEach(([x,y],i)=>i?g.lineTo(x-ZN.x,y-ZN.y):g.moveTo(x-ZN.x,y-ZN.y));g.closePath();g.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;return t}
 const lots={value:.4},wild={value:1};
 // the same ground as the other labs. cut: leave a hole where there used to be water. Long ago there were no streets either
 function groundLike(cut){const m=P0.groundMat(),f=m.fragmentShader.replace('uniform sampler2D map;','uniform sampler2D map,zone;uniform float lots,wild;').replace('void main(){',`void main(){${cut?`{vec2 z=vec2((vL.x+${(X0-ZN.x).toFixed(1)})/${ZN.w}.,1.-(${(Y0-ZN.y).toFixed(1)}+vL.z)/${ZN.h}.);if(z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.&&texture2D(zone,z).r>.5)discard;}`:''}`).replace('sh=m.b;',cut?'sh=m.b;m.r*=1.-wild;m.g*=(1.-wild)*lots;':'sh=m.b;m.g=1.;');return new T.ShaderMaterial({vertexColors:true,side:T.FrontSide,uniforms:{...m.uniforms,zone:{value:zone},lots,wild},vertexShader:m.vertexShader,fragmentShader:f})}
@@ -285,29 +286,30 @@ function woods(){const r=rnd(9),pine=[],leaf=[],trunk=(h,c)=>cyl(.10,.14,h,0,h/2
 // ---------- Building it all ----------
 const Q=C.CITY[P0.NAME],orig=Q.make;let shelves=null,ground=null,seaT=null,shelfK=-1;
 Q.make=S=>{K=W.kit;P=W.parts;({paint,join,col}=K);const add=S.add,got=S.got=[];S.add=(L,u,v,o={})=>got.push({L,u,v,o});X.make0(S);S.add=add;S.loose=S.art;S.art=[];X.box=S.box.slice();X.gable=S.gable.slice();S.keep0={box:S.box,gable:S.gable};S.box=[];S.gable=[];S.green=[]};
-Q.land3=(S,g)=>{zone=zoneMap();const m=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,-50,0,0,-50,0,0,-50,0],3)).setAttribute('color',new T.Float32BufferAttribute([0,0,0,0,0,0,0,0,0],3)),P0.groundMat()),mt=groundLike(true),base=col(P0.BASE),side=col('#6f6878'),wall=col('#8f8894'),slabs=P0.LAND.map(p=>paint(new T.ExtrudeGeometry(new T.Shape(p.map(q=>new T.Vector2(q[0],q[1]))),{depth:4.2,bevelEnabled:false}).rotateX(-Math.PI/2).translate(0,-2,0),(x,y)=>y>2.1?base:side));
+Q.land3=(S,g)=>{zone=zoneMap();const m=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,-50,0,0,-50,0,0,-50,0],3)).setAttribute('color',new T.Float32BufferAttribute([0,0,0,0,0,0,0,0,0],3)),P0.groundMat()),mt=groundLike(true),base=col(P0.BASE),side=col('#6f6878'),wall=col('#8f8894'),slabs=(SH?SH.land():P0.LAND).map(p=>paint(new T.ExtrudeGeometry(new T.Shape(p.map(q=>new T.Vector2(q[0],q[1]))),{depth:4.2,bevelEnabled:false}).rotateX(-Math.PI/2).translate(0,-2,0),(x,y)=>y>2.1?base:side));
  const a=E(0,2970),b=E(3600,0),H=P0.HUB,outer=P0.hills3(H[0]-4900,H[1]-4000,H[0]+4740,H[1]+3980,70,(u,v,s)=>u>=a[0]&&u+s<=b[0]&&v>=a[1]&&v+s<=b[1]);m.add(new T.Mesh(join([...slabs,outer]),mt));for(let u=a[0];u<b[0];u+=900)for(let v=a[1];v<b[1];v+=900){const q=P0.hills3(u,v,Math.min(b[0],u+900),Math.min(b[1],v+900),12);if(q.attributes.position.count)m.add(new T.Mesh(q,mt))}
+ if(SH){X.fills=[];X.sand={visible:false};return m}
  // the stone edge of the old shore
  const V=[];for(let i=0;i<OLD.length-1;i++){const n=8;for(let k=0;k<n;k++){const f=t=>[mix(OLD[i][0],OLD[i+1][0],t),mix(OLD[i][1],OLD[i+1][1],t)],p=f(k/n),q=f((k+1)/n),h=z=>rise(...E(z[0]-4,z[1]-4))+.12,[u,v]=E(...p),[s,t]=E(...q),y0=h(p),y1=h(q);V.push(u,-3,-v,u,y0,-v,s,y1,-t,u,-3,-v,s,y1,-t,s,-3,-t)}}const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(V,3));wg.computeVertexNormals();const wm=K.mat({vc:1,flat:1,side:T.DoubleSide});m.add(new T.Mesh(paint(wg,(x,y)=>y<.6?col('#5f5868'):wall),wm));
  {const V=[],n=[];for(let i=0;i<OLD.length;i++){const a=OLD[Math.max(0,i-1)],b=OLD[Math.min(OLD.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);n.push([-(b[1]-a[1])/l,(b[0]-a[0])/l])}const sg=n.map((q,i)=>{const o=OLD[i],k=wet0(o[0]+q[0]*8,o[1]+q[1]*8)?1:-1;return[q[0]*k,q[1]*k]});for(let i=0;i<OLD.length-1;i++)for(let k=0;k<6;k++){const f=(t,d,y)=>{const x=mix(OLD[i][0],OLD[i+1][0],t)+mix(sg[i][0],sg[i+1][0],t)*d,z=mix(OLD[i][1],OLD[i+1][1],t)+mix(sg[i][1],sg[i+1][1],t)*d,[u,v]=E(x,z);return[u,y===null?rise(...E(x-sg[i][0]*6,z-sg[i][1]*6))+.25:y,-v]},w=t=>9+3*Math.sin((i+t)*2.1),a=k/6,b=(k+1)/6,P=[[f(a,-1.5,null),f(b,-1.5,null)],[f(a,w(a)*.5,1.3),f(b,w(b)*.5,1.3)],[f(a,w(a)+5,-1.4),f(b,w(b)+5,-1.4)]];for(let j=0;j<2;j++){const[p,q]=P[j],[c,d]=P[j+1];V.push(...p,...c,...q,...q,...c,...d)}}const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(V,3));bg.computeVertexNormals();X.sand=new T.Mesh(paint(bg,(x,y)=>y<.4?col('#cdb27c'):col('#ecd9a6')),K.mat({vc:1,side:T.DoubleSide}));m.add(X.sand)}
  const fm=groundLike(false);X.fills=FILLS.map(f=>{const q=new T.Mesh(paint(new T.ExtrudeGeometry(new T.Shape(f.p.map(p=>new T.Vector2(...E(...p)))),{depth:4.4,bevelEnabled:false}).rotateX(-Math.PI/2).translate(0,-2.2,0),(x,y)=>y>2.1?base:side),fm);q.position.y=-6;m.add(q);return{...f,m:q}});return m};
 Q.streets=(S,c,sun)=>P0.streets({box:[]},c,null);
-Q.after=(g,S)=>{G=g;S.box=X.box;S.gable=X.gable;X.replaced=[[1540,1512,17],[1664,1386,13],[1302,1338,15],[1895,1178,38],[1410,1756,20],[1080,1700,13]];for(const q of S.got)if(q.o.r>8){const x=q.u+X0,y=Y0-q.v;if(!wet0(x,y))X.replaced.push([x,y,q.o.r*.8])}
+Q.after=(g,S)=>{G=g;if(SH){SH.build({X,G,S,K,Pop,mark,hut,B,R3,hull,rig,sail,SHIP,roof,person,ART,pick,join,paint,col,WOOD,ROOF,BRICK,END});G.add(Pop(B,new T.BoxGeometry(1,1,1).translate(0,.5,0),{crowd:1}).g,Pop(R3,P0.unitGable(),{crowd:1}).g);S.box=[];S.gable=[];S.art=[];const N=620,Z=3720;shelves=SH.shelves.map(([y,c,b])=>[y,Uint8Array.from(P0.measure(N,Z,...P0.HUB,c,b).D,d=>clamp(Math.round(d+64),0,255))]);g.userData.tick=null;return}S.box=X.box;S.gable=X.gable;X.replaced=[[1540,1512,17],[1664,1386,13],[1302,1338,15],[1895,1178,38],[1410,1756,20],[1080,1700,13]];for(const q of S.got)if(q.o.r>8){const x=q.u+X0,y=Y0-q.v;if(!wet0(x,y))X.replaced.push([x,y,q.o.r*.8])}
  famous(S);wharves();town(S);G.add(Pop(B,C.shapes?new T.BoxGeometry(1,1,1).translate(0,.5,0):null,{crowd:1}).g,Pop(R3,P0.unitGable(),{crowd:1}).g);docked();bits();sailing();heroes();bridges();port();street();woods();S.box=[];S.gable=[];S.art=[];
  {const N=620,Z=3720,H=P0.HUB,cut=[CUT.map(p=>E(...p))],bt=q=>FILLS.filter(f=>q.includes(f.id)).map(f=>f.p.map(p=>E(...p))),mk=(c,b)=>Uint8Array.from(P0.measure(N,Z,...H,c,b).D,d=>clamp(Math.round(d+64),0,255));shelves=[[0,mk(cut,[])],[1852,mk(cut,bt(['street']))],[1875,mk(cut,bt(['street','west']))],[1982,mk(cut,bt(['street','west','fish']))]]}
  g.userData.tick=null};
 X.make0=S=>orig(S);
 
 // ---------- Drawing ----------
-const SPOT=X.SPOT=spotAt(44,292),[pu,pv]=E(...SPOT),HEAD=62;
+const SPOT=X.SPOT=SH?SH.spot:spotAt(44,292),[pu,pv]=E(...SPOT),HEAD=SH?SH.head:62;
 const p=X.p={x:pu,y:pv,z:.4,h:HEAD,pitch:0,roll:0,v:0,thr:0,vz:0,wet:true,hop:0,trick:null,t:0,off:true,events:[]};
 const s=X.s={mode:'bay',lat:43.6,lon:0,x:0,y:0,h:HEAD,t:10.6*3600,warp:1,sky0:60,fog:0,wind:{from:150,kn:7}};
 const boatS=X.boatS={up:1,reef:0,boom:42,side:1,at:13,luff:0,aws:6,awa:80};X.cam=A.cam;const v3=new T.Vector3(),UP=new T.Vector3(0,1,0);
 // a spot on the map, seen from the boat
 const local=(x,y,h)=>{const[u,v]=E(x,y);v3.set(u-p.x,h,-(v-p.y)).applyAxisAngle(UP,HEAD*D);return v3.toArray()};
 // the view from the bay. a: how far along the shore to look, to the northeast
-X.bay=a=>({eye:[...spotAt(a*.55,392),44],look:[...spotAt(a,0),9],fov:46,shift:[0,.055],eyeTall:[...spotAt(a*1.1,450),62],lookTall:[...spotAt(a*1.25,0),16],fovTall:62,shiftTall:[0,.03]});
-let last=null;X.go=(v,cut)=>{last=v;const q=P().res,tall=q.x/q.y<.9;X.eyeAt=tall&&v.eyeTall||v.eye;A.cam.at={eye:local(...(tall&&v.eyeTall||v.eye)),look:local(...(tall&&v.lookTall||v.look)),fov:(tall&&v.fovTall)||v.fov||44,tall:v.eyeTall?1:(v.tall||1),shift:(tall?v.shiftTall:v.shift)||[0,0]};if(cut)A.cam.cut=true};X.again=()=>last&&X.go(last);
+X.bay=a=>SH?SH.view(a):({eye:[...spotAt(a*.55,392),44],look:[...spotAt(a,0),9],fov:46,shift:[0,.055],eyeTall:[...spotAt(a*1.1,450),62],lookTall:[...spotAt(a*1.25,0),16],fovTall:62,shiftTall:[0,.03]});
+let last=null;X.go=(v,cut)=>{last=v;const q=P().res,tall=q.x/q.y<.9;X.eyeAt=tall&&v.eyeTall||v.eye;X.lookAt=tall&&v.lookTall||v.look;A.cam.at={eye:local(...(tall&&v.eyeTall||v.eye)),look:local(...(tall&&v.lookTall||v.look)),fov:(tall&&v.fovTall)||v.fov||44,tall:v.eyeTall?1:(v.tall||1),shift:(tall?v.shiftTall:v.shift)||[0,0]};if(cut)A.cam.cut=true};X.again=()=>last&&X.go(last);
 X.quay=PT.at;X.boxes=PT.yard();X.see=(x,y,h)=>{const[u,v]=E(x,y);return W.project(u-p.x,h,-(v-p.y))};
 let snapNext=true,smokeT=0;
 function years(dt){const y=X.year;if(y!==X.shown||snapNext){X.shown=y;for(const q of pops)q.year(y,snapNext);for(const m of marks){m.want=y>=m.a&&y<m.b?1:0;if(snapNext){m.k=m.want;setMark(m)}}let k=0;shelves.forEach((q,i)=>{if(y>=q[0])k=i});if(k!==shelfK){shelfK=k;const t=A.now().shelf;t.image.data.set(shelves[k][1]);t.needsUpdate=true}snapNext=false}
@@ -315,7 +317,7 @@ function years(dt){const y=X.year;if(y!==X.shown||snapNext){X.shown=y;for(const 
  for(const f of X.fills){const w=(clamp((y-f.a)/(f.b-f.a),0,1)-1)*5.2,c=f.m.position.y;f.m.position.y=c+(w-c)*(1-Math.exp(-dt*5));f.m.visible=f.m.position.y>-5}
  X.sand.visible=y<1800;const wl=1-ss(1690,1790,y),lt=mix(.30,1,ss(1870,1960,y));wild.value+=(wl-wild.value)*(1-Math.exp(-dt*4));lots.value+=(lt-lots.value)*(1-Math.exp(-dt*4))}
 X.snap=()=>{snapNext=true};
-function moving(dt,t){bridging(dt,t);porting(dt,t);const calm=P().still.matches;for(const m of X.sailing){if(m.k<=0)continue;const[rx,ry,v,ph,mid,out]=m.loop,a=ph+t*v*(calm?.35:1),[x,y]=spotAt(mid+Math.cos(a)*rx,out+Math.sin(a)*ry),hx=-Math.sin(a)*rx,hy=Math.cos(a)*ry,dxm=hx*AX[0]+hy*OUT[0],dym=hx*AX[1]+hy*OUT[1],[u,w]=E(x,y);{const e=X.eyeAt;m.g.visible=!(X.close&&(m.near||e&&Math.hypot(x-e[0],y-e[1])<70||Math.hypot(x-BERTH[0],y-BERTH[1])<46))}m.g.position.set(u,Math.sin(t*1.1+ph)*.12,-w);m.g.rotation.set(m.tilt+Math.sin(t*.8+ph)*.02,-Math.atan2(dym,dxm),Math.sin(t*.9+ph*2)*.02,'YXZ');if(m.smoke)m.puff=[u,w,dxm,dym]}
+function moving(dt,t){if(SH)return SH.moving(dt,t);bridging(dt,t);porting(dt,t);const calm=P().still.matches;for(const m of X.sailing){if(m.k<=0)continue;const[rx,ry,v,ph,mid,out]=m.loop,a=ph+t*v*(calm?.35:1),[x,y]=spotAt(mid+Math.cos(a)*rx,out+Math.sin(a)*ry),hx=-Math.sin(a)*rx,hy=Math.cos(a)*ry,dxm=hx*AX[0]+hy*OUT[0],dym=hx*AX[1]+hy*OUT[1],[u,w]=E(x,y);{const e=X.eyeAt;m.g.visible=!(X.close&&(m.near||e&&Math.hypot(x-e[0],y-e[1])<70||Math.hypot(x-BERTH[0],y-BERTH[1])<46))}m.g.position.set(u,Math.sin(t*1.1+ph)*.12,-w);m.g.rotation.set(m.tilt+Math.sin(t*.8+ph)*.02,-Math.atan2(dym,dxm),Math.sin(t*.9+ph*2)*.02,'YXZ');if(m.smoke)m.puff=[u,w,dxm,dym]}
  {const i=HERO.findIndex(q=>X.year>=q[1]&&X.year<q[2]);BERTH=X.BERTH=X.berth(i<0?0:i)}for(const m of X.hero)if(m.k>0){m.g.position.y=Math.sin(t*1.05)*.10;m.g.rotation.set(Math.sin(t*.8)*.02,28*D,Math.sin(t*.95)*.02)}
  const M=P0.MAIN,L=M.len,room=L-60;if(X.train[0].k>0){const go=(((t-X.trainT)*9)%(room+90)+room+90)%(room+90);X.train.forEach((m,i)=>{const s=go-(i?5.6+i*8.2-1.6:0),on=s>4&&s<room;m.g.visible=m.k>0&&on;if(!on)return;const[u,v,h]=M.at(L-s-8);m.g.position.set(u,2.35,-v);m.g.rotation.y=-h-Math.PI/2+Math.PI;if(!i)m.puff=[u,v]})}
  for(const m of X.cars){if(m.k<=0)continue;const k=m.i%2?1:-1,o=m.i*L/8,q=((t*m.v+o)%(L-16)+L-16)%(L-16)+8,[u,v,h]=M.at(k>0?q:L-q),e=4.2;m.g.position.set(u+Math.cos(h)*e*k,2.3,-(v-Math.sin(h)*e*k));m.g.rotation.y=-h+(k>0?Math.PI/2:-Math.PI/2)}

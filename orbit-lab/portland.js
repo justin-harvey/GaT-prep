@@ -17,6 +17,7 @@ const PIER={ // decks that stand in the water, traced from the air. The boat can
  maine:[[1610,1500],[1622,1489],[1684,1592],[1672,1604]],
  spring:[[2744,1980],[2752,1986],[2820,1842],[2811,1838]],bug:[[2288,1632],[2296,1642],[2310,1622],[2304,1616]],
  oil1:[[2085,1808],[2090,1804],[2050,1766],[2047,1724],[2042,1724],[2044,1768]],oil2:[[2012,1905],[2016,1901],[1924,1780],[1919,1784]],
+ fort:[[2747,1982],[2758,1985],[2763,1998],[2748,2013],[2757.5,2041],[2745,2053],[2730,2064],[2722,2050],[2730,2016],[2720,1994],[2724,1982]], // the yard behind the walls of Fort Preble (portland-shore.js)
  cushing:[[2430,1920],[2438,1924],[2504,1772],[2610,1642],[2604,1637],[2496,1768]]};
 const LAND=[...M.coast.map(a=>pairs(a).map(out)),...Object.values(PIER),
  [[2908,1118],[2935,1110],[2960,1122],[2966,1146],[2950,1166],[2920,1166],[2903,1150]],[[2772,1128],[2800,1090],[2872,1062],[2878,1072],[2812,1106],[2786,1134]]].map(p=>p.map(q=>E(...q)));
@@ -73,7 +74,7 @@ function streets(X,c,sun){const mk=()=>{const cv=document.createElement('canvas'
  const foot=(b,m)=>{const a=(b.turn||0)*R,C=Math.cos(a),N=Math.sin(a),w=b.w/2+m,d=b.d/2+m;return[[-w,-d],[w,-d],[w,d],[-w,d]].map(([x,y])=>[b.u+x*C+y*N,b.v-x*N+y*C])},poly=(g,q)=>{g.beginPath();q.forEach((p,i)=>{const[x,y]=at(...p);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()};
  // red: street. green: sidewalks, lots and wharves. blue: sunlight
  if(!still){still=mk();const g=still.getContext('2d');g.fillStyle='rgb(0,0,255)';g.fillRect(0,0,PW,PH);const q=document.createElement('canvas');q.width=450;q.height=372;const h=q.getContext('2d'),im=h.createImageData(450,372),b=raw(M.pave);for(let i=0;i<450*372;i++){im.data[i*4+1]=255;im.data[i*4+3]=b[i>>3]>>(7-(i&7))&1?255:0}h.putImageData(im,0,0);g.globalCompositeOperation='lighter';g.globalAlpha=.8;g.drawImage(q,0,0,PW,PH);g.globalAlpha=1;
-  g.fillStyle='rgb(0,150,0)';for(const b of X.box)if(b.look!==11||b.w*b.d>95)poly(g,foot(b,2.6));g.fillStyle='rgb(0,255,0)';for(const p of Object.values(PIER))poly(g,p.map(q=>E(...q)));
+  g.fillStyle='rgb(0,150,0)';for(const b of X.box)if(b.look!==11||b.w*b.d>95)poly(g,foot(b,2.6));g.fillStyle='rgb(0,255,0)';for(const k in PIER)if(k!=='fort')for(const p of[PIER[k]])poly(g,p.map(q=>E(...q)));
   g.strokeStyle='rgb(255,0,0)';g.lineCap=g.lineJoin='round';for(const r of roads()){g.lineWidth=(r.k?9.5:6)*k;g.beginPath();r.p.forEach((p,i)=>i?g.lineTo(p[0]*k,p[1]*k):g.moveTo(p[0]*k,p[1]*k));g.stroke()}}
  const cv=mk(),g=cv.getContext('2d');g.drawImage(still,0,0);g.globalCompositeOperation='multiply';g.fillStyle='rgb(255,255,0)';if(sun)for(const b of X.box){if(b.h<3)continue;const h=Math.min(b.h,60),q=foot(b,0),e=q.map(p=>[p[0]+sun[0]*h,p[1]+sun[1]*h]);poly(g,hull(q.concat(e)))}
  const t=new T.CanvasTexture(cv);t.colorSpace=T.NoColorSpace;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;return t}

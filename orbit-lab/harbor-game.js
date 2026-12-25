@@ -74,7 +74,7 @@ const eye=$('nowB');const peek=on=>{if(G.paused||G.at!=='bay'&&G.at!=='find')ret
 let lastI=-1,lastTick=0;
 function bay(cut){clean();G.at='bay';lastI=-1;back(null);show('time',true);X.go(X.bay(panAt(G.q)),cut);K.ticks();buttons();if(STOPS.every((_,k)=>P.look[k]))win('look');if(BOATS.every((_,k)=>P.boats[k]))win('boats');if(!P.said){P.said=1;save()}}
 G.bay=bay;const panAt=q=>{const i=Math.min(N-1,Math.floor(q)),t=q-i,e=t*t*(3-2*t);return mix(STOPS[i].pan,STOPS[i+1].pan,e)};
-const buttons=()=>row([{t:'🕵️ Time detective',c:G.done.find?'ok':'b',on:()=>detective()},{t:'🧩 Line them up',c:G.done.line?'ok':'',on:()=>line()}]);
+const buttons=()=>row([{t:'🕵️ Time detective',c:G.done.find?'ok':'b',on:()=>detective()},{t:'🧩 Line them up',c:G.done.line?'ok':'',on:()=>line()},{t:'🏰 The old fort',on:()=>{location.href='shore.html'+(SKY?'#sky':SEA?'#sea':'')}}]);
 function arrive(i){lastI=i;const s=STOPS[i],b=X.berth(i);if(G.at!=='bay')return;coach(s.say);if(!P.seen[i]){P.seen[i]=1;save();chime()}
  const L=s.see;spots([{t:L.n,c:P.look[i]?'ok':'',at:L.at,on:()=>look(i)},{t:'🎣 '+BOATS[i].t,c:P.boats[i]?'ok':'y',at:[b[0],b[1],Math.min(24,X.length()*.9+3)],on:()=>boat(i)},i?{t:spanAt(i)[1],c:P.span&&P.span[i]?'ok':'',at:[1290,2300,14],pin:true,on:()=>bridge(i)}:null,i===N?{t:'🚢 Container ship',c:P.port?'ok':'',at:[1243,2165,30],pin:true,on:()=>port()}:null].filter(Boolean));if(STOPS.every((_,k)=>P.seen[k]))win('ride');check()}
 function card(h,sub,d,read){$('card').innerHTML=`<h3>${h}</h3>${sub?`<div class="sz">${sub}</div>`:''}<p>${d}</p>`;show('card',true);if(P.read)speak(h+'. '+d)}

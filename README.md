@@ -52,6 +52,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 - **The Fish Pier.** He can sail up or land the seaplane at the real Fish Pier in Portland, Maine, and step ashore. He tours the *Blueberry*, a fishing boat with a working winch and net. He measures lobsters by Maine's rules. At the Gulf of Maine Research Institute he meets 12 sea animals, builds a food chain, tests a net that lets cod swim free, solves the case of the mystery fish, reads a temperature map, and counts a tank to make a bar graph. See [The Fish Pier](#the-fish-pier) below.
 - **The Harbor Time Machine.** A slider that runs Portland's waterfront from long ago to today, seen from the bay. He watches Commercial Street rise out of the water, giant grain elevators come and go, and the Fish Pier get built. He meets the fishing boat of nine different times, solves six time mysteries, and lines boats up from old to new.
+- **The Fort Time Machine.** The other side of the water: Fort Preble's giant walls, Willard Beach and its casino, Willard Square, and the fishing shacks on Fisherman's Point. He digs clams at a Wabanaki summer camp, pulls up lobster traps like a fisherman of 1910, and puts the fort's fallen stones back.
 - **Christmas in Portland, Maine.** Portland and South Portland are a 13th city in Ocean Lab and Sky Lab, built from real government maps: the true shoreline, hills and streets, and about 7,900 buildings. He sails or flies past Spring Point Light, Bug Light, Fort Gorges, Commercial Street's wharves and the Casco Bay Bridge, which opens for tall ships. Along the Eastern Promenade a little steam train with Christmas lights puffs through the snow to the North Pole, where Santa waves. A button changes winter to summer. See [Portland, Maine](#portland-maine) below.
 - **Animal Lab, and 11 animals to be.** Eleven of the animals in the explorer's journal have a 🎮 sign. Photograph one, and a **Be the…** button opens a game where he *is* that animal. When all 50 animals are in the journal, a new **Animal Lab** appears on the home screen and in Orbit Lab, with all 11 games in one place.
 - **Be the Guanaco.** He *becomes* the llama's wild cousin in Patagonia. He eats a cactus, stands guard on a hill, spots a puma in the grass, warns everyone with a laughing alarm, and runs 35 miles an hour with the herd. Then there's the family poop pile, a dust bath, a spitting contest, and a brand-new baby who needs help standing up.
@@ -459,7 +460,7 @@ All sounds are made in the browser with the Web Audio API (oscillators and filte
 
 The harbor of Portland and South Portland, for Ocean Lab and Sky Lab. In Ocean Lab, tap **Christmas in Portland, Maine**. In Sky Lab, it's the first city on the list. `orbit-lab/ocean.html#portland` and `orbit-lab/sky.html#portland` open it directly.
 
-- **By boat:** he starts beside Spring Point Light and looks for eight things: Spring Point Light, Bug Light, Fort Gorges, the Christmas train, Santa at the North Pole, Commercial Street, the Fish Pier and the Casco Bay Bridge. Each one has a short fact. **Take me there** lets Captain Waffle steer.
+- **By boat:** he starts beside Spring Point Light and looks for ten things: Spring Point Light, Fort Preble, Willard Beach, Bug Light, Fort Gorges, the Christmas train, Santa at the North Pole, Commercial Street, the Fish Pier and the Casco Bay Bridge. Each one has a short fact. **Take me there** lets Captain Waffle steer.
 - **By plane:** a tour of 39 rings follows the train tracks, passes the Observatory, flies down Commercial Street, flies between the raised arms of the Casco Bay Bridge and comes home past both lighthouses and Fort Gorges.
 - **Winter and summer:** the ❄️ and ☀️ buttons add or take away the snow, the lights, the tree in Monument Square and Santa. The train runs all year.
 - **What's real:** the shoreline, wharves, hills, streets and where the buildings stand come from US Geological Survey maps. The little railroad really runs along the Eastern Promenade, on the East End, and runs Christmas trains to the "North Pole" each winter. Its rails are two feet apart. **What's simpler:** the maps don't say how tall buildings are, so most heights are guesses. The famous places are built by hand. The train is bigger than the real one so he can see it from the water, and the boat and plane are toy-sized next to a real harbor. The train here is our own design.
@@ -494,6 +495,19 @@ Its own page, `orbit-lab/harbor.html`. Tap **Time machine** at the Fish Pier.
 - **How it works:** every building, wharf, tree and boat has a year it came and a year it went (`a` and `b` in `harbor-world.js`). `harbor-game.js` is what he does there. Opening `orbit-lab/harbor.html?test` runs the checks, including one that looks for buildings standing in the water.
 - **The container port:** at Today he brings in the Reykjafoss, the ship that linked Maine straight to Europe again in March 2013, and then two harbor cranes unload her. The same port is in Ocean Lab and Sky Lab (`portland-port.js`).
 - **What's known and what's a guess:** see "The Harbor Time Machine" in [BACKLOG.md](BACKLOG.md).
+
+### The Fort Time Machine
+
+Its own page, `orbit-lab/shore.html`: Spring Point, Willard Beach, Fisherman's Point and Willard Square in South Portland. Tap **The old fort** in the Harbor Time Machine, or **See it long ago** when he sails near the fort.
+
+- **The slider** has twelve stops: long ago, 1735, 1812, 1863, 1886, 1897, 1910, 1926, 1943, 1953, 2023 and today, with 24 places to look at closely.
+- **The first people:** a Wabanaki summer camp, a clam dig, the place of herons and the People of the Dawn. It says honestly what happened when Europeans came, and that the Wabanaki are still here.
+- **The fort:** Fort Preble's granite walls are traced from the air and built stone by stone. At Today some stones have fallen, and he can put them back.
+- **The fisherman of 1910:** he pulls up lobster traps by hand, and can paint a name on the boat. The name stays on his device.
+- **The shacks:** on the sand, then ten on the point, five, three, and none after the storm of January 13, 2024. He can bring them back by remembering.
+- **Willard Beach and Willard Square:** the casino of 1896 to 1898, the trolley, and horses drinking in the square.
+- **How it works:** `shore-world.js` says what stood there and when, and `harbor-world.js` runs the clock, the boats and the camera for both time machines. `shore-game.js` is what he does there. `portland-shore.js` holds the walls, the beach and the shacks, which Ocean Lab and Sky Lab draw too. Both pages share `time-machine.css`. Checks: `orbit-lab/shore.html?test`.
+- **What's known and what's a guess:** see "The Fort Time Machine" in [BACKLOG.md](BACKLOG.md).
 
 ### Explorer Mode
 
