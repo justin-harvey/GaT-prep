@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brain Blasters! Comic Puzzle Missions</title>
+<script src="pictures.js?v=4f4fac77"></script>
 <style>
 /* Fonts are embedded so the page works fully offline and makes no outside requests.
    Bangers (c) The Bangers Project Authors and Comic Neue (c) The Comic Neue Project Authors, under the SIL Open Font License 1.1;
@@ -574,6 +575,8 @@ body.noscroll{overflow:hidden}
 .sciencebtn{background:linear-gradient(135deg,#FFB86B,#FF6B6B);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .animalbtn img{width:58px;height:58px;border:3px solid var(--ink);border-radius:14px;margin:2px 5px 6px;vertical-align:middle}
 .animalbtn{background:linear-gradient(135deg,#2fa37a,#17604a);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.timebtn{background:linear-gradient(135deg,#2b86a8,#174a66 60%,#b0252f);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.timebtn img{width:88px;height:56px;object-fit:cover;border:3px solid var(--ink);border-radius:12px;margin:2px 4px 6px;vertical-align:middle}
 .orbitbtn{background:linear-gradient(135deg,#1b1145,#3f3bb8 60%,#FF7A5C);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .wafflebtn{background:linear-gradient(135deg,#1FB5B0,#17807C 55%,#F6A93C);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .earthbtn{background:linear-gradient(135deg,#5FB6FF,#B4532A 70%,#FF9A2A);color:#fff;text-shadow:1px 1px 0 var(--ink)}
@@ -677,6 +680,7 @@ const LIVE=new Set([...ART_COUNT,...ART_BATCH1,...ART_BATCH2,...ART_BATCH3,...AR
 // A word puzzle uses drawings only when ALL its pictures are drawn, so the answer never stands out by style.
 let ART_ON=true;
 const allDrawn=list=>list.every(x=>!/\p{Extended_Pictographic}/u.test(x)||(ART[x]&&LIVE.has(x)));
+if(window.PICTURES)PICTURES.add(ART,ARTNAME); // pictures.js shows every emoji on the page as a drawing
 const art=(x,cls)=>ART_ON&&ART[x]&&LIVE.has(x)?`<svg class="art ${cls||''}" viewBox="0 0 100 100" role="img" aria-label="${ARTNAME[x]||''}">${ART[x]}</svg>`:null;
 // Friendlier names for the labels under puzzle pictures
 const LABEL={'🥶':'cold','🥵':'hot','🤒':'sick','🌞':'sun','🍖':'meat','🍳':'egg in a pan','🧑':'grown-up','📄':'paper','🌼':'flower','🐵':'monkey','🐇':'rabbit',
@@ -1558,6 +1562,7 @@ function arcade(){
   <button class="btn big buildbtn" style="margin:12px 0 0;width:100%" onclick="go('builds')">🏗️ BUILD LAB: towers and bridges · FREE</button>
   <button class="btn big sciencebtn" style="margin:12px 0 0;width:100%" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST: escape the 3D lab · FREE</button>
   <button class="btn big earthbtn" style="margin:12px 0 0;width:100%" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB: dig, blast &amp; erupt · FREE</button>
+  <button class="btn big timebtn" style="margin:12px 0 0;width:100%" onclick="location.href='time-machine/index.html'">⏳ PORTLAND TIME MACHINE: see the harbor long ago · FREE</button>
   <button class="btn big orbitbtn" style="margin:12px 0 0;width:100%" onclick="location.href='orbit-lab/index.html'">🚀 ORBIT LAB: launch, orbit &amp; land on the Moon · FREE</button>
   <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">🏠 Home</button>`;
 }
@@ -4883,6 +4888,7 @@ function home(){
   <button class="btn big buildbtn catchbtn" onclick="go('builds')">🏗️ BUILD LAB <span class="freepill">FREE!</span><br><small>Build wobbly towers and bridges that hold!</small></button>
   <button class="btn big sciencebtn catchbtn" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST <span class="freepill">FREE!</span><br><small>Explore a 3D lab and answer science questions to escape!</small></button>
   <button class="btn big earthbtn catchbtn" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB <span class="freepill">FREE!</span><br><small>Dig for fossils, blast craters and make volcanoes erupt!</small></button>
+  <button class="btn big timebtn catchbtn" onclick="location.href='time-machine/index.html'">${['shore-1','harbor-2','shore-4'].map(k=>`<img src="time-machine/${k}.webp" alt="" onerror="this.remove()">`).join('')}<br>⏳ PORTLAND TIME MACHINE <span class="freepill">NEW!</span><br><small>Slide from long ago to today in Portland, Maine!</small></button>
   <button class="btn big orbitbtn catchbtn" onclick="location.href='orbit-lab/index.html'">🚀 ORBIT LAB <span class="freepill">FREE!</span><br><small>Build a rocket, sail across the ocean, or fly a seaplane!</small></button>
   ${animalsReady()?`<button class="btn big animalbtn catchbtn" onclick="location.href='orbit-lab/animal-lab.html'">${['whale','fox','sloth','elephant'].map(k=>`<img src="orbit-lab/icons/${k}.png" alt="" onerror="this.remove()">`).join('')}<br>ANIMAL LAB <span class="freepill">YOU OPENED IT!</span><br><small>Be a whale, a fox, a sloth and more!</small></button>`:''}
   ${checklist()}

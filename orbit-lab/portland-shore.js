@@ -77,5 +77,7 @@ P0.drawSouth=S=>{if(P0.past)return;for(const k of['box','gable'])S[k]=S[k].filte
  HUTS.forEach((q,i)=>{if(!q.last)return;const[x,y]=ROWX(i),[u,v]=E(x,y);S.art.push(...put(shack(q,{new:1}),u,v,FLOOR,-TURNS+180))});clear(2784,2505,14)};
 // two more places to find by boat, right after the lighthouse
 P0.HUNT.splice(1,0,{id:'fort',icon:'🧱',n:'Fort Preble',at:E(2838,2050),near:95,f:'These giant stone walls are about 160 years old. The sea is slowly pulling them apart.'},{id:'willard',icon:'🏖️',n:'Willard Beach',at:E(2768,2420),near:95,f:'Do you see the little shacks? A storm took the real ones in 2024. Here, they still stand!'});
+// the side of the harbor he is closest to, for the way into the time machine
+P0.timeSide=(u,v)=>{const d=l=>Math.min(...P0.HUNT.filter(h=>l.includes(h.id)).map(h=>Math.hypot(h.at[0]-u,h.at[1]-v)));return d(['fort','willard','spring'])<d(['main','fish','bridge'])?'shore':'harbor'};
 P0.nearFort=(u,v)=>P0.HUNT.some(h=>(h.id==='fort'||h.id==='willard')&&Math.hypot(h.at[0]-u,h.at[1]-v)<h.near+10);
 })();

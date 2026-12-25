@@ -18,6 +18,7 @@ That writes `orbit-lab/animals/lion.js`. Then open `compare.html` in a browser t
 | `penguin.py`, `seabird.py`, `standing.py`, `eagle.py` | One shape each for the four penguins, the birds that are always in the air, the birds that stand or perch, and the two eagles |
 | `swimmer.py`, `seal.py`, `seaturtle.py` | One shape each for the whales, dolphins and manatee, the seals and the walrus, and the two turtles |
 | `elephant.py` | Both elephants. `desertelephant.py` and `forestelephant.py` each make one |
+| `heron.py`, `horse.py` | The great blue herons and the working horses in the Fort Time Machine. The horse starts from the zebra's shape |
 | `flamingochick.py`, `gentoochick.py`, `sealion.py`, `elephantcalf.py`, `harpyeagle.py`, `youngeagle.py`, `eaglet.py`, `puma.py` | The chicks from Be the Flamingo and Be the Penguin, the sea lion who chases the penguin, the calf from Be the Forest Elephant, the harpy eagle from Be the Sloth, the young ones from Be the Bald Eagle, and the puma from Be the Guanaco. They aren't among the 50 animals in the journal |
 | `compare.html` | The checking page |
 | `sizes.html` | The big animals side by side at their true size, next to a child, with a line every meter |

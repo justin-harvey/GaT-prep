@@ -2,7 +2,7 @@
 
 Brain Blasters is a free, comic-book-themed practice site that introduces young children to the question formats used on the Cognitive Abilities Test (CogAT), Level 8. Many school districts give this test in 2nd grade when screening for gifted and talented programs.
 
-The main site is a single self-contained HTML file. Four bigger games, Waffle Works, Science Quest, Earth Layers Lab and Orbit Lab, have their own folders. It needs no account, no server and no installation, and it works without an internet connection.
+The main site is a single self-contained HTML file. The bigger games, Waffle Works, Science Quest, Earth Layers Lab, Orbit Lab and the Portland Time Machine, have their own folders. It needs no account, no server and no installation, and it works without an internet connection.
 
 ## Games and labs
 
@@ -34,6 +34,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 | [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions and three lab sizes | Free |
 | [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the five layers of the Earth, with 10 missions, fossils, minerals and volcanoes | Free |
 | [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator with 14 missions, including landings on the Moon, Mars and Venus, a gravity assist to Mercury, an orbit around Jupiter and a Grand Tour of the giant planets, plus Free Flight, a tour of all eight planets and a Space Academy | Free |
+| [Portland Time Machine](#the-harbor-time-machine) | Slide from long ago to today on both sides of the harbor in Portland, Maine | Free |
 | [Animal Lab](#animal-lab-and-playing-as-an-animal) | Be 11 real animals: a whale, a fox, a sloth, an elephant and more. It appears when all 50 animals are in the explorer's journal | Free |
 
 **Arcade and team play**
@@ -50,6 +51,9 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Portland Time Machine: its own front door.** A big button on the home screen opens a page with both sides of the harbor: Portland and South Portland. He can also step into the past from his boat or his plane, any time he's in Portland, and come back to the very same spot.
+- **Real people in the past.** Wabanaki families, a fisherman, shoppers, soldiers and beach crowds have faces, hands and clothes, and they move. Two horses in harness drink from the tub in Willard Square, and great blue herons fish in the shallows.
+- **No more emojis.** Every sticker, badge, button and sign on the main page, in Earth Layers Lab and all through Orbit Lab is now an original drawing in the same comic style. They look the same on every phone, tablet and computer.
 - **The Fish Pier.** He can sail up or land the seaplane at the real Fish Pier in Portland, Maine, and step ashore. He tours the *Blueberry*, a fishing boat with a working winch and net. He measures lobsters by Maine's rules. At the Gulf of Maine Research Institute he meets 12 sea animals, builds a food chain, tests a net that lets cod swim free, solves the case of the mystery fish, reads a temperature map, and counts a tank to make a bar graph. See [The Fish Pier](#the-fish-pier) below.
 - **The Harbor Time Machine.** A slider that runs Portland's waterfront from long ago to today, seen from the bay. He watches Commercial Street rise out of the water, giant grain elevators come and go, and the Fish Pier get built. He meets the fishing boat of nine different times, solves six time mysteries, and lines boats up from old to new.
 - **The Fort Time Machine.** The other side of the water: Fort Preble's giant walls, Willard Beach and its casino, Willard Square, and the fishing shacks on Fisherman's Point. He digs clams at a Wabanaki summer camp, pulls up lobster traps like a fisherman of 1910, and puts the fort's fallen stones back.
@@ -149,6 +153,7 @@ All puzzle pictures are original, hand-made SVG drawings in a consistent comic s
 
 - A short name appears under each picture by default. Parents can turn names off in the Grown-Up Corner, since the real test uses unlabeled pictures.
 - Counting objects are arranged in rows of five to make groups easier to count accurately.
+- Stickers, badges, buttons and signs everywhere on the main page, in Earth Layers Lab and in Orbit Lab come from one file, `pictures.js`, with 352 drawings. The emoji stays in the page's text and the script shows our drawing in its place, so new pages only need to load that file. To add or change one, edit the lists in `tools/pictures/` and run `python3 tools/pictures/build.py`. An emoji with no drawing shows as a plain emoji.
 - The shape puzzles (matrices, classification and paper folding) are drawn by the site itself and generated fresh each time.
 
 ## Characters
@@ -484,7 +489,7 @@ Its own page, `orbit-lab/pier.html`. In Ocean Lab, sail to the Fish Pier and tap
 
 ### The Harbor Time Machine
 
-Its own page, `orbit-lab/harbor.html`. Tap **Time machine** at the Fish Pier.
+Tap **Portland Time Machine** on the home screen, or **Time machine** at the Fish Pier, in the boat or in the plane. The front page is `time-machine/index.html`, and this side is `orbit-lab/harbor.html`. The address remembers how he got here (`#from=plane.pier`), so Back takes him there again (`orbit-lab/way-back.js`).
 
 - **The slider** has nine stops: long ago, 1826, 1853, 1866, 1883, 1916, 1956, 1987 and today. He can stop at any year in between. **▶** lets time run, and holding **👁 Today** shows the harbor now.
 - **Look closer:** every stop has one place and one fishing boat to visit, each with a short story he can have read to him.
@@ -498,12 +503,13 @@ Its own page, `orbit-lab/harbor.html`. Tap **Time machine** at the Fish Pier.
 
 ### The Fort Time Machine
 
-Its own page, `orbit-lab/shore.html`: Spring Point, Willard Beach, Fisherman's Point and Willard Square in South Portland. Tap **The old fort** in the Harbor Time Machine, or **See it long ago** when he sails near the fort.
+Its own page, `orbit-lab/shore.html`: Spring Point, Willard Beach, Fisherman's Point and Willard Square in South Portland. Tap **South Portland** on the Time Machine's front page, **The old fort** in the Harbor Time Machine, or **See it long ago** when he sails near the fort.
 
 - **The slider** has twelve stops: long ago, 1735, 1812, 1863, 1886, 1897, 1910, 1926, 1943, 1953, 2023 and today, with 24 places to look at closely.
 - **The first people:** a Wabanaki summer camp, a clam dig, the place of herons and the People of the Dawn. It says honestly what happened when Europeans came, and that the Wabanaki are still here.
 - **The fort:** Fort Preble's granite walls are traced from the air and built stone by stone. At Today some stones have fallen, and he can put them back.
 - **The fisherman of 1910:** he pulls up lobster traps by hand, and can paint a name on the boat. The name stays on his device.
+- **The people:** sculpted by `tools/people/cast.py` and moved by `orbit-lab/folk.js`. The Wabanaki clothes follow museum sources, but their patterns and colors are guesses. A device that can't open the models shows simple figures instead.
 - **The shacks:** on the sand, then ten on the point, five, three, and none after the storm of January 13, 2024. He can bring them back by remembering.
 - **Willard Beach and Willard Square:** the casino of 1896 to 1898, the trolley, and horses drinking in the square.
 - **How it works:** `shore-world.js` says what stood there and when, and `harbor-world.js` runs the clock, the boats and the camera for both time machines. `shore-game.js` is what he does there. `portland-shore.js` holds the walls, the beach and the shacks, which Ocean Lab and Sky Lab draw too. Both pages share `time-machine.css`. Checks: `orbit-lab/shore.html?test`.
@@ -778,6 +784,8 @@ Notes:
 | `science-quest/` | Science Quest |
 | `earth-lab/` | Earth Layers Lab |
 | `orbit-lab/` | Orbit Lab |
+| `pictures.js` | The drawings that replace emojis on every page |
+| `time-machine/` | The front page of the Portland Time Machine |
 | `characters/` | Captain Waffle and Gizmo, for any game to use |
 | `linux/` | The Linux app installer and icon |
 | `tools/` | The scripts that generate the artwork |

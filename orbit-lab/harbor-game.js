@@ -1,14 +1,14 @@
 // The Harbor Time Machine: what he can do there. He slides through time, looks closer, meets the fishing boat of every age, finds moments in time, and puts boats in order.
 (()=>{
 'use strict';
-const X=HARBOR,G=window.__harbor={mode:'load',done:{},X},$=i=>document.getElementById(i),SKY=/#sky/.test(location.hash),SEA=/#sea/.test(location.hash),NOW=Math.max(2026,new Date().getFullYear());
+const X=HARBOR,G=window.__harbor={mode:'load',done:{},X},$=i=>document.getElementById(i),WB=WAYBACK,NOW=Math.max(2026,new Date().getFullYear());
 const GOALS=[
  {id:'ride',icon:'⏳',yes:'You rode through time!',fact:['The street that used to be sea','Commercial Street was built on top of old wharves. Under the street, there used to be water!']},
  {id:'boats',icon:'🎣',yes:'You met every boat!',fact:['Fishing never left','The boats changed. The fish changed. But people never stopped fishing here!']},
  {id:'look',icon:'🔍',yes:'You saw it all!',fact:['Look for clues','Next time you visit Commercial Street, look for old brick buildings. You know how they got there!']},
  {id:'find',icon:'🕵️',yes:'Super time detective!',fact:['How do we know?','People saved old maps, drawings and photos. They are clues from long ago!']},
  {id:'line',icon:'🧩',yes:'All in order!',fact:['Old to new','First paddles, then sails, then engines. What do you think comes next?']}];
-const K=ANIMALKIT(G,{key:'harbor',place:'maine',goals:GOALS,cam:X.cam,back:SKY||!SEA?['🐟 Back to the Fish Pier',SKY?'pier.html#sky':'pier.html']:['⛵ Back to the boat','ocean.html#pier'],keys:[['◀ ▶','Move through time'],['Space','Let time run'],['1 2 3','Pick a button'],['Drag','Look around'],['Esc','Take a rest']],key1:c=>key(c)}),{P,save,tone,sweep,chime,tada,toast,coach,win,speak,TEST}=K;
+const K=ANIMALKIT(G,{key:'harbor',place:'maine',goals:GOALS,cam:X.cam,back:WB.back,keys:[['◀ ▶','Move through time'],['Space','Let time run'],['1 2 3','Pick a button'],['Drag','Look around'],['Esc','Take a rest']],key1:c=>key(c)}),{P,save,tone,sweep,chime,tada,toast,coach,win,speak,TEST}=K;
 P.seen=P.seen||{};P.boats=P.boats||{};P.look=P.look||{};
 
 // ---------- The nine stops ----------
@@ -74,13 +74,13 @@ const eye=$('nowB');const peek=on=>{if(G.paused||G.at!=='bay'&&G.at!=='find')ret
 let lastI=-1,lastTick=0;
 function bay(cut){clean();G.at='bay';lastI=-1;back(null);show('time',true);X.go(X.bay(panAt(G.q)),cut);K.ticks();buttons();if(STOPS.every((_,k)=>P.look[k]))win('look');if(BOATS.every((_,k)=>P.boats[k]))win('boats');if(!P.said){P.said=1;save()}}
 G.bay=bay;const panAt=q=>{const i=Math.min(N-1,Math.floor(q)),t=q-i,e=t*t*(3-2*t);return mix(STOPS[i].pan,STOPS[i+1].pan,e)};
-const buttons=()=>row([{t:'🕵️ Time detective',c:G.done.find?'ok':'b',on:()=>detective()},{t:'🧩 Line them up',c:G.done.line?'ok':'',on:()=>line()},{t:'🏰 The old fort',on:()=>{location.href='shore.html'+(SKY?'#sky':SEA?'#sea':'')}}]);
+const buttons=()=>row([{t:'🕵️ Time detective',c:G.done.find?'ok':'b',on:()=>detective()},{t:'🧩 Line them up',c:G.done.line?'ok':'',on:()=>line()},{t:'🏰 The old fort',on:()=>{location.href=WB.same('shore.html')}}]);
 function arrive(i){lastI=i;const s=STOPS[i],b=X.berth(i);if(G.at!=='bay')return;coach(s.say);if(!P.seen[i]){P.seen[i]=1;save();chime()}
  const L=s.see;spots([{t:L.n,c:P.look[i]?'ok':'',at:L.at,on:()=>look(i)},{t:'🎣 '+BOATS[i].t,c:P.boats[i]?'ok':'y',at:[b[0],b[1],Math.min(24,X.length()*.9+3)],on:()=>boat(i)},i?{t:spanAt(i)[1],c:P.span&&P.span[i]?'ok':'',at:[1290,2300,14],pin:true,on:()=>bridge(i)}:null,i===N?{t:'🚢 Container ship',c:P.port?'ok':'',at:[1243,2165,30],pin:true,on:()=>port()}:null].filter(Boolean));if(STOPS.every((_,k)=>P.seen[k]))win('ride');check()}
 function card(h,sub,d,read){$('card').innerHTML=`<h3>${h}</h3>${sub?`<div class="sz">${sub}</div>`:''}<p>${d}</p>`;show('card',true);if(P.read)speak(h+'. '+d)}
 const say=(h,d)=>({t:'🔈 Read it',sm:true,on:()=>speak(h+'. '+d)});
 function look(i){clean();G.want=G.q=i;$('tR').value=i;$('play').classList.add('close');X.close=true;if(i===2)X.callTrain(...STOPS[2].see.l);G.at='look';G.i=i;const s=STOPS[i],L=s.see;show('time',false);back(()=>bay());coach(s.t&&i?'Today':s.t||`The year ${Math.floor(s.y)}`);const f=L.e,dx=f[0]-L.l[0],dy=f[1]-L.l[1];X.go({eye:f,look:L.l,fov:44,shift:[-.10,0],eyeTall:L.et||[L.l[0]+dx*1.35,L.l[1]+dy*1.35,f[2]*1.35],lookTall:L.lt,fovTall:56,shiftTall:[0,-.02]});card(L.h,'',L.d);click();P.look[i]=1;save();
- row([{t:'OK ▶',c:'g',on:()=>bay()},say(L.h,L.d),i===N?{t:'🐟 Fish Pier',sm:true,on:()=>K.leave()}:null]);}
+ row([{t:'OK ▶',c:'g',on:()=>bay()},say(L.h,L.d),i===N?{t:'🐟 Fish Pier',sm:true,on:()=>{location.href=WB.pier()}}:null]);}
 function boat(i){clean();G.want=G.q=i;$('tR').value=i;$('play').classList.add('close');X.close=true;G.at='boat';G.i=i;const b=BOATS[i],q=X.berth(i),z=X.length();show('time',false);back(()=>bay());coach(`The fishing boat of ${i===0?'long ago':i===N?'today':Math.floor(STOPS[i].y)}`);const d=z*1.55+9,h=z*.42+3,c=z*.26+.6;X.go({eye:[q[0]+.90*d,q[1]+.40*d,h],look:[q[0],q[1],c],fov:42,shift:[-.10,0],eyeTall:[q[0]+.90*d*1.35,q[1]+.40*d*1.35,h*1.35],fovTall:52,shiftTall:[0,-.04]});card(b.t,`Catch: ${b.f}`,b.d);tone(196,.7,.14,'sawtooth',0,190);P.boats[i]=1;save();
  row([{t:'OK ▶',c:'g',on:()=>bay()},say(b.t,b.d)]);}
 function bridge(i){clean();G.want=G.q=i;$('tR').value=i;$('play').classList.add('close');X.close=true;G.at='bridge';G.i=i;const b=spanAt(i),now=i===N;show('time',false);back(()=>bay());coach(now?'Today':`The year ${Math.floor(STOPS[i].y)}`);const eye=now?[1440,2208,44]:i<4?[1322,2098,20]:[1408,2226,24],lk=now?[1236,2284,13]:i<4?[1216,2142,5]:[1286,2294,6];X.go({eye,look:lk,fov:46,shift:[-.10,-.04],eyeTall:[lk[0]+(eye[0]-lk[0])*1.5,lk[1]+(eye[1]-lk[1])*1.5,eye[2]*1.5],lookTall:lk,fovTall:56,shiftTall:[0,-.05]});X.s.t=8.7*3600;card(b[2],'',b[3]);click();(P.span=P.span||{})[i]=1;save();

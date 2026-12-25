@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Sky Lab · Brain Blasters</title>
 <meta name="description" content="Fly a little seaplane over thirteen real cities. Follow the rings, spot the famous sights and splash down in the bay. A free 3D flying lab, part of Orbit Lab.">
+<script src="../pictures.js?v=4f4fac77"></script>
 <link rel="stylesheet" href="fonts.css?v=837df6b8">
 <style>
 :root{color-scheme:light;--ink:#130d2b;--paper:#fff;--sky:#2b86ee;--yellow:#FFD93D;--red:#E63946;--blue:#2F80ED;--soft:#eaf5ff;--dim:#4d5478}
@@ -70,7 +71,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:1000px),(max-height:460px){#play.told #coach{visibility:hidden}}
 @media(max-width:900px){#fact{top:10px;left:10px;transform:none;width:min(400px,calc(100vw - 200px))}}
 @media(max-width:640px){#map{width:104px;height:104px;top:auto;bottom:206px;right:12px;display:none}#coach{max-width:calc(100vw - 20px);top:66px;right:10px}#coach p{font-size:16.5px}#tbar{right:auto;left:10px}#base{bottom:max(236px,calc(env(safe-area-inset-bottom) + 230px))}#nums b{font-size:17px}#nums div{padding:0 9px}#stick{width:160px;height:160px}#fact{left:10px;width:calc(100vw - 20px);top:66px}#toast{top:34%}#list{grid-template-columns:1fr 1fr}.city{grid-template-columns:34px 1fr;padding:7px 8px}.city i{font-size:26px}.city b{font-size:19px}}
-@media(max-height:460px){#map{width:104px;height:104px;top:66px}#coach{max-width:290px}#coach p{font-size:15.5px;line-height:1.22}#lever{height:172px;width:68px}#slot{left:27px}#grip{width:50px}#stick{width:142px;height:142px}#base{display:flex;align-items:flex-end}#tricks .btn{padding:5px 9px;font-size:15px}#toast{top:30%}#nums div{padding:0 9px}#nums b{font-size:17px}}
+@media(max-height:460px){#timeB span{display:none}#map{width:104px;height:104px;top:66px}#coach{max-width:290px}#coach p{font-size:15.5px;line-height:1.22}#lever{height:172px;width:68px}#slot{left:27px}#grip{width:50px}#stick{width:142px;height:142px}#base{display:flex;align-items:flex-end}#tricks .btn{padding:5px 9px;font-size:15px}#toast{top:30%}#nums div{padding:0 9px}#nums b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -92,7 +93,7 @@ button,input{font:inherit;color:inherit}
  <div id="tbar"><button class="btn" id="camB" aria-label="Change the camera">🎥</button><button class="btn" id="snowB" aria-label="Snow or summer" hidden>❄️</button><button class="btn" id="sunB" aria-label="Day, sunset or night">☀️</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
  <canvas id="map" width="300" height="300" role="img" aria-label="Map of the city"></canvas>
  <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
- <div id="base"><button class="btn y glow" id="tieB" hidden>⚓ Tie up at the Fish Pier</button><div id="tricks" hidden><button class="btn" id="loopB">🔄 Loop!</button><button class="btn" id="rollB">🌀 Roll!</button></div><div id="nums" class="card"></div></div>
+ <div id="base"><button class="btn y glow" id="tieB" hidden>⚓ Tie up at the Fish Pier</button><div id="tricks" hidden><button class="btn" id="loopB">🔄 Loop!</button><button class="btn" id="rollB">🌀 Roll!</button></div><button class="btn" id="timeB" aria-label="Time machine" hidden>⏳ <span>Time machine</span></button><div id="nums" class="card"></div></div>
  <div id="lever" class="card" role="slider" tabindex="0" aria-label="Speed" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="a">FAST</span><div id="slot"></div><div id="grip"></div><span class="b">SLOW</span></div>
  <div id="stick" class="card" aria-label="Steering stick"><span class="u" id="sU">UP</span><span class="d" id="sD">DOWN</span><div id="knob">✈️</div></div>
  <div id="toast" class="card" role="status"></div>
@@ -113,7 +114,7 @@ button,input{font:inherit;color:inherit}
 <script src="portland-sights.js?v=02ca828d"></script>
 <script src="portland-pier.js?v=e9d610f3"></script>
 <script src="portland-port.js?v=4ffb5818"></script>
-<script src="portland-shore.js?v=b35d1a6e"></script>
+<script src="portland-shore.js?v=2f7d58c4"></script>
 <script src="sky-sim.js?v=bf6b9d4a"></script>
 <script src="sky-world.js?v=1601ce0a"></script>
 <script src="sky-tours.js?v=e6e8bc61"></script>
@@ -121,6 +122,6 @@ button,input{font:inherit;color:inherit}
 <script src="sky-dock.js?v=f1e16948"></script>
 <script src="sky-crumble.js?v=6eb995d0"></script>
 <script src="sky-school.js?v=f32c0277"></script>
-<script src="sky-game.js?v=6368bc8b"></script>
+<script src="sky-game.js?v=69b0de84"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ as text in orbit-lab/animals/<name>.js. Units are meters. x is right, y is up an
 import numpy as np, json, base64, zlib, os, sys, time
 from skimage.measure import marching_cubes
 import fast_simplification
-F32=np.float32
+F32=np.float32; DIR='animals'                                                               # tools/people writes to orbit-lab/people
 # ---------- shapes ----------
 def L(*a): return np.sqrt(sum(x*x for x in a))
 def smin(a,b,k): h=np.clip(.5+.5*(b-a)/k,0,1); return b*(1-h)+a*h-k*h*(1-h)
@@ -157,8 +157,8 @@ def pack(name,meta,bones,levels):
     assert all(l['v']<32768 for l in info),'too many points: '+str([l['v'] for l in info])
     raw=b''.join(blob); z=zlib.compressobj(9,zlib.DEFLATED,-15); data=z.compress(raw)+z.flush()
     out=dict(meta,**({'ink':1} if any('k' in l for l in levels) else {}),**({'band':1} if any('s' in l for l in levels) else {}),bones=[[b['name'],b['up'],[round(float(x),4) for x in b['at']]] for b in bones],levels=info,data=base64.b64encode(data).decode())
-    f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../orbit-lab/animals',name+'.js')
-    open(f,'w').write(f"// A smooth {name} for Explorer Mode. Made by tools/animals/{name}.py.\n(window.SMOOTH=window.SMOOTH||{{}})[{json.dumps(name)}]={json.dumps(out,separators=(',',':'))};\n")
+    f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../orbit-lab',DIR,name+'.js'); os.makedirs(os.path.dirname(f),exist_ok=True)
+    open(f,'w').write(f"// A smooth {name}{' for Explorer Mode' if DIR=='animals' else ''}. Made by tools/{DIR}/{name if DIR=='animals' else 'cast'}.py.\n(window.SMOOTH=window.SMOOTH||{{}})[{json.dumps(name)}]={json.dumps(out,separators=(',',':'))};\n")
     print(name,'|',', '.join(f"{i['t']} triangles, {i['v']} points" for i in info),'|',os.path.getsize(f)//1024,'KB')
 # ---------- eyes: a glossy ball behind sculpted lids, and a thin lid that slides down to blink ----------
 class Eye:

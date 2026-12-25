@@ -2,6 +2,32 @@
 
 What's next for Brain Blasters. The top of each list comes first. Move an item to the README's "Recent updates" when it ships.
 
+## The Time Machine's front door
+
+It has its own page (`time-machine/`), a big button on the main page, and doors from the boat, the plane and the Fish Pier. Back always goes the way he came (`orbit-lab/way-back.js`).
+
+### Next
+
+1. **Links to share.** Open right at a place and year, like Willard Beach in 1910, with a Share button for family and teachers, and a picture that shows in a text message.
+2. **Tidy the main page.** Group the big buttons: Puzzles, Games, Labs, Explore Maine.
+3. **Maybe later: its own website,** if a school or a museum wants it.
+
+## Fix soon
+
+- **Whale photos on an upright phone.** In Explorer Mode the sperm whale and the right whale sometimes don't fit in the picture, so the photo doesn't count. The checks for Ocean Lab miss about half the time at 390 x 844 because of it. Tablets and sideways phones are fine.
+
+## People and horses
+
+The Fort Time Machine has sculpted people, horses and herons, and both time machines have real-looking crowds.
+
+### Next
+
+1. **Show the Wabanaki families to Wabanaki educators** and fix what they find. The clothes follow museum sources, but the patterns and colors are guesses.
+2. **The canoe crews, the Christmas train crowd and the wagon.** They're still the older, simple figures.
+3. **More to do.** People who walk down the street, and children who play on the beach.
+4. **A crowd on Commercial Street up close,** with horses and wagons, for the walk down the street.
+5. **Willard Square up close.** Stores with real windows and signs, a paved square, the trolley and the old cars.
+
 ## Sky Lab
 
 ### Next
