@@ -86,7 +86,7 @@ sea.load=async()=>{if(whale)return;await W.smooth.load('humpback');const m=W.smo
 function moveWhale(p,dt,s){const M=whale,ix=M.m.ix,b=M.bones,g=p.gulp?p.gulp.t:9,air=!!p.fly;pose.ph+=dt*(air?.5:.55+p.v*.17+(p.gulp&&g<1?.8:0));pose.x=p.x;pose.y=p.y;pose.h=p.h;pose.k.pit=p.pitch;pose.k.roll=-p.roll;pose.doing=air;pose.d.big2=air?'breach':'';W.smooth.force=0;W.smooth.pose(pose,dt,.13,s);W.smooth.force=undefined;
  M.root.position.set(0,p.z,0);M.root.rotation.order='YXZ';M.root.rotation.y=-p.h*D;
  // his mouth: wide open for the gulp, then shut with a throat full of water, which he pushes out through the bristles
- const open=ss(0,.36,g)*ss(1.42,1.02,g),full=ss(.35,1.05,g)*ss(3.3,1.7,g);b[ix.jaw].rotation.x=mix(.022,-.98,open);b[ix.baleen].scale.y=Math.max(.01,ss(.05,.4,open));b[ix.throat].scale.set(1+full*.42,1+full*.95,1+full*.20);sea.full=full;sea.open=open;
+ const open=ss(0,.36,g)*ss(1.42,1.02,g),full=ss(.35,1.05,g)*ss(3.3,1.7,g);b[ix.jaw].rotation.x=-1.15*open;b[ix.baleen].scale.y=Math.max(.01,ss(.05,.4,open));b[ix.throat].scale.set(1+full*.42,1+full*.95,1+full*.20);sea.full=full;sea.open=open;
  // his body bends into a turn
  const t=(p.net?p.net.dir*.8:p.turn||0)*.16;b[ix.head].rotation.y=-t*.8;b[ix.back1].rotation.y=t;b[ix.back2].rotation.y=t*1.2;b[ix.tail1].rotation.y=t*.8;b[ix.flipR].rotation.z+=(p.roll||0)*.25;b[ix.flipL].rotation.z+=(p.roll||0)*.25}
 sea.whale=()=>whale;

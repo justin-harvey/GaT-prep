@@ -168,10 +168,11 @@ The copy is stuck in time. The full game has kept growing: a four-floor Full Fac
 
 ## Fix soon
 
-- **Whale photos on an upright phone.** In Explorer Mode the sperm whale and the right whale sometimes don't fit in the picture, so the photo doesn't count. The checks for Ocean Lab miss about half the time at 390 x 844 because of it. Tablets and sideways phones are fine.
-- **Whale mouths that open like a trap door.** (Justin's idea.) When the sperm whale and the big baleen whale open up, a big sheet of cheek skin stretches between the jaws. Real jaws swing down from a hinge near the eye, with open space at the sides.
-  - **Sperm whale** (Be the Sperm Whale): a long, thin lower jaw that drops almost straight down, with teeth along it and no cheeks. Right now `orbit-lab/deep-world.js` bends the skin of one solid head (`jawU`). It needs a real lower jaw as its own piece in `tools/animals/spermwhale.py`.
-  - **The baleen whale** (Be the Humpback, the blue-gray whale that opens its mouth for krill; there's no true blue whale on the site yet): a wide lower jaw that drops like a trap door. Baleen hangs from the top. The stretchy part is the throat *under* the jaw, not the sides. See `cut` and `weigh` in `tools/animals/humpback.py`.
+- **Whale photos on an upright phone or tablet.** In Explorer Mode the sperm whale and the right whale sometimes don't fit in the picture, so the photo doesn't count. The checks for Ocean Lab miss about half the time at 390 x 844 and at 1024 x 1366 because of it. Sideways is fine.
+- ✅ **Whale mouths that open like a trap door.** (Justin's idea.) Both lower jaws are now pieces of their own that swing from a hinge under the eye, with open space at the sides.
+  - **Sperm whale:** a long, thin jaw with teeth along it. It rests in a groove under his head. In real life there are 18 to 26 pairs of teeth, which fit into sockets in the top jaw (Smithsonian Ocean, Duke University). Ours has 14 bigger pairs, so he can see them.
+  - **Humpback:** a wide scoop, with longer baleen hanging from the top. Only the throat under the jaw is one skin with the belly. Real ones open nearly 90 degrees (American Scientist); ours opens about 65. His eye moved to its real place, just above the corner of his mouth.
+  - There's no true blue whale on the site yet. She could be the next model, with the same kind of jaw.
   - **How:** cut the mouth all the way back to the hinge, give each side its own inside wall, and leave only a small fold of skin in the corner. Check it against photos first, with the mouth closed, half open and wide open. Then play both whale games again. About 40 minutes.
 
 ## People and horses

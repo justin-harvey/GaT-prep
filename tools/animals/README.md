@@ -49,6 +49,6 @@ That writes `orbit-lab/animals/lion.js`. Then open `compare.html` in a browser t
 
 **Markings** stay crisp because the game draws their edges, not the triangles. For spots, `mark` says how far inside a dark spot a point is. For stripes, `stripes` gives a count that runs along the body, with a dark stripe at every whole number.
 
-**A mouth that opens** (the humpback's): `cut` hollows it out along the jawline, `bones` adds the jaw, the throat and the baleen, and `weigh` says which skin moves with them. The game keeps it shut unless something turns the `jaw` bone.
+**A mouth that opens** (the humpback's and the sperm whale's): `cut` takes the lower jaw out of the body, `parts` adds it back as a stiff piece of its own, and `bones` gives it a hinge, so it drops like a trap door and no skin stretches at the sides. `weigh` says what else moves, like the humpback's throat. The game keeps it shut unless something turns the `jaw` bone.
 
 **To add an animal:** start from the one most like it, such as `lion.py` for a cat or `zebra.py` for something with hooves, `gull.py` for a bird or `dolphin.py` for a swimmer, look up its published height and length, compare its outline with photos from the side and the front, and add its name to `NEW` in `orbit-lab/ocean-smooth.js`. Eyes should look calm: almond-shaped, with lowered lids and a dark rim, and no white showing.
