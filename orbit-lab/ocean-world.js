@@ -209,15 +209,43 @@ const PLANTS={
 const SAND=col('#ffe3a0'),WET=col('#f2c97a'),GR1=col('#58c04a'),GR2=col('#3fa045'),ROCK=col('#a59bb8'),ROCK2=col('#887e9f');
 const coast=(o,r=rnd(o.seed||7))=>{const p=[r()*6,r()*6,r()*6],f=a=>o.r*(1+.13*Math.sin(a*2+p[0])+.09*Math.sin(a*3+p[1])+.05*Math.sin(a*5+p[2]));f.ph=p;return f}; // how far the beach is in each direction
 W.coast=o=>coast(o);
-function island(o){ // {x,y,r,h,kind,seed}
- const r=rnd(o.seed||7),A=46,B=15,edge=coast(o,r),ph=edge.ph,jit=[];for(let i=0;i<=A*B;i++)jit.push(r()-.5);
- const H=(t,a)=>t>1?-(t-1)*o.r*.55:t>.72?(1-t)*o.r*.10:o.h*Math.pow((.72-t)/.72,o.kind==='rock'?.6:1.25)*(1+.18*Math.sin(a*3+ph[1])+.12*Math.sin(a*5+ph[0]))+o.r*.028,pt=(i,j)=>{const a=(j%A)/A*6.2832,t=i/(B-2)*1.02,e=edge(a),k=jit[(i*A+j%A)%jit.length];return[Math.cos(a)*e*t,H(t,a)+(t<.95&&i?k*o.h*.07:0),-Math.sin(a)*e*t]};
- const p=[];for(let i=0;i<B;i++)for(let j=0;j<A;j++){const a=pt(i,j),b=pt(i,j+1),c=pt(i+1,j),d=pt(i+1,j+1);if(i)p.push(...a,...c,...b);p.push(...b,...c,...d)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();const beach=o.r*.026,L=LAND[o.land];
- if(L)paint(g,(x,y,z)=>y<.3?L[0]:y<beach+.45?L[1]:L[4]&&y>o.h*L[5]?((x+z)%3>0?L[4]:L[6]||L[4]):(Math.sin(x*.21+ph[0])+Math.sin(z*.17+ph[1])>0?L[2]:L[3]));else paint(g,(x,y,z)=>y<.35?WET:y<beach+.5?SAND:o.kind==='rock'||y>o.h*.78&&o.h>30?((x+z)%3>0?ROCK:ROCK2):(Math.sin(x*.21+ph[0])+Math.sin(z*.17+ph[1])>0?GR1:GR2));
+// ---------- Mountains ----------
+// Every side meets at one summit. Each land has its own kind: sharp peaks with ridges, round green hills, granite domes, sand dunes or sea cliffs.
+const RINGS=[0,.05,.105,.165,.225,.29,.355,.42,.485,.55,.615,.68,.74,.80,.86,.92,.975,1.03,1.12],EVERY=RINGS.map((t,i)=>i<4?4:i<9?2:1),AROUND=48; // fewer, bigger facets near the top
+const HILLS={ // n: ridges, cut: how deep the valleys are, pw: how pointed (over 1) or round, more: smaller tops beside it [how far, how high]
+ ice:{n:6,cut:.40,pw:1.5,more:[[.33,.70],[.37,.56]]},tundra:{n:7,cut:.32,pw:1.5,more:[[.33,.62],[.38,.40]]},pine:{n:4,cut:.18,pw:1.25,round:1,more:[[.40,.84],[.42,.56]]},jungle:{n:5,cut:.20,pw:1.35,round:1,more:[[.41,.88],[.42,.66]]},
+ savanna:{n:4,cut:.12,pw:1.2,round:1,more:[[.40,.78]]},swamp:{n:3,cut:.12,pw:1.1,round:1,more:[[.36,.7]]},park:{n:3,cut:.1,pw:1,round:1,more:[]},crag:{n:5,cut:.25,pw:.9,more:[[.34,.66]]},pampa:{n:6,cut:.22,pw:1.35,round:1,more:[[.41,.80],[.42,.60]]},
+ desert:{dune:1,more:[]},rock:{n:5,cut:.30,pw:.6,more:[[.32,.70]]},isle:{n:6,cut:.28,pw:1.4,more:[[.37,.70]]}};
+function island(o){ // {x,y,r,h,kind,seed,land}
+ const r=rnd(o.seed||7),edge=coast(o,r),ph=edge.ph,rock=o.kind==='rock',M=HILLS[rock?'rock':o.land||'isle'],N=RINGS.length,A=AROUND,B0=.70,beach=o.r*.026,L=LAND[o.land];
+ const lean=r()*6.283,off=M.dune||rock?0:.05+r()*.05,cx=Math.cos(lean)*off*o.r,cz=-Math.sin(lean)*off*o.r,turn=r()*6.283,wob=[r()*6.283,r()*6.283];
+ const more=(M.more||[]).map(([d,k],i)=>{const a=lean+(i?2.2:-1.9)+r()*.8;return{x:Math.cos(a)*d*o.r,z:-Math.sin(a)*d*o.r,h:k*(.9+r()*.2),r:(B0-d)*o.r*1.12,p:r()*6.28}});
+ const tri=v=>{v=((v/6.2832)%1+1)%1;return v<.5?v*4-1:3-v*4},cap=s=>M.round?1-Math.pow(1-s,1.7)*(1-.12*s)-.30*s*(1-s):s; // round tops, or straight sides
+ const rise=(x,z,t,a)=>{const s=clamp(1-t/B0,0,1),u=1-s; // the hill itself, from 1 at the summit to 0 at the beach
+  if(M.dune){const w=x/o.r*Math.cos(turn)+z/o.r*Math.sin(turn),v=-x/o.r*Math.sin(turn)+z/o.r*Math.cos(turn),f=((w*2.6+.30*Math.sin(v*4+wob[0])+.62)%1+1)%1;return Math.pow(s,.7)*(.30+.78*(f<.70?f/.70:(1-f)/.30))}
+  const g=1+M.cut*(.62*tri(a*M.n+turn+.5*Math.sin(a*2+wob[0]))+.38*Math.sin(a*3+wob[1]))*(.55+.45*u);let q=Math.pow(cap(clamp(1-Math.pow(u,1)*Math.max(.62,g),0,1)),M.pw);
+  for(const m of more){const e=Math.atan2(z-m.z,x-m.x),d=Math.hypot(x-m.x,z-m.z)/m.r*(1+M.cut*.55*tri(e*5+m.p));q=Math.max(q,m.h*Math.pow(cap(clamp(1-d,0,1)),M.pw)*Math.min(1,s*4))}
+  return Math.max(q,.34*Math.pow(s,1.5))};
+ const lift=t=>t>1?-(t-1)*o.r*.55:Math.min((1-t)*o.r*.10,o.r*.028),V=[]; // the beach
+ for(let i=0;i<N;i++){const row=[],t=RINGS[i],gap=i&&i<N-1?(RINGS[i+1]-RINGS[i-1])/2:0;for(let j=0;j<A;j++){if(j%EVERY[i]||!i&&j)continue;const inner=i&&t<.66,tt=t+(inner?(r()-.5)*gap*.5:0),a=(j+(inner?(r()-.5)*.5*EVERY[i]:0))/A*6.2832,e=edge(a),k=Math.max(0,1-tt/B0),x=Math.cos(a)*e*tt+cx*k,z=-Math.sin(a)*e*tt+cz*k;row[j]=[x,lift(tt)+(tt<B0?o.h*1.1*rise(x,z,tt,a):0)+(i&&tt<.95?(r()-.5)*(tt<B0?o.h*(M.dune?.015:.045)*Math.min(1,(B0-tt)*8+.25):Math.min(o.h*.03,o.r*.012)):0),z]}V.push(row)}
+ for(const m of more){let b=null,bd=1e9;for(let i=3;i<11;i++)for(const v of V[i])if(v){const d=Math.hypot(v[0]-m.x,v[2]-m.z);if(d<bd){bd=d;b=v}}if(b&&bd<o.r*.06){b[1]=Math.max(b[1],o.r*.028+o.h*1.1*m.h)}} // the smaller tops get a point of their own
+ const F=[],at=(i,j)=>i?V[i][(j%A+A)%A]:V[0][0];
+ for(let i=0;i<N-1;i++){const I=EVERY[i],E=EVERY[i+1];for(let j=0;j<A;j+=I){if(!i){for(let k=0;k<I;k+=E)F.push([at(0,0),at(1,j+k),at(1,j+k+E)]);continue}const a=at(i,j),b=at(i,j+I);if(I===E)(i+j/I)%2?F.push([a,at(i+1,j),b],[b,at(i+1,j),at(i+1,j+E)]):F.push([a,at(i+1,j),at(i+1,j+E)],[a,at(i+1,j+E),b]);else F.push([a,at(i+1,j),at(i+1,j+E)],[a,at(i+1,j+E),b],[b,at(i+1,j+E),at(i+1,j+I)])}}
+ // colors: by height, by how steep it is, and in soft patches
+ const C=L||[WET,SAND,GR1,GR2],stone=[col(o.land==='pampa'?'#a8968a':o.land==='ice'?'#8ea9cc':o.land==='tundra'?'#7d7690':'#a59bb8'),col(o.land==='pampa'?'#93827a':o.land==='ice'?'#7b95bd':o.land==='tundra'?'#6b647e':'#887e9f')],white=[col('#ffffff'),col('#e3effa')];
+ const shade=(x,y,z,n,nx,nz)=>{if(y<.32)return C[0];if(y<beach+.45)return C[1];const k=(y-beach)/(o.h*1.1),w=Math.sin(x*.21+ph[0])+Math.sin(z*.17+ph[1]),b=.07*Math.sin(x*.13+ph[2])+.06*Math.sin(z*.15+ph[0]),p=w>0?0:1;
+  if(rock)return stone[p];if(o.land==='ice')return n<.70&&k>.12?stone[p]:white[p];
+  if(M.dune)return C[(nx*Math.cos(turn)+nz*Math.sin(turn)>.10?3:2)]; // the steep side of a dune is in the shade
+  if(o.land==='tundra')return k>.52+b&&n>.56?white[p]:k>.40+b?stone[p]:C[2+p];
+  if(o.land==='pine')return k>.66+b?stone[p]:C[2+p];if(o.land==='pampa')return k>.72+b?stone[p]:C[2+p];
+  if(!L)return o.h>20&&k>.56+b?stone[p]:C[2+p];return C[2+p]};
+ const P=[],K=[],near=16,cell=o.r*2.9/near,bins=Array.from({length:near*near},()=>[]),bin=v=>clamp(Math.floor(v/cell+near/2),0,near-1);
+ F.forEach(f=>{const[a,b,c]=f,e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],g=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],m=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]],q=shade((a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3,...(w=>[m[1]/w,m[0]/w,m[2]/w])(Math.hypot(...m)||1));P.push(...a,...b,...c);for(let i=0;i<3;i++)K.push(q.r,q.g,q.b);
+  const X=[a[0],b[0],c[0]],Z=[a[2],b[2],c[2]];for(let i=bin(Math.min(...X));i<=bin(Math.max(...X));i++)for(let j=bin(Math.min(...Z));j<=bin(Math.max(...Z));j++)bins[i*near+j].push(f)});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));g.computeVertexNormals();
  const q=toy(g,{flat:1}),ground=(a,t)=>{ // the exact spot on the island's flat triangles, and which way it slopes
-  const u=clamp(t/1.02*(B-2),0,B-1.001),v=((a/6.2832)%1+1)%1*A,i=Math.floor(u),j=Math.floor(v),f=u-i,k=v-j,b=pt(i,j+1),c=pt(i+1,j),up=f+k<=1,q=up?pt(i,j):pt(i+1,j+1),m=up?f:1-k,n=up?k:1-f,M=up?c:c,N=b,e=[M[0]-q[0],M[1]-q[1],M[2]-q[2]],g=[N[0]-q[0],N[1]-q[1],N[2]-q[2]],D=e[0]*g[2]-e[2]*g[0]||1e-6;
-  return[q[0]+e[0]*m+g[0]*n,q[1]+e[1]*m+g[1]*n,q[2]+e[2]*m+g[2]*n,(e[1]*g[2]-e[2]*g[1])/D,(e[0]*g[1]-e[1]*g[0])/D]};
+  const d=edge(a)*clamp(t,0,1.03),x=Math.cos(a)*d,z=-Math.sin(a)*d;let best=null;for(const[u,v,w]of bins[bin(x)*near+bin(z)]){const e0=v[0]-u[0],e2=v[2]-u[2],g0=w[0]-u[0],g2=w[2]-u[2],D=e0*g2-e2*g0;if(Math.abs(D)<1e-9)continue;const m=((x-u[0])*g2-(z-u[2])*g0)/D,n=((z-u[2])*e0-(x-u[0])*e2)/D;if(m<-1e-4||n<-1e-4||m+n>1.0002)continue;const e1=v[1]-u[1],g1=w[1]-u[1],y=u[1]+e1*m+g1*n;if(!best||y>best[1])best=[x,y,z,(e1*g2-e2*g1)/D,(e0*g1-e1*g0)/D]}
+  return best||[x,lift(t),z,0,0]};
  if(L){const fn=PLANTS[o.land],n=Math.round(o.r*(o.grow??.3)*(L.many||1)),pal=[];if(fn)for(let i=0;i<n;i++){const a=r()*6.283,t=(L.near||.2)+r()*((L.far||.7)-(L.near||.2)),[x,y,z]=ground(a,t);if(o.open&&o.open.some(q=>{const d=((a*57.3-q[0])%360+360)%360;return d<q[1]&&t>q[2]}))continue;pal.push(...fn(x,y-.25,z,r,i))}for(let i=0;i<pal.length;i+=900)q.add(toy(join(pal.slice(i,i+900)),{flat:1}))}
  else if(o.kind!=='rock'){const n=Math.round(o.r/5),pal=[];for(let i=0;i<n;i++){const a=r()*6.283,t=.3+r()*.48,[x,y,z]=ground(a,t),h=5+r()*3.5,lean=r()*1.8-.9,sc=.9+r()*.5;if(o.clear&&Math.hypot(x-o.clear[0],z-o.clear[1])<13)continue;pal.push(...palm(x,y-.3,z,h,lean,r()*6,sc))}if(pal.length)q.add(toy(join(pal),{flat:1}))}
  q.position.set(o.x,0,-o.y);q.userData={x:o.x,y:o.y,ground};return q}

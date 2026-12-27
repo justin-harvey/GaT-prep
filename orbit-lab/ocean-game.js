@@ -74,17 +74,20 @@ function enter(resumed){
  W.show.dipper=!!st.star;if(st.star){view({mode:'deck'});W.view.star=1}else if(W.view.star){view(s.mode==='ocean'?{yaw:.45,pitch:.13,dist:23}:G.m.view)}
  if(G.m.lost&&st.id==='go'&&!resumed)view({yaw:.36,pitch:.14,dist:23});$('cross').hidden=!(G.m.lost&&!G.found&&G.bear.length<2);
  G.say=val(st.say,s,G);if(st.quiz){const q=st.quiz(s);G.quiz={a:q.opts[0],o:L.shuffle(q.opts)}}
- openChart(!!st.chart);$('cB').hidden=true;coach();glow();if(P.read&&!TEST)speak((G.line?G.line+' ':'')+G.say);keep();
+ openChart(!!st.chart);$('cB').hidden=true;F.need(!!(G.quiz||st.pick||st.act)&&!G.m.wild);F.news();coach();glow();if(P.read&&!TEST)speak((G.line?G.line+' ':'')+G.say);keep();
 }
+// the card's one line: the mission's name, or the step he is on while the card is folded
+function title(){const m=G.m;if(!m||m.wild)return;const c=inCity();$('cT').textContent=F.folded()&&!m.free&&G.st?`${G.step+1}. ${G.st.t}`:c?'🏙️ '+(c.title||G.port.name):m.icon+' '+m.name}
+const F=G.fold=FOLD(P,save,{into:$('coach').querySelector('header'),changed:title,tap:()=>{audio();beep(620,.06)}});
 function coach(){
  $('coach').classList.toggle('wildc',!!G.m.wild);
  if(G.m.wild){if(X.place)X.coach();return}
- const m=G.m,st=G.st,s=G.s;const city=inCity(),low=innerHeight<500;$('cT').textContent=city?'🏙️ '+(city.title||G.port.name):m.icon+' '+m.name;$('cN').textContent=m.free?st.t:`Step ${G.step+1} of ${m.steps.length}: ${st.t}`;$('dots').innerHTML=m.free?'':m.steps.map((x,i)=>`<i class="${i<G.step?'d':i===G.step?'n':''}"></i>`).join('');
+ const m=G.m,st=G.st,s=G.s;const city=inCity(),low=innerHeight<500;title();$('cN').textContent=m.free?st.t:`Step ${G.step+1} of ${m.steps.length}: ${st.t}`;$('dots').innerHTML=m.free?'':m.steps.map((x,i)=>`<i class="${i<G.step?'d':i===G.step?'n':''}"></i>`).join('');
  $('cD').hidden=!G.line||!!city&&innerWidth<=640;$('cD').innerHTML='✅ '+rich(G.line);$('cS').innerHTML=rich(G.say);$('cN').hidden=!!m.free;$('cS').hidden=!!m.free&&(!!G.port&&(!city||low)||s.mode==='ocean'&&(s.dist||0)>4000);const b=[];
  if(G.quiz)b.push(...G.quiz.o.map((o,i)=>`<button class="btn main" data-q="${i}">${esc(o)}</button>`));
  else if(st.pick)b.push(...st.pick.map((p,i)=>`<button class="btn main" data-p="${i}">${p[0]}</button>`));
  else if(st.act)b.push(`<button class="btn main glow" id="act">${st.act[0]}</button>`);if(home2())b.push(...harborButtons());if(m.free&&G.port)b.push('<button class="btn main" id="dep">🌊 Back to sea</button>');
- if(st.help)b.push('<button class="btn" id="help">✨ Show me</button>');
+ if(st.help)b.push('<button class="btn" id="help" aria-label="Show me">✨<span class="t"> Show me</span></button>');
  $('cA').innerHTML=b.join('');if($('dep'))$('dep').onclick=depart;if($('hbGo'))$('hbGo').onclick=()=>takeMe();if($('hbTie'))$('hbTie').onclick=tieUp;if($('hbTime'))$('hbTime').onclick=longAgo;if($('hbPier'))$('hbPier').onclick=()=>takeMe('fish');if($('hbSn'))$('hbSn').onclick=()=>{beep(700,.08);PORTLAND.setSnow(!PORTLAND.snowOn);toast(PORTLAND.snowOn?'Brrr! It’s Christmastime!':'Hello, summer!');coach()};if($('act'))$('act').onclick=press;if($('help'))$('help').onclick=help;
  $('cA').querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{audio();beep(740);st.pick[x.dataset.p][1](s,G);advance()});
  $('cA').querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{audio();if(G.quiz.o[x.dataset.q]===G.quiz.a){beep(880,.15);G.takeLon()}else{beep(220,.2);x.disabled=true;$('cB').hidden=false;$('cB').textContent='Not quite. Count the hours after 12, then multiply by 15.'}});
@@ -300,7 +303,7 @@ function plan(s,goal){const end=water(goal),last={...goal,...end,r:(goal.name?8:
  const out=[];let p=from,i=0;while(i<path.length){let k=i,q=1;while(i+q<path.length&&q<130&&roomy(p,path[i+q])){k=i+q;q=q<8?q+1:q+6}out.push(path[k]);p=path[k];i=k+1}return out}
 // close to the port we picked? Then we made it, whoever is steering. Sailing past it counts too
 function inPort(s){if(!G.m.free||G.m.wild)return null;if(G.left&&miles(s,G.left)>60)G.left=null;const g=G.goal;if(!g||!g.name)return null;const d=miles(s,g);if(G.nearOf!==g){G.nearOf=g;G.nearest=1e9}G.nearest=Math.min(G.nearest,d);return d<9||d<35&&d>G.nearest+3?g:null}
-function arrive(p,lay){const s=G.s;tune([523,659,784,1047]);G.port={name:p.name,lat:p.lat,lon:p.lon};G.goal=null;L.landfall(s,G,p.name,lay);G.line=lay?'Land ho! You found a wild coast.':`Land ho! You made it to ${p.name}.`;G.say=lay?'Nobody lives on this beach. Look around, or go back out to sea.':L.CITY&&L.CITY[p.name]?L.CITY[p.name].fact:'Look around the harbor, or go back out to sea.';W.act('Wave');openChart(false);coach();keep()}
+function arrive(p,lay){const s=G.s;tune([523,659,784,1047]);G.port={name:p.name,lat:p.lat,lon:p.lon};G.goal=null;L.landfall(s,G,p.name,lay);G.line=lay?'Land ho! You found a wild coast.':`Land ho! You made it to ${p.name}.`;G.say=lay?'Nobody lives on this beach. Look around, or go back out to sea.':L.CITY&&L.CITY[p.name]?L.CITY[p.name].fact:'Look around the harbor, or go back out to sea.';W.act('Wave');openChart(false);F.need(true);coach();keep()}
 // in a city, the card shows its name and a fact. On a phone lying on its side there's no space, but the 🔈 button still reads it
 const inCity=()=>G.m.free&&G.port&&G.s.mode==='bay'&&G.layName.startsWith('city:')&&L.CITY[G.port.name]
 // slow down when the coast we want comes into view, so he can watch it rise

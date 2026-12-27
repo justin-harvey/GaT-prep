@@ -89,6 +89,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 @media(max-width:900px){#chart{left:8px;right:8px;top:42%;bottom:8px}#coach{top:64px}}
 @media(max-width:640px){#tbar{left:8px;right:8px;top:8px;justify-content:space-between;gap:5px}#tbar .long,#cA .long{display:none}#time span{min-width:64px}#time button{width:34px;padding:0}#coach{top:62px;left:8px;width:calc(100vw - 16px);max-height:36%;padding:8px 10px;gap:6px}#coach p{font-size:15.5px}
  #pan{grid-template-columns:132px 1fr;gap:9px;padding:7px}#dial{width:132px;height:132px}#steer .btn{min-height:46px;font-size:15px;padding:3px}#nums b{font-size:15px}#nums small{font-size:13px}#sailRow .btn{font-size:13px;padding:2px}#toast{top:44%}#ctl{gap:6px}#sheetBox{font-size:13px}#cross{top:47%}}
+#foldB{flex:none;position:relative;width:44px;height:44px;min-height:44px;padding:0;box-shadow:none;border-width:2px;display:grid;place-items:center;margin:-4px -4px -4px 0}#foldB i{width:13px;height:13px;border:solid var(--ink);border-width:4px 0 0 4px;transform:translateY(3px) rotate(45deg)}.folded #foldB i{transform:translateY(-3px) rotate(225deg)}#foldB.news::after{content:'';position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;background:var(--yellow);border:2.5px solid var(--ink)}
+.folded #coach{display:flex;align-items:center;gap:8px;width:auto;max-width:min(440px,calc(100vw - 20px));padding:6px 10px;overflow:visible;cursor:pointer}.folded #coach>*{display:none}.folded #coach header{display:contents}.folded #coach h3{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.folded #readBtn{display:none}.folded #coach .acts{display:block}.folded #cA .btn:not(#help){display:none}.folded #foldB{order:3;margin:0 -4px 0 0}.folded #cA .btn{min-height:44px;white-space:nowrap}
+@media(min-width:901px){.folded #chart{left:10px;top:76px}}@media(max-width:900px){.folded #chart{top:130px}}@media(max-width:640px){.folded #coach{padding:5px 9px;max-width:calc(100vw - 16px)}.folded #help .t{display:none}}
+@media(max-height:460px) and (min-width:641px){.folded #coach{top:10px;max-width:calc(100vw - 450px)}.folded #help .t{display:none}.folded .wildc~#dock{width:auto}.folded .wildc~#dock #nums,.folded .wildc~#dock #sheetBox,.folded .wildc~#dock #sailRow{display:none}.folded .wildc~#dock #pan{grid-template-columns:96px 200px;padding:6px 10px 7px 7px}.folded .wildc~#dock #dial{width:96px;height:96px}}
 </style>
 <section id="play" hidden>
  <div id="coach" class="card"><header><h3 id="cT"></h3><button class="btn" id="readBtn" style="min-height:36px;padding:2px 8px;box-shadow:none;border-width:2px" aria-label="Read it to me">🔈</button></header><div><b id="cN"></b><div id="dots"></div></div><p id="cD" class="tell good"></p><p id="cS"></p><div id="cL"><p><span id="lI" aria-hidden="true"></span><span id="lT"></span></p><small id="lN"></small><div class="lbar"><i></i></div></div><p id="cB" class="tell bad"></p><div class="acts" id="cA"></div></div>
@@ -138,7 +142,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <script src="ocean-sim.js?v=f7d1d1e3"></script>
 <script src="ocean-missions.js?v=e70eef02"></script>
 <script src="ocean-wild.js?v=360f85f4"></script>
-<script src="ocean-world.js?v=bb47e566"></script>
+<script src="ocean-world.js?v=0601ed3f"></script>
 <script src="ocean-cities.js?v=46937762"></script>
 <script src="portland-map.js?v=5d32b681"></script>
 <script src="portland.js?v=3a2a8504"></script>
@@ -147,9 +151,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <script src="portland-port.js?v=4ffb5818"></script>
 <script src="portland-shore.js?v=2f7d58c4"></script>
 <script src="ocean-smooth.js?v=7f231a4c"></script>
-<script src="ocean-animals.js?v=43382915"></script>
+<script src="ocean-animals.js?v=e95dd7ac"></script>
 <script src="animal-list.js?v=1ca4a554"></script>
-<script src="ocean-explorer.js?v=1e37411e"></script>
-<script src="ocean-game.js?v=d8db7281"></script>
+<script src="fold.js?v=2c8371b9"></script>
+<script src="ocean-explorer.js?v=80482f5f"></script>
+<script src="ocean-game.js?v=2f587c86"></script>
 </body>
 </html>

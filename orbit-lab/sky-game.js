@@ -26,7 +26,8 @@ const whoosh=()=>sweep(320,2400,340,.36,.16),splashS=k=>sweep(900,1500,260,.5+.6
 
 // ---------- Little messages ----------
 let toastT=0,factT=0;function toast(t,s=2){$('toast').textContent=t;$('toast').classList.add('on');toastT=s}
-function coach(t,read=true){if(G.say===t)return;G.say=t;$('cT').textContent=t;if(P.read&&read&&!TEST)speak(t)}
+const FD=G.fold=FOLD(P,save,{tap:()=>{audio();tone(620,.08,.1,'triangle')}});
+function coach(t,read=true){if(G.say===t)return;G.say=t;$('cT').textContent=t;FD.news();if(P.read&&read&&!TEST)speak(t)}
 function fact(s){G.fact=s;$('fN').textContent=s.name;$('fT').textContent=s.fact;$('fact').hidden=false;$('play').classList.add('told');factT=9;if(P.read&&!TEST)speak(s.name+'. '+s.fact)}
 const untell=()=>{$('fact').hidden=true;$('play').classList.remove('told');factT=0};$('fact').onclick=untell;$('fR').onclick=e=>{e.stopPropagation();speak(G.fact.name+'. '+G.fact.fact);factT=12};
 

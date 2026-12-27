@@ -73,6 +73,8 @@ button,input{font:inherit;color:inherit}
 @media(max-width:640px){#map{width:104px;height:104px;top:auto;bottom:206px;right:12px;display:none}#coach{max-width:calc(100vw - 20px);top:66px;right:10px}#coach p{font-size:16.5px}#tbar{right:auto;left:10px}#base{bottom:max(236px,calc(env(safe-area-inset-bottom) + 230px))}#nums b{font-size:17px}#nums div{padding:0 9px}#stick{width:160px;height:160px}#fact{left:10px;width:calc(100vw - 20px);top:66px}#toast{top:34%}#list{grid-template-columns:1fr 1fr}.city{grid-template-columns:34px 1fr;padding:7px 8px}.city i{font-size:26px}.city b{font-size:19px}}
 @media(max-width:640px),(max-height:460px){#paws .btn{width:88px;height:78px;font-size:18px;border-radius:19px}#paws i{font-size:30px}}
 @media(max-height:460px){#timeB span{display:none}#map{width:104px;height:104px;top:66px}#coach{max-width:290px}#coach p{font-size:15.5px;line-height:1.22}#lever{height:172px;width:68px}#slot{left:27px}#grip{width:50px}#stick{width:142px;height:142px}#base{display:flex;align-items:flex-end}#tricks .btn{padding:5px 9px;font-size:15px}#toast{top:30%}#nums div{padding:0 9px}#nums b{font-size:17px}}
+#foldB{flex:none;position:relative;width:44px;height:44px;min-height:44px;padding:0;box-shadow:none;border-width:2px;display:grid;place-items:center;margin:-4px -4px -4px 0}#foldB i{width:13px;height:13px;border:solid var(--ink);border-width:4px 0 0 4px;transform:translateY(3px) rotate(45deg)}.folded #foldB i{transform:translateY(-3px) rotate(225deg)}#foldB.news::after{content:'';position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;background:var(--yellow);border:2.5px solid var(--ink)}
+#coach{grid-template-columns:1fr auto;align-items:center}#coach p{grid-column:1/-1}#foldB{grid-row:1;grid-column:2}.folded #coach{max-width:none;width:max-content;right:auto;padding:4px 10px 4px 13px;gap:12px;cursor:pointer}.folded #coach p{display:none}.folded #foldB{margin:0 -5px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -109,7 +111,7 @@ button,input{font:inherit;color:inherit}
 <script src="ocean-map.js?v=1c5045f5"></script>
 <script src="ocean-sim.js?v=f7d1d1e3"></script>
 <script src="ocean-missions.js?v=e70eef02"></script>
-<script src="ocean-world.js?v=bb47e566"></script>
+<script src="ocean-world.js?v=0601ed3f"></script>
 <script src="ocean-cities.js?v=46937762"></script>
 <script src="portland-map.js?v=5d32b681"></script>
 <script src="portland.js?v=3a2a8504"></script>
@@ -124,7 +126,8 @@ button,input{font:inherit;color:inherit}
 <script src="sky-dock.js?v=f1e16948"></script>
 <script src="sky-crumble.js?v=130d8ea5"></script>
 <script src="sky-school.js?v=f32c0277"></script>
-<script src="sky-game.js?v=206dbcc2"></script>
+<script src="fold.js?v=2c8371b9"></script>
+<script src="sky-game.js?v=79947438"></script>
 <script src="sky-stomp.js?v=ed8df94f"></script>
 </body>
 </html>

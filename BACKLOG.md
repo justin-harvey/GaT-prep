@@ -168,12 +168,13 @@ The copy is stuck in time. The full game has kept growing: a four-floor Full Fac
 
 ## Fix soon
 
-- **Whale photos on an upright phone or tablet.** In Explorer Mode the sperm whale and the right whale sometimes don't fit in the picture, so the photo doesn't count. The checks for Ocean Lab miss about half the time at 390 x 844 and at 1024 x 1366 because of it. Sideways is fine.
+- ✅ **Whale photos on an upright phone or tablet.** The camera zoomed for the whole screen, but the picture frame is a smaller part of an upright one, so big whales didn't fit. Now it zooms to fit the frame. When a whale dives and lifts his tail, the photo is judged from the tail, not from his middle under the water.
+- ✅ **Better mountains in Ocean Lab.** (Justin's idea.) The sides used to end at different heights, so there was a slit at the top. Now every side meets at one summit, and each land has its own kind: sharp snowy peaks, green hills in pairs, round granite tops in Maine, sand dunes in Namibia and sea cliffs. The whale game uses them too. The checks look for holes.
+- ✅ **Messages that fold away.** (Justin's idea.) A small arrow folds the message card in Sky Lab and Ocean Lab down to one line, and a tap opens it again. Each lab remembers. A yellow dot means there's a new message. A step with a button he must press opens by itself. On a sideways phone, Explorer Mode's bottom panel gets smaller too. It's in `fold.js`, so the animal games could use it later.
 - ✅ **Whale mouths that open like a trap door.** (Justin's idea.) Both lower jaws are now pieces of their own that swing from a hinge under the eye, with open space at the sides.
   - **Sperm whale:** a long, thin jaw with teeth along it. It rests in a groove under his head. In real life there are 18 to 26 pairs of teeth, which fit into sockets in the top jaw (Smithsonian Ocean, Duke University). Ours has 14 bigger pairs, so he can see them.
   - **Humpback:** a wide scoop, with longer baleen hanging from the top. Only the throat under the jaw is one skin with the belly. Real ones open nearly 90 degrees (American Scientist); ours opens about 65. His eye moved to its real place, just above the corner of his mouth.
   - There's no true blue whale on the site yet. She could be the next model, with the same kind of jaw.
-  - **How:** cut the mouth all the way back to the hinge, give each side its own inside wall, and leave only a small fold of skin in the corner. Check it against photos first, with the mouth closed, half open and wide open. Then play both whale games again. About 40 minutes.
 
 ## People and horses
 
