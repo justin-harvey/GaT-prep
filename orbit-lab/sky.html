@@ -37,7 +37,7 @@ button,input{font:inherit;color:inherit}
 #talkB{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px}#talkB .btn{font-size:19px;padding:7px 18px}#talkB:empty{display:none}.tank{height:22px;border:3px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff;flex:1 1 100%}.tank i{display:block;height:100%;background:var(--yellow);transition:width .35s}
 #clip{position:absolute;left:max(10px,env(safe-area-inset-left));top:10px;padding:10px 15px 12px;transform:rotate(-1.5deg)}#clip h3{font-size:22px;margin-bottom:5px}#clip ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:18px;line-height:1.2}#clip li{display:flex;gap:8px;align-items:center}#clip li i{font-style:normal;width:24px;height:24px;border:2.5px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-size:15px;line-height:1;background:#fff;flex:none}#clip li.on{color:#1d62c4}#clip li.on i{background:var(--yellow)}#clip li.ok i{background:#bff0d2}
 .spot{position:absolute;left:0;top:0;width:66px;height:66px;margin:-33px;padding:0;border-radius:50%;border:4px solid var(--ink);background:#fff;font-size:31px;line-height:1;display:grid;place-items:center;cursor:pointer;pointer-events:auto;touch-action:manipulation;z-index:1;will-change:transform}.spot::after{content:'';position:absolute;inset:-13px;border:5px solid var(--yellow);border-radius:50%;animation:ping 1.3s ease-out infinite}.spot.ok{background:#bff0d2;pointer-events:none}.spot.ok::after{display:none}.spot:focus-visible{outline:4px solid var(--blue);outline-offset:3px}@keyframes ping{0%{transform:scale(.75);opacity:1}100%{transform:scale(1.3);opacity:0}}
-#play.school #coach,#play.school #sunB,#play.school #camB{display:none}#play.tied #map,#play.noStick #stick,#play.noLever #lever,#play.noNums #nums{display:none}
+#play.school #coach,#play.school #sunB,#play.school #camB{display:none}#paws,#flyB{display:none}#play.stomp #lever,#play.stomp #camB,#play.stomp #snowB,#play.stomp #tricks,#play.stomp #timeB,#play.stomp #tieB,#play.stomp #wakeB{display:none!important}#play.stomp #flyB{display:block}#play.stomp #paws{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:grid;gap:12px}#paws .btn{width:112px;height:104px;border-radius:24px;font:400 23px/1 "Bangers";letter-spacing:.5px;display:grid;place-content:center;justify-items:center;gap:6px;padding:4px}#paws i{font-style:normal;font-size:42px;line-height:1}#play.tied #map,#play.noStick #stick,#play.noLever #lever,#play.noNums #nums{display:none}
 #play.up #talk{bottom:auto;top:10px;left:max(10px,env(safe-area-inset-left));transform:none;width:min(480px,calc(100vw - 230px));grid-template-columns:78px 1fr}#play.up #talk img{width:78px;height:78px}
 .badge{display:block;width:min(290px,76%);margin:0 auto -6px}.sign{display:flex;justify-content:center;gap:26px;align-items:center;font-size:16px}.sign img{width:62px;height:62px;display:block;margin:auto}.sign div{text-align:center;line-height:1.1}
 /* flying */
@@ -71,6 +71,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:1000px),(max-height:460px){#play.told #coach{visibility:hidden}}
 @media(max-width:900px){#fact{top:10px;left:10px;transform:none;width:min(400px,calc(100vw - 200px))}}
 @media(max-width:640px){#map{width:104px;height:104px;top:auto;bottom:206px;right:12px;display:none}#coach{max-width:calc(100vw - 20px);top:66px;right:10px}#coach p{font-size:16.5px}#tbar{right:auto;left:10px}#base{bottom:max(236px,calc(env(safe-area-inset-bottom) + 230px))}#nums b{font-size:17px}#nums div{padding:0 9px}#stick{width:160px;height:160px}#fact{left:10px;width:calc(100vw - 20px);top:66px}#toast{top:34%}#list{grid-template-columns:1fr 1fr}.city{grid-template-columns:34px 1fr;padding:7px 8px}.city i{font-size:26px}.city b{font-size:19px}}
+@media(max-width:640px),(max-height:460px){#paws .btn{width:88px;height:78px;font-size:18px;border-radius:19px}#paws i{font-size:30px}}
 @media(max-height:460px){#timeB span{display:none}#map{width:104px;height:104px;top:66px}#coach{max-width:290px}#coach p{font-size:15.5px;line-height:1.22}#lever{height:172px;width:68px}#slot{left:27px}#grip{width:50px}#stick{width:142px;height:142px}#base{display:flex;align-items:flex-end}#tricks .btn{padding:5px 9px;font-size:15px}#toast{top:30%}#nums div{padding:0 9px}#nums b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -93,8 +94,9 @@ button,input{font:inherit;color:inherit}
  <div id="tbar"><button class="btn" id="camB" aria-label="Change the camera">🎥</button><button class="btn" id="snowB" aria-label="Snow or summer" hidden>❄️</button><button class="btn" id="sunB" aria-label="Day, sunset or night">☀️</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
  <canvas id="map" width="300" height="300" role="img" aria-label="Map of the city"></canvas>
  <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
- <div id="base"><button class="btn y glow" id="tieB" hidden>⚓ Tie up at the Fish Pier</button><div id="tricks" hidden><button class="btn" id="loopB">🔄 Loop!</button><button class="btn" id="rollB">🌀 Roll!</button></div><button class="btn" id="timeB" aria-label="Time machine" hidden>⏳ <span>Time machine</span></button><div id="nums" class="card"></div></div>
+ <div id="base"><button class="btn y glow" id="tieB" hidden>⚓ Tie up at the Fish Pier</button><button class="btn y glow" id="wakeB" hidden>🦖 Wake the giant!</button><button class="btn" id="flyB">✈️ Fly again</button><div id="tricks" hidden><button class="btn" id="loopB">🔄 Loop!</button><button class="btn" id="rollB">🌀 Roll!</button></div><button class="btn" id="timeB" aria-label="Time machine" hidden>⏳ <span>Time machine</span></button><div id="nums" class="card"></div></div>
  <div id="lever" class="card" role="slider" tabindex="0" aria-label="Speed" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="a">FAST</span><div id="slot"></div><div id="grip"></div><span class="b">SLOW</span></div>
+ <div id="paws"><button class="btn y" id="stompB" aria-label="Stomp"><i>🦶</i>STOMP!</button><button class="btn" id="roarB" aria-label="Rumble"><i>🔊</i>RUMBLE!</button></div>
  <div id="stick" class="card" aria-label="Steering stick"><span class="u" id="sU">UP</span><span class="d" id="sD">DOWN</span><div id="knob">✈️</div></div>
  <div id="toast" class="card" role="status"></div>
 </section>
@@ -116,12 +118,13 @@ button,input{font:inherit;color:inherit}
 <script src="portland-port.js?v=4ffb5818"></script>
 <script src="portland-shore.js?v=2f7d58c4"></script>
 <script src="sky-sim.js?v=bf6b9d4a"></script>
-<script src="sky-world.js?v=1601ce0a"></script>
+<script src="sky-world.js?v=0d0dcb35"></script>
 <script src="sky-tours.js?v=e6e8bc61"></script>
 <script src="sky-faces.js?v=23a6ace6"></script>
 <script src="sky-dock.js?v=f1e16948"></script>
-<script src="sky-crumble.js?v=6eb995d0"></script>
+<script src="sky-crumble.js?v=130d8ea5"></script>
 <script src="sky-school.js?v=f32c0277"></script>
-<script src="sky-game.js?v=69b0de84"></script>
+<script src="sky-game.js?v=206dbcc2"></script>
+<script src="sky-stomp.js?v=893f8302"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 Brain Blasters is a free, comic-book-themed practice site that introduces young children to the question formats used on the Cognitive Abilities Test (CogAT), Level 8. Many school districts give this test in 2nd grade when screening for gifted and talented programs.
 
-The main site is a single self-contained HTML file. The bigger games, Waffle Works, Science Quest, Earth Layers Lab, Orbit Lab and the Portland Time Machine, have their own folders. It needs no account, no server and no installation, and it works without an internet connection.
+The main site is a single self-contained HTML file. The bigger games, Waffle Works, Science Quest, Earth Layers Lab, Orbit Lab and the Time Machine, have their own folders. It needs no account, no server and no installation, and it works without an internet connection.
 
 ## Games and labs
 
@@ -34,7 +34,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 | [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions and three lab sizes | Free |
 | [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the five layers of the Earth, with 10 missions, fossils, minerals and volcanoes | Free |
 | [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator with 14 missions, including landings on the Moon, Mars and Venus, a gravity assist to Mercury, an orbit around Jupiter and a Grand Tour of the giant planets, plus Free Flight, a tour of all eight planets and a Space Academy | Free |
-| [Portland Time Machine](#the-harbor-time-machine) | Slide from long ago to today on both sides of the harbor in Portland, Maine | Free |
+| [Time Machine](#the-world-time-machine) | Spin the Earth through 200 million years, or watch Portland, Maine grow from long ago to today | Free |
 | [Animal Lab](#animal-lab-and-playing-as-an-animal) | Be 11 real animals: a whale, a fox, a sloth, an elephant and more. It appears when all 50 animals are in the explorer's journal | Free |
 
 **Arcade and team play**
@@ -51,6 +51,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **What's next after a time machine.** When he finishes one side of the harbor, the ending suggests the other. When he finishes both, he earns the Both Sides of the Bay badge, and it suggests the World Time Machine, then the Fish Pier or Portland today. The front page marks the side to try next.
 - **Portland Time Machine: its own front door.** A big button on the home screen opens a page with both sides of the harbor: Portland and South Portland. He can also step into the past from his boat or his plane, any time he's in Portland, and come back to the very same spot.
 - **Real people in the past.** Wabanaki families, a fisherman, shoppers, soldiers and beach crowds have faces, hands and clothes, and they move. Two horses in harness drink from the tub in Willard Square, and great blue herons fish in the shallows.
 - **No more emojis.** Every sticker, badge, button and sign on the main page, in Earth Layers Lab and all through Orbit Lab is now an original drawing in the same comic style. They look the same on every phone, tablet and computer.
@@ -487,9 +488,18 @@ Its own page, `orbit-lab/pier.html`. In Ocean Lab, sail to the Fish Pier and tap
 - **Sources:** NOAA Fisheries, Maine Department of Marine Resources, Maine law (Title 12, section 6431), Maine Sea Grant, the Gulf of Maine Research Institute, NPR (the net), Island Institute (the ice house), NOAA Climate.gov and Northeastern University (lobsters, sea bass and warming).
 - Opening `orbit-lab/pier.html?test` runs the checks. `pier-life.js` sculpts the animals, `pier-world.js` builds the places, and `pier-game.js` is what he does there.
 
+### The World Time Machine
+
+`orbit-lab/ages.html`. Tap **Time Machine** on the home screen, then **The Whole World**.
+
+- **What he does:** spins the Earth and slides through 12 stops, from 200 million years ago to today. Each stop has stories, and many open a real place at ground level where he stands next to life-size animals. A pin shows Maine the whole way.
+- **Five badges:** ride through all of time, Fit the pieces, Who lived when, Time detective and One big day.
+- **How it works:** `ages-maps.js` holds the old maps, `ages-globe.js` the globe, `ages-stories.js` the words, `ages-places.js` and `ages-lands.js` the places, `ages-games.js` the games, and `ages-game.js` runs it all. Add `?test` to the address to run its checks.
+- **What's known and what's a guess:** see "The World Time Machine" in [BACKLOG.md](BACKLOG.md).
+
 ### The Harbor Time Machine
 
-Tap **Portland Time Machine** on the home screen, or **Time machine** at the Fish Pier, in the boat or in the plane. The front page is `time-machine/index.html`, and this side is `orbit-lab/harbor.html`. The address remembers how he got here (`#from=plane.pier`), so Back takes him there again (`orbit-lab/way-back.js`).
+Tap **Time Machine** on the home screen, or **Time machine** at the Fish Pier, in the boat or in the plane. The front page is `time-machine/index.html`, and this side is `orbit-lab/harbor.html`. The address remembers how he got here (`#from=plane.pier`), so Back takes him there again (`orbit-lab/way-back.js`).
 
 - **The slider** has nine stops: long ago, 1826, 1853, 1866, 1883, 1916, 1956, 1987 and today. He can stop at any year in between. **▶** lets time run, and holding **👁 Today** shows the harbor now.
 - **Look closer:** every stop has one place and one fishing boat to visit, each with a short story he can have read to him.
@@ -663,11 +673,12 @@ A sightseeing seaplane game over the 13 cities of Ocean Lab. Open it from Orbit 
 - **Ring tours:** each city has 13 to 18 rings and 2 or 3 famous sights with a short fact (Portland, Maine is bigger: 39 rings and 8 sights). A tour takes about a minute and a half, or about three in Portland, and earns up to 3 stars: one for the rings, one for the sights and one for landing. Landing neatly between the buoys earns a 🎯.
 - **Just fly:** no rings and no goals. White name tags show where the sights are.
 - **Easter egg:** in Just Fly only, every tall tower is made of toy blocks. If he flies into one, it tumbles, then stacks itself back up. That's every tower over 40 meters, about 500 in all, including the Skytree, Tokyo Tower, Sydney Tower, the Empire State and Chrysler buildings and San Francisco's pyramid. The tallest in New York is a made-up blue tower by the water, which takes the place of One World Trade Center in Sky Lab. Ocean Lab keeps the real skyline. Valparaíso has no towers that tall, so its three tallest crumble. Lisbon and the Panama Canal have none. Low buildings, bridges, statues, the mosque and the Taj Mahal Palace are always solid. A tower's blocks are only made when he hits it, so this uses almost no extra memory.
+- **Another secret (spoiler!):** a giant footprint in the water of Tokyo and New York, in Just Fly. Parking the plane on it wakes a T. rex ten times bigger than a real one, and he gets to be it. `sky-stomp.js` is the giant. Low buildings squish flat and pop back up, and towers use the same toy blocks. Bridges and statues are always solid.
 - **Controls:** a speed lever for the left thumb and a stick for the right, or W and S with the arrow keys. L and R do a loop and a roll, C changes the camera, and dragging looks around. The sun button switches between day, sunset and night.
 - **Help:** with **Captain Waffle helps** on, letting go of the stick lets the plane steer itself to the next ring, and it pulls up before it hits something. **Fly like a real pilot** makes pulling back go up.
 - **What he learns:** a plane needs speed before it can fly, climbing slows it down and diving speeds it up (there's no speed limit: a dive from the 1,400-foot top of the sky with the lever on FAST reaches about 380 mph), and tipping the wings turns it. The numbers show speed, height and compass heading. **What's simpler:** she can't stall or crash, and the cities are smaller than real life.
 - **Credit:** the way it flies, the ring course, the landing score and the sounds are adapted from [Skyward](https://github.com/arjunemirchandani/skyward-flight-simulator) by Arjune Mirchandani (MIT license, in `orbit-lab/SKYWARD-LICENSE.txt`), slowed down to fit the cities. The cities, the plane and the pictures are our own.
-- Opening `orbit-lab/sky.html?test` runs the checks on a throwaway save. A robot flies every tour twice, and a wild pilot mashes the controls in every city. `sky-sim.js` is the flying, `sky-world.js` the drawing, `sky-tours.js` the rings, sights and facts, `sky-school.js` and `sky-dock.js` Flight School, `sky-crumble.js` the block towers, and `sky-game.js` the controls. The city shapes come from `ocean-cities.js`.
+- Opening `orbit-lab/sky.html?test` runs the checks on a throwaway save. A robot flies every tour twice, and a wild pilot mashes the controls in every city. `sky-sim.js` is the flying, `sky-world.js` the drawing, `sky-tours.js` the rings, sights and facts, `sky-school.js` and `sky-dock.js` Flight School, `sky-crumble.js` the block towers, `sky-stomp.js` the giant, and `sky-game.js` the controls. The city shapes come from `ocean-cities.js`.
 
 ## Team Up (two-player co-op)
 
@@ -785,7 +796,7 @@ Notes:
 | `earth-lab/` | Earth Layers Lab |
 | `orbit-lab/` | Orbit Lab |
 | `pictures.js` | The drawings that replace emojis on every page |
-| `time-machine/` | The front page of the Portland Time Machine |
+| `time-machine/` | The front page of the Time Machine: the world and Portland |
 | `characters/` | Captain Waffle and Gizmo, for any game to use |
 | `linux/` | The Linux app installer and icon |
 | `tools/` | The scripts that generate the artwork |
@@ -804,4 +815,5 @@ The characters, artwork and questions are original. The puzzle drawings are gene
 
 - The Pong game's physics and computer opponent are adapted from [justin-harvey/test](https://github.com/justin-harvey/test).
 - Fonts: [Bangers](https://github.com/googlefonts/bangers) and [Comic Neue](https://github.com/crozynski/comicneue), plus [Fredoka](https://github.com/hafontia/Fredoka-One) for the numbers (the 1 and 7 in Bangers look nearly alike), all under the SIL Open Font License 1.1. The licenses are in `fonts/`.
+- The World Time Machine's old maps are made from Scotese, C.R., and Wright, N.M., 2018, PALEOMAP Paleodigital Elevation Models (PaleoDEMS) for the Phanerozoic, [doi:10.5281/zenodo.5460860](https://doi.org/10.5281/zenodo.5460860), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We made them smaller and smoother, filled tiny lakes, and added ice, plants and colors. Where each piece of land was comes from the [GPlates Web Service](https://gws.gplates.org) with the same PALEOMAP model.
 - Orbit Lab draws with [three.js](https://threejs.org) r160 (MIT License, included in `orbit-lab/three.min.js`). Its Earth and Ocean Lab's chart use coastlines from [Natural Earth](https://www.naturalearthdata.com) (public domain).

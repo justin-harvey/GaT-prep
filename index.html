@@ -1562,7 +1562,7 @@ function arcade(){
   <button class="btn big buildbtn" style="margin:12px 0 0;width:100%" onclick="go('builds')">🏗️ BUILD LAB: towers and bridges · FREE</button>
   <button class="btn big sciencebtn" style="margin:12px 0 0;width:100%" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST: escape the 3D lab · FREE</button>
   <button class="btn big earthbtn" style="margin:12px 0 0;width:100%" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB: dig, blast &amp; erupt · FREE</button>
-  <button class="btn big timebtn" style="margin:12px 0 0;width:100%" onclick="location.href='time-machine/index.html'">⏳ PORTLAND TIME MACHINE: see the harbor long ago · FREE</button>
+  <button class="btn big timebtn" style="margin:12px 0 0;width:100%" onclick="location.href='time-machine/index.html'">⏳ TIME MACHINE: ride back to the dinosaurs · FREE</button>
   <button class="btn big orbitbtn" style="margin:12px 0 0;width:100%" onclick="location.href='orbit-lab/index.html'">🚀 ORBIT LAB: launch, orbit &amp; land on the Moon · FREE</button>
   <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">🏠 Home</button>`;
 }
@@ -4888,7 +4888,7 @@ function home(){
   <button class="btn big buildbtn catchbtn" onclick="go('builds')">🏗️ BUILD LAB <span class="freepill">FREE!</span><br><small>Build wobbly towers and bridges that hold!</small></button>
   <button class="btn big sciencebtn catchbtn" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST <span class="freepill">FREE!</span><br><small>Explore a 3D lab and answer science questions to escape!</small></button>
   <button class="btn big earthbtn catchbtn" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB <span class="freepill">FREE!</span><br><small>Dig for fossils, blast craters and make volcanoes erupt!</small></button>
-  <button class="btn big timebtn catchbtn" onclick="location.href='time-machine/index.html'">${['shore-1','harbor-2','shore-4'].map(k=>`<img src="time-machine/${k}.webp" alt="" onerror="this.remove()">`).join('')}<br>⏳ PORTLAND TIME MACHINE <span class="freepill">NEW!</span><br><small>Slide from long ago to today in Portland, Maine!</small></button>
+  <button class="btn big timebtn catchbtn" onclick="location.href='time-machine/index.html'">${['world-3','harbor-2','world-4'].map(k=>`<img src="time-machine/${k}.webp" alt="" onerror="this.remove()">`).join('')}<br>⏳ TIME MACHINE <span class="freepill">NEW!</span><br><small>Ride from the dinosaurs to tall ships to today!</small></button>
   <button class="btn big orbitbtn catchbtn" onclick="location.href='orbit-lab/index.html'">🚀 ORBIT LAB <span class="freepill">FREE!</span><br><small>Build a rocket, sail across the ocean, or fly a seaplane!</small></button>
   ${animalsReady()?`<button class="btn big animalbtn catchbtn" onclick="location.href='orbit-lab/animal-lab.html'">${['whale','fox','sloth','elephant'].map(k=>`<img src="orbit-lab/icons/${k}.png" alt="" onerror="this.remove()">`).join('')}<br>ANIMAL LAB <span class="freepill">YOU OPENED IT!</span><br><small>Be a whale, a fox, a sloth and more!</small></button>`:''}
   ${checklist()}

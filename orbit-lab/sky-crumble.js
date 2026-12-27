@@ -35,12 +35,14 @@ function take(X,name){if(city[name])return;const l=city[name]=[];
  for(const c of LAND[name]||[]){const L={c,name:c.name,big:true,u:c.at[0],v:c.at[1],up:c.up??X.up(...c.at)-.3,tall:tall(c),r:Math.max(...c.shape.map(q=>q[1])),art:[],own:c.tiers?X.box.filter(b=>b.u===c.at[0]&&b.v===c.at[1]):[]};
   X.box=X.box.filter(b=>!L.own.includes(b));const keep=[];for(const g of X.art){const p=g.attributes.position;let far=0;for(let i=0;i<p.count;i+=3)far=Math.max(far,Math.hypot(p.getX(i)-L.u,-p.getZ(i)-L.v));(far<c.near?L.art:keep).push(g)}X.art=keep;l.push(L)}
  const h=t=>Math.max(...t.box.map(b=>b.y+b.h))-t.box[0].y,all=X.towers.map(t=>[h(t),t]).sort((a,b)=>b[0]-a[0]),pick=all.some(q=>q[0]>=TALL)?all.filter(q=>q[0]>=TALL):all.filter(q=>q[0]>=SOME).slice(0,3),gone=new Set();X.spires=[];
- for(const[H,t]of pick){const L={name:'',big:false,u:t.u,v:t.v,up:t.box[0].y,tall:H,r:Math.max(...t.box.map(b=>Math.hypot(b.w,b.d)/2)),box:t.box,roof:t.roof,spire:null};for(const b of t.box)b.tw=L;if(t.spire){gone.add(t.spire.g);const q=t.spire;L.spire={u:q.u,v:q.v,y:q.y,w:q.r*2,d:q.r*2,h:q.h,c:q.c,look:0,tw:L};X.spires.push(L.spire)}l.push(L)}
+ for(const[H,t]of pick){const L={name:'',big:false,u:t.u,v:t.v,up:t.box[0].y,tall:H,r:Math.max(...t.box.map(b=>Math.hypot(b.w,b.d)/2)),box:t.box,roof:t.roof,spire:null};for(const b of t.box)b.tw=L;for(const b of t.roof)b.of=L;if(t.spire){gone.add(t.spire.g);const q=t.spire;L.spire={u:q.u,v:q.v,y:q.y,w:q.r*2,d:q.r*2,h:q.h,c:q.c,look:0,tw:L};X.spires.push(L.spire)}l.push(L)}
+ // the points on lower buildings are drawn the same way, so the giant can squish them too (sky-stomp.js)
+ for(const t of X.towers)if(t.spire&&!gone.has(t.spire.g)){const q=t.spire;gone.add(q.g);X.spires.push({u:q.u,v:q.v,y:q.y,w:q.r*2,d:q.r*2,h:q.h,c:q.c,look:0})}
  X.art=X.art.filter(g=>!gone.has(g));for(const L of l)Object.assign(L,{state:'whole',t:0,top:L.tall,bits:null})}
 // the street picture still needs to know where the landmarks stand
 const shade=(name,X)=>{for(const L of city[name]||[])if(L.own)X.box.push(...L.own)};
 function build(name,g,X){const l=city[name];if(!l||l.g)return;l.g=g;const at=new Map(),spires=W.city.crowd(X.spires,new T.ConeGeometry(.5,1,6).translate(0,.5,0));if(spires)g.add(spires);
- const note=(list,crowd)=>list.forEach((b,i)=>at.set(b,[crowd,i]));note(X.box,g.crowds[0]);note(X.roof,g.crowds[1]);note(X.spires,spires);
+ const note=(list,crowd)=>list.forEach((b,i)=>at.set(b,[crowd,i]));note(X.box,g.crowds[0]);note(X.roof,g.crowds[1]);note(X.spires,spires);l.at=at;
  for(const L of l){L.G=new T.Group();L.G.position.set(L.u,L.up,-L.v);g.add(L.G);if(L.box)L.parts=[...L.box,...L.roof,...(L.spire?[L.spire]:[])].map(b=>at.get(b));
   else{const w=L.whole=new T.Group();w.position.copy(L.G.position).multiplyScalar(-1);if(L.art.length)w.add(W.kit.toy(W.kit.join(L.art),{flat:L.c.beams||L.c.sq?1:0}));if(L.own.length)w.add(W.city.crowd(L.own,W.city.unitBox()));L.G.add(w)}}}
 
@@ -72,7 +74,7 @@ function show(L,on){if(L.whole){L.whole.visible=on;return}if((L.saved===undefine
 function place(L,b,seen){if(b.m){b.m.visible=seen;b.m.position.copy(b.p);b.m.quaternion.copy(b.q);return}const[A0,B0]=L.inst.children;mt.compose(b.p,b.q,b.size).multiply(half);A0.setMatrixAt(b.i,seen?mt:none);B0.setMatrixAt(b.i,seen?mt:none);A0.instanceMatrix.needsUpdate=B0.instanceMatrix.needsUpdate=true}
 function paintBit(L,b,toy){if(b.m)return;const A0=L.inst.children[0];A0.setColorAt(b.i,W.kit.col(toy?TOY[(b.i*5+(b.i>>2))%6]:b.c));A0.instanceColor.needsUpdate=true}
 function settle(L){L.state='whole';L.top=L.tall;if(!L.G)return;show(L,true);if(!L.bits)return;for(const b of L.bits)if(b.m){L.G.remove(b.m);b.m.children.forEach(m=>m.geometry.dispose())}if(L.inst){L.G.remove(L.inst);L.inst.children.forEach(m=>{m.geometry.dispose();m.dispose()})}L.bits=L.inst=null}
-function reset(){out=[];last=null;for(const k in city)for(const L of city[k])if(L.state!=='whole')settle(L)}
+function reset(){popAll();out=[];last=null;for(const k in city)for(const L of city[k])if(L.state!=='whole')settle(L)}
 
 // ---------- Falling down and getting up ----------
 const dust=(L,x,y,z,n,k)=>{const R=A.now(),tan=['#efe6d8','#ffffff','#e0d3c0'];for(let i=0;i<n;i++){const[a,b]=R.fwd(L.u+x+(Math.random()-.5)*10*k,L.v-z+(Math.random()-.5)*10*k),q=Math.random()*6.283,s=2+Math.random()*7*k;A.puff(a,b,y+L.up+Math.random()*7*k,Math.cos(q)*s,Math.sin(q)*s,1+Math.random()*4,(1.7+Math.random()*2.3)*k,1.1+Math.random()*1.1,W.kit.col(tan[i%3]),2)}};
@@ -95,11 +97,23 @@ function move(L,dt){const R=A.now(),wall=R.env.wall;L.t+=dt;
      const roof=up<57&&[[5,0],[-5,0],[0,5],[0,-5]].filter(q=>wall(e+q[0],n+q[1],up+1.2)&&!wall(e+q[0],n+q[1],up+9)).length>3;if(roof)floor=b.p.y;else{b.v.y=5+Math.random()*5;b.v.x*=-.8;b.v.z*=-.8;b.through=true}}
    if(b.p.y<=floor&&b.v.y<0){b.p.y=floor;if(onLand<0){wet(L,b.p.x,b.p.z,1);b.st='float';b.v.set(0,0,0)}else{if(b.hops<3)dust(L,b.p.x,b.p.y,b.p.z,b.hops?1:2,.6);b.hops++;b.v.set(b.v.x*.5,-b.v.y*.26,b.v.z*.5);b.w*=.5;if(b.hops>3||b.v.y<2.5){b.st='rest';b.v.set(0,0,0)}}}
    place(L,b,true)}
-  if(busy)L.t=0;else if(L.t>4.5){if(!lots().some(M=>M.state==='up'))out.push('up');L.state='up';L.t=0;L.bits.filter(b=>b.st==='rest'||b.st==='float').sort((a,b)=>a.z-b.z).forEach((b,i)=>{b.st='rise';b.home2=false;b.t0=i*.055;b.a=b.p.clone();b.b=b.q.clone()})}}
+  if(busy)L.t=0;else if(L.t>4.5&&!(A.crumble.wait&&A.crumble.wait(L))){if(!lots().some(M=>M.state==='up'))out.push('up');L.state='up';L.t=0;L.bits.filter(b=>b.st==='rest'||b.st==='float').sort((a,b)=>a.z-b.z).forEach((b,i)=>{b.st='rise';b.home2=false;b.t0=i*.055;b.a=b.p.clone();b.b=b.q.clone()})}}
  else{let left=0;for(const b of L.bits)if(b.st==='rise'&&!b.home2){const k=clamp((L.t-b.t0)/.85,0,1),e=k*k*(3-2*k);left+=k<1;b.p.set(mix(b.a.x,b.home[0],e),mix(b.a.y,b.home[1],1-(1-k)**3)+Math.sin(k*Math.PI)*6,mix(b.a.z,b.home[2],e));b.q.copy(b.b).slerp(q1.identity(),e);place(L,b,true);if(k>=1){b.home2=true;paintBit(L,b,false)}}
   if(!left){settle(L);dust(L,0,2,0,8,.8);if(!busy())out.push('done')}}}
 const busy=()=>lots().some(L=>L.state!=='whole');
 
+// ---------- For the supersize T. rex (sky-stomp.js) ----------
+// knocks down every tower that touches one of these spots: [u, v, how wide]. h: which way he is going
+function smash(spots,h,n=99){let k=0;for(const L of lots())if(L.state==='whole'&&k<n)for(const[u,v,r]of spots){const x=u-L.u,z=L.v-v;if(L.box?!L.box.some(b=>b.y-L.up<30&&Math.abs(x)<b.w/2+r&&Math.abs(z)<b.d/2+r):Math.hypot(x,z)>L.r+r)continue;knock(L,{h,v:0,roll:0},clamp(x,-L.r,L.r),8,clamp(z,-L.r,L.r));k++;break}return k}
+// kicks the blocks that lie around his feet
+function kick(u,v,r,h){const a=(h-A.now().c.face)*D,s=Math.random;let k=0;for(const L of lots())if(L.state==='down'&&Math.hypot(L.u-u,L.v-v)<L.r+r+90)for(const b of L.bits)if((b.st==='rest'||b.st==='float')&&Math.hypot(b.p.x+L.u-u,L.v-b.p.z-v)<r&&k<14){k++;b.st='fall';b.hops=1;b.through=true;b.v.set(Math.sin(a)*(16+s()*16)+(s()-.5)*12,9+s()*13,-Math.cos(a)*(16+s()*16)+(s()-.5)*12);b.w=2+s()*4}return k}
+// Low buildings are squishy toys: they go flat under his feet and pop back up when he has walked on
+let flat=[],homes={};const lows=()=>{const R=A.now(),l=R&&city[R.name];if(!l||!l.at)return new Map();if(homes[R.name])return homes[R.name];const m=new Map(),grid=new Map();for(const[b,[g,i]]of l.at){if(b.tw||b.of||!g)continue;const k=b.u.toFixed(1)+','+b.v.toFixed(1);let q=m.get(k);if(!q)m.set(k,q={u:b.u,v:b.v,y:1e9,r:0,h:0,parts:[],k:1,t:0,on:false});q.y=Math.min(q.y,b.y);q.r=Math.max(q.r,Math.min(b.w,b.d)/2);q.h=Math.max(q.h,b.y+b.h);q.parts.push([g,i,b])}for(const q of m.values()){const k=Math.round(q.u/60)+','+Math.round(q.v/60);grid.has(k)?grid.get(k).push(q):grid.set(k,[q])}return homes[R.name]=grid};
+const mq=new T.Matrix4();function press(q,k){q.k=k;for(const[g,i,b]of q.parts)for(const c of g.children){c.getMatrixAt(i,mq);const e=mq.elements;e[5]=b.h*k;e[13]=q.y+(b.y-q.y)*k;c.setMatrixAt(i,mq);c.instanceMatrix.needsUpdate=true}}
+function squash(u,v,r){const G=lows();let n=0;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)for(const q of G.get(Math.round(u/60)+i+','+(Math.round(v/60)+j))||[])if(Math.hypot(q.u-u,q.v-v)<r+q.r){q.t=0;if(q.on)continue;if(!flat.includes(q))flat.push(q);q.on=true;n++}return n}
+function popAll(){for(const q of flat){press(q,1);q.on=false;q.t=0}flat=[]}
+// far(u, v): has he walked on? Gives how many popped up just now
+function squishTick(dt,far){let n=0;for(const q of flat){q.t+=dt;if(q.on){if(q.k>.1)press(q,Math.max(.09,q.k-dt*8));if(q.t>5&&far(q.u,q.v)){q.on=false;q.t=0;n++}}else{const k=Math.min(1,q.t/.7);press(q,k>=1?1:mix(.09,1,1-Math.pow(1-k,3)*Math.cos(k*7)))}}flat=flat.filter(q=>q.on||q.k!==1);return n}
 // ---------- For the plane, the camera and the falling blocks ----------
 // what the plane bumps into: the towers only when they can't crumble. The camera and the blocks use wall: every tower that stands
 const falls=o=>!!o.tw,skip=()=>A.crumble.on()?falls:null,fallen=o=>!!o.tw&&o.tw.state!=='whole';
@@ -107,5 +121,5 @@ const marks=(name,u,v,z,all)=>{if(!all&&A.crumble.on())return false;for(const L 
 const top=(name,u,v,all)=>{let h=0;if(!all&&A.crumble.on())return h;for(const L of city[name]||[])if(L.big&&L.state==='whole'){const d=Math.hypot(u-L.u,v-L.v),q=L.c.shape;for(let i=q.length;i--;)if(d<q[i][1]+12){h=Math.max(h,q[i][0]+L.up);break}}return h};
 // where to look to watch the last one fall: x, y in the world
 const spot=()=>last?A.now().fwd(last.u,last.v):null;
-A.crumble={LAND,TALL,on:()=>false,take,shade,build,reset,check,skip,fallen,marks,top,spot,here:()=>last,lots,busy};A.extra.push(tick);
+A.crumble={smash,kick,squash,squishTick,popAll,flat:()=>flat,lows,LAND,TALL,on:()=>false,take,shade,build,reset,check,skip,fallen,marks,top,spot,here:()=>last,lots,busy};A.extra.push(tick);
 })();

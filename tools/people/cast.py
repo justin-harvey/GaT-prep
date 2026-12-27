@@ -162,6 +162,31 @@ def today(name,woman=False,pack=False):
     if pack: parts.append(dict(F=lambda p:(lambda x,y,z:ell((x,y,z),(0,.300,.165),(.125,.190,.075)))(*b.T(p)),paint=C(['#22314f','#c8283a','#3f9f57','#8f5fb4']),tris=(1,40),bones=['chest'],res=.0085))
     else: parts.append(dict(F=lambda p:smax(b.legs(p,(.066,.052,.050,.034)),p[1]-.60,.01),paint=[tint(SKIN[s][0]) for s in K],tris=(1,40),many=1,bones=['shin'],box=((-.62,-.01,-.75),(.62,.8,.62)),res=.0080))
     return person(name,b,parts,4,crowd=True)
+def kid(name='kid'):
+    """a child of about seven today, 1.2 m tall, who waves. He or she stands next to the animals of long ago to show how big they were (World Time Machine)"""
+    b=Body(hip=.86,hs=1.54,wide=.98,child=True,armR=((.330,1.215,-.030),(.375,1.450,-.070),(.05,1,-.10),(-1,.1,.1)),armL=((-.235,1.120,.030),(-.255,.900,-.030),(0,-1,-.12),(.3,0,-1))); K=['tan','fair','deep']; HR=['#3a261c','#8a5a34','#1f181a']; C=lambda l:[cloth(c,shade=.12) for c in l]
+    tee=lambda p:smin(smax(b.shirt(p,.020,r=(.066,.066,.062),to=.34),-b.T(p)[1],.01),b.skirt(p,.18,-.110,(.160,.134),(.190,.162),0),.05)
+    parts=[dict(F=b.head,paint=[skinned(b,SKIN[s]) for s in K],tris=(4000,230),fine=1,bones=['head','neck','chest'],box=((-.21,1.20,-.32),(.21,2.05,.30)),res=.0060),dict(F=lambda p:b.scalp(p,out=.006,top=.062,low=-.020,back=-.066),paint=[hair(c) for c in HR],tris=(1000,60),many=1,bones=['head'],box=((-.2,1.3,-.3),(.2,2.05,.3)),res=.0065),
+     dict(F=lambda p:np.minimum(b.hands(p),np.minimum(b.sleeve(p,0,(.050,.042,.030)),b.sleeve(p,1,(.050,.042,.030)))),paint=[tint(SKIN[s][0]) for s in K],tris=(1900,160),many=1,bones=['arm','fore','hand'],res=.0064),dict(F=tee,paint=C(['#e63946','#2F80ED','#ffd23f']),tris=(1700,150),bones=['chest','hips','arm'],res=.0080),
+     dict(F=lambda p:b.pants(p,(.096,.084,.070),end=.62,t=.014,flare=.004),paint=C(['#33415e','#c9a86a','#3f7f57']),tris=(1000,90),bones=['hips','thigh'],res=.0085),dict(F=lambda p:smax(b.legs(p,(.062,.054,.050,.036)),p[1]-.62,.01),paint=[tint(SKIN[s][0]) for s in K],tris=(700,50),many=1,bones=['shin','thigh'],box=((-.62,-.01,-.75),(.62,.8,.62)),res=.0080),
+     dict(F=lambda p:b.shoe(p,.060,.048,.180),paint=[tint('#f4f1ea',('#ffffff',.06,.4))]*3,tris=(700,60),many=1,bones=['foot','shin'],box=((-.62,-.01,-.75),(.62,.3,.62)),res=.0065)]
+    return person(name,b,parts+face(b,False,('#b8625a','#c0665c','#7a3a34'),['#3a261c','#6b4630','#1f181a']),3,eye=('#5a3a22','#3a2414'),scale=.70)
+def villager(name,kind):
+    """people of long ago, for the World Time Machine. kind: woman or man (the first farms and the first cities, in plain wraps of hide or linen), sailor (the Pacific, in a cloth beaten from bark). Their clothes, hair and colors are guesses"""
+    w=kind=='woman'; s=kind=='sailor'
+    b=Body(woman=True,armR=((.235,1.125,.020),(.150,1.020,-.215),(-.65,.05,-.6),(0,1,-.2)),armL=((-.240,1.130,.030),(-.170,1.010,-.205),(.65,.05,-.6),(0,1,-.2))) if w else Body(wide=1.03,armR=((.262,1.160,-.010),(.300,1.040,-.250),(-.05,.25,-1),(-1,.2,0)),armL=((-.250,1.135,.045),(-.262,.890,-.030),(0,-1,-.12),(.3,0,-1)))
+    K=('tan','warm','deep') if not s else ('warm','deep','tan'); HR=('#2a1c1a','#231a1c','#3a2620'); C=lambda l:[cloth(c,shade=.16) for c in l]
+    wrap=(lambda p:smin(smax(smax(b.torso(p)-.018,-(b.T(p)[1]-.0),.01),b.T(p)[1]-.385-.42*b.T(p)[0]*1.,.008),b.skirt(p,.20,-.66,(.142,.116),(.215,.190),.035,8),.05)) if w else (lambda p:b.skirt(p,.135,-.36 if not s else -.30,(.156,.122),(.196,.168),.045,9))
+    belt=lambda p:(lambda x,y,z:smax((L(x/(.146 if w else .164),z/(.120 if w else .130))-1)*.12,abs(y-(.165 if w else .105))-.018,.006))(*b.T(p))
+    hr=(lambda p:np.minimum(b.scalp(p,out=.004,top=.068,low=-.055,back=-.10),b.onhead(p,(0,.030,.120),(0,-.02,.135),.040,.034))) if w else (lambda p:b.scalp(p,out=.004,top=.064,low=-.030,back=-.075)) if not s else (lambda p:np.minimum(b.scalp(p,out=.004,top=.066,low=-.04,back=-.08),b.onhead(p,(0,.105,.045),(0,.115,.050),.036)))
+    beard=lambda p:(lambda x,y,z:b.hs*smax(smax(smin(ell((abs(x),y,z),(0,-.060,-.036),(.075,.064,.078)),ell((x,y,z),(0,-.095,-.066),(.040,.034,.032)),.02)-.0020*np.sin(x*150+y*40)*np.sin(y*120),y+.020-.55*abs(x),.006),-ell((x,y-7*x*x,z),(0,-.0585,-.110),(.024,.0085,.03)),.004))(*b.h(p))
+    skin=lambda p:smin(np.minimum(b.hands(p,True),np.minimum(b.sleeve(p,0,(.060,.047,.030)),b.sleeve(p,1,(.060,.047,.030)))),b.torso(p),.03); leg=lambda p:np.minimum(b.legs(p,(.078,.058,.060,.042)),b.shoe(p,.055,.040,.170,flat=True))
+    band=lambda p:b.band(wrap,-.60 if w else -.31 if not s else -.25,-.56 if w else -.27 if not s else -.13,teeth=1 if s else 0,n=9 if s else 20)(p)
+    parts=[dict(F=b.head,paint=[skinned(b,SKIN[k]) for k in K],tris=(4000,220),fine=1,bones=['head','neck','chest'],box=((-.21,1.20,-.32),(.21,2.05,.30)),res=.0060),dict(F=hr,paint=[hair(c) for c in HR],tris=(1300,80),many=1,bones=['head'],box=((-.2,1.3,-.3),(.2,2.05,.3)),res=.0064),
+     dict(F=skin,paint=[tint(SKIN[k][0],(SKIN[k][1],.12),('#000000',lambda p,n:ss(0,-1,n[:,1])*.10)) for k in K],tris=(3000,220),many=1,bones=['arm','fore','hand','chest'],res=.0072),dict(F=wrap,paint=C(('#e8dcc0','#d9b98a','#c98a5a') if not s else ('#c98a4a','#e0c391','#a8603a')),tris=(2300,170),bones=['hips','thigh','chest'] if w else ['hips','thigh'],res=.0082),
+     dict(F=belt,paint=C(('#a8452f','#5a4636','#3f5f6b') if not s else ('#5a2f22',)*3),tris=(420,36),bones=['hips'],res=.0065),dict(F=band,paint=C(('#a8452f','#8a4a2a','#e8dcc0') if not s else ('#4a2a20','#7a3a26','#f0dfba')),tris=(1100,40),many=1,bones=['hips'],res=.0062),dict(F=leg,paint=[tint(SKIN[k][0],(SKIN[k][1],.12)) for k in K],tris=(1500,110),many=1,bones=['shin','thigh','foot'],box=lower(b),res=.0080)]
+    if kind=='man': parts.append(dict(F=beard,paint=[hair(c) for c in HR],tris=(900,50),many=1,bones=['head'],box=((-.16,1.35,-.30),(.16,1.75,.16)),res=.0052))
+    return person(name,b,parts+face(b,False,('#a8554a','#9c4a3c','#8a3f33'),'#241a1c'),3)
 def crowd(name='crowd'):
     """light copies for people far away: a few hundred triangles each, all in one file"""
     o={}; two=lambda a:base64.b64encode(np.asarray(a,'<i2').tobytes()).decode(); one=lambda a:base64.b64encode(np.asarray(a).astype(np.int8 if a.min()<0 else np.uint8).tobytes()).decode()
@@ -169,6 +194,6 @@ def crowd(name='crowd'):
         o[n]=dict(v=two(np.round(m['v']*8000)),n=one(np.round(m['n']*127)),t=two(m['t']),c=[one(np.round(np.clip(c[:,:3]**.96,0,1)*255)) for c in m['c']]); print(n,len(m['t']),'triangles')
     f=os.path.join(OUT,'crowd.js'); open(f,'w').write('// People far away. Made by tools/people/cast.py.\nwindow.CROWDS='+json.dumps(o,separators=(',',':'))+';\n'); print('crowd',os.path.getsize(f)//1024,'KB')
 STAND=dict(hip=.92,back=0.,lean=7,nod=12,legR=((.130,.500,-.040),(.165,.085,.010),(.35,0,-1)),legL=((-.130,.500,-.020),(-.165,.085,.040),(-.35,0,-1)),armR=((.265,1.130,-.080),(.130,1.090,-.330),(-.35,.10,-1),(-.1,1,0)),armL=((-.265,1.130,-.060),(-.110,1.010,-.310),(.35,.10,-1),(.1,1,0)))
-CAST={'wabanaki-woman':wabanaki_woman,'wabanaki-man':wabanaki_man,'wabanaki-child':lambda:wabanaki_man('wabanaki-child',child=True),'clam-digger':clam_digger,'fisherman':fisherman,'fisherman-hauling':lambda:fisherman('fisherman-hauling',**STAND),'townsman':townsman,'townswoman':townswoman,'townsboy':lambda:townsman('townsboy',kind='boy'),'crowd':crowd}
+CAST={'wabanaki-woman':wabanaki_woman,'wabanaki-man':wabanaki_man,'wabanaki-child':lambda:wabanaki_man('wabanaki-child',child=True),'clam-digger':clam_digger,'fisherman':fisherman,'fisherman-hauling':lambda:fisherman('fisherman-hauling',**STAND),'townsman':townsman,'townswoman':townswoman,'townsboy':lambda:townsman('townsboy',kind='boy'),'kid':kid,'villager-woman':lambda:villager('villager-woman','woman'),'villager-man':lambda:villager('villager-man','man'),'sailor':lambda:villager('sailor','sailor'),'crowd':crowd}
 if __name__=='__main__':
     for n in sys.argv[1:] or CAST: CAST[n]()

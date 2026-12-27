@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The World Time Machine · Brain Blasters</title>
+<link rel="icon" type="image/png" href="icons/ages.png">
+<link rel="apple-touch-icon" href="icons/ages.png">
+<meta name="description" content="Spin the Earth and slide through 200 million years. Watch one big land split apart, seas rise, ice come and go, and find Maine the whole way. Free, for kids.">
+<script src="../pictures.js?v=4f4fac77"></script>
+<link rel="stylesheet" href="fonts.css?v=837df6b8">
+<link rel="stylesheet" href="animal-kit.css?v=388dcd75">
+<link rel="stylesheet" href="time-machine.css?v=ac88c7bd">
+<style>
+:root{--sky:#2a1f5c}#load.go{background:#2a1f5ce6}#coach{max-width:min(330px,calc(100vw - 140px))}#coach p{font-size:19px}
+#yr{display:grid;justify-items:center;gap:2px;min-width:158px;line-height:1}#yr b{font:400 34px/1 'Bangers';white-space:nowrap}#yr small{font:700 16px/1 'Comic Neue','Comic Sans MS',sans-serif;letter-spacing:0;color:var(--dim)}
+#tw input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#dd8350,#e9c46a 14%,#5fc36a 30%,#4fc3d9 44%,#7fd3f2 52%,#e6f4ff 62%,#fff 66%,#b7dc8f 76%,#e3b27a 86%,#7aa7f0)}#tw input::-moz-range-track{background:linear-gradient(90deg,#dd8350,#e9c46a 14%,#5fc36a 30%,#4fc3d9 44%,#7fd3f2 52%,#e6f4ff 62%,#fff 66%,#b7dc8f 76%,#e3b27a 86%,#7aa7f0)}
+#tL button{font-size:23px!important;min-width:30px;padding:0;line-height:1}#tL button.on{font-size:29px!important}
+#tw{padding-bottom:50px!important}#tL{bottom:17px!important}#real{position:absolute;left:0;right:14px;bottom:0;display:flex;align-items:center;gap:10px;font-size:13px;line-height:1;color:var(--dim);white-space:nowrap}#real div{flex:1;position:relative;height:5px;border-radius:5px;background:#cfd6ea}#real i{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:var(--red);border:2.5px solid var(--ink)}
+#spots .lb{pointer-events:none;font-size:15px;box-shadow:1.5px 1.5px 0 var(--ink)}#spots{position:absolute;inset:0;overflow:hidden}#spots .me{background:#ff4d5e;color:#fff;font:400 19px/1 'Bangers';letter-spacing:.6px;padding:4px 10px}
+#veil{position:absolute;inset:0;background:#dff3ff;opacity:0;pointer-events:none;transition:opacity .25s}#veil.on{opacity:1}#mini{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 58px);width:92px;height:92px;padding:0;border-radius:50%;border:3px solid var(--ink);background:#2a1f5c;box-shadow:3px 3px 0 var(--ink);overflow:hidden;cursor:pointer;pointer-events:auto}#mini[hidden]{display:none}#mini canvas{width:100%;height:100%;display:block}
+#play.close #gmB,#play.close #meB,#play.close #naB{display:none}#tbar .y{background:var(--yellow)}
+.pin{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:#cdeeff;box-shadow:2px 2px 0 var(--ink);padding:0;overflow:hidden;cursor:pointer;pointer-events:auto;display:grid;place-items:center;will-change:transform}.pin img{width:60px;height:45px;object-fit:cover}.pin i,.chip i{font-style:normal;font-size:27px;line-height:1}.pin.ok{background:#c9f3d9}
+#row .chip{display:grid;grid-template-columns:58px 1fr;gap:9px;align-items:center;justify-items:start;text-align:left;width:206px;min-height:56px;padding:4px 10px 4px 5px;border-radius:14px;font:400 20px/1.05 'Bangers';letter-spacing:.4px}#row .chip img,#row .chip i{width:58px;height:44px;border-radius:9px;background:#cdeeff;object-fit:cover;display:grid;place-items:center}#row .chip.ok{background:#d6f8e4}
+@media(min-width:1001px) and (min-height:461px){#fact{top:156px}}#play.gaming>:not(#game):not(#toast):not(#fact){visibility:hidden!important}#game{position:absolute;inset:max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));margin:auto;width:min(860px,calc(100vw - 20px));height:min(680px,calc(100vh - 20px));padding:12px 16px;display:flex;flex-direction:column;gap:8px;overflow:hidden}#game[hidden]{display:none}#game header{display:flex;justify-content:space-between;align-items:center}#game h2{margin:0;font-size:34px;color:#b0252f}#game header .btn{min-width:48px;min-height:46px}
+#gT{margin:0;font-size:21px;line-height:1.3;min-height:2.6em;text-align:center;display:grid;place-items:center}#game .gb{display:flex;gap:12px;justify-content:center}#game .gb .btn{font:400 23px/1 'Bangers';letter-spacing:.5px;min-height:52px;padding:8px 20px;border-radius:15px}#game .gb .btn:disabled{opacity:.4}
+#pz{flex:1;min-height:0;width:100%;background:#7fcdf0;border:3px solid var(--ink);border-radius:16px;touch-action:none}#pz text{font:400 9px/1 'Bangers';fill:#130d2b;text-anchor:middle;pointer-events:none}#pz .m{text-anchor:end;font-size:11px;fill:#b0252f;stroke:#fff;stroke-width:2.4px;paint-order:stroke}.pc{cursor:grab}.pc[hidden]{display:none}.pc.up{cursor:grabbing;filter:drop-shadow(2px 3px 0 #130d2b66)}.gh{fill:#ffffff55;stroke:#fff;stroke-width:1.4;stroke-dasharray:4 3;opacity:0;pointer-events:none;transition:opacity .4s}
+.wq{flex:1;min-height:0;display:grid;justify-items:center;align-content:center;gap:4px}.wq img{height:min(230px,30vh);aspect-ratio:4/3;object-fit:contain;background:#cdeeff;border:3px solid var(--ink);border-radius:18px}.wq b{font:400 30px/1 'Bangers';letter-spacing:.6px}.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.bin{font:inherit;color:inherit;background:#fff6df;border:3px solid var(--ink);border-radius:15px;box-shadow:3px 3px 0 var(--ink);padding:8px 6px;display:grid;justify-items:center;align-content:start;gap:4px;min-height:148px;cursor:pointer}.bin i{font-style:normal;font-size:34px;line-height:1}.bin span{font-weight:700;font-size:16px;line-height:1.15}.bin div{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.bin div img{width:48px;height:36px;object-fit:contain}.bin.yes{background:#a9efc0}.bin.nope{animation:nope .35s}@keyframes nope{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.dayg{flex:1;min-height:0;display:flex;gap:26px;justify-content:center;align-items:center}.what{width:min(240px,34vw);height:min(180px,28vh);display:grid;place-items:center;background:#cdeeff;border:3px solid var(--ink);border-radius:18px;overflow:hidden}.what img{width:100%;height:100%;object-fit:contain}.what i{font-style:normal;font-size:96px;line-height:1}#ck{height:min(250px,34vh);width:min(250px,40vw)}#ck text{font:400 14px/1 'Bangers';text-anchor:middle;fill:#130d2b}#gH{font:400 30px/1 'Bangers';letter-spacing:.6px;text-align:center;color:#2F55A4;margin-bottom:26px}
+.strip{position:relative;padding:0 12px 26px}.strip input{width:100%;height:42px;margin:0;appearance:none;-webkit-appearance:none;background:none;touch-action:none;display:block}.strip input::-webkit-slider-runnable-track{height:20px;border-radius:12px;border:3px solid var(--ink);background:linear-gradient(90deg,#26306e,#26306e 18%,#ffb27a 25%,#8fd8ff 34%,#8fd8ff 66%,#ff9f6a 75%,#26306e 84%)}.strip input::-moz-range-track{height:16px;border-radius:12px;border:3px solid var(--ink);background:linear-gradient(90deg,#26306e,#26306e 18%,#ffb27a 25%,#8fd8ff 34%,#8fd8ff 66%,#ff9f6a 75%,#26306e 84%)}.strip input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:30px;height:40px;margin-top:-13px;border-radius:10px;background:var(--yellow);border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}.strip input::-moz-range-thumb{width:24px;height:34px;border-radius:10px;background:var(--yellow);border:3px solid var(--ink)}.lab{position:absolute;left:26px;right:26px;bottom:0;display:flex;justify-content:space-between;font-weight:700;font-size:16px}.lab span{width:0;display:flex;justify-content:center;white-space:nowrap}.mk{position:absolute;left:27px;right:27px;top:-26px;height:0}.mk span{position:absolute;transform:translateX(-50%)}.mk img{width:44px;height:33px;object-fit:contain}.mk i{font-style:normal;font-size:27px}
+.fin{position:absolute;inset:0;background:#fffbf0ee;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:20px}.fin>b{font:400 42px/1.1 'Bangers';letter-spacing:.8px;color:#b0252f}.gm{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;text-align:left;font:inherit;color:inherit;background:#fff6df;border:3px solid var(--ink);border-radius:15px;box-shadow:3px 3px 0 var(--ink);padding:8px 12px;cursor:pointer}.gm.ok{background:#d6f8e4}.gm i{font-style:normal;font-size:38px;line-height:1}.gm b{display:block;font:400 25px/1.1 'Bangers';letter-spacing:.5px}.gm small{font-size:16.5px}.gm em{font-style:normal;font-size:28px}#gl4{display:grid;gap:9px}.ride{text-align:center}
+@media(max-width:640px){#game{padding:10px 11px;height:min(680px,calc(100vh - 20px))}#game h2{font-size:27px}#gT{font-size:18px}.bins{grid-template-columns:1fr 1fr;gap:8px}.bin{min-height:112px;grid-template-columns:auto 1fr;justify-items:start;align-items:center;padding:7px 9px}.bin div{grid-column:1/3}.bin span{font-size:15px;text-align:left}.what i{font-size:62px}.dayg{gap:12px}.lab{font-size:14px}#gH{font-size:26px}#pz text{font-size:10px}}
+@media(max-height:460px){#game{padding:7px 14px;gap:4px}#game h2{font-size:23px}#game header .btn{min-height:40px;min-width:42px}#game header{margin-bottom:-6px}#gT{font-size:16px;min-height:1.3em;line-height:1.2}.bin{min-height:96px;padding:5px;gap:2px}.bin i{font-size:24px}.bin span{font-size:13.5px}.bin div img{width:36px;height:27px}.wq{grid-template-columns:auto auto;justify-content:center;gap:14px;align-items:center}.wq img{height:104px}.wq b{font-size:24px}.what{height:96px;width:140px}.what i{font-size:58px}#ck{height:112px;width:112px}#gH{font-size:22px}#game .gb .btn{min-height:42px;font-size:19px;padding:5px 16px}.fit{padding-right:14px}.fit .gb{position:absolute;right:26px;bottom:18px;flex-direction:column}.strip{padding-bottom:22px}.gm{padding:4px 10px}#gl4{grid-template-columns:1fr 1fr}.gm i{font-size:28px}.gm b{font-size:20px}.gm small,.ride{display:none}#gH{margin-bottom:14px}.gm{grid-template-columns:36px 1fr auto}}
+@media(min-aspect-ratio:115/100){#play:not(.close) #row{flex-direction:column;flex-wrap:nowrap;align-items:flex-end;top:47%;bottom:auto;transform:translateY(-50%);left:auto}#play.close #coach{max-width:360px}#card{top:64px}}
+@media(max-aspect-ratio:115/100){#row .chip{width:calc(50% - 6px);max-width:230px}#card{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 68px);left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 20px))}}
+@media(max-width:640px){#play.close #row{flex-wrap:nowrap}#play.close #row .btn{white-space:nowrap}#play.close #row .sm span{display:none}#mini{width:72px;height:72px}#card{left:10px;right:10px;transform:none;width:auto}#row .chip{font-size:17.5px;grid-template-columns:48px 1fr;min-height:50px}#row .chip img,#row .chip i{width:48px;height:37px}#coach p{font-size:17px}#tL button{font-size:17px!important;min-width:22px}#tL button.on{font-size:22px!important}}
+@media(max-height:460px){#mini{width:66px;height:66px;top:58px}#card{top:52px!important;width:290px}#play.close #coach{visibility:visible!important}#row .chip{width:158px;min-height:44px;font-size:16px;grid-template-columns:40px 1fr;padding:2px 7px 2px 4px}#row .chip img,#row .chip i{width:40px;height:31px}#row .chip i{font-size:21px}#play:not(.close) #row{gap:6px}#yr{min-width:112px}#yr b{font-size:25px}#yr small{font-size:13px}#tw{padding-bottom:42px!important}#coach{max-width:210px;padding:7px 10px}#coach p{font-size:15px}#tL button{font-size:19px!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="load"><img class="who" src="icons/ages.webp" alt=""><h1>THE WORLD TIME MACHINE</h1><div id="bar"><i></i></div><p id="loadT">Spinning the Earth backward…</p><p style="font-size:14px;opacity:.85;position:absolute;left:16px;right:16px;bottom:max(12px,env(safe-area-inset-bottom))">Old maps: Scotese &amp; Wright, 2018, PALEOMAP PaleoDEMs (CC BY 4.0), doi:10.5281/zenodo.5460860, redrawn by us. Land paths: GPlates Web Service.</p></div>
+<canvas id="gl" aria-label="The Earth in 3D, long ago. Drag to spin it."></canvas>
+<div id="veil"></div>
+<section id="play" hidden>
+ <div id="spots"></div>
+ <div id="coach" class="card"><div id="ticks" aria-hidden="true"></div><p id="cT" aria-live="polite"></p></div>
+ <div id="tbar"><button class="btn" id="gmB" aria-label="Time games">🎮</button><button class="btn" id="meB" aria-label="Find Maine">📍</button><button class="btn" id="naB" aria-label="Show the names">🏷️</button><button class="btn" id="menuB" aria-label="Pause">⏸</button></div>
+ <button id="mini" hidden aria-label="Back to the globe"><canvas width="184" height="184"></canvas></button>
+ <div id="card" class="card" hidden></div>
+ <div id="game" class="card" role="dialog" aria-label="Time games" hidden></div>
+ <div id="time" class="card"><div id="yr"><b></b><small></small></div><div id="tw"><input type="range" id="tR" min="0" max="11" step="0.01" value="0" aria-label="Slide through time"><div id="tL"></div><div id="real" aria-hidden="true">Real time<div><i id="realI"></i></div></div></div><button class="btn" id="goB" aria-label="Let time run">▶</button><button class="btn" id="nowB" aria-label="Hold to see today">👁<br>Today</button></div>
+ <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
+ <div id="row"></div>
+ <div id="stick" class="card" hidden><div id="knob"></div></div>
+ <div id="toast" class="card" role="status"></div>
+</section>
+<div id="modal" hidden><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
+</div>
+<script src="ready.js?v=f24133e4"></script>
+<script src="three.min.js?v=170c6789"></script>
+<script src="ages-maps.js?v=516140f8"></script>
+<script src="ages-globe.js?v=f05a6451"></script>
+<script src="ocean-smooth.js?v=6455d708"></script>
+<script src="animal-rules.js?v=553c4255"></script>
+<script src="animal-stage.js?v=1d25e079"></script>
+<script src="animal-plants.js?v=309404a5"></script>
+<script src="ages-places.js?v=106b6780"></script>
+<script src="ages-lands.js?v=dcc48384"></script>
+<script src="way-back.js?v=6875f464"></script>
+<script src="ages-stories.js?v=e4fc9b29"></script>
+<script src="animal-kit.js?v=5c8131e0"></script>
+<script src="ages-pieces.js?v=2fce68d5"></script>
+<script src="ages-games.js?v=f6e1e8a1"></script>
+<script src="ages-game.js?v=68ae07fa"></script>
+</body>
+</html>

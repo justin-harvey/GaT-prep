@@ -20,6 +20,9 @@ That writes `orbit-lab/animals/lion.js`. Then open `compare.html` in a browser t
 | `elephant.py` | Both elephants. `desertelephant.py` and `forestelephant.py` each make one |
 | `heron.py`, `horse.py` | The great blue herons and the working horses in the Fort Time Machine. The horse starts from the zebra's shape |
 | `flamingochick.py`, `gentoochick.py`, `sealion.py`, `elephantcalf.py`, `harpyeagle.py`, `youngeagle.py`, `eaglet.py`, `puma.py` | The chicks from Be the Flamingo and Be the Penguin, the sea lion who chases the penguin, the calf from Be the Forest Elephant, the harpy eagle from Be the Sloth, the young ones from Be the Bald Eagle, and the puma from Be the Guanaco. They aren't among the 50 animals in the journal |
+| `longago.py` | What the animals of the World Time Machine share: bumpy skin, plates, round feet, long smooth necks and tails, and a mouth that opens |
+| `trex.py`, `triceratops.py`, `stegosaurus.py`, `brachiosaurus.py`, `archaeopteryx.py`, `eohippus.py`, `ambulocetus.py`, `woollymammoth.py`, `groundsloth.py` | The nine animals of the World Time Machine. The mammoth starts from the elephant's shape. `python3 tools/ages/portraits.py` takes their pictures |
+| `plesiosaur.py`, `giantpenguin.py`, `sheep.py` | More animals for the World Time Machine's places: Thalassomedon, the giant penguin of Antarctica (from `penguin.py`) and an early farm sheep (from the oryx's shape) |
 | `compare.html` | The checking page |
 | `sizes.html` | The big animals side by side at their true size, next to a child, with a line every meter |
 

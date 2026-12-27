@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Portland Time Machine · Brain Blasters</title>
-<meta name="description" content="Slide through time in Portland and South Portland, Maine: Wabanaki camps, tall ships, a giant stone fort, a casino on the beach and the harbor today. Free, for kids.">
+<title>Time Machine · Brain Blasters</title>
+<meta name="description" content="Slide through time! Spin the whole Earth and ride from the dinosaurs to today, or watch Portland, Maine grow from Wabanaki camps and tall ships to the harbor today. Free, for kids.">
 <meta name="theme-color" content="#174a66">
-<link rel="icon" type="image/png" href="../orbit-lab/icons/harbor.png">
-<link rel="apple-touch-icon" href="../orbit-lab/icons/harbor.png">
+<link rel="icon" type="image/png" href="../orbit-lab/icons/ages.png">
+<link rel="apple-touch-icon" href="../orbit-lab/icons/ages.png">
 <script src="../pictures.js?v=4f4fac77"></script>
 <link rel="stylesheet" href="../orbit-lab/fonts.css?v=837df6b8">
 <style>
@@ -31,20 +31,32 @@ a:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
 .txt h2{font-size:clamp(30px,4.4vw,40px);color:#b0252f}.txt p{margin:0;font-size:18px}
 .foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:4px}
 .dots{display:flex;gap:5px}.dots i{width:18px;height:18px;border:3px solid var(--ink);border-radius:50%;background:#dfe9f5}.dots i.ok{background:#36c27e}
+
+.world{display:grid;grid-template-columns:3fr 2fr}.world .see{border-bottom:0;border-right:3px solid var(--ink);background:#2a1f5c}.world .see b{font-size:25px}.world .txt{align-content:center;padding:14px 20px 18px}.world h2{font-size:clamp(32px,5vw,50px)}.world p{font-size:20px}
+.hd{font-size:clamp(32px,6vw,48px);color:var(--yellow);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;filter:drop-shadow(3px 3px 0 var(--ink));margin:28px 0 2px;scroll-margin-top:14px}.sub{color:#fff;font-size:19px;margin:0 0 14px;text-shadow:0 1px 3px #0b2a3b}
+.tag{position:absolute;right:10px;top:10px;font:400 23px/1 'Bangers';letter-spacing:.6px;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:7px 12px;transform:rotate(3deg);z-index:2}.trip{position:relative}.trip .tag{top:-16px;font-size:18px;padding:5px 9px}
+#badge{display:flex;align-items:center;gap:14px;background:#fffdf3;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:8px 16px;margin:0 0 18px;width:fit-content}#badge[hidden]{display:none}#badge img{width:84px;height:84px}#badge h3{font-size:28px;color:#b0252f}#badge p{margin:0}
 .go{font:400 25px/1 'Bangers';letter-spacing:.6px;background:var(--yellow);border:3px solid var(--ink);border-radius:13px;box-shadow:3px 3px 0 var(--ink);padding:9px 18px}
 #more{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
 .trip{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:#fffdf3;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;color:inherit;text-decoration:none}
 .trip:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .trip>span{font-size:44px;line-height:1;text-align:center}.trip h3{font-size:25px}.trip p{margin:0;font-size:16px;color:var(--dim)}
-@media(max-width:760px){#sides,#more{grid-template-columns:1fr}#say{font-size:18px}.txt p{font-size:17px}}
+@media(max-width:760px){.world{grid-template-columns:1fr}.world .see{border-right:0;border-bottom:3px solid var(--ink)}.world .see b{font-size:22px}.world .txt{padding:12px 16px 16px}#sides,#more{grid-template-columns:1fr}#say{font-size:18px}.txt p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.see img,.side{transition:none}}
 </style>
 </head>
 <body>
 <main>
 <a class="btn" href="../index.html">← Brain Blasters</a>
-<h1>PORTLAND TIME MACHINE</h1>
-<p id="say">Slide from long ago to today! Which side of the harbor will you visit?</p>
+<h1>TIME MACHINE</h1>
+<p id="say">Slide from long ago to today! Where will you go first?</p>
+<a class="side world" href="../orbit-lab/ages.html" data-k="ages" data-n="5">
+ <span class="see" data-s="world" data-y="200 million years ago|150 million years ago|66 million years ago|The Ice Age|Today"></span>
+ <span class="txt"><h2>The Whole World</h2><p>Spin the Earth! Stand next to real-size dinosaurs, walking whales and mammoths. Can you find Maine?</p><span class="foot"><span class="dots"></span><span class="go">🌍 Go way back</span></span></span>
+</a>
+<h2 class="hd" id="portland">Portland, Maine</h2>
+<p class="sub">Which side of the harbor will you visit?</p>
+<div id="badge" hidden><img src="both-sides.svg" alt=""><div><h3>Both Sides of the Bay!</h3><p>You finished Portland and South Portland. Wow!</p></div></div>
 <div id="sides">
 <a class="side" href="../orbit-lab/harbor.html" data-k="harbor" data-n="5">
  <span class="see" data-s="harbor" data-y="Long ago|1883|1916|Today"></span>
@@ -56,7 +68,7 @@ a:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
 </a>
 </div>
 <div id="more">
-<a class="trip" href="../orbit-lab/pier.html"><span>🐟</span><div><h3>The Fish Pier</h3><p>Step onto a fishing boat</p></div></a>
+<a class="trip" id="pier" href="../orbit-lab/pier.html"><span>🐟</span><div><h3>The Fish Pier</h3><p>Step onto a fishing boat</p></div></a>
 <a class="trip" href="../orbit-lab/ocean.html#portland"><span>⛵</span><div><h3>Sail there today</h3><p>Find the lighthouses</p></div></a>
 <a class="trip" href="../orbit-lab/sky.html#portland"><span>🛩️</span><div><h3>Fly there today</h3><p>See it all from the sky</p></div></a>
 </div>
@@ -64,13 +76,17 @@ a:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
 <script>
 (()=>{
 'use strict';
-// how far he has come on each side
-let P={};try{P=JSON.parse(localStorage.getItem('bb-orbit-lab-v1'))||{}}catch(e){}
-for(const a of document.querySelectorAll('.side')){const d=P[a.dataset.k]&&P[a.dataset.k].done||{},n=+a.dataset.n,k=Math.min(n,Object.values(d).filter(Boolean).length),e=a.querySelector('.dots');e.innerHTML='<i></i>'.repeat(n);[...e.children].forEach((i,j)=>i.classList.toggle('ok',j<k));e.setAttribute('role','img');e.setAttribute('aria-label',`${k} of ${n} badges`)}
+// how far he has come on each side, and what to try next
+function show(){let P={};try{P=JSON.parse(localStorage.getItem('bb-orbit-lab-v1'))||{}}catch(e){}
+const count=k=>Object.values(P[k]&&P[k].done||{}).filter(Boolean).length,A=[...document.querySelectorAll('#sides .side')],world=document.querySelector('.world'),all=count('ages')>=5,has=A.map(a=>count(a.dataset.k)),full=A.map((a,i)=>has[i]>=+a.dataset.n),both=full[0]&&full[1];
+document.querySelectorAll('.tag').forEach(e=>e.remove());const tag=e=>{const t=document.createElement('span');t.className='tag';t.textContent='Try this next!';e.append(t)};
+A.forEach((a,i)=>{const j=1-i;if(!full[i]&&(full[j]||!has[i]&&has[j]))tag(a.querySelector('.see'))});document.getElementById('badge').hidden=!both;if(both&&!all)tag(world.querySelector('.see'));else if(both&&!(P.pier&&P.pier.all))tag(document.getElementById('pier'));else if(all&&!has[0]&&!has[1])tag(A[0].querySelector('.see'));
+for(const a of document.querySelectorAll('.side')){const n=+a.dataset.n,k=Math.min(n,count(a.dataset.k)),e=a.querySelector('.dots');e.innerHTML='<i></i>'.repeat(n);[...e.children].forEach((i,j)=>i.classList.toggle('ok',j<k));e.setAttribute('role','img');e.setAttribute('aria-label',`${k} of ${n} badges`)}}
 // the pictures walk through time by themselves
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('.see').forEach((s,j)=>{const Y=s.dataset.y.split('|');s.innerHTML=Y.map((y,i)=>`<img src="${s.dataset.s}-${i+1}.webp" alt="" class="${i?'':'on'}">`).join('')+'<b></b>';const b=s.lastChild,I=[...s.querySelectorAll('img')];let k=0;b.textContent=Y[0];
  const go=()=>{k=(k+1)%Y.length;I.forEach((e,i)=>e.classList.toggle('on',i===k));b.textContent=Y[k]};if(still){k=1;go()}else setTimeout(()=>setInterval(()=>{if(!document.hidden)go()},3200),j*1600)});
+show();addEventListener('pageshow',e=>{if(e.persisted)show()});
 })();
 </script>
 </body>

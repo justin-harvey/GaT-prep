@@ -12,9 +12,167 @@ It has its own page (`time-machine/`), a big button on the main page, and doors 
 2. **Tidy the main page.** Group the big buttons: Puzzles, Games, Labs, Explore Maine.
 3. **Maybe later: its own website,** if a school or a museum wants it.
 
+## The World Time Machine
+
+All nine milestones are built (`orbit-lab/ages.html`). A globe he can spin while he slides from the Jurassic to now. It uses the same slider, stories, badges and "Look closer" places as the Portland one. The working name is **World Time Machine**.
+
+### The big idea
+
+The land moves, the seas rise and fall, and animals come and go. People arrive only at the very end. If the whole ride were one day, people would show up in the last two minutes or so (300,000 of 201 million years), and the first cities in the last three seconds.
+
+### The stops
+
+He slides between stops that are evenly spaced, so the short human part still has room. A small "real time" line under the slider shows how far apart they truly are.
+
+| Stop | When | What he sees |
+|---|---|---|
+| One big land | 200 million years ago | Pangaea cracks, and the Atlantic starts as a long valley |
+| Giants | 150 million years ago | Long-necked dinosaurs, Stegosaurus, the first birds, a narrow new ocean |
+| Warm seas | 95 million years ago | No ice at the poles, a sea across the middle of North America, the first flowers |
+| The big rock | 66 million years ago | T. rex and Triceratops, then the asteroid. Birds make it through |
+| Hot world | 50 million years ago | India bumps into Asia, whales that walk, tiny horses |
+| Ice comes back | 34 million years ago | Antarctica freezes, and grasslands spread later on |
+| On two feet | about 3 million years ago | Early human relatives walk upright in Africa |
+| Ice Age | 20,000 years ago | Mammoths, a land bridge to Alaska, and Maine under ice |
+| First farms | about 11,000 years ago | Seeds, sheep and villages |
+| First cities | about 5,500 years ago | Walls, boats and writing in Uruk, and other cities after it |
+| A world of ships | about 500 to 100 years ago | Sails, then steam. Honest that new ships also brought harm to people who already lived there |
+| Today | now | City lights, and a door to Portland |
+
+**Where's Maine?** A pin marks Maine at every stop. It starts beside Africa, has rock on its coast from when the Atlantic opened, and spends the Ice Age under more than a mile of ice.
+
+### Five badges
+
+1. **Ride through time.** Visit every stop.
+2. **Fit the pieces.** Slide South America and Africa together like a puzzle.
+3. **Who lived when?** Put animals at the right stop. Stegosaurus and T. rex never met!
+4. **Time detective.** Find moments from clues, like in Portland.
+5. **The day of time.** Place the asteroid, the mammoths and the first cities on a one-day clock.
+
+### Milestones
+
+1. ✅ **Real maps of the old Earth.** Turn the PALEOMAP elevation maps (every 5 million years, free to use with credit) into about 40 small height maps that blend smoothly. About 15 minutes, once the map file is here.
+2. ✅ **The globe and the slider.** Orbit Lab's comic-style globe, with moving land, seas and polar ice. He can drag to spin it. Show it to Justin here. About 30 minutes.
+3. ✅ **The stories.** All 12 stops, with every fact checked, "Read it" and the Maine pin. About 25 minutes.
+4. ✅ **The animals.** Nine sculpted with `tools/animals`: a long-necked dinosaur, Stegosaurus, Archaeopteryx, Triceratops, T. rex, a small early horse, a walking whale, a mammoth and a ground sloth. About 45 minutes.
+5. ✅ **Look closer, the wild part.** Eleven small places at the first nine stops: hot rock, a fern forest, a lagoon, the sea over Kansas, T. rex's river, a beach with walking whales, a steamy forest, the ice edge, the footprints in ash, the mammoths' cold grass (and Maine's pond), and the giant sloth's plains.
+6. ✅ **Look closer, the people part.** The first farm, the city of Uruk, a canoe that follows the stars, and a Maine shore today with clues from the whole trip. The canoe took the place of a harbor, since the Portland machine already has one.
+7. ✅ **The badges and games.** The 🎮 button on the globe opens four games, and riding through all twelve stops earns the fifth badge. All five end with a tip to try the Portland machine.
+8. ✅ **The front door.** The page is now just called **Time Machine**, with the world on top and Portland below. Both Portland sides have a **Whole world** button. After both sides, the ending suggests the world. After the world, it suggests Portland, then whatever he hasn't finished.
+9. ✅ **Check everything.** Phone and tablet sizes, speed, notes and the private copy. About 20 minutes.
+
+About four hours in all. Milestones 1 and 2 are the test: if the globe feels right, the rest is worth doing.
+
+### The games
+
+- **Fit the pieces:** drag and turn South America, then North America, until they snap onto Africa. The shapes are cut from today's real map at the edge of the shallow sea (900 meters deep), which is where they fit best. `tools/ages/pieces.py` makes them. Dots show where Mesosaurus is found, and where Maine was.
+- **Who lived when?** Seven animals, always with Stegosaurus and T. rex, so he sees they never met.
+- **Time detective:** six clues to find on the globe with the slider.
+- **One big day:** he guesses when things happened if all 200 million years were one day, on a clock. Any guess is fine.
+- The code is in `ages-games.js` and `ages-pieces.js`.
+
+### Standing next to them
+
+Justin asked for a small arena, so the animals don't look like towers on top of the globe. Every animal story now opens a real place at ground level, with a kid about 4 feet tall, a tape on the ground, a pole with feet on it, and something he knows: a school bus, a car, a rowboat, a basketball hoop or a soccer ball. **Size** hides or shows them. A little globe in the corner shows where the place was, and leads back.
+
+- `ages-places.js` is the engine (camera, size tools, going in and out). `ages-lands.js` has the sixteen places. The words are in `ages-stories.js` (`AGESPOTS`). They use the same stage as the animal games.
+- The models are grown to their published length (`LONG` in `ages-places.js`), so the tape and the card agree.
+- Only one place is built at a time, and it's thrown away when he leaves.
+- New models: a long-necked sea reptile, a giant penguin, an early farm sheep, two sets of villagers and a sailor. Their clothes, colors and patterns are guesses.
+
+### What's known
+
+- About 90 percent of an iceberg is underwater (US Geological Survey). Giraffe tracks are in the ash at Laetoli, near the footprints (Masao and others, eLife, 2016). Full-size school buses are mostly 35 to 40 feet long; ours is 35.
+- The puzzle: the continents fit best at about 900 meters deep (Bullard, Everett and Smith, 1965; Open University). Abraham Ortelius noticed the fit in 1596. Mesosaurus, about 1 meter long, is found only in southern Africa and South America (Earth@Home, US Geological Survey).
+- Places: no grass or flowers in the Morrison Formation, but ferns, cycads, horsetails and conifers (National Park Service). Thalassomedon lived about 95 million years ago, about 37 feet long and more than half neck (Wikipedia, citing Welles). Kansas ammonites and their squid cousins (Kansas Geological Survey, GeoKansas). Clams as big as car hoods (Sternberg Museum, on NPR; that was about 80 million years ago). Soft lagoon mud kept Archaeopteryx's feathers (UC Museum of Paleontology).
+- The giant penguin of Seymour Island is about 37 to 40 million years old and stood about 5 feet 3 inches (Discover magazine), so a little older than this stop. Its colors come from Inkayacu, a giant penguin from Peru with reddish brown and gray feathers (University of Texas). Small beech shrubs and tundra lasted in Antarctica long after 34 million years ago (PNAS, 2011). Forests grew there 90 million years ago (Imperial College London).
+- The Laetoli footprints are about 3.6 million years old, probably from Lucy's kind (Smithsonian). Tens of thousands of animal tracks are in the same ash (Scientific American). Guanacos and Megatherium are both known from Argentina in the Ice Age.
+- Early farm sheep had hair like wild sheep, and wool came thousands of years later (Moore, 2020). The first village houses were round (University of Hamburg, Alloprof). Uruk's White Temple stood on a high platform of mud brick (Smarthistory). Its first clay tablets had pictures and round marks (Metropolitan Museum).
+- Polynesian voyaging canoes had two hulls and were about 20 meters long. Sailors steered by where stars rise and set, by swells, birds and clouds (Te Ara, Polynesian Voyaging Society, Te Papa).
+- Rock from 201 million years ago is found in North and South America and Africa (Columbia University). The Himalaya still rises (US Geological Survey). Tiny shells on the sea floor tell how warm the sea was (NASA). Early horses had four toes in front and three in back (Science News). Ice scratched Maine's rock, and the rising sea made islands of its ridges (Maine Geological Survey, NASA). World population is over 8 billion (US Census Bureau); when farming began it was somewhere between 1 and 15 million.
+- The Jurassic began 201.4 million years ago, and the dinosaurs' time ended 66 million years ago (International Commission on Stratigraphy).
+- Pangaea began to break up in the Jurassic, and lava erupted where the North Atlantic was opening about 201 million years ago (National Park Service, American Museum of Natural History).
+- A dike at Christmas Cove, Maine, is about 201 million years old. Its melted rock came up through cracks as the Atlantic began to open (McHone and others, 2014; Maine Geological Survey).
+- Warm Cretaceous seas split North America (National Park Service).
+- India reached Asia about 50 million years ago, when Earth was very warm. Antarctica's big ice sheets began about 34 million years ago (Kent and Muttoni, 2008). Some scientists put the crash closer to 34 million.
+- Stegosaurus had been gone about 80 million years before T. rex (US Geological Survey).
+- Our species began in Africa about 300,000 years ago (Natural History Museum, London; Smithsonian).
+- In the Ice Age the sea was about 300 to 400 feet lower, and dry land joined Asia and Alaska (National Park Service, UC Santa Cruz). Ice covered all of Maine, at least 1.5 miles deep (University of Maine).
+- Uruk was one of the first cities, about 5,500 years ago.
+- **Maine has no dinosaur bones.** Dinosaurs probably lived here, but mountains wearing down and glaciers took away every rock from about 360 million to 1 million years ago (Maine Geological Survey).
+- **A woolly mammoth was found in Scarborough** in 1959, when a family dug a pond (Portland Monthly). The bones are 12,200 radiocarbon years old (USGS), which is about 14,000 calendar years.
+- People have lived in Maine for about 13,000 years (Maine Historic Preservation Commission). About 5,000 years ago, people on the coast hunted swordfish (Turner Farm, North Haven). Penobscot people call them ancestors.
+- Archaeopteryx: about as big as a raven, with teeth, claws and a bony tail (Natural History Museum, London; Field Museum).
+- Stegosaurus: "Sophie" in London is 5.6 m long. T. rex: up to 40 feet long and 12 feet at the hips. Triceratops: 20 to 28 feet (American Museum of Natural History).
+- The asteroid was about 6 miles wide and landed by Mexico's Yucatán. Some small birds lived through it (American Museum of Natural History, Cornell University).
+- The first flowers came about 130 million years ago and spread quickly around 100 million years ago. Beetles visited them before there were many bees (Western Australian Museum, National Geographic).
+- Ambulocetus: a whale with legs, about 10 feet long, 49 million years ago in Pakistan (American Museum of Natural History). Eohippus: about 14 inches at the shoulder (PBS Eons).
+- By about 34 million years ago, some whales had begun to filter their food (Natural History Museum, London).
+- Lucy lived 3.2 million years ago in Ethiopia, walked upright, and was about 3 and a half feet tall (Smithsonian, National Geographic).
+- Woolly mammoths were 9 to 10 feet at the shoulder (National Park Service), with very small ears and hair up to 3 feet long. Megatherium was about 20 feet long and as heavy as an elephant (Manitoba Museum).
+- Farming began about 11,000 to 12,000 years ago with wheat, barley, sheep and goats in the Middle East, and on its own in China, Mexico and other places (World History Encyclopedia, National Geographic).
+- Millions of people lived in the Americas in 1492, and new sicknesses hurt them badly (US National Library of Medicine).
+- The plates move about as fast as fingernails grow (USGS).
+- North and South America joined up about 3 million years ago, and animals crossed both ways (Smithsonian Tropical Research Institute).
+- Pacific Islanders steered by the stars, the waves and the birds (PBS Wayfinders, National Park Service).
+
+### What's a guess
+
+- The old maps are scientists' best estimates, and each square is about 70 miles wide. Mountains and coastlines are blurry.
+- The colors and sounds of dinosaurs. The spots on the tiny horse, the walking whale's fur, and what the plates on Stegosaurus were for.
+- The length of Brachiosaurus. No complete skeleton has been found.
+- How and when people first came to the Americas. The story says that many Native people say their families have always been here.
+
+### Decided
+
+- **The front page.** One **Time Machine** button on the main page, opening a page with the World on top and Portland below it.
+- **The asteroid** is seen from far away in space, with nobody getting hurt on screen.
+
+### How the globe works
+
+- `tools/ages/build.py` turns the old maps into `orbit-lab/ages-maps.js` (2.5 MB: 40 maps from the past and 4 finer ones for the last 3 million years).
+- Land slides instead of fading. `tools/ages/plates.py` holds where 40 places were, from the GPlates Web Service with the same PALEOMAP model, and moves every map pixel along with its land. The Maine pin uses the same numbers.
+- Deserts, forests and snow are our own guess from how far north the land is, how high it is and how near the sea. The Ice Age ice sheets are drawn by hand, so they're close, not exact.
+- Open `ages.html?test` for the checks.
+
+### Map credit
+
+Scotese, C.R., and Wright, N.M., 2018, PALEOMAP Paleodigital Elevation Models (PaleoDEMS) for the Phanerozoic, doi:10.5281/zenodo.5460860, CC BY 4.0. The credit goes on the page and in the README.
+
+## Link to the real DOOM Chemistry
+
+Not started. **Science Quest** (`science-quest/`) is a copy of an early version of Justin's DOOM Chemistry with second-grade questions put in. The goal is one game, not two: the home screen should open the full game at https://d00med-chemistry.netlify.app, and the copy should go away. The code is in the `D00MEDchemistry` project on GitHub.
+
+### Why
+
+The copy is stuck in time. The full game has kept growing: a four-floor Full Facility and two boss levels, Ferrum Rex in the Foundry and Mohstrosity in the Geode.
+
+### What the copy has that the full game doesn't
+
+- **Second-grade questions.** The full game asks high school (IB) chemistry.
+- **Read it to me,** the silly germs, and the secret germ room.
+- **A Back to Brain Blasters button.**
+- **It works offline.** A link needs the internet.
+
+### Milestones
+
+1. **Kid mode in the full game.** Move the second-grade questions, Read it to me and the germs into DOOM Chemistry, with easy questions for both bosses. An address like `?kids` opens straight into it. About 40 minutes.
+2. **A way back.** A Back to Brain Blasters button when he comes from there. About 5 minutes.
+3. **The link.** The home screen button opens the full game in kid mode. If there's no internet, it says so nicely. About 10 minutes.
+4. **Say goodbye to the copy.** Remove `science-quest/`, send its old address to the new game, and update the README, the grown-ups page and the Linux installer. About 10 minutes.
+5. **Check it.** Tablet and phone sizes, and both sites. About 10 minutes.
+
+### Decided
+
+- **The name on the button** stays **Science Quest** for kid mode, since the full game's title screen says DOOM in big red letters.
+
 ## Fix soon
 
 - **Whale photos on an upright phone.** In Explorer Mode the sperm whale and the right whale sometimes don't fit in the picture, so the photo doesn't count. The checks for Ocean Lab miss about half the time at 390 x 844 because of it. Tablets and sideways phones are fine.
+- **Whale mouths that open like a trap door.** (Justin's idea.) When the sperm whale and the big baleen whale open up, a big sheet of cheek skin stretches between the jaws. Real jaws swing down from a hinge near the eye, with open space at the sides.
+  - **Sperm whale** (Be the Sperm Whale): a long, thin lower jaw that drops almost straight down, with teeth along it and no cheeks. Right now `orbit-lab/deep-world.js` bends the skin of one solid head (`jawU`). It needs a real lower jaw as its own piece in `tools/animals/spermwhale.py`.
+  - **The baleen whale** (Be the Humpback, the blue-gray whale that opens its mouth for krill; there's no true blue whale on the site yet): a wide lower jaw that drops like a trap door. Baleen hangs from the top. The stretchy part is the throat *under* the jaw, not the sides. See `cut` and `weigh` in `tools/animals/humpback.py`.
+  - **How:** cut the mouth all the way back to the hinge, give each side its own inside wall, and leave only a small fold of skin in the corner. Check it against photos first, with the mouth closed, half open and wide open. Then play both whale games again. About 40 minutes.
 
 ## People and horses
 
@@ -28,7 +186,19 @@ The Fort Time Machine has sculpted people, horses and herons, and both time mach
 4. **A crowd on Commercial Street up close,** with horses and wagons, for the walk down the street.
 5. **Willard Square up close.** Stores with real windows and signs, a paved square, the trolley and the old cars.
 
+## T. rex moves better
+
+Justin asked for smoother walking and more joints. His skeleton already has them, so no new model is needed. It helps the World Time Machine and the giant in Sky Lab.
+
+- **Walk:** weight rolls from foot to foot, the hips sway, the head stays steady, and the tail swings the other way.
+- **Stomp:** crouch, push off, tuck the legs, land with bent knees, and a shake through the neck and tail.
+- **Little things:** arms that move, leaning into turns, and toes that curl.
+
 ## Sky Lab
+
+### The giant footprint
+
+A secret in Just Fly. There's a giant footprint in the water in **Tokyo** (straight in front of Tokyo Tower, as a nod to old monster movies) and in **New York** (off the tip of Manhattan). Park on it, tap **Wake the giant!** and he's a T. rex ten times too big. Towers tumble, low buildings go flat and pop back up, and everything fixes itself once he walks away. He can stomp, rumble and wade across rivers. Bridges, statues and temples stay up, and nobody gets hurt. A 🦖 shows on the city's card once he's found it. The code is in `sky-stomp.js`.
 
 ### Next
 

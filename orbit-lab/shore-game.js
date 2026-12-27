@@ -68,7 +68,7 @@ const eye=$('nowB');const peek=on=>{if(G.paused||G.at!=='bay'&&G.at!=='find')ret
 // ---------- On the water ----------
 let lastI=-1;const seenAll=()=>LOOKS.filter(l=>P.look[l.id]).length;
 function bay(cut){clean();G.at='bay';lastI=-1;back(null);show('time',true);X.go(X.bay(G.peek!=null?G.peek:G.q),cut);K.ticks();buttons();if(seenAll()>=NEED)win('look')}G.bay=bay;
-const buttons=()=>row([{t:'🕵️ Time detective',c:G.done.find?'ok':'b',on:()=>detective()},{t:'🌉 Portland side',on:()=>{location.href=WB.same('harbor.html')}}]);
+const buttons=()=>row([{t:'🕵️ Time detective',c:G.done.find?'ok':'b',on:()=>detective()},{t:'🌉 Portland side',on:()=>{location.href=WB.same('harbor.html')}},{t:'🌍 Whole world',on:()=>{location.href=WB.same('ages.html')}}]);
 function arrive(i){lastI=i;const s=STOPS[i];if(G.at!=='bay')return;coach(s.say);if(!P.seen[i]){P.seen[i]=1;save();chime()}spots(s.see.map(l=>({t:l.n,c:P.look[l.id]?'ok':l.go?'y':'',at:l.at,pin:l.pin,on:()=>look(l)})));if(STOPS.every((_,k)=>P.seen[k]))win('ride');check()}
 function card(h,d){$('card').innerHTML=`<h3>${h}</h3><p>${d}</p>`;show('card',true);if(P.read)speak(h+'. '+d)}
 const say=(h,d)=>({t:'🔈 Read it',sm:true,on:()=>speak(h+'. '+d)}),ok=()=>({t:'OK ▶',c:'g',on:()=>bay()});
@@ -107,7 +107,7 @@ function ask(){const q=ASK[G.n];show('time',true);X.go(X.bay(G.q));coach(`${G.n+
 function check1(){if(G.end>0)return;const q=ASK[G.n],y=toYear(G.want);if(y>=q.a&&y<=q.b){G.q=G.want;chime();toast(q.yes,2.4);X.act('Jump');row([]);G.end=TEST?.01:2.4;G.fin=()=>{G.n++;if(G.n<ASK.length)ask();else{win('find');bay();check()}}}else{no();G.miss++;toast(G.miss>1?q.hint:y<q.a?'Not yet! Go later. ▶':'Too far! Go back. ◀',2)}}G.found=check1;
 
 // ---------- The end, and the clock ----------
-function check(){if(!G.over&&GOALS.every(g=>G.done[g.id])){G.over=true;G.end=TEST?.01:3;G.fin=()=>K.ending('🏰','You saved the fort!','The real walls and shacks may wash away. But now you know their story, and you can tell it!','Some things here are good guesses. Do you know someone who remembers Willard Beach long ago? Ask them for a story!')}}
+function check(){if(!G.over&&GOALS.every(g=>G.done[g.id])){G.over=true;G.end=TEST?.01:3;G.fin=()=>K.ending('🏰','You saved the fort!','The real walls and shacks may wash away. But now you know their story, and you can tell it!','Some things here are good guesses. Do you know someone who remembers Willard Beach long ago? Ask them for a story!',WB.next(G.saved(),'shore'))}}
 G.start=()=>{G.mode='play';$('play').hidden=false;G.done={...P.done};G.over=GOALS.every(g=>P.done[g.id]);G.q=0;G.want=0;G.peek=null;G.end=0;$('tR').value=0;X.recall=false;SH.unfix();X.year=STOPS[0].y;X.snap();playB();bay(true)};
 let clickAt=0;
 function frame(dt){K.tidy(dt);if(!G.paused){
