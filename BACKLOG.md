@@ -73,7 +73,7 @@ About four hours in all. Milestones 1 and 2 are the test: if the globe feels rig
 
 ### Standing next to them
 
-Justin asked for a small arena, so the animals don't look like towers on top of the globe. Every animal story now opens a real place at ground level, with a kid about 4 feet tall, a tape on the ground, a pole with feet on it, and something he knows: a school bus, a car, a rowboat, a basketball hoop or a soccer ball. **Size** hides or shows them. A little globe in the corner shows where the place was, and leads back.
+Justin asked for a small arena, so the animals don't look like towers on top of the globe. Every animal story now opens a real place at ground level, with Gizmo, who is 4 feet tall there, a tape on the ground, a pole with feet on it, and something he knows: a school bus, a car, a rowboat, a basketball hoop or a soccer ball. **Size** hides or shows them. A little globe in the corner shows where the place was, and leads back.
 
 - `ages-places.js` is the engine (camera, size tools, going in and out). `ages-lands.js` has the sixteen places. The words are in `ages-stories.js` (`AGESPOTS`). They use the same stage as the animal games.
 - The models are grown to their published length (`LONG` in `ages-places.js`), so the tape and the card agree.
@@ -188,11 +188,13 @@ The Fort Time Machine has sculpted people, horses and herons, and both time mach
 
 ## T. rex moves better
 
-Justin asked for smoother walking and more joints. His skeleton already has them, so no new model is needed. It helps the World Time Machine and the giant in Sky Lab.
+`giant()` in `ocean-smooth.js` moves any big animal that walks on two legs, so it works in the World Time Machine and in Sky Lab.
 
-- **Walk:** weight rolls from foot to foot, the hips sway, the head stays steady, and the tail swings the other way.
-- **Stomp:** crouch, push off, tuck the legs, land with bent knees, and a shake through the neck and tail.
-- **Little things:** arms that move, leaning into turns, and toes that curl.
+- **Walk:** his weight rolls from foot to foot, his hips sway, his head stays steady, and his tail follows a little late. His heels lift, and his toes hang and curl. His feet hardly slide, even in a turn.
+- **Stomp** (Sky Lab only): crouch, push off, tuck, reach, land with bent knees and a tail whip. If he's walking, he leaps forward.
+- **Rumble:** a big breath in, then his head goes forward and his mouth opens.
+- **Little things:** his arms move, he leans into turns, and he shifts his weight when he stands.
+- **Next:** let him take a walk in his World Time Machine place. Give the other dinosaurs the same springy tails.
 
 ## Sky Lab
 

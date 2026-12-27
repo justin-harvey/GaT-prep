@@ -1,12 +1,12 @@
 // The sixteen places of the World Time Machine: how the ground lies, what grows there and who lives there. ages-places.js builds them, and the words are in ages-stories.js (AGESPOTS).
-// spots: what he can look at. who: an animal, or x, y and w, t: how wide and tall it is. pin: how high its button floats. kid: where the kid stands [x, y, facing]
+// spots: what he can look at. who: an animal, or x, y and w, t: how wide and tall it is. pin: how high its button floats. kid: where Gizmo stands [x, y, facing]
 (()=>{
 'use strict';
 const T=THREE,O=GLOBE.place,PL=O.all,{D,clamp,mix,ss,hash,bumps}=ANIMALRULES,{animal,person,put,mesh,box,cyl,dome,tint,mid,col,me}=O.tools;
 const far=(x,y)=>Math.hypot(x,y),roll=(x,y,a,b)=>(bumps(x*.03+a,y*.03+b)-.5),bit=(x,y)=>(bumps(x*.35,y*.35)-.5)*.10;
 // flat in the middle, so he can see feet, and rolling hills farther out
 const plain=(r,h,a=3,b=7)=>(x,y)=>{const d=far(x,y);return bit(x,y)*ss(r*.3,r,d)+roll(x,y,a,b)*h*ss(r,r*2.6,d)};
-let CLEAR=[]; // places where nothing may grow, so it can't hide the kid: [x, y, radius]
+let CLEAR=[]; // places where nothing may grow, so it can't hide Gizmo: [x, y, radius]
 const ring=(n,r0,r1,f,seed)=>{const l=[],q=ANIMALRULES.dice(seed*7919+1);for(let i=0;i<n*20&&l.length<n;i++){const a=q()*6.283,r=mix(r0,r1,Math.sqrt(q())),x=Math.cos(a)*r,y=Math.sin(a)*r;if((!f||q()<f(x,y))&&!CLEAR.some(c=>Math.hypot(x-c[0],y-c[1])<c[2]))l.push({x,y,h:q()*360,s:q(),k:Math.floor(q()*3)})}return l};
 const grow=(l,a,b)=>l.map(q=>({...q,s:mix(a,b,q.s)}));
 const LEAF=['#b7cf6a','#4f7f36','#e4dd86',1],SAND=['#efd9a4','#dcbf82','#fff3cf',0],MUD=['#a98d6a','#86694c','#c4aa86',3],DUST=['#d9b98a','#c09a68','#ecd3a6',0],SNOW=['#f4faff','#dcebf8','#ffffff',0],ROCK=['#9a9189','#7d746e','#b9b0a6',3],LITTER=['#8a7a4c','#6d5c3a','#b59a5c',2];
@@ -59,7 +59,7 @@ PL.sea={who:['plesiosaur'],sea:1,sky:['#5fd0ea','#1a7fb0'],clouds:0,bright:1.02,
   s.plesiosaur={who:animal('plesiosaur',0,2,100,{swim:1,z:3.1})};animal('plesiosaur',20,34,0,{swim:1,z:7.5,path:[-6,42,20,1.1],big:.9});s.ammonite={x:-10.8,y:-5.6,z:.0,w:5.2,t:3.7,e:.05,pin:3.3,kid:[-9.3,-5.6,190]};s.clam={x:9.0,y:-6.9,w:4.2,t:2.4,e:.26,pin:1.3,kid:[7.4,-7.3,172]};let bt=0;
   this.tick=(dt,t)=>{shells.forEach((g,i)=>{const[x,y,h,k,ph]=g.q,b=Math.sin(t*.5+ph);g.position.set(x+Math.sin(t*.22+ph)*.7-me.x,h+b*.22,-(y+Math.cos(t*.17+ph)*.5-me.y));g.rotation.set(0,-.35+Math.sin(t*.3+ph)*.4+(i>3?ph:0),b*.10);g.scale.setScalar(k)});
    for(let i=0;i<N;i++){const[a,b,c,d]=FQ[i],w=t*.16+a*.35,r=13+b*4,x=Math.cos(w)*r+3,y=Math.sin(w)*r+14+c*3,h=5.2+d*2.2+Math.sin(t+a)*.2;fm.setMatrixAt(i,m4.compose(a1.set(x-me.x,h,-(y-me.y)),q1.setFromEuler(e1.set(0,w,0)),b1.setScalar(1.1+c*.7)))}fm.instanceMatrix.needsUpdate=true;
-   const k=O.kid();if(k){const g=L.G.ground(k.x,k.y),r=k.m.root;bub.visible=r.visible;bub.position.set(k.x-me.x,(k.z??g)+1.09,-(k.y-me.y));bt+=dt;if(bt>.34){bt=0;L.bit({x:k.x+.2,y:k.y,z:(k.z??g)+1.45,vz:.7,vx:(Math.random()-.5)*.2,g:0,s:.025+Math.random()*.03,L:4,c:'#eafcff',wet:false})}}}}};
+   const k=O.kid();if(k){const g=L.G.ground(k.x,k.y),r=k.m.root;bub.visible=r.visible;bub.position.set(k.x-me.x,(k.z??g)+.92,-(k.y-me.y));bub.scale.setScalar(1.5);bt+=dt;if(bt>.34){bt=0;L.bit({x:k.x+.2,y:k.y,z:(k.z??g)+1.45,vz:.7,vx:(Math.random()-.5)*.2,g:0,s:.025+Math.random()*.03,L:4,c:'#eafcff',wet:false})}}}}};
 
 // ---------- 66 million years ago: a green river plain, with flowers ----------
 PL.creek={who:['trex','triceratops'],sky:['#4aa6ee','#e6f4e4'],clouds:.6,half:66,cell:.85,water:-.6,air:420,

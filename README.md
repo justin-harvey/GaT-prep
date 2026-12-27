@@ -492,7 +492,7 @@ Its own page, `orbit-lab/pier.html`. In Ocean Lab, sail to the Fish Pier and tap
 
 `orbit-lab/ages.html`. Tap **Time Machine** on the home screen, then **The Whole World**.
 
-- **What he does:** spins the Earth and slides through 12 stops, from 200 million years ago to today. Each stop has stories, and many open a real place at ground level where he stands next to life-size animals. A pin shows Maine the whole way.
+- **What he does:** spins the Earth and slides through 12 stops, from 200 million years ago to today. Each stop has stories, and many open a real place at ground level, where Gizmo stands next to life-size animals. Gizmo is 4 feet tall there, so he shows how big they were. He waves, and he jumps when an animal does something. A pin shows Maine the whole way.
 - **Five badges:** ride through all of time, Fit the pieces, Who lived when, Time detective and One big day.
 - **How it works:** `ages-maps.js` holds the old maps, `ages-globe.js` the globe, `ages-stories.js` the words, `ages-places.js` and `ages-lands.js` the places, `ages-games.js` the games, and `ages-game.js` runs it all. Add `?test` to the address to run its checks.
 - **What's known and what's a guess:** see "The World Time Machine" in [BACKLOG.md](BACKLOG.md).

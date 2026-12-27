@@ -92,7 +92,50 @@ function sea(a,dt,k,s){
  const p=act?clamp(1-a.t/(d.actT||3.6),0,1):0,mid=act?ss(.02,.2,p)*ss(1,.80,p):0,up=e('cl',mid,dt*7),low=e('gr',a.st==='graze'?1:0,dt*1.6),watch=a.st==='look'||act||a.fear>6,b=watch?clamp(S.wrap(S.toward({mode:'bay',x:a.x,y:a.y},s).to-a.h),-80,80)*R:Math.sin(Math.floor(t/2.6+a.i*.37)*12.9898+a.i)*.5,yaw=e('yaw',-b*(act?.55:1)*(1-low*.7),dt*4),br=Math.sin(t*1.5+a.i),C=m.call||[.16,.2,.2],E=m.eat||[-.12,-.2,-.2],bark=(m.bark??.10)*up*Math.max(0,Math.sin(t*8.5)),nk=m.nk,n=nk.length;
  set('hips',0,0,.012*Math.sin(t*.8));set('chest',C[0]*up+E[0]*low+.012*br,yaw*.10,0);for(let i=0;i<n;i++)D[nk[i]].rotation.set(C[1+i]*up+E[1+i]*low+bark*.4,yaw*.45/n,0,'YXZ');set('head',C[1+n]*up+E[1+n]*low+bark+.02*Math.sin(t*.9+a.i),yaw*.45,.07*Math.sin(Math.floor(t/3.1+a.i)*7.7));set('tail1',.05*Math.sin(t*1.1)+.10*up*Math.sin(t*5),0,0);
  for(const[n2,g]of[['R',1],['L',-1]])set('flip'+n2,0,0,(a.i%2?g>0:g<0)?g*(m.wave2??.25)*low*Math.max(0,Math.sin(t*2.4)):0);detail(M,big)}
-function pose(a,dt,k,s){const kd=a.m.m.kind,mv=a.d.move;if(a.m.shade)a.m.shade.visible=!(mv==='fly'||mv==='swim'||a.d.up>1||a.d.wade||kd==='hang');if(kd==='bird')return bird(a,dt,k,s);if(kd==='sea'||kd==='turtle')return sea(a,dt,k,s);
+// a giant that walks on two legs. His weight rolls from foot to foot, his head stays steady, and his tail follows a little late
+// a.leap, if he's jumping: {y: how high, c: crouch, u: push off, t: legs tucked, r: legs reach for the ground}, each from 0 to 1, and y in his own size
+const DUTY=.62;
+function giant(a,dt,k,s){
+ const M=a.m,m=M.m,ix=m.ix,B=m.bones,{rx,ry,rz,gt,gy,gz}=M,d=a.d,big=a.big||1,H=m.height,K0=a.k,t=a.ph,e=(n,v,r)=>K0[n]=K0[n]===undefined?v:K0[n]+(v-K0[n])*(1-Math.exp(-dt*r));rx.fill(0);ry.fill(0);rz.fill(0);
+ // a spring: it goes past the spot, swings back and settles
+ const sp=(n,to,w,z)=>{const q=K0['s_'+n]||(K0['s_'+n]=[to,0]),c=Math.max(1,Math.ceil(dt/.02)),h=dt/c;for(let i=0;i<c;i++){q[1]+=((to-q[0])*w*w-2*z*w*q[1])*h;q[0]+=q[1]*h}return q[0]};
+ const px=a.ox??a.x,py=a.oy??a.y,ph=a.oh??a.h;a.ox=a.x;a.oy=a.y;a.oh=a.h;const on=dt>0,f=on?((a.x-px)*Math.sin(a.h*R)+(a.y-py)*Math.cos(a.h*R))/dt/big:0,tn=on?S.wrap(a.h-ph)/dt:0,v=e('v',clamp(f,-1.6,5),14),turn=e('tn',clamp(tn,-70,70),5),L=a.leap,air=L?L.t:0,crouch=L?L.c:0,push=L?L.u:0,ly=L?L.y:0,vy=on?clamp((ly-(K0.ly??ly))/dt,-12,12):0;K0.ly=ly;
+ const go=e('go',L?0:ss(.05,.5,Math.abs(v)),5),spin=e('sn',L?0:ss(5,26,Math.abs(turn)),5),step=Math.max(go,.6*spin),cyc=m.walk.stride*.92+.55*Math.abs(v);if(step>.02)M.ph=(M.ph+dt*Math.max(Math.abs(v)/cyc,.5*spin)*Math.sign(v||1)+1)%1;
+ const Q=(M.ph-DUTY/2)*Math.PI*2,over=Math.cos(Q)*step,rise=Math.cos(Q*2)*step,late=Math.sin(Q)*step; // over: 1 on his left foot, -1 on his right
+ // what he's doing: a deep rumble starts with a big breath in
+ const act=a.st==='act',A=d.act,q=act?clamp(1-a.t/(d.actT||3.4),0,1):0,loud=act&&A==='yawn',breath=loud?ss(0,.16,q)*ss(.30,.20,q):0,roar=e('ro',loud?ss(.19,.29,q)*ss(1,.80,q):0,16),up=e('up',act&&A!=='yawn'?Math.sin(q*Math.PI):0,6),low=e('gr',a.st==='graze'?1:0,1.8),shiver=roar*Math.sin(t*23)*.012;
+ const watch=a.st==='look'||act||a.fear>6,b=watch?clamp(S.wrap(S.toward({mode:'bay',x:a.x,y:a.y},s).to-a.h),-68,68)*R:Math.sin(Math.floor(t/2.3+a.i*.37)*12.9898+a.i)*.5*(1-.7*step),yaw=sp('yaw',-b*(1-roar*.6),4.2,.95),idle=1-step,br=Math.sin(t*1.5),sh=Math.sin(t*.42+a.i)*idle*(1-roar);
+ // weight: he leans over the foot that carries him, and into a turn
+ const side=-(over*.14+sh*.16)*(1-air),roll=-over*.055-sh*.03,lean=-sp('ln',clamp(turn*.0022*(1+Math.min(1,Math.abs(v))),-.15,.15),6,.7),dip=sp('dip',.30*crouch-.10*push*(1-air),L?30:13,L?1:.42);
+ let dy=H*(-.022*go-.030*go*Math.min(1,Math.abs(v)/3)+.013*rise+.004*br*idle-.01*Math.abs(sh)-.02*roar+.012*breath-dip);
+ const pit=sp('pit',-.012*go-.22*crouch+.26*push*(1-air)+.10*air-.10*roar+.07*breath-.34*low+.10*up,L?17:9,.62);
+ rx[ix.hips]=pit+.016*Math.sin(Q*2+.6)*step;ry[ix.hips]=late*.10;rz[ix.hips]=roll+lean;rx[ix.spine]=.02*breath+.012*br*idle;ry[ix.spine]=-late*.07-turn*.0012;rz[ix.spine]=-roll*.45;rx[ix.chest]=.02*br*(.4+.6*idle)+.06*breath-.03*roar;ry[ix.chest]=-late*.08-turn*.0018;rz[ix.chest]=-roll*.55-lean*.3;
+ // the neck undoes the body's rocking, so his head stays steady. A jump makes it lag behind, then nod
+ const nk=m.nk,ns=1/nk.length,sm=(o,l)=>l.reduce((x,n)=>x+o[ix[n]],0),body=['hips','spine','chest'],lag=sp('nk',clamp(-vy*.05,-.4,.4)+.10*crouch,15,.36),hold=sp('hd',(dy/H)*1.6,11,.5),rX=.016*Math.sin(Q*2+.6)*step;
+ for(const i of nk){rx[i]=((m.grazes??-.3)*low*.8+.34*breath+.02*roar+.22*up-.10*go+lag-hold*.6-pit*.55*(1-low)-rX*.6)*ns;ry[i]=(yaw*.42-sm(ry,body)*.6-turn*.0035)*ns;rz[i]=-sm(rz,body)*.5*ns}
+ const nx=nk.reduce((x,i)=>x+rx[i],0),ny=nk.reduce((x,i)=>x+ry[i],0),nz=nk.reduce((x,i)=>x+rz[i],0);
+ rx[ix.head]=(m.sniff??.05)*low+.10*go+.14*breath+.10*roar+.10*up-lag*.35+hold*.5-(pit*.4+rX*.4)*(1-low)+Math.sin(t*.9+a.i)*.018*idle+shiver;ry[ix.head]=yaw*.52*(m.turn??1)-(sm(ry,body)+ny-yaw*.42)*.8-turn*.002+shiver*2;rz[ix.head]=-(sm(rz,body)+nz)*.85+Math.sin(t*.47+a.i*2)*.03*idle+shiver*1.5;
+ rx[ix.jaw]=(m.shut||0)*(1-roar)-(m.jaw||.6)*roar*(1+.05*Math.sin(t*29))-.10*breath-.16*air-.012*(.5+.5*br);
+ // the tail: five joints, each a little later than the one before. It balances him, whips when he lands and swings wide in a turn
+ for(let i=1;i<=5;i++){const j=ix['tail'+i];if(j===undefined)break;const w=8.4-i*.9;ry[j]=sp('ty'+i,-Math.sin(Q-i*.55)*step*.075+turn*.0034+Math.sin(t*.75-i*.7+a.i)*(.035+.012*i)*idle,w,.45)+shiver*i*.4;rx[j]=sp('tx'+i,(i===1?.03+.35*pit:.0)+clamp(vy*.030,-.24,.24)-.075*crouch-.05*roar+.030*Math.cos(Q*2-i*.7)*step+.012*Math.sin(t*.6-i*.6)*idle,w+2,.34);rz[j]=(i===1?-(roll+lean)*.7:0)}
+ // tiny arms: they swing a bit, twitch when he stands, pull in for a jump and open wide for a rumble
+ for(const[n,g]of[['R',1],['L',-1]]){const tw=Math.max(0,Math.sin(t*.63+g*1.3+a.i))**18*Math.sin(t*9)*idle;rx[ix['arm'+n]]=sp('ar'+n,g*late*.16+.10*br*.3+.45*crouch-.5*push*(1-air)+.55*air+.42*roar-.10*breath,12,.5)+tw*.25;rz[ix['arm'+n]]=g*(.04+.30*roar+.32*air);rx[ix['hand'+n]]=sp('ha'+n,.12+.35*crouch+.25*air-.45*roar+.08*Math.sin(t*1.1+g),12,.5)+tw*.5}
+ M.blink-=dt;if(M.blink<-.42)M.blink=2.4+Math.random()*4.5;const lid=-Math.max(M.blink<0?Math.sin(clamp(-M.blink/.42,0,1)*Math.PI)*.86:0,.45*roar);
+ for(let i=0;i<B.length;i++){const p=B[i][1],r=B[i][2];if(p<0){gt[i]=rx[i];gy[i]=r[1]+dy;gz[i]=r[2]}else{const y=r[1]-B[p][2][1],z=r[2]-B[p][2][2],c=Math.cos(gt[p]),n=Math.sin(gt[p]);gt[i]=gt[p]+rx[i];gy[i]=gy[p]+y*c-z*n;gz[i]=gz[p]+y*n+z*c}}
+ // the legs: planted while they carry him, heel up, toes last. Then the knee folds, the toes hang and curl, and open again to land
+ // in a turn the outside foot steps farther, and both feet stay flat where they stepped
+ const T=DUTY/Math.max(.2,Math.abs(v)/cyc,.5*spin),tw=clamp(turn*R*T,-.8,.8)*(1-air)*Math.min(1,step*1.6);for(const l of m.legs){const g=l.b[0]===ix.upperHR?1:-1,reach=clamp((cyc*DUTY*.5*go)-g*turn*R*.5*T*.5*Math.sign(v||1)*Math.min(1,step*1.6),-2,2),u=(M.ph+l.phase+1)%1;let z,y=0,h,toe=0;
+  if(u<DUTY){const w=u/DUTY;z=mix(-1,1,w)*reach;h=-.66*ss(.42,1,w)*go}
+  else{const w=(u-DUTY)/(1-DUTY),q=1-w,z1=2*(1-DUTY)/DUTY;z=((1+2*w)*q*q-w*w*(3-2*w)+z1*(w*q*q+w*w*(w-1)))*reach;y=Math.sin(Math.PI*Math.pow(w,.86))**1.15*(m.walk.lift*(1.0+.35*Math.min(1,Math.abs(v)/3)))*step;h=-(.66*q*q*go+(.62*Math.sin(Math.PI*w)-.10*ss(.55,.95,w))*step);toe=(-.62*Math.sin(Math.PI*Math.min(1,w*1.15))+.24*ss(.6,.9,w)*ss(1,.93,w))*step}
+  if(L){const o=g*.10*air;z=mix(z,-.30*air+o*3-.55*L.r,air);y+=air*(.95+o)*(1-L.r*.75);h=mix(h,-.55*air*(1-L.r)-.30*push*(1-air),Math.max(air,push));toe=mix(toe,-.75*(1-L.r)+.22*L.r,air)}
+  const by=l.ball[0]+y,bz=l.ball[1]+z,ch=Math.cos(h),sn=Math.sin(h),ay=by+l.m[0]*ch-l.m[1]*sn,az=bz+l.m[0]*sn+l.m[1]*ch,[i0,i1,i2,i3]=l.b,sway=-rz[ix.hips]-side/H*1.32-g*.05*go+g*.10*air,Y=(ay-gy[i0]-B[i0][2][0]*Math.sin(rz[ix.hips]))/Math.cos(sway+rz[ix.hips]),Z=az-gz[i0],D=clamp(Math.hypot(Y,Z),Math.abs(l.l1-l.l2)+.01,l.l1+l.l2-.004),G=Math.atan2(Z,Y),be=Math.acos(clamp((l.l1*l.l1+D*D-l.l2*l.l2)/(2*l.l1*D),-1,1)),T0=G+l.sign*be,ky=gy[i0]+Math.cos(T0)*l.l1,kz=gz[i0]+Math.sin(T0)*l.l1,C=Math.atan2(gz[i0]+Math.sin(G)*D-kz,gy[i0]+Math.cos(G)*D-ky),g0=T0-l.a1,g1=C-l.a2;
+  rx[i0]=g0-gt[B[i0][1]];rx[i1]=g1-g0;rx[i2]=h-g1;rx[i3]=toe-h;
+  // feet stay under him while his hips sway and roll
+  rz[i0]=sway;{const w=tw*(u<DUTY?u/DUTY-.5:.5-ss(0,1,(u-DUTY)/(1-DUTY)))*.5;ry[i0]=-ry[ix.hips]*.9+w;ry[i3]=w}rz[i3]=-(rz[ix.hips]+sway)}
+ M.bones.forEach((o,i)=>o.rotation.set(rx[i],ry[i],rz[i],'YXZ'));if(m.lid){const[x,y,z]=m.lid;M.bones[ix.lidR].quaternion.setFromAxisAngle(ax.set(x,y,z),lid);M.bones[ix.lidL].quaternion.setFromAxisAngle(ax.set(x,-y,-z),lid)}const h0=B[ix.hips][2];M.bones[ix.hips].position.set(h0[0]+side,h0[1]+dy,h0[2]);if(M.shade){M.shade.position.y=.025-ly;M.shade.scale.set(m.r*.62*(1-.09*ly),1,m.r*1.25*(1-.09*ly))}detail(M,big)}
+// a big jump, by time: crouch, push off, tuck, reach and land. up: how long he's in the air. tall: how high, in his own size
+function leap(q,up=.95,tall=3){const c=.34,u=.14,T0=c+u,f=clamp((q-T0)/up,0,1),y=q<T0?0:4*f*(1-f)*tall;return{y,c:ss(0,c*.8,q)*ss(T0,c,q)+ss(T0+up-.02,T0+up+.05,q)*ss(T0+up+.55,T0+up+.1,q)*1.15,u:ss(c,T0,q)*ss(T0+.18,T0+.02,q),t:ss(T0,T0+up*.28,q)*ss(T0+up,T0+up*.86,q),r:ss(T0+up*.55,T0+up*.9,q),go:T0,land:T0+up,end:T0+up+.62}}
+function pose(a,dt,k,s){const kd=a.m.m.kind,mv=a.d.move;if(a.m.shade)a.m.shade.visible=!(mv==='fly'||mv==='swim'||a.d.up>1||a.d.wade||kd==='hang');if(kd==='bird')return bird(a,dt,k,s);if(kd==='sea'||kd==='turtle')return sea(a,dt,k,s);if(kd==='quad'&&!a.m.m.front)return giant(a,dt,k,s);
  const M=a.m,m=M.m,ix=m.ix,B=m.bones,{rx,ry,rz,gt,gy,gz}=M,d=a.d,big=a.big||1,e=(n,v,r)=>a.k[n]=a.k[n]===undefined?v:a.k[n]+(v-a.k[n])*r;rx.fill(0);ry.fill(0);rz.fill(0);
  // how fast it really moves over the ground, forward and turning, so the feet can keep up
  const px=a.ox??a.x,py=a.oy??a.y,ph=a.oh??a.h;a.ox=a.x;a.oy=a.y;a.oh=a.h;const f=dt>0?((a.x-px)*Math.sin(a.h*R)+(a.y-py)*Math.cos(a.h*R))/dt/big:0,tn=dt>0?Math.abs(S.wrap(a.h-ph))/dt:0,v=e('v',clamp(f,-.6,4),Math.min(1,dt*6)),turn=e('tn',Math.min(tn,60),Math.min(1,dt*6)),go=e('go',ss(.05,.28,Math.abs(v)),Math.min(1,dt*5)),step=Math.max(go,.55*ss(4,22,turn));
@@ -117,5 +160,5 @@ function pose(a,dt,k,s){const kd=a.m.m.kind,mv=a.d.move;if(a.m.shade)a.m.shade.v
  M.bones.forEach((o,i)=>o.rotation.set(rx[i],ry[i],rz[i],'YXZ'));if(m.lid){const[x,y,z]=m.lid;M.bones[ix.lidR].quaternion.setFromAxisAngle(ax.set(x,y,z),lid);M.bones[ix.lidL].quaternion.setFromAxisAngle(ax.set(x,-y,-z),lid)}const h0=B[ix.hips][2];M.bones[ix.hips].position.set(h0[0],h0[1]+dy,h0[2]+hz);
  detail(M,big);
 }
-W.smooth={has:id=>!!NEW[id],ready:id=>!!ready[id],load,make,pose,detail,add(o){Object.assign(NEW,o)},init(k){K=k;T=k.T;ax=new T.Vector3()},off:false};
+W.smooth={has:id=>!!NEW[id],ready:id=>!!ready[id],load,make,pose,leap,DUTY,detail,add(o){Object.assign(NEW,o)},init(k){K=k;T=k.T;ax=new T.Vector3()},off:false};
 })();
