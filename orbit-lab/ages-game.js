@@ -111,5 +111,7 @@ function frame(dt){K.tidy(dt);if(!G.paused){
 function party(){if(P.all||G.at!=='globe'||G.find||!GOALS.every(g=>G.done[g.id]))return;P.all=1;save();K.ending('🌍','You’re a World Time Master!','You rode through 200 million years and earned all five badges!','',WAYBACK.next(G.saved(),'ages'))}G.party=party;
 const GM=window.AGEGAMES(K,G,{row,spots,back:()=>{after=null;cur=null;O.close();$('mini').hidden=true;$('card').hidden=true;X.calmDown()},home:()=>{lastI=-1;box='';stay=true;row([]);spots(-1)}});$('gmB').onclick=()=>{if(G.paused)return;K.audio();GM.menu()};
 G.frame=frame;
+// a card on the Explore page opens one time (#stop=3), one story in it (#stop=3.0) or the games (#games)
+G.link=h=>{if(/games/.test(h))return GM.menu();const m=/stop=(\d+)(?:\.(\d+))?/.exec(h);if(!m||!STOPS[+m[1]])return;const i=+m[1],j=m[2];G.q=G.want=i;$('tR').value=i;if(j!==undefined&&CARDS[i][+j])look(i,+j)};
 K.begin({init:()=>X.init(),load:()=>X.load()},'ages-tests.js');
 })();

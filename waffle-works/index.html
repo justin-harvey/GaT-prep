@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Waffle Works · Brain Blasters</title>
 <meta name="description" content="A free times tables game. Every waffle is a multiplication fact: 6 rows of 7 pockets is 42.">
-<link rel="stylesheet" href="../orbit-lab/fonts.css?v=2">
+<link rel="stylesheet" href="../orbit-lab/fonts.css?v=837df6b8">
 <style>
 :root{--ink:#111;--wall:#1FB5B0;--wall2:#17A19C;--cream:#FFF6DF;--yellow:#FFD93D;--red:#E63946;--blue:#2F80ED;--green:#2BB673;--gold:#F6B73C;--dim:#5b5140;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -115,7 +115,7 @@ button:disabled{opacity:.55;cursor:default}
 </defs></svg>
 
 <div id="home">
-<header class="top"><a class="btn" href="../index.html" aria-label="Back to Brain Blasters">←<span id="backTxt"> Brain Blasters</span></a><h1>Waffle Works</h1><button class="sq" id="snd" aria-label="Sound"></button><button class="sq" id="talk" aria-label="Say answers out loud"></button></header>
+<header class="top"><a class="btn" data-explore="games" href="../index.html" aria-label="Back to Brain Blasters">←<span id="backTxt"> Brain Blasters</span></a><h1>Waffle Works</h1><button class="sq" id="snd" aria-label="Sound"></button><button class="sq" id="talk" aria-label="Say answers out loud"></button></header>
 <main>
 <div id="colL"><section class="card"><h2 style="font-size:28px;text-align:center">The Mega Waffle</h2><p id="tally" style="text-align:center;margin:2px 0 8px"></p>
 <svg id="wall" viewBox="0 0 560 560" role="group" aria-label="Times table chart. Each pocket is one fact."></svg>
@@ -135,7 +135,8 @@ button:disabled{opacity:.55;cursor:default}
 <div class="floor"><div class="belt" id="belt"></div><div class="ans" id="rans" aria-live="polite"></div><div class="pad" id="rpad"></div></div></div>
 
 <div id="over" hidden role="dialog" aria-modal="true"></div>
-<script src="facts.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="../explore/back.js?v=b4daba45"></script>
+<script src="facts.js?v=9922c010"></script>
+<script src="game.js?v=df83e97b"></script>
 </body>
 </html>

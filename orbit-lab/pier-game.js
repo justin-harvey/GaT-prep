@@ -150,5 +150,7 @@ G.start=()=>{G.done=Object.assign({},P.done);G.said=false;G.mode='play';$('play'
 G.frame=dt=>{if(!G.paused){if(G.busy>0)G.busy-=dt;if(G.end>0&&(G.end-=dt)<=0){const f=G.fin;G.fin=null;if(f)f()}if(G.later>0&&(G.later-=dt)<=0){const f=G.then;G.then=null;if(f)f()}if(G.towing){score();if(X.sets.tow.run.over)towed()}
   const w=X.place==='tank'||X.place==='tow'||X.place==='count',out=X.place==='pier';K.hum('deep',{type:'lowpass',f:260},w?.35:0);K.hum('water',{type:'bandpass',f:620,q:.5},out?.07:.0);if(out&&(gull-=dt)<0){gull=5+Math.random()*7;for(let i=0;i<3;i++)tone(1150-i*60,.22,.022,'sawtooth',i*.27,760)}}
  K.tidy(dt);X.draw(G.paused?0:dt);place();moveNums()};
+// a card on the Explore page opens one thing here: #see=boat
+G.link=h=>{const f={boat:()=>stop(0),lobsters:()=>lobsters(),lab:()=>lab(),meet:()=>{const n=LIFE.findIndex(q=>q[0]===(/see=meet\.(\w+)/.exec(h)||[])[1]);meet(n<0?firstNew():n)},chain:()=>chain(),net:()=>net(),mystery:()=>myst(),map:()=>heat(),count:()=>count()}[(/see=(\w+)/.exec(h)||[])[1]];if(f)f()};
 G.X=X;G.GOALS=GOALS;K.begin(X,'pier-tests.js');
 })();

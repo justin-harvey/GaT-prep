@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Orbit Lab · Brain Blasters</title>
 <meta name="description" content="Build a rocket, reach orbit, place satellites and land on the Moon. A free 3D lab about how orbits work.">
+<script src="../explore/back.js?v=b4daba45"></script>
 <script src="../pictures.js?v=4f4fac77"></script>
 <link rel="stylesheet" href="fonts.css?v=837df6b8">
 <style>
@@ -44,7 +45,7 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:640px){#home{grid-template-columns:1fr;grid-template-rows:32vh 1fr}#home>div{grid-row:1/3;padding-top:10px}#home .gap{height:21vh;flex:none}}
 </style>
 <section id="home" hidden><div>
- <div class="top"><a class="btn" href="../index.html">← Brain Blasters</a><button class="btn" id="hWords">📖 Words</button><button class="btn" data-snd aria-label="Sound"></button></div>
+ <div class="top"><a class="btn" data-explore="space" href="../index.html">← Brain Blasters</a><button class="btn" id="hWords">📖 Words</button><button class="btn" data-snd aria-label="Sound"></button></div>
  <h1>ORBIT LAB</h1>
  <p>Build a rocket. Circle the Earth. Land on the Moon!</p>
  <button class="btn y" id="resume" hidden>▶ Keep flying</button>
@@ -52,7 +53,8 @@ button,input,select{font:inherit;color:inherit}
  <div class="two"><button class="btn mis acad" id="hAcad"></button><button class="btn mis acad plan" id="hTour"><span class="i">🪐</span><span><b>Visit the planets</b><small>Tour all eight in 3D</small></span></button></div>
  <a class="btn mis" id="hSea" href="ocean.html" style="background:#14b8c4;flex:none"><span class="i">⛵</span><span><b>Ocean Lab</b><small style="color:var(--ink)">Sail by wind and stars, and cross the ocean!</small></span><span class="s" id="seaS"></span></a>
  <a class="btn mis" id="hSky" href="sky.html" style="background:#8fd3ff;flex:none"><span class="i">🛩️</span><span><b>Sky Lab</b><small style="color:var(--ink)">Fly a seaplane over 13 real cities!</small></span><span class="s" id="skyS"></span></a>
- <a class="btn mis" id="hAnimals" href="animal-lab.html" style="background:#7ee0a8;flex:none" hidden><span class="i"><img src="icons/fox.png" alt="" style="width:44px;height:44px;display:block;border:2.5px solid var(--ink);border-radius:11px"></span><span><b>Animal Lab</b><small style="color:var(--ink)">Be a whale, a fox, a sloth and more!</small></span><span class="s" id="animalS"></span></a>
+ <a class="btn mis" id="hAnimals" href="animal-lab.html" style="background:#7ee0a8;flex:none"><span class="i"><img src="icons/fox.png" alt="" style="width:44px;height:44px;display:block;border:2.5px solid var(--ink);border-radius:11px"></span><span><b>Animal Lab</b><small style="color:var(--ink)">Be a whale, a fox, a sloth and more!</small></span><span class="s" id="animalS"></span></a>
+ <a class="btn mis" id="hPier" href="pier.html" style="background:#8fc9ff;flex:none"><span class="i"><img src="icons/pier.png" alt="" style="width:44px;height:44px;display:block;border:2.5px solid var(--ink);border-radius:11px"></span><span><b>The Fish Pier</b><small style="color:var(--ink)">Tour a fishing boat and help the scientists!</small></span><span class="s"></span></a>
  <div id="list"></div>
  <p id="skyNote" style="font-size:14px;opacity:.85"></p>
 </div></section>
@@ -167,7 +169,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <script src="academy.js?v=e66274be"></script>
 <script src="guide.js?v=a5770cc4"></script>
 <script src="world.js?v=195e9c80"></script>
-<script src="animal-list.js?v=1ca4a554"></script>
-<script src="game.js?v=dc6d6544"></script>
+<script src="animal-list.js?v=e8335756"></script>
+<script src="game.js?v=ce4fad0d"></script>
 </body>
 </html>

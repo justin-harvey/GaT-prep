@@ -14,7 +14,8 @@ const list=[
  {id:'baldeagle',key:'eagle',at:'maine',icon:'🦅',label:'Be the eagle',name:'Bald Eagle',trick:'Swoop for fish and build a giant nest!',c:['#a9d4f5','#3a6a94'],notes:[392,523,659,880]},
  {id:'tern',key:'tern',at:'iceland',icon:'🐦',label:'Be the tern',name:'Arctic Tern',trick:'Hover, dive, and fly all the way to Antarctica!',c:['#7cc4e4','#1c5a86'],notes:[1175,1568,1319,1760]},
  {id:'guanaco',key:'guanaco',at:'patagonia',icon:'🦙',label:'Be the guanaco',name:'Guanaco',trick:'Outrun a puma and win a spitting contest!',c:['#fff0c4','#a8702c'],notes:[392,440,392,587]}];
-// what the save says: how many of the 50 animals are in his journal, and which games he can open
+// what the save says: how many of the 50 animals are in his journal, and what he has done in each game. Every game is open from the start.
+// found: he took its photo, so the journal has a button for it too
 const ALL=50,read=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
-function look(){const v=read('bb-orbit-lab-v1'),got=((v.sea||{}).wild||{}).got||{},n=Object.keys(got).filter(k=>got[k]).length,full=n>=ALL;return{n:Math.min(n,ALL),full,open:a=>full||!!got[a.id]||!!(v[a.key]||{}).found,goals:a=>Object.keys((v[a.key]||{}).done||{}).length,hero:a=>!!(v[a.key]||{}).hero}}
+function look(){const v=read('bb-orbit-lab-v1'),got=((v.sea||{}).wild||{}).got||{},n=Object.keys(got).filter(k=>got[k]).length,full=n>=ALL;return{n:Math.min(n,ALL),full,found:a=>!!got[a.id],goals:a=>Object.keys((v[a.key]||{}).done||{}).length,hero:a=>!!(v[a.key]||{}).hero}}
 return{list,ALL,look,by:id=>list.find(a=>a.id===id),at:p=>list.find(a=>a.at===p)}})();

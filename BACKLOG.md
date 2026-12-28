@@ -2,6 +2,17 @@
 
 What's next for Brain Blasters. The top of each list comes first. Move an item to the README's "Recent updates" when it ships.
 
+
+## Explore: one page for everything
+
+✅ Built. Everything has a front door now, and the ways to find things while playing still work, too.
+
+- **The page:** `explore/index.html`, with eight tabs. Each card opens the exact thing (a planet, a city, an animal, a job at the Fish Pier), not just its lab. The list is in `explore/things.js`, and `explore/index.html?test` checks it against the labs.
+- **Add new things there.** When something new is built, add its card to `things.js` and a picture to `explore/pics/`.
+- **Two real secrets stay secret** (Justin's choice). Don't put them on the page or in the menus: being the giant T. rex in Sky Lab, and the towers that crumble when the plane hits them.
+- **All 11 animals are open** in Animal Lab from the start. A photo still puts a button in the journal.
+- **To decide:** Science Quest has a hidden bonus room. Should it stay a secret?
+- **Next:** a card for each stop in Portland's two time machines, and a search with pictures if the list grows a lot.
 ## The Time Machine's front door
 
 It has its own page (`time-machine/`), a big button on the main page, and doors from the boat, the plane and the Fish Pier. Back always goes the way he came (`orbit-lab/way-back.js`).

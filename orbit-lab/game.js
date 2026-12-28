@@ -57,7 +57,7 @@ function home(){
  $('list').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audio();beep(520);build(L.MISSIONS.find(m=>m.id===b.dataset.m))});
  $('hAcad').innerHTML=`<span class="i">🎓</span><span><b>Space Academy</b><small>Learn the real words and pass the tests</small></span><span class="s" style="letter-spacing:0">🏅 ${badges()}/${A.LEVELS.length}</span>`;
  const f=read(FKEY);$('resume').hidden=!f;if(f)$('resume').textContent='▶ Keep flying: '+(L.MISSIONS.find(m=>m.id===f.m)||{name:''}).name;
- {const d=Object.keys((P.sea||{}).done||{}).length;$('seaS').textContent=d?'⭐ '+d+'/10':'';const k=Object.keys((P.air||{}).stars||{}).length;$('skyS').textContent=k?'⭐ '+k+'/12':'';const a=ANIMALS.look(),h=ANIMALS.list.filter(a.hero).length;$('hAnimals').hidden=!a.full;$('animalS').textContent=h?'⭐ '+h+'/'+ANIMALS.list.length:''}
+ {const d=Object.keys((P.sea||{}).done||{}).length;$('seaS').textContent=d?'⭐ '+d+'/10':'';const k=Object.keys((P.air||{}).stars||{}).length;$('skyS').textContent=k?'⭐ '+k+'/12':'';const a=ANIMALS.look(),h=ANIMALS.list.filter(a.hero).length;$('animalS').textContent=h?'⭐ '+h+'/'+ANIMALS.list.length:''}
  $('skyNote').textContent=P.sats.length?`You have ${P.sats.length} satellite${P.sats.length>1?'s':''} in the sky. Look for ${P.sats.length>1?'them':'it'} going around!`:'';
  W.setSats(P.sats);W.setNow(null);W.setPlan(null);W.setGoal(0);G.t=G.t||0;
  Object.assign(W.view,{mode:'home',focus:'earth',yaw:.75,pitch:.3});frameHome();
@@ -118,6 +118,8 @@ $('resume').onclick=async()=>{const f=read(FKEY);if(!f)return;audio();if((far(f.
 // ---------- Planet tour ----------
 let TR={};
 async function planets(){if(W.ready)return true;$('modal').hidden||shut();toast('Painting the planets…');try{await new Promise(r=>setTimeout(r,60));await W.planets();W.ready=true;$('toast').classList.remove('show');return true}catch(e){toast('The planets did not load. Try again.');console.error(e);return false}}
+// a card on the Explore page opens one thing: #mission=mars, #planet=saturn or #academy
+function link(){const h=/^#(mission|planet|academy)=?(\w*)$/.exec(location.hash);if(!h)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(h[1]==='academy')academy();else if(h[1]==='planet'){if(h[2]==='sun'||W.ORDER.includes(h[2]))tour(h[2])}else{const m=L.MISSIONS.find(m=>m.id===h[2]);if(m)build(m)}}
 async function tour(id='sun'){if(!await planets())return;show('tour');G.s=null;TR={id:'',mystery:null,compare:false};W.tourReset();visit(id)}
 function visit(id){
  const first=!TR.id;TR.id=id;const v=W.view,r=W.tourR(id);Object.assign(v,{mode:'tour',focus:id,only:!!TR.mystery,compare:TR.compare});
@@ -502,5 +504,5 @@ function loop(dt,now){
  if(!G.paused&&!G.done){guide(dt);if(G.s!==s||G.screen!=='fly')return;coach()}lines();W.draw(s,s.t,dt);labels();roar(s,s.ign&&s.status!=='crash'&&S.engineOn(s));
  tick+=dt;if(tick>.1){tick=0;hud();if(!G.done)live()}ball();sideT+=dt;if(sideT>.3){sideT=0;if(!$('side').contains(document.activeElement)||document.activeElement.type!=='number')drawSide(false)}
 }
-W.init($('gl'),p=>{$('bar').firstElementChild.style.width=p*100+'%'}).then(()=>{$('load').remove();home();requestAnimationFrame(t=>{last=t;frame(t)});relabel();Object.assign(window.__orbit,{tour,visit,mystery,planets,academy,level,test,loop,home,build,begin,look,flyCam,mapCam,hud,drawSide,stage,quick,ready:true});if(TEST){const x=document.createElement('script');x.src='tests.js';document.body.appendChild(x)}}).catch(e=>{$('load').innerHTML='<h1>ORBIT LAB</h1><p>This lab needs 3D graphics (WebGL), and this browser couldn’t start them. Try another browser, or turn on hardware acceleration in its settings.</p><a class="btn y" href="../index.html">← Brain Blasters</a>';console.error(e)});
+W.init($('gl'),p=>{$('bar').firstElementChild.style.width=p*100+'%'}).then(()=>{$('load').remove();home();link();requestAnimationFrame(t=>{last=t;frame(t)});relabel();Object.assign(window.__orbit,{tour,visit,mystery,planets,academy,level,test,loop,home,build,begin,look,flyCam,mapCam,hud,drawSide,stage,quick,ready:true});if(TEST){const x=document.createElement('script');x.src='tests.js';document.body.appendChild(x)}}).catch(e=>{$('load').innerHTML='<h1>ORBIT LAB</h1><p>This lab needs 3D graphics (WebGL), and this browser couldn’t start them. Try another browser, or turn on hardware acceleration in its settings.</p><a class="btn y" href="../index.html">← Brain Blasters</a>';console.error(e)});
 })();

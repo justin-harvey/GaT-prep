@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ocean Lab · Brain Blasters</title>
 <meta name="description" content="Trim the sail, read the chart, follow the North Star and cross the Atlantic. A free 3D sailing lab, part of Orbit Lab.">
+<script src="../explore/back.js?v=b4daba45"></script>
 <script src="../pictures.js?v=4f4fac77"></script>
 <link rel="stylesheet" href="fonts.css?v=837df6b8">
 <style>
@@ -48,13 +49,14 @@ button,input{font:inherit;color:inherit}
 @media(max-width:640px){#home{grid-template-columns:1fr}#home .gap{height:24vh;flex:none}}
 </style>
 <section id="home" hidden><div>
- <div class="top"><a class="btn" id="toOrbit" href="index.html">← Orbit Lab</a><button class="btn" id="hWords">📖 Words</button><button class="btn" id="hSnd" aria-label="Sound"></button></div>
+ <div class="top"><a class="btn" id="toOrbit" data-explore="sea" href="index.html">← Orbit Lab</a><button class="btn" id="hWords">📖 Words</button><button class="btn" id="hSnd" aria-label="Sound"></button></div>
  <h1>OCEAN LAB</h1>
  <p>Catch the wind. Read the stars. Cross the ocean!</p>
  <button class="btn y" id="resume" hidden>▶ Keep sailing</button>
  <div class="gap"></div>
  <button class="btn mis acad" id="hExp" style="background:#1f9d6b"></button>
  <button class="btn mis acad" id="hTrain" style="background:#c8283a"></button>
+ <a class="btn mis acad" id="hPier" href="pier.html" style="background:#0f5f94;text-decoration:none"><span class="i">🐟</span><span><b>The Fish Pier</b><small>Tour a fishing boat and help the scientists!</small></span><span class="s"></span></a>
  <button class="btn mis acad" id="hSchool"></button>
  <div id="list"></div>
 </div></section>
@@ -152,9 +154,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <script src="portland-shore.js?v=2f7d58c4"></script>
 <script src="ocean-smooth.js?v=7f231a4c"></script>
 <script src="ocean-animals.js?v=e95dd7ac"></script>
-<script src="animal-list.js?v=1ca4a554"></script>
+<script src="animal-list.js?v=e8335756"></script>
 <script src="fold.js?v=2c8371b9"></script>
-<script src="ocean-explorer.js?v=80482f5f"></script>
-<script src="ocean-game.js?v=2f587c86"></script>
+<script src="ocean-explorer.js?v=b68d976e"></script>
+<script src="ocean-game.js?v=a17f262d"></script>
 </body>
 </html>

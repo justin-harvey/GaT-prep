@@ -573,8 +573,16 @@ body.noscroll{overflow:hidden}
 .circhead.gearhead{background:linear-gradient(135deg,#E3F6FF,#FFF3D6)}
 .buildbtn{background:linear-gradient(135deg,#7BD389,#2BB673);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .sciencebtn{background:linear-gradient(135deg,#FFB86B,#FF6B6B);color:#fff;text-shadow:1px 1px 0 var(--ink)}
-.animalbtn img{width:58px;height:58px;border:3px solid var(--ink);border-radius:14px;margin:2px 5px 6px;vertical-align:middle}
-.animalbtn{background:linear-gradient(135deg,#2fa37a,#17604a);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.worlds{padding:14px;margin-bottom:18px;background:linear-gradient(135deg,#1b1145,#2f5fd0 55%,#17b6c9)}.worlds h2{color:var(--yellow);font-size:34px;margin:0 0 10px;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.xgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.xtile{position:relative;display:block;aspect-ratio:3/2;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:3px 3px 0 var(--ink);background:#7cc4e4;text-decoration:none}.xtile:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.xtile img{width:100%;height:100%;object-fit:cover;display:block}.w-animals{background:linear-gradient(#ffe7a8,#f2b45c)}.w-animals img{object-fit:contain;padding:4px 4px 20px}
+.xtile b{position:absolute;left:0;right:0;bottom:0;font:400 24px/1 'Bangers','Impact',sans-serif;letter-spacing:1px;color:var(--ink);background:var(--yellow);border-top:3px solid var(--ink);padding:7px 4px 5px;text-align:center}
+.xtile:focus-visible{outline:4px solid #fff;outline-offset:2px}.seeall{display:block;text-align:center;text-decoration:none;color:var(--ink);background:#fff;margin-top:14px;font-size:26px}
+.playh{font-size:30px;margin:4px 0 10px}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44%),1fr));gap:12px;margin-bottom:18px}
+.pgrid .btn{margin:0;width:100%;font-size:23px;line-height:1.05;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.pgrid i{font-style:normal;font-size:38px;line-height:1}.pgrid small{font-family:'Comic Neue',sans-serif;font-weight:700;font-size:16px;letter-spacing:0;text-shadow:none}
+@media(min-width:521px){.pgrid .wide{grid-column:1/-1}}
+@media(max-width:520px){.xgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.xtile b{font-size:20px}}
 .timebtn{background:linear-gradient(135deg,#2b86a8,#174a66 60%,#b0252f);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .timebtn img{width:88px;height:56px;object-fit:cover;border:3px solid var(--ink);border-radius:12px;margin:2px 4px 6px;vertical-align:middle}
 .orbitbtn{background:linear-gradient(135deg,#1b1145,#3f3bb8 60%,#FF7A5C);color:#fff;text-shadow:1px 1px 0 var(--ink)}
@@ -4878,19 +4886,24 @@ function home(){
     <button class="btn big red" style="flex:2;min-width:200px" onclick="go('map')">🚀 START A MISSION!</button>
     ${P.arcadeOn?`<button class="btn big arcbtn" style="flex:1;min-width:130px;font-size:24px;padding:10px 6px" onclick="go('arcade')">🕹️ ARCADE<br><small>🎟️ × ${toks}</small></button>`:''}
   </div>
-  <button class="btn big wafflebtn catchbtn" onclick="location.href='waffle-works/index.html'">🧇 WAFFLE WORKS <span class="freepill">NEW!</span><br><small>Learn your times tables one waffle at a time, and earn tokens!</small></button>
-  ${P.catchOn?`<button class="btn big green catchbtn" onclick="playGame('catch','home')">🧺 NUMBER CATCHER <span class="freepill">FREE GAME!</span><br><small>Catch two numbers that make 10!</small></button>`:''}
-  <button class="btn big beatbtn catchbtn" onclick="go('beats')">🎛️ BEAT LAB <span class="freepill">FREE!</span><br><small>Make your own beats and songs!</small></button>
-  <button class="btn big wordbtn catchbtn" onclick="go('words')">🔍 WORD DETECTIVE <span class="freepill">FREE!</span><br><small>Crack word cases and fill your Word Notebook</small></button>
-  <button class="btn big gearbtn catchbtn" onclick="go('gears')">⚙️ GEAR LAB <span class="freepill">FREE!</span><br><small>Build a rocket with gear machines, then launch it!</small></button>
-  <button class="btn big teambtn" onclick="go('team')">👫 TEAM UP! <span class="freepill">2 PLAYERS</span><br><small>Puzzles and games to play with a little teammate</small></button>
-  <button class="btn big circbtn catchbtn" onclick="go('circuits')">⚡ CIRCUIT LAB <span class="freepill">FREE!</span><br><small>Build a robot with electric circuits!</small></button>
-  <button class="btn big buildbtn catchbtn" onclick="go('builds')">🏗️ BUILD LAB <span class="freepill">FREE!</span><br><small>Build wobbly towers and bridges that hold!</small></button>
-  <button class="btn big sciencebtn catchbtn" onclick="location.href='science-quest/index.html'">🔬 SCIENCE QUEST <span class="freepill">FREE!</span><br><small>Explore a 3D lab and answer science questions to escape!</small></button>
-  <button class="btn big earthbtn catchbtn" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB <span class="freepill">FREE!</span><br><small>Dig for fossils, blast craters and make volcanoes erupt!</small></button>
-  <button class="btn big timebtn catchbtn" onclick="location.href='time-machine/index.html'">${['world-3','harbor-2','world-4'].map(k=>`<img src="time-machine/${k}.webp" alt="" onerror="this.remove()">`).join('')}<br>⏳ TIME MACHINE <span class="freepill">NEW!</span><br><small>Ride from the dinosaurs to tall ships to today!</small></button>
-  <button class="btn big orbitbtn catchbtn" onclick="location.href='orbit-lab/index.html'">🚀 ORBIT LAB <span class="freepill">FREE!</span><br><small>Build a rocket, sail across the ocean, or fly a seaplane!</small></button>
-  ${animalsReady()?`<button class="btn big animalbtn catchbtn" onclick="location.href='orbit-lab/animal-lab.html'">${['whale','fox','sloth','elephant'].map(k=>`<img src="orbit-lab/icons/${k}.png" alt="" onerror="this.remove()">`).join('')}<br>ANIMAL LAB <span class="freepill">YOU OPENED IT!</span><br><small>Be a whale, a fox, a sloth and more!</small></button>`:''}
+  <section class="panel worlds">
+    <h2 class="bang">EXPLORE!</h2>
+    <div class="xgrid">${[['space','l-space.webp','SPACE'],['sea','l-sea.webp','SEA'],['sky','c-sydney.webp','SKY'],['animals','a-lion.webp','ANIMALS'],['time','l-time.webp','LONG AGO'],['pier','f-boat.webp','FISH PIER']].map(([k,p,n])=>`<a class="xtile w-${k}" href="explore/index.html#${k}"><img src="explore/pics/${p}" alt="" onerror="this.remove()"><b>${n}</b></a>`).join('')}</div>
+    <a class="btn big seeall" href="explore/index.html">🧭 SEE EVERYTHING</a>
+  </section>
+  <h2 class="bang playh">PLAY AND LEARN</h2>
+  <div class="pgrid">
+    <button class="btn big wafflebtn" onclick="location.href='waffle-works/index.html'"><i>🧇</i>WAFFLE WORKS<small>Times tables</small></button>
+    <button class="btn big wordbtn" onclick="go('words')"><i>🔍</i>WORD DETECTIVE<small>Crack word cases</small></button>
+    ${P.catchOn?`<button class="btn big green" onclick="playGame('catch','home')"><i>🧺</i>NUMBER CATCHER<small>Make 10!</small></button>`:''}
+    <button class="btn big beatbtn" onclick="go('beats')"><i>🎛️</i>BEAT LAB<small>Make your own songs</small></button>
+    <button class="btn big gearbtn" onclick="go('gears')"><i>⚙️</i>GEAR LAB<small>Build a rocket</small></button>
+    <button class="btn big circbtn" onclick="go('circuits')"><i>⚡</i>CIRCUIT LAB<small>Build a robot</small></button>
+    <button class="btn big buildbtn" onclick="go('builds')"><i>🏗️</i>BUILD LAB<small>Towers and bridges</small></button>
+    <button class="btn big earthbtn" onclick="location.href='earth-lab/index.html'"><i>🌋</i>EARTH LAYERS LAB<small>Dig for fossils</small></button>
+    <button class="btn big sciencebtn" onclick="location.href='science-quest/index.html'"><i>🔬</i>SCIENCE QUEST<small>Escape a 3D lab</small></button>
+    <button class="btn big teambtn wide" onclick="go('team')"><i>👫</i>TEAM UP!<small>Games for two</small></button>
+  </div>
   ${checklist()}
   <section class="panel" style="padding:6px">
     <div class="strip">
@@ -5215,7 +5228,6 @@ function earthIn(o){ // what a backup file holds for Earth Layers Lab, or null f
 // Orbit Lab is its own page too (see orbit-lab/index.html).
 const ORBIT_KEY='bb-orbit-lab-v1';
 // Animal Lab shows up on the home screen once all 50 animals are in his explorer's journal.
-function animalsReady(){try{const g=JSON.parse(localStorage.getItem(ORBIT_KEY)).sea.wild.got;return Object.keys(g).filter(k=>g[k]).length>=50;}catch(e){return false;}}
 function orbitOut(){try{return localStorage.getItem(ORBIT_KEY);}catch(e){return null;}}
 function orbitIn(o){try{const v=JSON.parse(o.orbitLab);return v&&typeof v==='object'&&!Array.isArray(v)?o.orbitLab:null;}catch(e){return null;}} // null for older backup files
 // The photos in Ocean Lab's explorer journal: small pictures, saved on their own.
@@ -5273,6 +5285,8 @@ function readBackup(inp){
 
 try{document.fonts.load("20px 'Bangers'",'17 WAFFLE');}catch(e){} // the drawn games need both fonts ready before their first picture
 updSnd();home();
+// a card on the Explore page opens one thing here: #go=gears
+{const h=/^#go=(\w+)$/.exec(location.hash);if(h){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}if(h[1]==='catch') playGame('catch','home');else go(h[1]);}}
 </script>
 </body>
 </html>

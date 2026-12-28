@@ -6,7 +6,7 @@ The main site is a single self-contained HTML file. The bigger games, Waffle Wor
 
 ## Games and labs
 
-Everything opens from the home screen. Puzzle Maker, the team games and the "Together" labs are inside Team Up.
+Everything opens from the home screen, or from **Explore** (`explore/index.html`), one page with a picture card for almost 200 planets, places, cities, animals, missions and games. Puzzle Maker, the team games and the "Together" labs are inside Team Up.
 
 **CogAT practice**
 
@@ -35,7 +35,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 | [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the five layers of the Earth, with 10 missions, fossils, minerals and volcanoes | Free |
 | [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator with 14 missions, including landings on the Moon, Mars and Venus, a gravity assist to Mercury, an orbit around Jupiter and a Grand Tour of the giant planets, plus Free Flight, a tour of all eight planets and a Space Academy | Free |
 | [Time Machine](#the-world-time-machine) | Spin the Earth through 200 million years, or watch Portland, Maine grow from long ago to today | Free |
-| [Animal Lab](#animal-lab-and-playing-as-an-animal) | Be 11 real animals: a whale, a fox, a sloth, an elephant and more. It appears when all 50 animals are in the explorer's journal | Free |
+| [Animal Lab](#animal-lab-and-playing-as-an-animal) | Be 11 real animals: a whale, a fox, a sloth, an elephant and more. All open from the start | Free |
 
 **Arcade and team play**
 
@@ -51,6 +51,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 
 ## Recent updates
 
+- **Explore.** One page with a picture card for everything: visit a planet, fly over a city, find a wild animal, or work at the Fish Pier. Each card goes straight there. The home screen has big picture doors, too, and all 11 animals can be played right away.
 - **What's next after a time machine.** When he finishes one side of the harbor, the ending suggests the other. When he finishes both, he earns the Both Sides of the Bay badge, and it suggests the World Time Machine, then the Fish Pier or Portland today. The front page marks the side to try next.
 - **Portland Time Machine: its own front door.** A big button on the home screen opens a page with both sides of the harbor: Portland and South Portland. He can also step into the past from his boat or his plane, any time he's in Portland, and come back to the very same spot.
 - **Real people in the past.** Wabanaki families, a fisherman, shoppers, soldiers and beach crowds have faces, hands and clothes, and they move. Two horses in harness drink from the tub in Willard Square, and great blue herons fish in the shallows.
@@ -59,7 +60,7 @@ Everything opens from the home screen. Puzzle Maker, the team games and the "Tog
 - **The Harbor Time Machine.** A slider that runs Portland's waterfront from long ago to today, seen from the bay. He watches Commercial Street rise out of the water, giant grain elevators come and go, and the Fish Pier get built. He meets the fishing boat of nine different times, solves six time mysteries, and lines boats up from old to new.
 - **The Fort Time Machine.** The other side of the water: Fort Preble's giant walls, Willard Beach and its casino, Willard Square, and the fishing shacks on Fisherman's Point. He digs clams at a Wabanaki summer camp, pulls up lobster traps like a fisherman of 1910, and puts the fort's fallen stones back.
 - **Christmas in Portland, Maine.** Portland and South Portland are a 13th city in Ocean Lab and Sky Lab, built from real government maps: the true shoreline, hills and streets, and about 7,900 buildings. He sails or flies past Spring Point Light, Bug Light, Fort Gorges, Commercial Street's wharves and the Casco Bay Bridge, which opens for tall ships. Along the Eastern Promenade a little steam train with Christmas lights puffs through the snow to the North Pole, where Santa waves. A button changes winter to summer. See [Portland, Maine](#portland-maine) below.
-- **Animal Lab, and 11 animals to be.** Eleven of the animals in the explorer's journal have a 🎮 sign. Photograph one, and a **Be the…** button opens a game where he *is* that animal. When all 50 animals are in the journal, a new **Animal Lab** appears on the home screen and in Orbit Lab, with all 11 games in one place.
+- **Animal Lab, and 11 animals to be.** Eleven of the animals in the explorer's journal have a 🎮 sign. Photograph one, and a **Be the…** button opens a game where he *is* that animal. **Animal Lab** has all 11 games in one place, open from the start.
 - **Be the Guanaco.** He *becomes* the llama's wild cousin in Patagonia. He eats a cactus, stands guard on a hill, spots a puma in the grass, warns everyone with a laughing alarm, and runs 35 miles an hour with the herd. Then there's the family poop pile, a dust bath, a spitting contest, and a brand-new baby who needs help standing up.
 - **Be the Sperm Whale.** He *becomes* the biggest hunter in the sea. The deep is pitch black, so he sends out clicks, and each one lights up the sea floor as it goes by: a sunken ship, rock towers, a coral garden, and squid. He wrestles a giant squid, joins a circle of whales to keep the baby safe from orcas (with a poop cloud, which is real), learns to talk in clicks, and naps standing up.
 - **Be the Arctic Tern.** He *becomes* the Arctic tern he photographed in Iceland. He hangs still in the air, dives for little fish, brings one to his partner, and chases a fox away from the eggs. Then comes the longest trip any animal makes: he flies with a flock past palm islands, rides an S-shaped river of wind through the night, reaches the icebergs, and comes all the way home.
@@ -548,7 +549,7 @@ Its own page, `orbit-lab/shore.html`: Spring Point, Willard Beach, Fisherman's P
 ### Animal Lab and playing as an animal
 
 - **How to open them:** 11 of the 50 animals in Explorer Mode have a 🎮 sign in the journal. A photo of one opens its game, from the photo itself, from its page in the journal, and from a button at the place where it lives. A game always goes back to where he came from.
-- **Animal Lab** (`orbit-lab/animal-lab.html`) shows up on the home screen and in Orbit Lab once all 50 animals are in the journal. It has all 11 games on one page, with portraits of the real 3D models, a count of what he has done in each, and a **Surprise me!** button that picks one he hasn't finished.
+- **Animal Lab** (`orbit-lab/animal-lab.html`) opens from Explore, the journal and Orbit Lab, and every game is open from the start. It has all 11 games on one page, with portraits of the real 3D models, a count of what he has done in each, and a **Surprise me!** button that picks one he hasn't finished.
 - `orbit-lab/animal-list.js` is the one list of playable animals. The journal, the menus and Animal Lab all read it. To add an animal, add a line there, its colors (`.plunge`) in `ocean.html`, and its page. Then run `tools/animals/portraits.py`, which photographs the 3D models for `orbit-lab/icons` (cards, buttons and browser tab icons).
 - The newer games share `animal-rules.js` (rules), `animal-stage.js` (ground, water, plants, camera), `animal-plants.js`, `animal-play.js` (buttons and maps), `animal-kit.js` (goals, facts, sounds) and `animal-checks.js`.
 
