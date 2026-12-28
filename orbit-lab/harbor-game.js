@@ -65,7 +65,7 @@ $('tR').max=N;$('tL').innerHTML=STOPS.map((s,i)=>`<button data-i="${i}" style="l
 for(const e of $('tL').children)e.onclick=()=>{K.audio();touchTime(+e.dataset.i)};
 $('tR').oninput=()=>{K.audio();touchTime(+$('tR').value,true)};$('tR').onchange=()=>{const i=Math.round(G.want);if(Math.abs(G.want-i)<.13)touchTime(i)};
 function touchTime(q,own){G.want=clamp(q,0,N);G.play=false;G.peek=null;playB();if(!own)$('tR').value=G.want}G.time=(q)=>{touchTime(q);G.q=G.want;$('tR').value=G.q};
-const playB=()=>{$('goB').textContent=G.play?'⏸':'▶';$('goB').setAttribute('aria-label',G.play?'Stop time':'Let time run')};
+const HINT=TIMEHINT(G,K,{main:()=>G.at==='bay'&&!G.find,open:()=>/look|boat|bridge|port/.test(G.at),home:()=>bay(),items:'#spots .btn',last:N}),playB=()=>HINT.face(G.play);
 $('goB').onclick=()=>{if(G.paused)return;K.audio();if(!G.play&&G.want>=N-.02){G.want=G.q=0;$('tR').value=0}G.play=!G.play;G.rest=0;playB();click()};
 // hold to see today, let go to come back
 const eye=$('nowB');const peek=on=>{if(G.paused||G.at!=='bay'&&G.at!=='find')return;if(on){if(G.peek===null||G.peek===undefined){G.peek=G.q;sweep(300,1400,700,.5,.2,.8)}}else if(G.peek!=null){sweep(900,500,260,.4,.16,.8);G.q=G.peek;G.peek=null}};eye.onpointerdown=e=>{K.audio();try{eye.setPointerCapture(e.pointerId)}catch(x){}peek(true)};eye.onpointerup=eye.onpointercancel=()=>peek(false);eye.onkeydown=e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)peek(true)}};eye.onkeyup=e=>{if(e.code==='Enter'||e.code==='Space')peek(false)};eye.oncontextmenu=e=>e.preventDefault();
@@ -130,7 +130,7 @@ function frame(dt){K.tidy(dt);if(!G.paused){
    const c=Math.floor(G.q*8);if(c!==clickAt){clickAt=c;tone(420+G.q*40,.03,.05,'square')}X.go(X.bay(panAt(G.q)));
    for(const[j,e]of[...$('tL').children].entries())e.className=(j===i&&on?'on ':'')+(P.seen[j]?'ok':'')}
   X.year=G.q>=N-.001?STOPS[N].y:toYear(G.q);const w=label(G.q,X.year);if($('yr').textContent!==w){$('yr').textContent=w;$('yr').classList.toggle('w',w.length>6)}}
- G.audio&&0;K.hum('sea',{type:'lowpass',f:420},.05);X.draw(G.paused?.0001:dt);const th=$('time').hidden?0:$('time').offsetHeight+10;if(th!==G.th){G.th=th;$('row').style.setProperty('--th',th+'px')}place()}
+ G.audio&&0;K.hum('sea',{type:'lowpass',f:420},.05);X.draw(G.paused?.0001:dt);const th=$('time').hidden?0:$('time').offsetHeight+10;if(th!==G.th){G.th=th;$('row').style.setProperty('--th',th+'px')}place();HINT.frame(dt)}
 G.frame=frame;G.toYear=toYear;
 addEventListener('resize',()=>X.again());
 K.begin({init:()=>X.init(),load:()=>X.load()},'harbor-tests.js');

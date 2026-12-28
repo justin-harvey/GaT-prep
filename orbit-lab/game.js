@@ -18,7 +18,7 @@ const plain=t=>t.replace(/\{\w+\|([^}]+)\}/g,'$1').replace(/[^\p{L}\p{N}\p{P}\s�
 document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)wordCard(b.dataset.w)});
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t));u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
 let back=null;
-function sheet(html,onclose){const was=$('modal').hidden;$('sheet').innerHTML=html;$('modal').hidden=false;if(was)back=document.activeElement;G.paused=true;$('sheet').scrollTop=0;G.onclose=onclose||null;const b=$('sheet').querySelector('.btn');if(b)b.focus({preventScroll:true})}
+function sheet(html,onclose){const was=$('modal').hidden;$('sheet').innerHTML=html;$('modal').hidden=false;if(was)back=document.activeElement;G.paused=true;$('sheet').scrollTop=0;G.onclose=onclose||null;NAV.bar($('sheet'))}
 function shut(){$('modal').hidden=true;G.paused=false;const f=G.onclose;G.onclose=null;if(back&&back.focus)back.focus({preventScroll:true});if(f)f()}
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!G.sticky)shut()});
 // ---------- Real words on the dials ----------
@@ -27,10 +27,10 @@ const REALW={high:b=>({earth:'Apogee',moon:'Apolune',sun:'Aphelion'}[b]||'Apoaps
 const T=(k,kid,b)=>P.real&&REALW[k]?(typeof REALW[k]==='function'?REALW[k](b||(G.s&&G.s.body)||'earth'):REALW[k]):kid;
 function relabel(){document.querySelectorAll('#aims [data-a]').forEach(b=>{b.lastChild.textContent=T(b.dataset.a,AIMS.find(a=>a[0]===b.dataset.a)[1])});G.sk='';if(G.s&&G.screen==='fly'){hud();drawSide(true)}}
 function wordCard(id,done){const w=L.WORDS[id];if(!w)return;beep(660,.06);const live=liveFact(id);
- sheet(`<h2>${esc(w[0])}</h2>${A.CARD[id]?A.pic(A.CARD[id])+(A.CAP[id]?`<p style="font-size:15px">${esc(A.CAP[id])}</p>`:''):''}<p>${esc(w[1])}</p>${live?`<p class="tell mid">${live}</p>`:''}<div class="more"><button class="btn y" id="x">Got it</button><button class="btn" id="rd">🔈 Read it to me</button><button class="btn" id="aw">📖 All words</button></div>`);
+ sheet(`<h2>${esc(w[0])}</h2>${A.CARD[id]?A.pic(A.CARD[id])+(A.CAP[id]?`<p style="font-size:15px">${esc(A.CAP[id])}</p>`:''):''}<p>${esc(w[1])}</p>${live?`<p class="tell mid">${live}</p>`:''}<div class="more"><button class="btn back" id="x">← Back</button><button class="btn" id="rd">🔈 Read it to me</button><button class="btn" id="aw">📖 All words</button></div>`);
  $('x').onclick=done||shut;$('rd').onclick=()=>speak(w[0]+'. '+w[1]);$('aw').onclick=allWords}
 function allWords(){const o=Object.values(L.WORDS).sort((a,b)=>a[0].localeCompare(b[0]));
- sheet(`<h2>Space words</h2><p>The name in brackets is what real engineers say.</p><button class="btn y" id="x">Close</button><dl>${o.map(w=>`<div><dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd></div>`).join('')}</dl><h2 style="font-size:25px">Real or pretend?</h2><p>This Earth and Moon are 10 times smaller than the real ones, and so is the trip between them. Gravity on the ground is the same as in real life. That makes orbits about 3 times slower and quicker to finish. The air here ends at 60 km. Real space starts at about 100 km. The mountains, trees and clouds are drawn much too big, just for fun!</p><p>Real rockets work the same way: the same laws of motion, the same kinds of burns and the same words.</p>`);$('x').onclick=shut}
+ sheet(`<h2>Space words</h2><p>The name in brackets is what real engineers say.</p><button class="btn back" id="x">${up()}</button><dl>${o.map(w=>`<div><dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd></div>`).join('')}</dl><h2 style="font-size:25px">Real or pretend?</h2><p>This Earth and Moon are 10 times smaller than the real ones, and so is the trip between them. Gravity on the ground is the same as in real life. That makes orbits about 3 times slower and quicker to finish. The air here ends at 60 km. Real space starts at about 100 km. The mountains, trees and clouds are drawn much too big, just for fun!</p><p>Real rockets work the same way: the same laws of motion, the same kinds of burns and the same words.</p>`);$('x').onclick=shut}
 function liveFact(id){const s=G.s;if(!s||G.screen!=='fly'||s.status==='pad')return'';const i=S.info(s),k=S.REAL;
  return{apoapsis:i.ap<1e9&&i.ap>0?`Your high point right now: <b>${dist(i.ap)}</b>`:'',periapsis:i.pe>0?`Your low point right now: <b>${dist(i.pe)}</b>`:'Your low point is under the ground right now, so you would come back down.',
   escape:`Your speed: <b>${num(i.orb)} m/s</b>. Escape speed here: <b>${num(i.esc)} m/s</b>. For the real Earth, multiply by about 3.`,orbit:`To circle at this height you need about <b>${num(i.circ)} m/s</b>. You have ${num(i.orb)} m/s.`,period:i.T<1e9?`One lap takes you <b>${dur(i.T)}</b>. For the real, full-size Earth it would be about ${dur(i.T*k)}.`:'You are not going around in a loop right now.',
@@ -68,6 +68,7 @@ $('hWords').onclick=allWords;$('hAcad').onclick=()=>{audio();beep(520);academy()
 // ---------- Academy: study cards and terminology tests ----------
 const badges=()=>A.LEVELS.filter(l=>(P.acad[l.id]||{}).pass).length,nextLv=()=>A.LEVELS.find(l=>!(P.acad[l.id]||{}).pass);
 const practise=()=>Object.keys(P.miss).filter(w=>P.miss[w]&&A.Q[w]);
+const up=()=>G.screen==='fly'?'← Flying':G.screen==='build'?'← My rocket':G.screen==='tour'?'← The planets':'← Orbit Lab';
 function academy(){
  G.sticky=false;const n=badges(),nx=nextLv(),pr=practise();
  sheet(`<h2>🎓 Space Academy</h2><p>Learn the words, then take the test. Get ${A.PASS} out of ${A.COUNT} right to earn a badge. You can try as many times as you like, and the questions change every time.</p>
@@ -75,7 +76,7 @@ function academy(){
  <div class="lv">${A.LEVELS.map(l=>{const a=P.acad[l.id]||{};return`<button class="btn ${a.pass?'won':l===nx?'next':''}" data-l="${l.id}"><span class="i">${l.icon}</span><span><b>${l.name}</b><small>${l.about}</small></span><span>${a.best===A.COUNT?'🏆':a.pass?'🏅':''} ${a.best!=null?a.best+'/'+A.COUNT:''}</span></button>`}).join('')}</div>
  ${pr.length?`<p><b>Words to practise:</b> ${pr.map(w=>`<button class="w" data-w="${w}">${esc(A.Q[w].n)}</button>`).join(', ')}</p>`:''}
  <label class="sw"><input type="checkbox" id="real" ${P.real?'checked':''}><span>🧑‍🚀 Use real words on the dials <small style="display:block;color:var(--dim);font-size:14px">“High point” becomes “Apogee”, “Forward” becomes “Prograde”, and so on.</small></span></label>
- <div class="more"><button class="btn" id="x">Close</button></div>`,()=>{if(G.screen==='home')home()});
+ <button class="btn back" id="x">${up()}</button>`,()=>{if(G.screen==='home')home()});
  $('sheet').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{beep(560,.06);level(A.LEVELS.find(l=>l.id===b.dataset.l))});
  $('real').onchange=e=>{P.real=e.target.checked;save();relabel()};$('x').onclick=shut;
 }
@@ -85,7 +86,7 @@ function level(l){
  <p>Tap a card to learn it. Green means you got it right in a test.</p><div class="wl">${l.words.map(w=>`<button class="btn ${P.miss[w]?'again':P.know[w]?'know':''}" data-c="${w}">${P.miss[w]?'🔁':P.know[w]?'✅':'📇'} ${esc(A.cap(A.Q[w].n))}</button>`).join('')}</div>
  ${l.fly.length?`<p><b>See it happen:</b> fly ${l.fly.map(f=>{const m=L.MISSIONS.find(x=>x.id===f);return`${m.icon} ${m.name}`}).join(', ')}.</p>`:''}
  ${a.best!=null?`<p>Your best score: <b>${a.best} of ${A.COUNT}</b></p>`:''}
- <div class="more"><button class="btn y" id="go">✏️ Take the test</button>${l.id==='planets'?'<button class="btn" id="vp">🪐 Visit them in 3D</button>':''}<button class="btn" id="bk">← All badges</button></div>`,()=>{if(G.screen==='home')home()});
+ <div class="more"><button class="btn y" id="go">✏️ Take the test</button>${l.id==='planets'?'<button class="btn" id="vp">🪐 Visit them in 3D</button>':''}<button class="btn back" id="bk">← Space Academy</button></div>`,()=>{if(G.screen==='home')home()});
  $('sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>wordCard(b.dataset.c,()=>level(l)));$('go').onclick=()=>test(l);if($('vp'))$('vp').onclick=()=>{G.onclose=null;shut();tour()};$('bk').onclick=academy;
 }
 function test(l){
@@ -94,7 +95,7 @@ function test(l){
   sheet(`<div class="track" aria-label="Question ${i+1} of ${qs.length}">${qs.map((_,k)=>`<i class="${k<i?(marks[k]?'yes':'no'):k===i?'now':''}"></i>`).join('')}</div>
   <h2 style="font-size:24px">${l.icon} Question ${i+1} of ${qs.length}</h2>${q.pic?A.pic(q.pic):''}<p style="font-size:19px"><b>${esc(q.q)}</b></p>
   <div class="opts ${q.letters?'let':''}">${q.opts.map((o,k)=>`<button class="btn" data-o="${k}">${esc(o)}</button>`).join('')}</div><div id="fb" aria-live="polite"></div>
-  <div class="more"><button class="btn y" id="nq" hidden>${i+1<qs.length?'Next question':'See my score'}</button><button class="btn" id="rd" aria-label="Read it to me">🔈</button><button class="btn" id="qt">Stop the test</button></div>`);
+  <div class="more"><button class="btn y" id="nq" hidden>${i+1<qs.length?'Next question':'See my score'}</button><button class="btn" id="rd" aria-label="Read it to me">🔈</button><button class="btn back" id="qt">← Stop the test</button></div>`);
   const pickd=k=>{if(marks[i]!==undefined)return;const ok=q.opts[k]===q.a;marks[i]=ok;ok?tune([660,880]):beep(200,.25);
    $('sheet').querySelectorAll('[data-o]').forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.a)b.classList.add('yes');else if(j===k)b.classList.add('no')});
    if(ok){P.know[q.w]=(P.know[q.w]||0)+1;delete P.miss[q.w]}else P.miss[q.w]=1;save();
@@ -109,7 +110,7 @@ function test(l){
   sheet(`<h2>${ok?(n===qs.length?'Perfect score!':'You passed!'):'Almost there!'}</h2><div class="stars">${ok?(n===qs.length?'🏆':'🏅'):'📚'}</div><p style="font-size:20px"><b>${n} of ${qs.length} right.</b> ${first?`You earned the ${l.name} badge!`:ok?'Your badge is safe.':`You need ${A.PASS} for the badge. Look at these cards, then try again.`}</p>
   ${wrong.length?`<p><b>Practise these:</b></p><div class="wl">${[...new Set(wrong.map(q=>q.w))].map(w=>`<button class="btn again" data-c="${w}">🔁 ${esc(A.cap(A.Q[w].n))}</button>`).join('')}</div>`:''}
   ${first&&l.id==='orbit'&&!P.real?'<p class="tell mid">You know the real words now! Turn on “Use real words on the dials” in the Academy to fly like an engineer.</p>':''}
-  <div class="more">${ok&&nx?`<button class="btn y" id="nl">Next: ${nx.icon} ${nx.name}</button>`:''}<button class="btn ${ok?'':'y'}" id="ag">${ok?'Try for a new score':'Try again'}</button><button class="btn" id="bk">← All badges</button></div>`,()=>{if(G.screen==='home')home()});
+  <div class="more">${ok&&nx?`<button class="btn y" id="nl">Next: ${nx.icon} ${nx.name}</button>`:''}<button class="btn ${ok?'':'y'}" id="ag">${ok?'Try for a new score':'Try again'}</button><button class="btn back" id="bk">← Space Academy</button></div>`,()=>{if(G.screen==='home')home()});
   $('sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>wordCard(b.dataset.c,()=>level(l)));if($('nl'))$('nl').onclick=()=>level(nx);$('ag').onclick=()=>test(l);$('bk').onclick=academy};
  ask();
 }
@@ -239,13 +240,13 @@ function coach(){
  $('cD').hidden=!G.done1||on||!!G.stuck;$('cD').textContent=G.done1?'✅ '+G.done1:'';
  $('cS').hidden=on||!!G.stuck;$('cS').innerHTML=rich(st.say);const h=st.hand&&(!s.helper||st.id==='land')&&!on;$('cH').hidden=!h;$('cH').textContent=h?st.hand:'';if(first)$('cB').hidden=true;
  const b=[];
- if(G.stuck)b.push(`<button class="btn main" id="fixit">${{late:'⏪ Go back in time and try again',fuel:'🔧 Change my rocket',lost:'↩ Try this step again'}[G.stuck]}</button>`);
+ if(G.stuck)b.push(`<button class="btn main" id="fixit">${{late:'⏪ Go back in time and try again',fuel:'🔧 Change my rocket',lost:'⏪ Try this step again'}[G.stuck]}</button>`);
  else if(lost)b.push('<button class="btn main" id="give">✨ Let the helper fly</button>');
  else if(first0(st))b.push(`<button class="btn main go" id="pre">${st.first.label}</button>`);
  else if(st.act&&!on&&!(s.status==='pad'&&s.ign))b.push(`<button class="btn main ${wait?'':'go'}" id="act"><i></i><span>${st.act[0]}<small></small></span></button>`);
  if(wait)b.push('<button class="btn" id="hush">✋ Not yet</button>');
  if(G.step===0&&!m.free)b.push('<button class="btn" id="plan">🗒️ Flight plan</button>');
- if(G.step>0&&G.stuck!=='lost')b.push('<button class="btn" id="rw" aria-label="Go back a step">↩ <span class="lg">Go back a step</span><span class="sm">Back</span></button>');
+ if(G.step>0&&G.stuck!=='lost')b.push('<button class="btn" id="rw" aria-label="Try the last step again">⏪ <span class="lg">Go back a step</span><span class="sm">Back</span></button>');
  $('cA').innerHTML=b.join('');
  if($('act'))$('act').onclick=press;if($('pre'))$('pre').onclick=()=>{st.first.fix(s);beep(740,.08);hud();coach()};if($('hush'))$('hush').onclick=()=>{G.wait=null;G.hold=true;beep(420,.06);coach()};if($('rw'))$('rw').onclick=()=>rewind(1);if($('give'))$('give').onclick=give;if($('plan'))$('plan').onclick=flightPlan;
  if($('fixit'))$('fixit').onclick=()=>G.stuck==='fuel'?build(G.m):G.stuck==='late'?backInTime():rewind(0);
@@ -325,10 +326,10 @@ function trips(){const s=G.s,b=$('vP'),t=s&&(world(s.body)?s.body:s.body==='sun'
 function keepSats(){const s=G.s;for(let i=G.rel||0;i<s.sats.length;i++){const x=s.sats[i],o=S.orbit(x.r,x.v,S.BODY[x.body].mu,x.t);if(o.rp>S.BODY[x.body].R+(x.body==='earth'?6e4:2e3)&&o.e<1)P.sats.push({kind:x.kind,body:x.body,r:x.r,v:x.v,t:x.t})}G.rel=s.sats.length;P.sats=P.sats.slice(-14)}
 function crashed(){
  const w=L.WHY[G.s.why]||['Crash!',''];keep();roar(null,false);if(W.view.mode==='fly')W.boom();beep(90,.6,'sawtooth',.16);
- const s=G.s;setTimeout(()=>{if(G.s!==s)return;G.sticky=true;sheet(`<h2>${w[0]}</h2><p>${w[1]}</p><p>Don’t worry, nobody was on board. Rocket builders learn a lot from crashes!</p><div class="more"><button class="btn y" id="a">↩ Try this step again</button><button class="btn" id="b">🚀 Launch again</button><button class="btn" id="c">🔧 Change my rocket</button></div>`);
+ const s=G.s;setTimeout(()=>{if(G.s!==s)return;G.sticky=true;sheet(`<h2>${w[0]}</h2><p>${w[1]}</p><p>Don’t worry, nobody was on board. Rocket builders learn a lot from crashes!</p><div class="more"><button class="btn y" id="a">⏪ Try this step again</button><button class="btn" id="b">🚀 Launch again</button><button class="btn" id="c">🔧 Change my rocket</button></div>`);
  const z=f=>()=>{G.sticky=false;shut();f()};$('a').onclick=z(()=>rewind(0));$('b').onclick=z(()=>{const k=G.marks[0];G.marks=[];begin(S.copy(k.s),k.step)});$('c').onclick=z(()=>build(G.m))},900);
 }
-$('menuBtn').onclick=()=>{sheet(`<h2>Paused</h2><div class="more"><button class="btn y" id="x">▶ Keep flying</button><button class="btn" id="a">↩ Go back a step</button><button class="btn" id="b">🔧 Change my rocket</button><button class="btn" id="fp">🗒️ Flight plan</button><button class="btn" id="w">📖 Space words</button><button class="btn" id="ac">🎓 Academy</button><button class="btn" id="n">${P.mute?'🔕 Sound is off':'🔔 Sound is on'}</button><button class="btn" id="q">🏠 All missions</button></div>
+NAV.corner(()=>$('menuBtn').click(),true,'fly');$('menuBtn').onclick=()=>{sheet(`<h2>Taking a break</h2><div class="more"><button class="btn y" id="x">▶ Keep flying</button><button class="btn" id="a">⏪ Try the last step again</button><button class="btn" id="b">🔧 Change my rocket</button><button class="btn" id="fp">🗒️ Flight plan</button><button class="btn" id="w">📖 Space words</button><button class="btn" id="ac">🎓 Academy</button><button class="btn" id="n">${P.mute?'🔕 Sound is off':'🔔 Sound is on'}</button><button class="btn back" id="q">← Orbit Lab</button></div>
  <h2 style="font-size:24px">Keyboard</h2><div class="kv"><span>Launch, or drop a stage</span><b>Space</b><span>Tilt and turn</span><b>W A S D</b><span>More or less power</span><b>R / F</b><span>Full power, engine off</span><b>Z / X</b><span>Faster or slower time</span><b>. / ,</b><span>Map</span><b>M</b><span>Look around</span><b>Drag</b><span>Zoom</span><b>Scroll or pinch</b></div>`);
  $('x').onclick=shut;$('a').onclick=()=>{shut();rewind(1)};$('b').onclick=()=>{shut();build(G.m)};$('w').onclick=allWords;$('fp').onclick=flightPlan;$('ac').onclick=academy;$('n').onclick=()=>{P.mute=!P.mute;save();shut();document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=P.mute?'🔕':'🔔')};$('q').onclick=()=>{keep();shut();home()}};
 function drain(){ // things that happened in the simulation

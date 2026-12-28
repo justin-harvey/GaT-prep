@@ -37,4 +37,4 @@ const m=A.whale();ok('The whale has a mouth, bristles and a stretchy throat',['j
 // ---------- Someone who mashes every button ----------
 {let bad=0,line=0,under=0;for(let n=0;n<4;n++){G.start();for(let i=0;i<30*70;i++){if(i%24===0){G.inp.sx=rnd()*2-1;G.inp.sy=rnd()*2-1;G.thr(rnd())}if(rnd()<.01)G.gulp();if(rnd()<.006)G.net();G.frame(1/30);const p=G.p,c=W.cam().position;if(!isFinite(p.x+p.y+p.z+p.h+p.v+p.pitch+c.x+c.y+c.z))bad++;if(Math.abs(c.y-W.height(c.x,-c.z))<.45)line++;if(!A.above&&c.y<S.floor(p.x+c.x,p.y-c.z)+.3)under++}if(!document.getElementById('modal').hidden)document.getElementById('mG').click()}ok('Mashing every button never breaks it',!bad,bad);ok('The camera never sits on the water line',line<12,line);ok('The camera stays out of the ground',under<20,under)}
 gl.render=paint;G.start();G.frame(1/30);const i=A.info();ok('The picture is light enough for a tablet',i.triangles<330000&&i.calls<60,{triangles:i.triangles,calls:i.calls});
-window.__done=true;console.log(R.filter(r=>r.ok).length+' of '+R.length+' checks passed')})();
+NAV.check(ok);window.__done=true;console.log(R.filter(r=>r.ok).length+' of '+R.length+' checks passed')})();

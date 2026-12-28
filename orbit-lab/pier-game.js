@@ -11,7 +11,7 @@ const GOALS=[
  {id:'myst',icon:'🔎',yes:'Mystery solved!',fact:['You can help, too','Fishing crews, families and kids tell scientists when they spot something new. Every report is a clue!']},
  {id:'map',icon:'🌡️',yes:'You read the map!',fact:['They don’t pack a suitcase','Lobsters don’t walk all the way to Canada. More babies grow up where the water feels just right.']},
  {id:'count',icon:'📊',yes:'Super counting!',fact:['Count it again','Scientists count the same places year after year. That’s how they spot a change!']}];
-const K=ANIMALKIT(G,{key:'pier',place:'maine',goals:GOALS,cam:X.cam,back:WB.last==='plane'?['🛩️ Back to the plane','sky.html#pier']:WB.last==='boat'?['⛵ Back to the boat','ocean.html#pier']:WB.back,keys:[['Enter','The big button'],['1 2 3 4','Pick a button'],['Drag','Look around'],['Esc','Take a rest']],key1:c=>key(c)}),{P,save,tone,sweep,chime,tada,toast,coach,win,speak,TEST}=K;
+const K=ANIMALKIT(G,{key:'pier',place:'maine',goals:GOALS,cam:X.cam,back:WB.last==='plane'?['← The plane','sky.html#pier']:WB.last==='boat'?['← The boat','ocean.html#pier']:WB.back,keys:[['Enter','The big button'],['1 2 3 4','Pick a button'],['Drag','Look around'],['Esc','Take a rest']],key1:c=>key(c)}),{P,save,tone,sweep,chime,tada,toast,coach,win,speak,TEST}=K;
 P.boat=P.boat||0;P.met=P.met||{};P.lob=P.lob||0;const b=(x,y,z)=>X.onBoat(x,y,z),DK=PORTLAND.FISH.DECK,small=()=>innerWidth<=640||innerHeight<=460;
 
 // ---------- Buttons ----------
@@ -35,7 +35,7 @@ const VIEWS={hub:{eye:[27,11.5,-2.5],look:[-5.5,2.2,16.5],fov:46,tall:1.85,shift
 function hub(cut){clean();G.at='hub';back(null);X.fresh();X.captain('pier',-9.4,2.45,15.5,90);X.hide('gizmo');X.go('pier',VIEWS.hub,cut);const m=Object.keys(P.met).length,labs=LABS.filter(i=>P.done[i]).length;
  coach(G.said?'Where to next?':'Welcome to the Fish Pier! Real fishing boats tie up here.');G.said=true;K.ticks();
  row([{icon:'🚢',t:'Tour the boat',d:'Step aboard the Blueberry',c:P.done.boat?'ok':'',on:()=>stop(0)},{icon:'🦞',t:'Keep or toss?',d:'Measure the lobsters',c:P.done.lob?'ok':'',on:()=>lobsters()},{icon:'🔬',t:'Research Institute',d:labs<6?`Be a scientist! ${labs}/6 done`:'You did it all!',c:labs===6?'ok':'',on:()=>lab()},{icon:'⏳',t:'Time machine',d:'See the harbor long ago',c:past()?'ok':'',on:()=>{location.href=WB.on('harbor.html')}}]);$('row').classList.add('four');
- spots([{t:SKY?'🛩️ Leave':WB.last?'⛵ Leave':'⏳ Time Machine',at:['pier',0,SKY?6.6:12,0],on:K.leave}])}
+ spots(!WB.last?[]:[{t:SKY?'🛩️ Leave':'⛵ Leave',at:['pier',0,SKY?6.6:12,0],on:K.leave}])}
 G.hub=hub;const past=()=>{const h=(G.saved()||{}).harbor;return h&&h.hero};
 
 // ---------- The boat ----------

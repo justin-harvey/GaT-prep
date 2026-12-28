@@ -14,6 +14,6 @@ C.facts=()=>{for(const g of G.GOALS)ok(`${g.id}: the fact is short enough to rea
 // presses everything at random. setups: a list of functions that start the game at different places
 C.mash=(setups,bad_,sec=50)=>{let bad=0,worst='';for(const f of setups){G.start();f();for(let i=0;i<30*sec;i++){if(i%24===0){G.inp.sx=rnd()*2-1;G.inp.sy=rnd()*2-1}if(rnd()<.06)G.act();if(rnd()<.07)G.press(true);if(rnd()<.05)G.press(false);if(rnd()<.006&&!$('backB').hidden)$('backB').click();G.frame(1/30);const p=G.p,c=W.cam().position,n=Object.values(p).filter(v=>typeof v==='number').reduce((a,b)=>a+b,0)+c.x+c.y+c.z;const w=!isFinite(n)?'number':bad_&&bad_();if(w){bad++;worst=worst||w}}calm();if(!$('modal').hidden&&$('mG'))$('mG').click()}ok('Mashing every button never breaks it',!bad,{bad,worst})};
 C.light=(f,most=330000)=>{gl.render=paint;f();A.cam.snap=true;for(let i=0;i<4;i++)G.frame(1/30);const i=A.info();ok('The busiest picture is light enough for a tablet',i.triangles<most&&i.calls<100,{triangles:i.triangles,calls:i.calls})};
-C.end=()=>{gl.render=paint;G.start();G.frame(1/30);window.__done=true;console.log(R.filter(r=>r.ok).length+' of '+R.length+' checks passed')};
+C.end=()=>{gl.render=paint;G.start();G.frame(1/30);NAV.check(ok);window.__done=true;console.log(R.filter(r=>r.ok).length+' of '+R.length+' checks passed')};
 C.saved=k=>{ok('Robot: gets the ending, and it is saved',!$('modal').hidden&&G.saved()[k].hero===1,Math.round(C.time)+' s');if($('mG'))$('mG').click()};
 return C};

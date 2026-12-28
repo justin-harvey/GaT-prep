@@ -11,7 +11,7 @@
 <script src="../pictures.js?v=4f4fac77"></script>
 <link rel="stylesheet" href="fonts.css?v=837df6b8">
 <link rel="stylesheet" href="animal-kit.css?v=388dcd75">
-<link rel="stylesheet" href="time-machine.css?v=ac88c7bd">
+<link rel="stylesheet" href="time-machine.css?v=5514033f">
 <style>
 :root{--sky:#2a1f5c}#load.go{background:#2a1f5ce6}#coach{max-width:min(330px,calc(100vw - 140px))}#coach p{font-size:19px}
 #yr{display:grid;justify-items:center;gap:2px;min-width:158px;line-height:1}#yr b{font:400 34px/1 'Bangers';white-space:nowrap}#yr small{font:700 16px/1 'Comic Neue','Comic Sans MS',sans-serif;letter-spacing:0;color:var(--dim)}
@@ -35,7 +35,7 @@
 @media(min-aspect-ratio:115/100){#play:not(.close) #row{flex-direction:column;flex-wrap:nowrap;align-items:flex-end;top:47%;bottom:auto;transform:translateY(-50%);left:auto}#play.close #coach{max-width:360px}#card{top:64px}}
 @media(max-aspect-ratio:115/100){#row .chip{width:calc(50% - 6px);max-width:230px}#card{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 68px);left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 20px))}}
 @media(max-width:640px){#play.close #row{flex-wrap:nowrap}#play.close #row .btn{white-space:nowrap}#play.close #row .sm span{display:none}#mini{width:72px;height:72px}#card{left:10px;right:10px;transform:none;width:auto}#row .chip{font-size:17.5px;grid-template-columns:48px 1fr;min-height:50px}#row .chip img,#row .chip i{width:48px;height:37px}#coach p{font-size:17px}#tL button{font-size:17px!important;min-width:22px}#tL button.on{font-size:22px!important}}
-@media(max-height:460px){#mini{width:66px;height:66px;top:58px}#card{top:52px!important;width:290px}#play.close #coach{visibility:visible!important}#row .chip{width:158px;min-height:44px;font-size:16px;grid-template-columns:40px 1fr;padding:2px 7px 2px 4px}#row .chip img,#row .chip i{width:40px;height:31px}#row .chip i{font-size:21px}#play:not(.close) #row{gap:6px}#yr{min-width:112px}#yr b{font-size:25px}#yr small{font-size:13px}#tw{padding-bottom:42px!important}#coach{max-width:210px;padding:7px 10px}#coach p{font-size:15px}#tL button{font-size:19px!important}}
+@media(max-height:460px){#mini{width:66px;height:66px;top:58px}#card{top:52px!important;left:max(10px,env(safe-area-inset-left));width:290px}#play.close #coach{visibility:visible!important}#row .chip{width:158px;min-height:44px;font-size:16px;grid-template-columns:40px 1fr;padding:2px 7px 2px 4px}#row .chip img,#row .chip i{width:40px;height:31px}#row .chip i{font-size:21px}#play:not(.close) #row{gap:6px}#yr{min-width:112px}#yr b{font-size:25px}#yr small{font-size:13px}#tw{padding-bottom:42px!important}#coach{max-width:210px;padding:7px 10px}#coach p{font-size:15px}#tL button{font-size:19px!important}}
 </style>
 </head>
 <body>
@@ -49,7 +49,7 @@
  <button id="mini" hidden aria-label="Back to the globe"><canvas width="184" height="184"></canvas></button>
  <div id="card" class="card" hidden></div>
  <div id="game" class="card" role="dialog" aria-label="Time games" hidden></div>
- <div id="time" class="card"><div id="yr"><b></b><small></small></div><div id="tw"><input type="range" id="tR" min="0" max="11" step="0.01" value="0" aria-label="Slide through time"><div id="tL"></div><div id="real" aria-hidden="true">Real time<div><i id="realI"></i></div></div></div><button class="btn" id="goB" aria-label="Let time run">▶</button><button class="btn" id="nowB" aria-label="Hold to see today">👁<br>Today</button></div>
+ <div id="time" class="card"><div id="yr"><b></b><small></small></div><div id="tw"><input type="range" id="tR" min="0" max="11" step="0.01" value="0" aria-label="Slide through time"><div id="tL"></div><div id="real" aria-hidden="true">Real time<div><i id="realI"></i></div></div></div><button class="btn" id="goB" aria-label="Let time run">▶<br>Go</button><button class="btn" id="nowB" aria-label="Hold to see today">👁<br>Today</button></div>
  <div id="fact" class="card" hidden><h3 id="fN"></h3><button class="btn" id="fR" aria-label="Read it to me">🔈</button><p id="fT"></p></div>
  <div id="row"></div>
  <div id="stick" class="card" hidden><div id="knob"></div></div>
@@ -58,6 +58,7 @@
 <div id="modal" hidden><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
 </div>
 <script src="ready.js?v=f24133e4"></script>
+<script src="nav.js?v=04ca54ef"></script>
 <script src="three.min.js?v=170c6789"></script>
 <script src="../characters/characters.js?v=d0c1bdc5"></script>
 <script src="ages-maps.js?v=516140f8"></script>
@@ -68,11 +69,12 @@
 <script src="animal-plants.js?v=309404a5"></script>
 <script src="ages-places.js?v=88dd2ac5"></script>
 <script src="ages-lands.js?v=f332d070"></script>
-<script src="way-back.js?v=2caf6cc1"></script>
+<script src="way-back.js?v=f1bec39d"></script>
 <script src="ages-stories.js?v=e4fc9b29"></script>
-<script src="animal-kit.js?v=2c1dd7ef"></script>
+<script src="animal-kit.js?v=48615d24"></script>
 <script src="ages-pieces.js?v=2fce68d5"></script>
-<script src="ages-games.js?v=f6e1e8a1"></script>
-<script src="ages-game.js?v=605882fe"></script>
+<script src="ages-games.js?v=3b8b2143"></script>
+<script src="time-hint.js?v=25ac03f3"></script>
+<script src="ages-game.js?v=c503b479"></script>
 </body>
 </html>

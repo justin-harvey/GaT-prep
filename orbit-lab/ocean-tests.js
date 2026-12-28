@@ -130,5 +130,5 @@ report('Pressing “Show me” again and again still works',['fix','tack','atlan
  $('cT').click();report('A tap on the folded message opens it',!P.fold&&seen($('cL'))&&seen($('jr1'))&&!b.classList.contains('news')&&b.getAttribute('aria-expanded')==='true');b.click();
  const bad=[];for(const m of L.MISSIONS.filter(m=>!m.free)){G.start(m);const st=G.st;if((st.act||st.pick||st.quiz)&&!seen($('cA').querySelector('.main')))bad.push(m.id)}report('A step with a button he must press opens by itself',!bad.length&&P.fold,bad.join(', '));
  G.toPortland();report('Coming into a harbor shows its buttons',seen($('dep')));b.click();report('and he can fold it there too',pl.classList.contains('folded')&&!seen($('dep')));P.fold=was;G.fold.need(false);G.fold.draw()}
-W.draw=draw;G.home();G.frame(.03);window.__done=true;console.log(`${out.filter(r=>r.ok).length} of ${out.length} checks passed`);
+W.draw=draw;G.home();G.frame(.03);NAV.check(report);window.__done=true;console.log(`${out.filter(r=>r.ok).length} of ${out.length} checks passed`);
 })();

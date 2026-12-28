@@ -10,7 +10,7 @@
     <meta name="description" content="A 3D science lab adventure for second graders. Answer fun science questions, open doors, and escape the lab!">
     <meta name="theme-color" content="#00ff88">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
-    <link rel="stylesheet" href="chemistry-components.css?v=aa4dd7bd">
+    <link rel="stylesheet" href="chemistry-components.css?v=34bbc09e">
     <style>
         * {
             box-sizing: border-box;
@@ -358,6 +358,10 @@
             text-shadow: 0 0 24px rgba(255, 59, 59, 0.65);
         }
 
+        @media (max-height: 480px) {
+            #startScreen h1 { font-size: 36px; letter-spacing: 3px; }
+        }
+
         #startScreen h2 {
             font-size: clamp(16px, 2.6vw, 24px);
             color: #00ff88;
@@ -512,6 +516,9 @@
         }
 
         #closePuzzle {
+            display: block;
+            min-height: 44px;
+            margin: 0 0 10px;
             background: #27313b;
             border-color: #64748b;
             color: #cbd5e1;
@@ -708,7 +715,7 @@
                 <div><b>iPad / Touch</b> — Left Stick + Drag to Look</div>
                 <div><b>1 – 4 / Tap</b> — Pick an Answer</div>
             </div>
-            <a href="../index.html" class="back-home-link" data-explore="science"><i data-icon="retry"></i> Back to Brain Blasters</a>
+            <a href="../index.html" class="back-home-link" data-explore="science">← Brain Blasters</a>
         </div>
 
         <div id="ui">
@@ -778,11 +785,12 @@
         </div>
 
         <div id="puzzleModal">
+            <button id="closePuzzle">← Back</button>
             <h2 id="puzzleTitle"><i data-icon="beaker"></i> Science Question</h2>
             <div id="puzzleContent"></div>
             <div class="modal-actions">
                 <button id="submitAnswer"><i data-icon="check"></i> Check My Answer</button>
-                <button id="closePuzzle">Close (ESC)</button>
+                
             </div>
         </div>
 

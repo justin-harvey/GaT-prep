@@ -41,6 +41,7 @@ header{
   text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink);padding:0;
 }
 .hbtns{display:flex;gap:8px}
+.hback{min-height:44px;font-size:18px;padding:5px 13px}.hback:not([hidden])~.logo{flex:1;text-align:left;margin-left:14px}@media(max-width:560px){.hback:not([hidden])~.logo{visibility:hidden}}
 .icon-btn{background:#fff;border:3px solid var(--ink);border-radius:10px;font-size:18px;padding:4px 9px;box-shadow:2px 2px 0 var(--ink)}
 main{max-width:720px;margin:0 auto;padding:14px 12px 60px}
 .panel{background:var(--paper);border:4px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink);padding:14px;margin-bottom:18px;position:relative}
@@ -295,6 +296,7 @@ main{max-width:720px;margin:0 auto;padding:14px 12px 60px}
 .btn:disabled{opacity:.45;filter:grayscale(.6);cursor:not-allowed}
 .arc{position:fixed;inset:0;z-index:80;background:#0B1026;display:flex;flex-direction:column}
 .arcbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--red);border-bottom:4px solid var(--ink)}
+@media(max-width:560px){.arctitle{font-size:18px!important;letter-spacing:.5px!important;margin-left:10px;text-align:right;line-height:1.1}}
 .arctitle{font-family:Bangers,Impact,sans-serif;font-size:24px;letter-spacing:1.5px;color:#fff;text-shadow:2px 2px 0 var(--ink)}
 .arcstage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:8px;min-height:0}
 .arcstage canvas{border:4px solid var(--ink);border-radius:8px;box-shadow:0 0 0 3px #FFD93D;background:#000;touch-action:none}
@@ -645,6 +647,7 @@ body.noscroll{overflow:hidden}
 </head>
 <body>
 <header>
+  <button class="mini hback" id="hBack" onclick="HB[1]()" hidden></button>
   <button class="logo" onclick="go('home')" aria-label="Home">BRAIN BLASTERS!</button>
   <div class="hbtns">
     <button class="icon-btn" id="sndBtn" onclick="toggleSound()" aria-label="Sound on or off">🔔</button>
@@ -1572,7 +1575,7 @@ function arcade(){
   <button class="btn big earthbtn" style="margin:12px 0 0;width:100%" onclick="location.href='earth-lab/index.html'">🌍 EARTH LAYERS LAB: dig, blast &amp; erupt · FREE</button>
   <button class="btn big timebtn" style="margin:12px 0 0;width:100%" onclick="location.href='time-machine/index.html'">⏳ TIME MACHINE: ride back to the dinosaurs · FREE</button>
   <button class="btn big orbitbtn" style="margin:12px 0 0;width:100%" onclick="location.href='orbit-lab/index.html'">🚀 ORBIT LAB: launch, orbit &amp; land on the Moon · FREE</button>
-  <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">🏠 Home</button>`;
+  <button class="btn" style="width:100%;margin-top:12px;background:#fff" onclick="go('home')">← Home</button>`;
 }
 function pickHero(i){P.hero=P.stickers[i];save();arcade();}
 
@@ -1587,7 +1590,7 @@ function playGame(kind,back,opt={}){
   try{speechSynthesis.cancel();}catch(e){}
   closeGame(true);
   const ov=document.createElement('div');ov.className='arc';ov.id='arc';
-  ov.innerHTML=`<div class="arcbar"><span class="arctitle">${({pong:'🏓 STICKER PONG',inv:'👾 STICKER INVADERS',run:'🏃 STICKER DASH',brick:'🧱 STICKER SMASH',mem:'🃏 STICKER MATCH',catch:'🧺 NUMBER CATCHER · FREE'})[kind]}</span><button class="mini" onclick="closeGame()">✖ Quit</button></div>
+  ov.innerHTML=`<div class="arcbar"><button class="mini hback" onclick="arcBack('${kind}')">← ${arcName(kind)}</button><span class="arctitle">${({pong:'🏓 STICKER PONG',inv:'👾 STICKER INVADERS',run:'🏃 STICKER DASH',brick:'🧱 STICKER SMASH',mem:'🃏 STICKER MATCH',catch:'🧺 NUMBER CATCHER · FREE'})[kind]}</span></div>
     <div class="arcstage" id="arcStage"><canvas id="arcCv"></canvas><div class="arcmsg" id="arcMsg"></div></div>
     <div class="archelp">${({pong:'1 player: mouse, finger, or ↑ ↓ keys · 2 players: W/S and ↑/↓, or drag on your own side',inv:'Move: mouse, finger, or ← → keys · Fire: click, hold finger, or SPACE',run:'Jump: SPACE, ↑, click, or tap · Hold it down to jump higher',brick:'Move: mouse, finger, or ← → keys',mem:'Flip: click or tap a card · or use arrow keys + SPACE',catch:'Move the basket: mouse, finger, or ← → keys'})[kind]}</div>`;
   document.body.appendChild(ov);document.body.classList.add('noscroll');
@@ -1630,7 +1633,7 @@ function playGame(kind,back,opt={}){
       ${note?`<p style="margin:0 0 6px;font-size:17px">${note}</p>`:''}
       ${opt.two?'':`<p style="margin:0 0 10px">${isBest?'🏆 NEW BEST SCORE!':'Best: '+(P.best[key]||0)}</p>`}
       <div class="stack">${free?`<button class="btn red" onclick="playGame('catch',null,{mode:${api.mode}})">PLAY AGAIN · FREE!</button>`:t>=gameCost()?`<button class="btn red" onclick="playGame('${kind}',null,{mode:${api.mode}})">PLAY AGAIN · 🎟️${gameCost()} <small>(${t} left)</small></button>`:`<p class="note">${t?`You have ${t} token${t>1?'s':''} — you need ${gameCost()} to play.`:'Out of tokens!'} Finish a ⚡ Challenge mission to win more.</p><button class="btn red" onclick="closeGame();P.challenge=true;save();go('map')">⚡ EARN MORE TOKENS</button>`}
-      <button class="btn" style="background:#fff" onclick="closeGame()">${ARC_BACK==='arcade'&&P.arcadeOn?'🕹️ Back to Arcade':ARC_BACK==='map'?'🗺️ Back to Missions':ARC_BACK==='team'?'👫 Back to Team Up':'🏠 Back Home'}</button></div></div>`);
+      <button class="btn" style="background:#fff" onclick="closeGame()">← ${arcName(kind)}</button></div></div>`);
   };
   game.render();
   if(kind==='gear'||kind==='circ'||kind==='struct'){api.start();return;}
@@ -1651,6 +1654,8 @@ function pongStartUI(){
     <div class="p2box"><p class="note" style="margin:8px 0 4px"><b>2 players:</b> Player 1 ${hero} uses <b>W</b> / <b>S</b> · Player 2 uses <b>↑</b> / <b>↓</b>. On a touchscreen, each player drags on their own side. First to 5 wins!</p>
     ${choices.length?`<p class="note" style="margin:4px 0">Player 2, pick your sticker:</p><div class="heropick p2pick">${choices.map(s=>`<button class="hp ${s===cur?'on':''}" onclick="P.hero2='${s}';save();this.parentNode.querySelectorAll('.hp').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${s}</button>`).join('')}</div>`:''}</div>`;
 }
+const arcName=k=>FROMX&&k==='catch'&&ARC_BACK==='home'?'Explore':({arcade:P.arcadeOn?'Arcade':'Home',map:'Missions',team:'Team Up',gears:'Gear Lab',circuits:'Circuit Lab',builds:'Build Lab'})[ARC_BACK]||'Home';
+function arcBack(k){if(arcName(k)==='Explore') toExplore('');else closeGame();}
 function closeGame(silent){
   if(G){G.running=false;cancelAnimationFrame(G.raf);window.removeEventListener('keydown',G.kd);window.removeEventListener('keyup',G.ku);window.removeEventListener('resize',G.fit);G=null;}
   const ov=document.getElementById('arc');if(ov) ov.remove();document.body.classList.remove('noscroll');
@@ -2233,9 +2238,10 @@ function tMeter(){
   return `<div class="tmeter">${TM.turns.map((t,j)=>`<span class="tslot p${t.p} ${j<TM.i?'done':j===TM.i?'now':''}">${j<TM.i?(TM.stars[j]?'⭐':'✔'):`<span class="emo">${tStk(t.p)}</span>`}</span>`).join('')}${tPic('t-trophy','tgoal')}</div>`;
 }
 function tTurn(){
+  backTo(TM.mode==='maker'?'Puzzle Maker':'Team Up',()=>go(TM.mode==='maker'?'maker':'team'));
   const p=TM.turns[TM.i].p,maker=TM.mode==='maker';
   window.scrollTo(0,0);clearPows();
-  app.innerHTML=`<div class="qtop"><button class="mini" onclick="go(${maker?"'maker'":"'team'"})">✖ Exit</button>${tMeter()}<span></span></div>
+  app.innerHTML=`<div class="qtop"><span></span>${tMeter()}<span></span></div>
   <section class="panel center handoff ${p===2?'p2':'p1'}">
     <div class="thost"><div class="tside">${p===2?WAFFLE:GIZMO}</div>${tBadge(p,190)}</div>
     <div class="burstbig">${tName(p)}’S TURN!</div>
@@ -2249,7 +2255,7 @@ function tShowQ(){
   TM.tries=0;TM.done=false;TM.helped=false;window.scrollTo(0,0);
   const label=little?`${KT[q.type].icon} ${KT[q.type].name}`:`${P.challenge&&!little?'⚡ ':''}${TYPES[q.type].icon} ${TYPES[q.type].name}`;
   app.innerHTML=`
-  <div class="qtop"><button class="mini" onclick="go(${TM.mode==='maker'?"'maker'":"'team'"})">✖ Exit</button>${tMeter()}<button class="mini" onclick="tSpeak()">🔊 Read</button></div>
+  <div class="qtop"><span></span>${tMeter()}<button class="mini" onclick="tSpeak()">🔊 Read</button></div>
   <div class="turnbar ${t.p===2?'p2':'p1'}">${tBadge(t.p,54)}<span>${tName(t.p)}’S TURN</span></div>
   <section class="panel ${little?'kidpanel':''}">
     <div class="qtype">${label}${TM.mode==='maker'?` · made by ${tName(1)}`:''}</div>
@@ -2330,7 +2336,7 @@ function tFinish(){
   <section class="panel brk"><h3>🧃 TEAM BRAIN BREAK!</h3><p>Do it together! ${pick(BREAKS)}</p></section>
   <div class="stack">
     <button class="btn big red" onclick="teamPuzzles()">🔁 PLAY AGAIN!</button>
-    <button class="btn blue" onclick="go('team')">👫 Team Up menu</button>
+    <button class="btn blue" onclick="go('team')">← Team Up</button>
   </div>`;
   speak(`Team complete! Great job, ${tRaw(1)} and ${tRaw(2)}!`);
 }
@@ -2392,7 +2398,7 @@ function teamHub(){
   <section class="panel"><h3 class="bang" style="font-size:24px">🤝 TEAM STICKER BOOK <span class="note">${tm.book.length}/${TEAMSTK.length}</span></h3>
     <div class="vault tbook">${TEAMSTK.map(s=>tm.book.includes(s)?`<div class="slot">${s}</div>`:'<div class="slot locked">?</div>').join('')}</div>
     <p class="note">Finish a round of Team Puzzles to win a team sticker.</p></section>
-  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
+  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">← Home</button>`;
 }
 
 /* ---------- Puzzle Maker: the big kid builds, the little kid solves ---------- */
@@ -2431,7 +2437,7 @@ function pmHub(){
       <button class="mini" onclick="pmPlay(${i})">▶ Play</button><button class="mini ${PMDEL===i?'delon':''}" onclick="pmDel(${i})">${PMDEL===i?'Sure? 🗑':'🗑'}</button></div>`).join('')
     :'<p class="note">No puzzles yet. Make one above! Saved puzzles stay here so your teammate can play them again.</p>'}
   </section>
-  <button class="btn" style="width:100%;background:#fff" onclick="go('team')">👫 Back to Team Up</button>`;
+  <button class="btn" style="width:100%;background:#fff" onclick="go('team')">← Team Up</button>`;
 }
 function pmDel(i){if(PMDEL===i){team().made.splice(i,1);save();PMDEL=-1;}else PMDEL=i;pmHub();}
 function pmBuild(kind){BLD={kind,sel:[],n:4,phase:0,ans:null};window.scrollTo(0,0);pmRender();}
@@ -2460,7 +2466,7 @@ function pmRender(){
     body=`<div class="tray">${tray}</div>${ready?'':pal()}`;
   }
   app.innerHTML=`
-  <div class="qtop"><button class="mini" onclick="go('maker')">✖ Back</button><b class="bang" style="font-size:22px">${k.icon} ${k.name}</b><button class="mini" onclick="pmUndo()">↩ Undo</button></div>
+  <div class="qtop"><span></span><b class="bang" style="font-size:22px">${k.icon} ${k.name}</b><button class="mini" onclick="pmUndo()">↩ Undo</button></div>
   ${instr?`<div class="helper"><div class="av">${GIZMO}</div><div class="bubble left">${instr}</div></div>`:''}
   <section class="panel">${body}</section>
   ${ready?`<section class="panel pmdone center"><h3 class="bang" style="font-size:26px">LOOKS GREAT!</h3>
@@ -3009,7 +3015,7 @@ function gearGame(cv,ctx,api){
         <p class="gcheck">✔ Machine works · ${guessed?'✔':'✖'} Good prediction · ${out.used<=L.par?'✔':'✖'} Fewest gears (${L.par})</p>
         ${pv}${rk}<div class="gearrule"><b>⚙️ GEAR RULE:</b> ${L.rule}</div>${note}
         ${nxt?`<button class="btn red cnext" onclick="playGame('gear',null,{level:${li+1},team:${team}})">NEXT PART ▶</button>`:''}
-        <div class="stack"><div class="row"><button class="btn blue" style="flex:1" onclick="playGame('gear',null,{level:${li},team:${team}})">🔁 Again</button><button class="btn" style="flex:1;background:#fff" onclick="closeGame()">⚙️ Gear Lab</button></div></div></div>`);
+        <div class="stack"><div class="row"><button class="btn blue" style="flex:1" onclick="playGame('gear',null,{level:${li},team:${team}})">🔁 Again</button><button class="btn" style="flex:1;background:#fff" onclick="closeGame()">← Gear Lab</button></div></div></div>`);
       if(launch){speak('It works! You built the whole rocket! Three, two, one, liftoff!');setTimeout(()=>rocketLaunch('rkWin'),500);}
       else speak(`It works! ${prev?'':`You built the ${pn}! `}${L.rule}`);
     }else{
@@ -3164,7 +3170,7 @@ function gearHub(){
   <section class="panel"><h3 class="bang" style="font-size:24px">📘 GEAR RULE BOOK</h3>
     ${GEARLV.some((_,i)=>g.stars[i])?`<ol class="grules">${GEARLV.map((L,i)=>g.stars[i]?`<li>${L.rule}</li>`:'').join('')}</ol>`:'<p class="note">Build your first machine to unlock your first gear rule!</p>'}
   </section>
-  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
+  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">← Home</button>`;
 }
 
 /* =========================================================
@@ -3448,7 +3454,7 @@ function circGame(cv,ctx,api){
         <p class="gcheck">✔ Circuit works · ${guessed?'✔':'✖'} Good prediction · ${out.used<=L.par?'✔':'✖'} Fewest parts (${L.par})</p>
         ${pv}${bt}<div class="gearrule"><b>⚡ CIRCUIT RULE:</b> ${L.rule}</div>
         ${nxt?`<button class="btn red cnext" onclick="playGame('circ',null,{level:${li+1},team:${team}})">NEXT PART ▶</button>`:''}
-        <div class="stack"><div class="row"><button class="btn blue" style="flex:1" onclick="playGame('circ',null,{level:${li},team:${team}})">🔁 Again</button><button class="btn" style="flex:1;background:#fff" onclick="closeGame()">⚡ Circuit Lab</button></div></div></div>`);
+        <div class="stack"><div class="row"><button class="btn blue" style="flex:1" onclick="playGame('circ',null,{level:${li},team:${team}})">🔁 Again</button><button class="btn" style="flex:1;background:#fff" onclick="closeGame()">← Circuit Lab</button></div></div></div>`);
       if(wake){speak('It works! You built the whole robot! Powering up!');setTimeout(()=>botWake('btWin'),500);}
       else speak(`It works! ${prev?'':`You built the ${pn}! `}${L.rule}`);
     }else{
@@ -3635,7 +3641,7 @@ function circHub(){
       <li>${cico('buzz')}<span><b>Buzzer:</b> beeps when electricity flows through it.</span></li>
       <li>${cico('led1')}<span><b>LED:</b> a light that only lets electricity through one way, the way its arrow points.</span></li>
     </ul></section>
-  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
+  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">← Home</button>`;
 }
 
 /* =========================================================
@@ -3847,12 +3853,12 @@ function wPick(type){
 const WPIC={mix:'q-mix',fits:'q-fits',opp:'q-opp',same:'q-same',belong:'q-nest',ana:'q-links'};
 const wPic=(n,cls='')=>`<img class="wpic ${cls}" src="${cirURL(n)}" alt="" draggable="false">`;
 let WC=null;
-function wCase(type){WC={type,qs:wPick(type),i:0,first:0,review:0};wShow();}
+function wCase(type){backTo('Word Detective',()=>go('words'));WC={type,qs:wPick(type),i:0,first:0,review:0};wShow();}
 function wShow(){
   clearPows();window.scrollTo(0,0);const q=WC.qs[WC.i];WC.tries=0;WC.done=false;
   const isRev=wData().miss.includes(q.id);
   app.innerHTML=`
-  <div class="qtop"><button class="mini" onclick="go('words')">✖ Exit</button><div class="dots">${WC.qs.map((_,j)=>j===WC.i?wPic('q-mag','wdot'):`<span class="dot ${j<WC.i?'done':''}"></span>`).join('')}</div><button class="mini" onclick="speak(WC.qs[WC.i].speak)">🔊 Read</button></div>
+  <div class="qtop"><span></span><div class="dots">${WC.qs.map((_,j)=>j===WC.i?wPic('q-mag','wdot'):`<span class="dot ${j<WC.i?'done':''}"></span>`).join('')}</div><button class="mini" onclick="speak(WC.qs[WC.i].speak)">🔊 Read</button></div>
   <section class="panel wpanel wfile">
     <div class="qtype">${q.label} · Clue ${WC.i+1} of ${WC.qs.length}${isRev?' · <span class="revtag">🔁 Second look</span>':''}</div>
     <div class="qtext">${q.text}</div>${q.prompt?`<div class="qvis">${q.prompt}</div>`:''}
@@ -3928,7 +3934,7 @@ function wordHub(){
     <div class="wbook">${words.map(w=>{const v=ww[w];return v.seen?`<button class="wword ${v.right>=2?'m':''}" onclick="wSay('${w}')"><b>${v.right>=2?'⭐ ':''}${w}</b><span>${WD[w][0]}</span></button>`
       :`<div class="wword locked"><b>? ? ?</b><span>Not found yet</span></div>`;}).join('')}</div>
   </section>
-  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
+  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">← Home</button>`;
 }
 function wSay(w){const d=WD[w];if(d) speak(`${w}. ${w} means ${d[0]}. ${d[1]}`);}
 
@@ -4151,7 +4157,7 @@ function structGame(cv,ctx,api){
           ${prev?`Blob Town already has its <b>${pn}</b>.`:`The <b>${pn.toUpperCase()}</b> is built!`} <b>${nb}</b> of ${STLV.length}.</div></div>`}
         <div class="gearrule"><b>🏗️ BUILDING RULE:</b> ${L.rule}</div>
         <div class="stack">${nxt?`<button class="btn red" onclick="playGame('struct',null,{level:${li+1},team:${team}})">NEXT BUILD ▶</button>`:''}
-        <div class="row"><button class="btn blue" style="flex:1" onclick="playGame('struct',null,{level:${li},team:${team}})">🔁 Again</button><button class="btn" style="flex:1;background:#fff" onclick="closeGame()">🏗️ Build Lab</button></div></div></div>`);
+        <div class="row"><button class="btn blue" style="flex:1" onclick="playGame('struct',null,{level:${li},team:${team}})">🔁 Again</button><button class="btn" style="flex:1;background:#fff" onclick="closeGame()">← Build Lab</button></div></div></div>`);
       speak(`It holds! ${prev?'':`You built the ${pn}! `}${L.rule}`);
     }else{
       const WHY={snap:['SNAP! 💥',li===6?'The truck was so heavy that a strand snapped! A deeper bridge, with a second row of triangles reaching both cliffs, spreads the load.':'A strand was pulled or squished so hard that it snapped. Spread the load with more triangles.'],
@@ -4299,7 +4305,7 @@ function structHub(){
       <li><b>Gravity</b> pulls on every blob all the time, so heavy parts sag, lean and tip.</li>
       <li><b>Undo</b> takes back your last blob. <b>Reset</b> starts the build over.</li>
     </ul></section>
-  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
+  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">← Home</button>`;
 }
 
 /* =========================================================
@@ -4820,14 +4826,22 @@ function beatHub(){
       <li><b>Sample:</b> a recorded sound used as an instrument.</li>
       <li><b>Mix:</b> how loud each part is, and which parts are on.</li>
     </ul></section>
-  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">🏠 Home</button>`;
+  <button class="btn" style="width:100%;background:#fff" onclick="go('home')">← Home</button>`;
   bAll();
 }
 
 /* =========================================================
    SCREENS
    ========================================================= */
+// The ← button at the top left goes back one step, and it says where. Each screen that opens another one calls backTo.
+let HB=['Home',()=>go('home')],FROMX=/[?&]from=explore\b/.test(location.search),XSCREEN='';
+function backTo(name,f){const b=document.getElementById('hBack');HB=[name,f];b.hidden=!name;b.textContent='← '+name;}
+const toExplore=s=>location.href='explore/index.html#'+(/gears|circuits|builds/.test(s)?'science':'games');
 function go(screen){
+  if(screen==='home'){FROMX=false;backTo('',null);}
+  else if(FROMX&&(!XSCREEN||XSCREEN===screen)){XSCREEN=screen;backTo('Explore',()=>toExplore(screen));}
+  else if(screen==='maker') backTo('Team Up',()=>go('team'));
+  else backTo('Home',()=>go('home'));
   try{speechSynthesis.cancel();}catch(e){}
   window.scrollTo(0,0);
   if(screen==='home') home();
@@ -4951,6 +4965,7 @@ function map(){
   <button class="btn big ${H?'arcbtn':'green'}" onclick="startMission('mix')">🎲 ${H?'SURPRISE CHALLENGE!':'SURPRISE MISSION!'}</button>`;
 }
 function startMission(type,hard){
+  backTo('Missions',()=>go('map'));
   if(typeof hard==='boolean'&&hard!==!!P.challenge){P.challenge=hard;save();}
   hard=!!P.challenge;
   let list;
@@ -4981,7 +4996,7 @@ function showQ(){
   clearPows();const q=M.qs[M.i];M.tries=0;M.done=false;window.scrollTo(0,0);
   app.innerHTML=`
   <div class="qtop">
-    <button class="mini" onclick="go('map')">✖ Exit</button>
+    <span></span>
     <div class="dots">${M.qs.map((_,j)=>`<span class="dot ${j<M.i?'done':j===M.i?'now':''}"></span>`).join('')}</div>
     <button class="mini" onclick="speakQ()">🔊 Read</button>
   </div>
@@ -5059,7 +5074,7 @@ function finish(){
   <section class="panel bonus"><b>🧱 Bonus challenge:</b> Invent your own <b>${TYPES[bonusT].name}</b> puzzle for a grown-up — draw it, or build it with LEGO! Can they crack it?</section>
   <div class="stack">
     <button class="btn big red" onclick="startMission('${M.type}')">🔁 ANOTHER ONE!</button>
-    <div class="row"><button class="btn blue" style="flex:1" onclick="go('map')">🗺️ Pick a mission</button><button class="btn" style="flex:1;background:#fff" onclick="go('home')">🏠 Home</button></div>
+    <div class="row"><button class="btn blue" style="flex:1" onclick="go('map')">🗺️ Pick a mission</button><button class="btn" style="flex:1;background:#fff" onclick="go('home')">← Home</button></div>
   </div>`;
   liveHeroes('Jump');
 }
@@ -5203,7 +5218,7 @@ function grown(){
     <div style="margin-top:12px"><button class="btn small" style="background:#fff" onclick="askReset()">Reset all progress</button>
       <p class="note" style="margin:6px 0 0">Reset starts the learning over but keeps the things he made: Beat Lab songs, loops and recordings, his Free Build circuit and structure, and the Team Up Puzzle Book.</p></div>
   </section>
-  <button class="btn big red" onclick="go('home')">⬅ BACK TO THE COMIC</button>`;
+  <button class="btn big red" onclick="go('home')">← Home</button>`;
 }
 function askReset(){
   const m=document.createElement('div');m.className='modal';
@@ -5286,7 +5301,7 @@ function readBackup(inp){
 try{document.fonts.load("20px 'Bangers'",'17 WAFFLE');}catch(e){} // the drawn games need both fonts ready before their first picture
 updSnd();home();
 // a card on the Explore page opens one thing here: #go=gears
-{const h=/^#go=(\w+)$/.exec(location.hash);if(h){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}if(h[1]==='catch') playGame('catch','home');else go(h[1]);}}
+{const h=/^#go=(\w+)$/.exec(location.hash);if(h){try{history.replaceState(null,'',location.pathname);}catch(e){}if(h[1]==='catch') playGame('catch','home');else go(h[1]);}}
 </script>
 </body>
 </html>

@@ -85,13 +85,13 @@ $('talk').onclick=()=>{D.talk=!D.talk;save();sndUI();if(D.talk)talk('I will say 
 
 /* ---------- cards over the page ---------- */
 let back=null;
-function card(html,big){back=back||document.activeElement;$('over').innerHTML=`<div class="card" tabindex="-1">${html}</div>`;$('over').hidden=false;const b=$('over').querySelector('[data-first]')||$('over').firstChild;b.focus({preventScroll:true});}
+function card(html,big){back=back||document.activeElement;$('over').innerHTML=`<div class="card" tabindex="-1">${html}</div>`;$('over').hidden=false;{const k=$('over').querySelector('.bk');if(k)$('over').firstChild.prepend(k)}const b=$('over').querySelector('[data-first]')||$('over').firstChild;b.focus({preventScroll:true});}
 function shut(){$('over').hidden=true;$('over').innerHTML='';if(back&&back.isConnected)back.focus({preventScroll:true});back=null;}
 $('over').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b);else if(e.target===$('over')&&$('over').querySelector('[data-do=shut]'))shut();});
 const DO={shut,home:()=>{shut();home();},again:()=>{shut();shift(0);},focus:b=>{shut();shift(+b.dataset.t);},rush:()=>{shut();rush();}};
 function howTo(a,b){const t=F.trick(a,b);return {t,svg:o=>waffle(t.rows,t.n,Object.assign({cut:t.cut?t.cut[0]:0,ghost:t.ghost||0,sums:t.cut?[`${t.cut[0]} ${X} ${t.n} = ${t.cut[0]*t.n}`,`${t.cut[1]} ${X} ${t.n} = ${t.cut[1]*t.n}`]:null},o))};}
 function factCard(a,b){const h=howTo(a,b),k=F.key(a,b),r=D.f[k],lv=F.level(F.box(D.f,k));
-  card(`<h2 style="text-align:center">${a} ${X} ${b} = ${a*b}</h2>${h.svg()}<p class="note">${h.t.say} <b>${/^\d+ [+−]/.test(h.t.sum)?`${h.t.sum} = ${a*b}`:''}</b></p><p style="text-align:center;margin-top:10px">${LEVELS[lv]}${a!==b?`. Turn the waffle and it’s ${b} ${X} ${a}. Same answer!`:'. A perfect square waffle!'}</p><div class="row"><button data-do="shut" data-first>Close</button></div>`);
+  card(`<h2 style="text-align:center">${a} ${X} ${b} = ${a*b}</h2>${h.svg()}<p class="note">${h.t.say} <b>${/^\d+ [+−]/.test(h.t.sum)?`${h.t.sum} = ${a*b}`:''}</b></p><p style="text-align:center;margin-top:10px">${LEVELS[lv]}${a!==b?`. Turn the waffle and it’s ${b} ${X} ${a}. Same answer!`:'. A perfect square waffle!'}</p><div class="row"><button class="bk" data-do="shut" data-first>← Back</button></div>`);
   talk(`${a} times ${b} is ${a*b}`);}
 $('wall').addEventListener('click',e=>{const g=e.target.closest('.pk');if(g)factCard(+g.dataset.a,+g.dataset.b);});
 $('wall').addEventListener('keydown',e=>{const g=e.target.closest('.pk');if(!g)return;let a=+g.dataset.a,b=+g.dataset.b;const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
@@ -102,7 +102,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)re
   <p class="note" style="margin-top:12px"><b>The secret:</b> ${F.SECRET[t]}</p>
   <div class="facts" style="justify-content:center;margin-top:12px">${F.row(t).map((k,i)=>`<span class="${F.box(D.f,k)>=3?'up':''}">${t} ${X} ${i+1}${F.box(D.f,k)?` = ${t*(i+1)}`:''}</span>`).join('')}</div>
   <p style="text-align:center">${n<10?`Only ${plural(n,'fact')} here ${n===1?'isn’t':'aren’t'} in an earlier table.`:'A great place to start.'}</p>
-  <div class="row"><button data-do="shut">Close</button><button class="red" data-do="focus" data-t="${t}" data-first>Practice the ${t}s</button></div>`);});
+  <div class="row"><button class="bk" data-do="shut">← Back</button><button class="red" data-do="focus" data-t="${t}" data-first>Practice the ${t}s</button></div>`);});
 
 /* ---------- number pad ---------- */
 function pad(el,help){el.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')+`<button class="del" data-n="del" aria-label="Erase">⌫</button><button data-n="0">0</button><button class="ok" data-n="ok" aria-label="Enter answer">OK</button>`+(help?`<button class="help" data-n="help">Show me the waffle</button><button class="next" data-n="next"></button>`:'');}
@@ -241,6 +241,6 @@ $('grown').onclick=()=>{
   <li><b>A good pace:</b> one or two shifts a day. Days apart matter more than long sessions.</li></ul>
   <p>So far: <b>${plural(D.shifts,'shift')}</b> on <b>${plural(D.days.length,'day')}</b>. ${c[3]} memorized, ${c[2]} known, ${c[1]} learning, ${c[0]} not tried.</p>
   ${hard.length?`<p style="margin-top:8px">Trickiest right now:</p><div class="facts">${hard.map(k=>`<span class="no">${F.parts(k).join(` ${X} `)}</span>`).join('')}</div>`:''}
-  <div class="row"><button data-do="shut" data-first>Close</button></div>`);};
+  <div class="row"><button class="bk" data-do="shut" data-first>← Back</button></div>`);};
 home();
 })();

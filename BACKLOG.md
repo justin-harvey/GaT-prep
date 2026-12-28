@@ -13,6 +13,17 @@ What's next for Brain Blasters. The top of each list comes first. Move an item t
 - **All 11 animals are open** in Animal Lab from the start. A photo still puts a button in the journal.
 - **To decide:** Science Quest has a hidden bonus room. Should it stay a secret?
 - **Next:** a card for each stop in Portland's two time machines, and a search with pictures if the list grows a lot.
+
+## Going back, and first-time help
+
+✅ Built. We looked at every menu, pop-up and game on the site.
+
+- **What was wrong:** more than 12 words for going back (Cities, Journal, Places, All voyages, Close, OK, Quit, Exit, ✕ and more), in five different spots. Some games had no way back except the pause menu. Yellow meant both "go" and "close".
+- **The rule now:** a white **←** button at the top left goes back one step and says where it goes, like "← Sky Lab". Yellow goes forward. While he plays, ← goes up one step or opens the pause menu. ⏸ always pauses, and the menu is always called "Taking a break".
+- **For anything new in Orbit Lab's folder:** give the button `class="btn back"` and call `NAV.bar(sheet)`, and call `NAV.corner(up)` in a game (`orbit-lab/nav.js`). The checks look at every pop-up they open. `explore/index.html?test` looks for the old words on every page.
+- **Time machines:** a sign shows him the ride the first time: GO, STOP, tap something, GO again. He learns by doing it, and he can skip it. "How it works" in the pause menu brings it back. GO glows after he looks at something (`orbit-lab/time-hint.js`).
+- **Next, maybe:** time could stop by itself at each new story the first time, so he never has to press STOP.
+
 ## The Time Machine's front door
 
 It has its own page (`time-machine/`), a big button on the main page, and doors from the boat, the plane and the Fish Pier. Back always goes the way he came (`orbit-lab/way-back.js`).

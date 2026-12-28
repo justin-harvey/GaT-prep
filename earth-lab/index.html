@@ -19,7 +19,8 @@ header{display:flex;align-items:center;gap:10px}
 .title h1{margin:0;font-size:19px;letter-spacing:.3px;line-height:1.1}
 .title h1 span{color:var(--yellow)}
 .title p{margin:1px 0 0;font-size:11.5px;color:var(--muted)}
-.back{color:var(--muted);text-decoration:none;font-weight:700}.back:hover{color:var(--yellow)}
+.back{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:4px 13px;border-radius:14px;background:#fff;color:#172150;text-decoration:none;font:800 15px/1.1 inherit;font-weight:800;font-size:15px;white-space:nowrap}@media(max-width:560px){.back{padding:4px 10px;font-size:14px}#orbBtn{display:none}}@media(max-width:480px){header .title{visibility:hidden}}
+.sheet .up{position:sticky;top:0;z-index:3;display:block;width:max-content;min-height:44px;margin:0 0 10px;padding:6px 14px;border:0;border-radius:14px;background:#fff;color:#172150;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 2px 8px #0006}
 .pill.icon{padding:8px 10px;font-size:17px}
 .pill.on{background:var(--yellow);color:#221}
 #grav{position:absolute;right:17px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#000a;border:2px solid #fff6;display:none;place-items:center;pointer-events:none}
@@ -132,8 +133,9 @@ header{display:flex;align-items:center;gap:10px}
 <body>
 <div id="app">
   <header>
+    <a class="back" data-explore="science" href="../index.html">← Brain Blasters</a>
     <button id="orbBtn" title="Layers of the Earth"><canvas id="orb" width="92" height="92"></canvas></button>
-    <div class="title"><h1>Earth Layers <span>Lab</span></h1><p><a class="back" data-explore="science" href="../index.html">← Back to Brain Blasters</a></p></div>
+    <div class="title"><h1>Earth Layers <span>Lab</span></h1></div>
     <button class="pill icon" id="tiltBtn" title="Tilt mode: tilt your phone to pour">📱</button>
     <button class="pill" id="starBtn">⭐ 0/10</button>
   </header>
@@ -1200,14 +1202,14 @@ function logHTML(tab){
     return `${tabsHTML(tab)}<span class="tag">EXPLORER LOG</span><h2>Missions ⭐ ${done}/10</h2>
     ${MISSIONS.map(m=>`<div class="mission ${save.missions[m.id]?'done':''}"><span class="ck">${save.missions[m.id]?'✓':''}</span><span class="t">${m.text}</span></div>`).join('')}
     <p class="sub">Everything you find gets its own page in the Field Guide tabs above.</p>
-    <button class="btn">Back to digging</button>`;
+    <button class="btn up">← Digging</button>`;
   }
   const list=guideList(tab),name=GUIDE_TABS.find(t=>t[0]===tab)[2];
   return `${tabsHTML(tab)}<span class="tag">📖 FIELD GUIDE</span><h2>${name} <small class="sub">${list.filter(isFound).length} of ${list.length} found</small></h2>
   <div class="cards">${list.map(e=>{const f=isFound(e),n=e.kind==='rock'?0:(save.found[e.id]||0);
     return `<div class="gcard ${f?'':'locked'}" data-entry="${e.id}"><canvas data-sprite="${e.id}" data-lock="${f?0:1}"></canvas><b>${f?e.name:'???'}</b>${n>1?`<i>×${n}</i>`:''}</div>`}).join('')}</div>
   <p class="sub">${tab==='rock'?'Rocks and reactions unlock when you make or dig them.':'Tip: tap 🔍 Scan to spot buried treasure for a few seconds.'}</p>
-  <button class="btn">Back to digging</button>`;
+  <button class="btn up">← Digging</button>`;
 }
 // fossil pages also show the living thing: [what the picture shows, the line under it]; pictures come from tools/earth_alive.js
 const ALIVE={
@@ -1222,12 +1224,12 @@ function entryHTML(id){
   const prev=list[(k+list.length-1)%list.length],next=list[(k+1)%list.length];
   const label=tab==='fossil'?'FOSSIL':tab==='mineral'?'MINERAL':'ROCKS & REACTIONS';
   const nav=`<div class="gnav"><button data-entry="${prev.id}">‹ ${isFound(prev)?prev.name:'???'}</button><button data-entry="${next.id}">${isFound(next)?next.name:'???'} ›</button></div>`;
-  const back=`<button class="link" data-tab="${tab}">← Field Guide</button>`;
+  const back=`<button class="up" data-tab="${tab}">← Field Guide</button>`;
   if(!f){
     const hint=e.kind==='rock'?e.hint:(e.id==='diamond'?'Dig carefully in the upper mantle.':'Dig in the '+zoneName(e).toLowerCase()+'.');
     return `${back}<span class="tag">${label} · ${k+1} OF ${list.length}</span>
     <canvas class="big" data-sprite="${e.id}" data-lock="1"></canvas><h2>Not found yet</h2>
-    <p>🔎 Hint: ${hint}</p>${nav}<button class="btn">Back to digging</button>`;
+    <p>🔎 Hint: ${hint}</p>${nav}<button class="btn up">← Digging</button>`;
   }
   const m=e.kind==='rock'?e:MORE[e.id];
   const info=e.kind==='rock'?m.info:[['Found in',zoneName(e)],...m.info];
@@ -1241,7 +1243,7 @@ function entryHTML(id){
   <h3>How it forms</h3><p>${m.how}</p>
   <h3>Fun facts</h3><ul class="tips">${m.facts.map(x=>`<li>${x}</li>`).join('')}</ul>
   <p class="sub">🔬 Try it: ${m.tip}</p>
-  ${nav}<button class="btn">Back to digging</button>`;
+  ${nav}<button class="btn up">← Digging</button>`;
 }
 
 // cards
@@ -1255,6 +1257,7 @@ function nextCard(){
 function openSheet(h){if(cardOpen)bindSheet(h);else showCard(h)}
 function bindSheet(h){
   sheet.innerHTML=h;sheet.scrollTop=0;
+  {const u=[...sheet.querySelectorAll('.up')],b=u.find(x=>x.dataset.tab)||u[0];if(b){sheet.prepend(b);u.forEach(x=>x!==b&&x.remove())}} // the way back is always at the top left
   sheet.querySelectorAll('canvas[data-item]').forEach(c=>drawSprite(c,ITEMS.find(it=>it.id===c.dataset.item),c.dataset.lock!=='1'));
   sheet.querySelectorAll('canvas[data-sprite]').forEach(c=>{const e=guideFind(c.dataset.sprite),f=c.dataset.lock!=='1';drawSprite(c,e,f)});
   sheet.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{sfx.pop();openSheet(logHTML(el.dataset.tab))});
@@ -1301,7 +1304,7 @@ function guideHTML(){
   <p class="sub">From the surface to the center is about 6,371 km. Tap a layer to learn more.</p>
   <div class="layer" data-crust="1"><span class="sw" style="background:${CRUST.col}"></span><div><b>① Crust</b> <small>· ${CRUST.depth} · the layer we live on</small></div></div>
   ${row(1,1)}${row(2,1)}${row(3,1)}${row(4)}${row(5)}${row(6)}${row(7)}
-  <button class="btn">Back to exploring</button>`;
+  <button class="btn up">← Digging</button>`;
 }
 // a hero in explorer gear with a speech bubble; pictures come from tools/characters/explorers.py
 const HERO={waffle:['Captain Waffle',{ready:401,cheer:407}],gizmo:['Gizmo',{ready:333,cheer:375}]};
@@ -1382,7 +1385,7 @@ function showWorlds(note){
   openSheet(`<span class="tag">🗺️ MY WORLDS</span><h2>Keep your Earth</h2>
   <p class="sub" id="worldNote"></p><div class="worlds">${[1,2,3].map(k=>`<div class="world" data-slot="${k}"><div class="pic">Empty</div><b>World ${k}</b><small></small></div>`).join('')}</div>
   <div class="row2"><button class="btn alt" data-do="picture">📷 Picture</button><button class="btn alt" data-do="labels">🏷️ ${labelsEl.classList.contains('hide')?'Show':'Hide'} labels</button><button class="btn alt" data-do="new">🌱 New Earth</button></div>
-  <button class="btn">Back to digging</button>`);
+  <button class="btn up">← Digging</button>`);
   $('worldNote').textContent=note||'Your world saves by itself while you play. Keep up to three more here.';
   sheet.querySelectorAll('.world').forEach(el=>{
     const k=+el.dataset.slot,o=readSlot(k);

@@ -90,16 +90,16 @@ function trick(k){const p=G.p;if(G.mode!=='fly'||G.stomp||G.paused||G.school||p.
 // ---------- The end of a tour ----------
 function finish(){if(G.school)return SC().finish();const n=G.plan.rings.length,a=G.got>=n-2,b=G.seen.size>=G.plan.sights.length,st=[a,b,true],c=st.filter(Boolean).length,first=!P.stars[G.city];P.stars[G.city]=Math.max(P.stars[G.city]||0,c);if(G.perfect)P.perfect[G.city]=1;save();G.done=true;tada();const i=Y.ORDER.indexOf(G.city),nx=[...Y.ORDER.slice(i+1),...Y.ORDER.slice(0,i)].find(q=>!P.stars[q])||Y.ORDER[(i+1)%Y.ORDER.length];
  sheet(`<div class="stars">${'⭐'.repeat(c)}${'☆'.repeat(3-c)}</div><h2>You toured ${name(G.city)}!</h2><ul class="chk"><li class="${a?'':'no'}">${a?'⭐':'☆'} Rings: ${G.got} of ${n}</li><li class="${b?'':'no'}">${b?'⭐':'☆'} Sights: ${G.seen.size} of ${G.plan.sights.length}</li><li>⭐ ${G.perfect?'Perfect landing between the buoys!':G.down&&G.down.inLane?'You landed between the buoys!':'Splashdown!'}</li></ul>
- <div class="more"><button class="btn y" id="mN">Next: ${name(nx)} ▶</button></div><div class="more"><button class="btn" id="mA">↻ Again</button>${G.city==='Portland'?'<button class="btn" id="mP">🐟 Visit the Fish Pier</button>':''}<button class="btn" id="mF">🕊️ Just fly here</button><button class="btn" id="mH">🏠 Cities</button></div>`);
+ <div class="more"><button class="btn y" id="mN">Next: ${name(nx)} ▶</button></div><div class="more"><button class="btn" id="mA">↻ Again</button>${G.city==='Portland'?'<button class="btn" id="mP">🐟 Visit the Fish Pier</button>':''}<button class="btn" id="mF">🕊️ Just fly here</button><button class="btn back" id="mH">← Sky Lab</button></div>`);
  if($('mP'))$('mP').onclick=tieUp;$('mN').onclick=()=>fly(nx);$('mA').onclick=()=>fly(G.city);$('mF').onclick=()=>{shut();G.free=true;G.phase='wet';A.setRings([]);hud(true)};$('mH').onclick=home;if(P.read&&!TEST)speak(`You toured ${name(G.city)}! You got ${c} star${c>1?'s':''}.`)}
 
 // ---------- Windows ----------
-function sheet(h){$('sheet').innerHTML=h;$('modal').hidden=false;G.paused=true;const b=$('sheet').querySelector('button');if(b)b.focus({preventScroll:true})}
+function sheet(h){$('sheet').innerHTML=h;$('modal').hidden=false;G.paused=true;NAV.bar($('sheet'))}
 function shut(){$('modal').hidden=true;G.paused=false}
 const sw=(id,on,t,d='')=>`<label class="sw"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${t}${d?`<small>${d}</small>`:''}</span></label>`;
-function options(){const f=G.mode==='fly';sheet(`<h2>${f?'Taking a break':'Settings'}</h2>${f?`<div class="more"><button class="btn y" id="mG">▶ Keep flying</button></div><div class="more"><button class="btn" id="mA">↻ Start over</button><button class="btn" id="mF">${G.school?'⏭ Skip ahead':G.free?'⭕ Ring tour':'🕊️ Just fly'}</button><button class="btn" id="mH">🏠 Cities</button></div>`:''}
+function options(){const f=G.mode==='fly';sheet(`<h2>${f?'Taking a break':'Settings'}</h2>${f?`<div class="more"><button class="btn y" id="mG">▶ Keep flying</button></div><div class="more"><button class="btn" id="mA">↻ Start over</button><button class="btn" id="mF">${G.school?'⏭ Skip ahead':G.free?'⭕ Ring tour':'🕊️ Just fly'}</button><button class="btn back" id="mH">← Sky Lab</button></div>`:''}
  <div>${sw('oM',!P.mute,'Sound')}${sw('oR',P.read,'Read to me')}${sw('oH',P.help,'Captain Waffle helps','Let go of the stick and the plane steers itself to the next ring.')}${sw('oP',P.pilot,'Fly like a real pilot','Pull back to go up. Push forward to go down.')}</div>
- <div class="keys"><b>⬅ ➡ ⬆ ⬇</b><span>Steer</span><b>W S</b><span>Faster, slower</span><b>L R</b><span>Loop, roll</span><b>C</b><span>Camera</span><b>Drag</b><span>Look around</span></div>${f?'':'<div class="more"><button class="btn y" id="mG">OK</button></div>'}`);
+ <div class="keys"><b>⬅ ➡ ⬆ ⬇</b><span>Steer</span><b>W S</b><span>Faster, slower</span><b>L R</b><span>Loop, roll</span><b>C</b><span>Camera</span><b>Drag</b><span>Look around</span></div>${f?'':'<button class="btn back" id="mG">← Sky Lab</button>'}`);
  $('oM').onchange=e=>{P.mute=!e.target.checked;save();audio();if(G.p)hum(G.p)};$('oR').onchange=e=>{P.read=e.target.checked;save();if(!P.read)try{speechSynthesis.cancel()}catch(x){}};$('oH').onchange=e=>{P.help=e.target.checked;save()};$('oP').onchange=e=>{P.pilot=e.target.checked;save();labels()};
  $('mG').onclick=()=>{shut();if(G.done&&G.mode==='fly')finish()};if(f){$('mA').onclick=()=>G.school?school():fly(G.city,G.free);$('mF').onclick=()=>{if(G.school){shut();SC().skip()}else fly(G.city,!G.free)};$('mH').onclick=home}}
 G.labels=labels;function labels(){if(G.stomp)return;$('sU').textContent=P.pilot?'DOWN':'UP';$('sD').textContent=P.pilot?'UP':'DOWN'}
@@ -125,7 +125,7 @@ $('sunB').onclick=()=>{G.sun={day:'sunset',sunset:'night',night:'day'}[G.sun];G.
 const HB=window.PORTLAND;$('snowB').onclick=()=>{HB.setSnow(!HB.snowOn);$('snowB').textContent=HB.snowOn?'❄️':'☀️';toast(HB.snowOn?'Brrr! It’s Christmastime!':'Hello, summer!',1.4)};
 // in Portland the train toots when he flies close, and the bridge rings its bell
 HB.event=(k,d)=>{if(G.mode!=='fly'||G.paused||G.city!==HB.NAME)return;if(k==='whistle')[0,.42,.86].forEach((t,i)=>[466,554,698].forEach(f=>tone(f,i<2?.34:1.25,.05,'square',t)));if(k==='bridge')for(let i=0;i<4;i++)tone(1175,.25,.09,'sine',i*.3)};
-$('menuB').onclick=options;$('hOpt').onclick=options;$('loopB').onclick=()=>trick('loop');$('rollB').onclick=()=>trick('roll');
+$('menuB').onclick=options;NAV.corner(()=>$('menuB').click());$('hOpt').onclick=options;$('loopB').onclick=()=>trick('loop');$('rollB').onclick=()=>trick('roll');
 
 // ---------- Name tags, the arrow, the map and the numbers ----------
 let tags=[];function marks(){tags.forEach(t=>t.el.remove());tags=G.plan.sights.map(s=>{const el=document.createElement('div');el.className='lb';el.textContent=s.name;$('marks').append(el);return{s,el}})}

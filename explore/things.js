@@ -4,7 +4,7 @@
 // Two things are secrets on purpose and must not be listed here. BACKLOG.md says which.
 window.THINGS=(()=>{
 'use strict';
-const L='../orbit-lab/',X='?from=explore',orbit=h=>L+'index.html'+X+h,sea=h=>L+'ocean.html'+X+h,sky=h=>L+'sky.html'+X+h,pier=h=>L+'pier.html'+X+h,ages=h=>L+'ages.html'+X+h,home=h=>'../index.html#go='+h,
+const L='../orbit-lab/',X='?from=explore',orbit=h=>L+'index.html'+X+h,sea=h=>L+'ocean.html'+X+h,sky=h=>L+'sky.html'+X+h,pier=h=>L+'pier.html'+X+h,ages=h=>L+'ages.html'+X+h,home=h=>'../index.html'+X+'#go='+h,
  be=(k,n,s)=>[n,s,L+'icons/'+k+'.webp',L+k+'.html'+X,k],wild=(p,l)=>l.map(([k,n])=>[n,p,'a-'+k,sea('#find='+k),k]);
 return[
 {id:'space',name:'Space',icon:'🚀',c:['#6a4ff0','#1b1140'],door:['Orbit Lab','Build a rocket and fly it anywhere!','l-space',orbit(''),'Build a rocket'],rows:[

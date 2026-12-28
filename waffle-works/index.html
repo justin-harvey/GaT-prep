@@ -44,7 +44,7 @@ button:disabled{opacity:.55;cursor:default}
 .tab.done{background:#FFF0B0}.tab.next{background:#BFF0D6}
 .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 @media(max-width:899px){#colL{order:1}#home main>*{order:2}#home main>.lead{order:0}}
-@media(max-width:560px){#backTxt{display:none}}
+@media(max-width:560px){#backTxt,.backTxt{display:none}}
 @media(min-width:900px){#home main{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}#colL{grid-row:1/4}.foot{grid-column:2}}
 
 #play,#rush{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--wall) radial-gradient(var(--wall2) 22%,transparent 23%) 0 0/18px 18px;z-index:5}
@@ -105,6 +105,7 @@ button:disabled{opacity:.55;cursor:default}
 #rush .floor{grid-template-rows:minmax(0,1fr) auto auto}#rush .ans{justify-self:center;font:400 44px/1 Bangers,sans-serif;background:#fff;border:4px solid var(--ink);border-radius:10px;min-width:130px;min-height:58px;padding:5px 14px;text-align:center;color:var(--blue)}
 @media(min-width:820px){#rush .floor{grid-template-rows:minmax(0,1fr) auto}#rush .belt{grid-column:1;grid-row:1}#rush .ans{grid-column:1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.card .bk{display:block;width:max-content;min-height:44px;margin:0 0 10px;padding:6px 14px;font-size:18px;background:#fff}
 </style>
 </head>
 <body>
@@ -127,16 +128,16 @@ button:disabled{opacity:.55;cursor:default}
 </main></div>
 
 <div id="play" hidden>
-<header class="top"><button id="quit">✕ Quit</button><div class="dots" id="dots"></div><button class="sq snd2" aria-label="Sound"></button></header>
+<header class="top"><button id="quit" aria-label="Back to Waffle Works">←<span class="backTxt"> Waffle Works</span></button><div class="dots" id="dots"></div><button class="sq snd2" aria-label="Sound"></button></header>
 <div class="floor"><div class="ticket" id="ticket" aria-live="polite"></div><div class="scene" id="scene"><img id="cook" src="heroes/gizmo-ready.png" alt=""><div id="dish"></div></div><div class="pad" id="pad"></div></div></div>
 
 <div id="rush" hidden>
-<header class="top"><button id="rquit">✕ Quit</button><div class="bar"><i id="clock"></i></div><b class="bang" id="score" style="color:#fff;font-size:28px;text-shadow:2px 2px 0 #111;min-width:58px;text-align:right">0</b></header>
+<header class="top"><button id="rquit" aria-label="Back to Waffle Works">←<span class="backTxt"> Waffle Works</span></button><div class="bar"><i id="clock"></i></div><b class="bang" id="score" style="color:#fff;font-size:28px;text-shadow:2px 2px 0 #111;min-width:58px;text-align:right">0</b></header>
 <div class="floor"><div class="belt" id="belt"></div><div class="ans" id="rans" aria-live="polite"></div><div class="pad" id="rpad"></div></div></div>
 
 <div id="over" hidden role="dialog" aria-modal="true"></div>
 <script src="../explore/back.js?v=b4daba45"></script>
 <script src="facts.js?v=9922c010"></script>
-<script src="game.js?v=df83e97b"></script>
+<script src="game.js?v=95d9c55a"></script>
 </body>
 </html>

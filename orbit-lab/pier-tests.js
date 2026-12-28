@@ -6,7 +6,7 @@ X.dark=true; // no need to draw every picture
 const words=t=>t.replace(/[^\p{L}\p{N}’' ]/gu,' ').split(/\s+/).filter(Boolean),main=()=>G.btns().findIndex(b=>!b.sm);
 // ---------- The place ----------
 {const sh=PORTLAND.shore,a=[];for(let z=-11;z<=11;z+=2)for(const x of[-3.2,0,3.2]){const[u,v]=X.spot(F.boat[0]+x*F.W2(z)/3.35,F.boat[1]+z);if(sh(u,v)<-.6)a.push([x,z,+sh(u,v).toFixed(1)])}ok('The Blueberry floats in the water, not on the pier',!a.length,a);ok('He ties up in the water beside the pier',sh(...F.spot)>5&&sh(...F.spot)<14,sh(...F.spot).toFixed(1));ok('The pier is on his left',sh(...X.spot(-14,0))<0&&sh(...X.spot(14,0))>0)}
-G.start();go(.3);ok('Three places to visit from the pier, and a time machine',G.btns().length===4&&G.at==='hub'&&!!$('spots').children[0]);
+G.start();go(.3);ok('Three places to visit from the pier, and a time machine',G.btns().length===4&&G.at==='hub',G.btns().length+' '+G.at);
 // ---------- The boat, by a robot that only taps the big button ----------
 {G.press(0);let taps=0,facts=new Set(),stops=new Set();for(let i=0;i<400&&G.at==='boat';i++){stops.add(G.STOPS[G.i].id);if(!$('fact').hidden)facts.add($('fN').textContent);if(G.btns().length&&!(G.busy>0)){G.press(main());taps++}else if(G.STOPS[G.i].sort)for(const n of['haddock','flounder','cod'])G.pickFish(n);go(.2)}
  ok('The boat tour has eight stops, and each one tells him something',stops.size===8&&facts.size>=8,{stops:stops.size,facts:facts.size,taps});ok('He comes back to the pier with a star',G.at==='hub'&&P.done.boat===1)}
@@ -29,5 +29,5 @@ go(5);ok('Doing all eight ends with a party',P.all===1&&G.over===true&&!$('modal
 // ---------- The words ----------
 {const t=[...G.LIFE.flatMap(q=>[q[3],q[4]]),...G.STOPS.flatMap(q=>[q.say||'',q.fact[1]]),...G.LOBS.map(q=>q.why[1]),...G.GOALS.map(q=>q.fact[1]),...G.CLUES.map(q=>q.f[1])],long=t.filter(x=>x.length>150),sen=t.flatMap(x=>x.split(/[.!?]+/)).filter(x=>words(x).length>19);ok('Every fact is short, with short sentences',!long.length&&!sen.length,[...long,...sen].slice(0,3))}
 {let bad=[];for(const f of[()=>G.hub(true),()=>G.stop(0),()=>G.stop(6),()=>G.lobsters(),()=>G.lab(),()=>G.meet(3),()=>G.chain(),()=>G.net(),()=>G.myst(),()=>G.count(),()=>{G.heat();G.press(0)}]){f();go(.4);for(const e of $('row').children){const r=e.getBoundingClientRect();if(r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.height<43)bad.push(e.textContent)}}ok('Every button fits on the screen and is big enough to tap',!bad.length,bad)}
-window.__done=true;console.log(out.filter(q=>q.ok).length+' of '+out.length+' checks pass');
+NAV.check(ok);window.__done=true;console.log(out.filter(q=>q.ok).length+' of '+out.length+' checks pass');
 })();

@@ -61,7 +61,7 @@ $('tR').max=N;$('tL').className='many';$('tL').innerHTML=STOPS.map((s,i)=>`<butt
 for(const e of $('tL').children)e.onclick=()=>{K.audio();touchTime(+e.dataset.i)};
 $('tR').oninput=()=>{K.audio();touchTime(+$('tR').value,true)};$('tR').onchange=()=>{const i=Math.round(G.want);if(Math.abs(G.want-i)<.13)touchTime(i)};
 function touchTime(q,own){G.want=clamp(q,0,N);G.play=false;G.peek=null;playB();if(!own)$('tR').value=G.want}G.time=(q)=>{touchTime(q);G.q=G.want;$('tR').value=G.q};
-const playB=()=>{$('goB').textContent=G.play?'⏸':'▶';$('goB').setAttribute('aria-label',G.play?'Stop time':'Let time run')};
+const HINT=TIMEHINT(G,K,{main:()=>G.at==='bay',open:()=>G.at==='look',home:()=>bay(),items:'#spots .btn',last:N}),playB=()=>HINT.face(G.play);
 $('goB').onclick=()=>{if(G.paused)return;K.audio();if(!G.play&&G.want>=N-.02){G.want=G.q=0;$('tR').value=0}G.play=!G.play;G.rest=0;playB();click()};
 const eye=$('nowB');const peek=on=>{if(G.paused||G.at!=='bay'&&G.at!=='find')return;if(on){if(G.peek==null){G.peek=G.q;sweep(300,1400,700,.5,.2,.8)}}else if(G.peek!=null){sweep(900,500,260,.4,.16,.8);G.q=G.peek;G.peek=null}};eye.onpointerdown=e=>{K.audio();try{eye.setPointerCapture(e.pointerId)}catch(x){}peek(true)};eye.onpointerup=eye.onpointercancel=()=>peek(false);eye.onkeydown=e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)peek(true)}};eye.onkeyup=e=>{if(e.code==='Enter'||e.code==='Space')peek(false)};eye.oncontextmenu=e=>e.preventDefault();
 
@@ -92,7 +92,7 @@ const CATCH=[2,0,3];
 function pull(l){const h=X.haul,upNow=h.pulls>=4;coach(upNow?h.catch?`${h.catch} lobsters! Nice pulling!`:'Empty! The lobsters got away. That happens a lot.':h.pulls?['','Heave!','Ho!','Almost!'][h.pulls]:`Trap ${G.trap+1} of 3. Ready? Pull!`);
  row([upNow?{t:G.trap<2?'🌊 Next trap':'🏠 Row home',c:'g',on:()=>{if(G.trap<2){G.trap++;h.want=0;h.k=0;h.pulls=0;h.catch=0;sweep(700,300,150,.6,.3,.8);pull(l)}else{card('Good day’s work!',`You caught ${G.lob} lobsters! Tomorrow, he will row out and do it all again.`);if(!G.done.haul){show('card',false);win('haul')}row([{t:'🦞 Fish again',on:()=>GO.haul(l)},ok()])}}}:{t:'💪 Pull!',c:'b',on:()=>{h.pulls++;h.want=[0,.22,.45,.72,1][h.pulls];sweep(260,420,200,.35,.2,1.2);tone(150+h.pulls*30,.14,.2,'triangle');if(h.pulls===4){h.catch=CATCH[G.trap];G.lob+=h.catch;X.act('Jump');h.catch?chime():no()}pull(l)}},{t:P.boat?'✏️ New name':'✏️ Name his boat',sm:true,on:()=>naming(l)},ok()])}
 // he can paint a name on the boat. It stays on this device
-function naming(l){K.sheet(`<h2>Name the boat</h2><p>Do you know a real fisherman? You can use his name! It’s only saved on this device.</p><input id="bN" class="name" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="The boat’s name"><div class="more"><button class="btn y" id="bY">🎨 Paint it on!</button><button class="btn" id="bX">Never mind</button></div>`);const e=$('bN');e.value=P.boat||'';e.onkeydown=v=>{v.stopPropagation();if(v.code==='Enter')$('bY').click()};e.focus({preventScroll:true});$('bX').onclick=()=>K.shut();$('bY').onclick=()=>{P.boat=e.value.replace(/[<>&]/g,'').trim().slice(0,16);save();X.name(P.boat);K.shut();if(P.boat)chime();pull(l)}}
+function naming(l){K.sheet(`<h2>Name the boat</h2><p>Do you know a real fisherman? You can use his name! It’s only saved on this device.</p><input id="bN" class="name" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="The boat’s name"><div class="more"><button class="btn y" id="bY">🎨 Paint it on!</button><button class="btn back" id="bX">← Back</button></div>`);const e=$('bN');e.value=P.boat||'';e.onkeydown=v=>{v.stopPropagation();if(v.code==='Enter')$('bY').click()};e.focus({preventScroll:true});$('bX').onclick=()=>K.shut();$('bY').onclick=()=>{P.boat=e.value.replace(/[<>&]/g,'').trim().slice(0,16);save();X.name(P.boat);K.shut();if(P.boat)chime();pull(l)}}
 
 // ---------- Time detective: slide until you find it ----------
 const ASK=G.ASK=[
@@ -120,7 +120,7 @@ function frame(dt){K.tidy(dt);if(!G.paused){
    const c=Math.floor(G.q*8);if(c!==clickAt){clickAt=c;tone(420+G.q*40,.03,.05,'square')}X.go(X.bay(G.peek!=null?G.peek:G.q));
    for(const[j,e]of[...$('tL').children].entries())e.className=(j===i&&on?'on ':'')+(P.seen[j]?'ok':'');if(G.q<N-.3&&G.peek==null){X.recall=false}}
   X.year=G.q>=N-.001?STOPS[N].y:toYear(G.q);const w=label(G.q,X.year);if($('yr').textContent!==w){$('yr').textContent=w;$('yr').classList.toggle('w',w.length>6)}}
- K.hum('sea',{type:'lowpass',f:420},.05);X.draw(G.paused?.0001:dt);const th=$('time').hidden?0:$('time').offsetHeight+10;if(th!==G.th){G.th=th;$('row').style.setProperty('--th',th+'px')}place()}
+ K.hum('sea',{type:'lowpass',f:420},.05);X.draw(G.paused?.0001:dt);const th=$('time').hidden?0:$('time').offsetHeight+10;if(th!==G.th){G.th=th;$('row').style.setProperty('--th',th+'px')}place();HINT.frame(dt)}
 G.frame=frame;G.toYear=toYear;
 addEventListener('resize',()=>X.again());
 K.begin({init:()=>X.init(),load:()=>X.load()},'shore-tests.js');

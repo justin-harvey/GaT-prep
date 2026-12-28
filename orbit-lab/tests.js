@@ -63,5 +63,5 @@ for(const m of L.MISSIONS){if(m.free)continue;for(const h of m.start?[0,1]:[0]){
  const sit=(l,right)=>{o.test(l);const qs=o.G.test.qs;for(const[i,q]of qs.entries()){const k=q.opts.findIndex(x=>(x===q.a)===(i<right));document.querySelector(`#sheet [data-o="${k}"]`).click();document.getElementById('nq').click()}};
  const l=A.LEVELS[1];sit(l,A.PASS-1);report('7 of 10 is not a pass, and the missed words are saved',!o.P.acad.orbit.pass&&Object.keys(o.P.miss).length>0);sit(l,A.PASS);report('8 of 10 earns the badge',o.P.acad.orbit.pass&&o.P.acad.orbit.best===8);sit(l,2);report('A worse score later never takes a badge away',o.P.acad.orbit.pass&&o.P.acad.orbit.best===8);
  const again=A.makeTest(l,['apogee','perigee']).map(q=>q.w);report('Missed words come back in the next test',again.includes('apogee')&&again.includes('perigee'))}
-const f=results.filter(r=>!r.ok).length,d=document.createElement('p');d.innerHTML=`<b>${f?f+' failed':'All '+results.length+' checks passed'}</b>`;box.appendChild(d);box.scrollTop=1e9;window.__done=true;
+NAV.check(report);const f=results.filter(r=>!r.ok).length,d=document.createElement('p');d.innerHTML=`<b>${f?f+' failed':'All '+results.length+' checks passed'}</b>`;box.appendChild(d);box.scrollTop=1e9;window.__done=true;
 })();
