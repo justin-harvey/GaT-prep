@@ -3,7 +3,8 @@
 (()=>{
 'use strict';
 const W=SEAWORLD,S=SKYSIM,D=Math.PI/180,{clamp,mix}=S,FAR=7000,T=THREE;let K,P,col,paint,join,B,plane=null,town=null,cur=null,puffs=null,rings=[],shadow,hazeT=0;
-const sky=W.air={extra:[],cam:{mode:0,yaw:0,pitch:0,snap:true}};
+const sky=W.air={extra:[],cam:{mode:0,yaw:0,pitch:0,snap:true},
+ cabin:{build(){},inside:()=>false,out(){},seat(){},window(){}}}; // the inside of the plane: sky-cockpit.js fills this in. The harbor pages use this file without it
 const rnd=s=>()=>(s=Math.imul(s^s>>>15,2246822519)+0x6D2B79F5|0,((s^s>>>13)>>>0)/4294967296);
 
 // ---------- More land than a boat can see: the coast goes on, with suburbs, woods and hills ----------
@@ -124,7 +125,7 @@ const cGold=()=>col('#ffd93d'),cBlue=()=>col('#5fc3e4'),cDone=()=>col('#7dffb0')
 function moveRings(p,dt,next,t){if(!ringG)return;rings.forEach((q,i)=>{const r=q.r,on=i===next;q.m.position.set(r.x-p.x,r.z,-(r.y-p.y));q.m.visible=!!(i>=next&&i<next+3||r.got&&q.t<.6);if(r.got){q.t+=dt;q.m.scale.setScalar(1+q.t*1.3);q.m.m.uniforms.tint.value.copy(cDone())}else{q.m.scale.setScalar(on?1+.035*Math.sin(t*5):1);q.m.m.uniforms.tint.value.copy(on?cGold():cBlue())}})}
 
 // ---------- Drawing ----------
-sky.init=async()=>{K=W.kit;P=W.parts;({col,paint,join}=K);const q=P();buildPlane();buildPuffs();buildClouds();for(const k of['boat','streaks','wake','wedge','rain','birds','pod','whale','clouds'])q[k].visible=false;W.lamp.visible=false;
+sky.init=async()=>{K=W.kit;P=W.parts;({col,paint,join}=K);const q=P();buildPlane();sky.cabin.build();buildPuffs();buildClouds();for(const k of['boat','streaks','wake','wedge','rain','birds','pod','whale','clouds'])q[k].visible=false;W.lamp.visible=false;
  // a wider sea: from up here he can see much farther
  const a=q.sea.geometry.attributes.position,k=2.15;for(let i=0;i<a.count;i++){a.setX(i,a.getX(i)*k);a.setZ(i,a.getZ(i)*k)}a.needsUpdate=true;q.cam.near=.5;q.cam.far=16000};
 sky.pilot=pilotIn;sky.load=load;sky.now=()=>cur;
@@ -135,16 +136,15 @@ function placed(C,p,dt,cam,tall){const A=C.at,q=P();l1.set(...A.look);e1.set(...
  cam.fov=C.f;cam.up.set(0,1,0);cam.position.copy(C.e);cam.lookAt(C.l);cam.setViewOffset(q.res.x,q.res.y,C.sh[0]*q.res.x,C.sh[1]*q.res.y,q.res.x,q.res.y);cam.updateProjectionMatrix()}
 function camera(p,dt,real){const C=sky.cam,q=P(),cam=q.cam,asp=q.res.x/q.res.y,tall=asp<.9,k=C.snap?1:1-Math.exp(-dt*3.2);if(C.snap){head.h=p.h;head.p=0;head.r=0}
  head.h=S.norm(head.h+S.wrap(p.h-head.h)*k);const pt=p.trick&&p.trick.k==='loop'?0:p.pitch;head.p+=(pt-head.p)*k;head.r+=(p.roll*(p.trick?0:1)-head.r)*(C.snap?1:1-Math.exp(-dt*4));C.snap=false;
- if(C.own){C.own(cam,dt,q,tall);return}if(C.at){placed(C,p,dt,cam,tall);return}
- const cock=C.mode===2,h=(head.h+C.yaw)*D,fov=(cock?68:tall?70:56)+clamp(p.v/S.MAX,0,2.2)*(q.still.matches?4:10);cam.fov=C.fov?C.fov:fov;
- if(cock){plane.updateMatrixWorld(true);v1.set(0,1.75,.15);cam.position.copy(plane.localToWorld(v1));const a=(p.h+C.yaw)*D,b=pt*.8+C.pitch;look.set(Math.sin(a)*Math.cos(b),Math.sin(b)-.05,-Math.cos(a)*Math.cos(b)).add(cam.position);cam.up.set(Math.cos(p.h*D)*Math.sin(p.roll*.8),Math.cos(p.roll*.8),Math.sin(p.h*D)*Math.sin(p.roll*.8));if(p.trick)cam.up.set(0,1,0);cam.lookAt(look)}
- else{const d=(C.mode===1?13:19)*(tall?1.18:1)+Math.min(1.5,p.v/S.MAX)*3,e=clamp(-head.p*.65+(C.mode===1?.16:.235)+C.pitch,-.35,1.35),c=Math.cos(e);eye.set(-Math.sin(h)*c*d,p.z+Math.sin(e)*d+.6,Math.cos(h)*c*d);
+ if(C.own){C.own(cam,dt,q,tall);return}if(sky.cabin.inside()){C.fade=0;C.near=1;sky.cabin.camera(cam,dt,q,plane,tall);return}sky.cabin.out();if(C.at){placed(C,p,dt,cam,tall);return}
+ const h=(head.h+C.yaw)*D,fov=(tall?70:56)+clamp(p.v/S.MAX,0,2.2)*(q.still.matches?4:10);cam.fov=C.fov?C.fov:fov;
+ {const d=(C.mode===1?13:19)*(tall?1.18:1)+Math.min(1.5,p.v/S.MAX)*3,e=clamp(-head.p*.65+(C.mode===1?.16:.235)+C.pitch,-.35,1.35),c=Math.cos(e);eye.set(-Math.sin(h)*c*d,p.z+Math.sin(e)*d+.6,Math.cos(h)*c*d);
   // come closer when a building is in the way
   if(cur&&p.z<230){let k=1;while(k>.4&&(cur.env.wall(p.x+eye.x*k,p.y-eye.z*k,p.z+(eye.y-p.z)*k)||cur.env.wall(p.x+eye.x*k*.75,p.y-eye.z*k*.75,p.z+(eye.y-p.z)*k*.75)))k-=.12;C.near=C.near===undefined||k<C.near?k:C.near+(k-C.near)*Math.min(1,dt*2.5);eye.x*=C.near;eye.z*=C.near;eye.y=p.z+(eye.y-p.z)*C.near}else C.near=1;
   const g=Math.max(1.6,cur?cur.env.land(p.x+eye.x,p.y-eye.z)+2:0);if(eye.y<g)eye.y=g;cam.position.copy(eye);const s=Math.sin(head.r*.32);cam.up.set(Math.cos(h)*s,Math.cos(head.r*.32),Math.sin(h)*s);
   const f=C.yaw?0:9;look.set(Math.sin(head.h*D)*f,p.z+1.4+Math.sin(head.p)*f*.8,-Math.cos(head.h*D)*f);cam.lookAt(look)}
  if(C.fade>0){C.fade-=dt;const k=Math.max(0,C.fade/C.fadeL),w=k*k*(3-2*k);cam.position.lerp(C.e,w);look.lerp(C.l,w);cam.fov=mix(cam.fov,C.f,w);cam.up.set(0,1,0);cam.lookAt(look)}
- const u=C.shift||[0,cock?0:tall?.075:q.G.domElement.clientHeight<460?.02:-.045];cam.setViewOffset(q.res.x,q.res.y,u[0]*q.res.x,u[1]*q.res.y,q.res.x,q.res.y);cam.updateProjectionMatrix()}
+ const u=C.shift||[0,tall?.075:q.G.domElement.clientHeight<460?.02:-.045];cam.setViewOffset(q.res.x,q.res.y,u[0]*q.res.x,u[1]*q.res.y,q.res.x,q.res.y);cam.updateProjectionMatrix()}
 let foam=0;
 sky.draw=(p,s,dt,o={})=>{const q=P();q.size();q.U.time.value+=dt;const t=q.U.time.value;
  const dx=p.x-(sky.px??p.x),dy=p.y-(sky.py??p.y),jump=Math.hypot(dx,dy)>80;sky.px=p.x;sky.py=p.y;sky.pz=p.wet?0:p.z;q.setWaves(s,Math.min(.05,dt),jump?0:dx,jump?0:dy);q.light(s,dt);
@@ -157,12 +157,12 @@ sky.draw=(p,s,dt,o={})=>{const q=P();q.size();q.U.time.value+=dt;const t=q.U.tim
   const isl=u.isl.value,land=q.land;land.position.set(-p.x,0,p.y);for(const it of land.items){if(it.g.userData.tick)it.g.userData.tick(t);if(it.g.isl!==undefined&&it.g.isl<7){const z=isl[it.g.isl];z.x=it.o.x-p.x;z.y=it.o.y-p.y;z.z=Math.abs(z.z)}if(it.g.userData.bob){const e=it.o.x-p.x,n=it.o.y-p.y;it.g.position.y=W.height(e,n)-.1;it.g.rotation.z=Math.sin(t*1.3+e*0+it.o.x)*.1}}}
  plane.position.set(0,p.z,0);plane.rotation.set(p.pitch,-p.h*D,-p.roll);if(p.wet){plane.rotation.x+=Math.sin(t*1.2)*.012;plane.rotation.z+=Math.sin(t*.9+1)*.02}
  {const e=1-Math.exp(-dt*12),c=plane.c=plane.c||[0,0,0];[p.cx||0,p.cy||0,p.cr??(p.wet?p.cx||0:p.roll/S.BANK)].forEach((v,i)=>c[i]+=(clamp(v,-1,1)-c[i])*e);const[f0,f1,f2,f3]=plane.flaps;f0.rotation.x=c[0]*.5;f1.rotation.x=-c[0]*.5;f2.rotation.x=f3.rotation.x=-c[1]*.5;plane.rudder.rotation.y=c[2]*.42}
- const thr=p.off?0:.35+p.thr;if(p.off)plane.prop.rotation.z=.35;else plane.prop.rotation.z+=dt*(6+thr*34);plane.disc.visible=!p.off&&thr>.45;plane.glass.visible=sky.cam.mode!==2;
+ const thr=p.off?0:.35+p.thr;if(p.off)plane.prop.rotation.z=.35;else plane.prop.rotation.z+=dt*(6+thr*34);plane.disc.visible=!p.off&&thr>.45;const inside=sky.cabin.inside();plane.glass.visible=plane.children[0].visible=plane.children[4].visible=!inside;
  const g=cur?Math.max(cur.env.land(p.x,p.y),0,p.z<170?cur.env.wall(p.x,p.y,4)?cur.env.roof(p.x,p.y):0:0):0;shadow.position.set(0,g+.35,0);shadow.rotation.y=-p.h*D;const up=p.z-g;shadow.visible=up>1&&up<260&&night<.8;shadow.material.opacity=(p.wet?.2:.36)*clamp(1.15-up/240,0,1);shadow.scale.setScalar(1);
  // white water behind the floats
  if(p.wet&&p.v>2){foam+=dt*p.v;while(foam>1.3){foam-=1.3;for(const k of[-1,1]){const c=Math.cos(p.h*D),n=Math.sin(p.h*D),a=k*2,b=-2.6-Math.random()*2;puff(p.x+c*a+n*b,p.y-n*a+c*b,.12,(Math.random()-.5)+c*k*1.4,(Math.random()-.5)-n*k*1.4,0,.34+p.v*.014,1.5,null,true)}}}
  for(const f of sky.extra)f(p,dt,t,s);movePuffs(p,dt);moveRings(p,dt,o.next??-1,t);clouds.position.set(-p.x+(cur?cur.env.mid[0]:0),0,p.y-(cur?cur.env.mid[1]:0));{const a=q.U.amb.value;clouds.m.uniforms.tint.value.setRGB(.25+.75*a.r,.25+.75*a.g,.25+.75*a.b)}
- if(sky.hero&&!q.still.matches)sky.hero.update(dt);if(sky.hero)sky.hero.object.visible=sky.cam.mode!==2;camera(p,dt);if(!o.dark)q.G.render(q.scene,q.cam)};
+ if(sky.hero&&!q.still.matches)sky.hero.update(dt);if(sky.hero&&!sky.cam.own)sky.cabin.seat(sky.hero,inside,plane);if(inside)sky.cabin.tick(p,dt,t,plane);camera(p,dt);if(!o.dark){q.G.render(q.scene,q.cam);if(inside)sky.cabin.draw(q,plane);sky.cabin.window(q,plane,sky.hero,p,dt,t)}};
 sky.project=(x,y,z)=>W.project(x-(sky.px||0),z,-(y-(sky.py||0)));
 sky.plane=()=>plane;sky.puff=puff;
 // where a spot on the plane, or on the dock next to it, is on the screen

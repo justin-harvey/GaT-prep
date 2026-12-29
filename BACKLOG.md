@@ -14,6 +14,21 @@ What's next for Brain Blasters. The top of each list comes first. Move an item t
 - **To decide:** Science Quest has a hidden bonus room. Should it stay a secret?
 - **Next:** a card for each stop in Portland's two time machines, and a search with pictures if the list grows a lot.
 
+## Sky Lab: the cockpit
+
+✅ Built: the inside of the plane, the cockpit lesson and the pilot quiz.
+
+- **Next, maybe:** the pedals could really steer. Today Captain Waffle works them in the air, because turning with one stick is easier.
+- **Next, maybe:** more cockpit jobs, like wing flaps for landing and talking on the radio.
+
+### The Real Cockpit
+
+✅ Built: a true-to-life Skyhawk panel to learn by heart. Layout first, not flying: he learns where each part is, what it's called and what it does.
+
+- **Next, maybe:** a map of the panel to print and take along to a real airplane or an air museum.
+- **Next, maybe:** the newer Skyhawk with two big screens, side by side with the round dials.
+- **Next, maybe:** the start-up checklist, touching each switch in the real order.
+
 ## Going back, and first-time help
 
 ✅ Built. We looked at every menu, pop-up and game on the site.

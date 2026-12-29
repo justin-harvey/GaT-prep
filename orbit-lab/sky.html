@@ -31,15 +31,21 @@ button,input{font:inherit;color:inherit}
 .top{display:flex;gap:8px;flex-wrap:wrap}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:11px;max-width:690px}
 .city{display:grid;grid-template-columns:46px 1fr;gap:9px;align-items:center;text-align:left;padding:9px 11px;justify-content:stretch}.city i{font-style:normal;font-size:33px;text-align:center}.city b{font:400 22px/1.05 'Bangers';letter-spacing:.5px;display:block}.city small{font-size:14px;color:var(--dim);display:block;line-height:1.25}.city .s{font-size:17px;letter-spacing:1px;line-height:1.1}.city.next{background:var(--yellow)}.city.next small{color:#4b3d00}
-.city.school{grid-column:1/-1;grid-template-columns:auto 1fr auto;padding:8px 13px}.city.school i{display:flex;gap:2px}.city.school img{width:58px;height:58px;display:block}.city.school b{font-size:27px}.city.school small{font-size:16px}.city.school .s{font-size:32px}
+.city.school{grid-column:1/-1;grid-template-columns:auto 1fr auto;padding:8px 13px}.city.school i{display:flex;gap:2px}.city.school img{width:58px;height:58px;display:block}.city.school b{font-size:27px}.city.school small{font-size:16px}.city.school .s{font-size:32px}.city.school.cock .s{font-size:22px;letter-spacing:2px}.city.school.cock svg{width:58px;height:58px;display:block;margin:0 29px}
 /* flying */
 #talk{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(620px,calc(100vw - 24px));padding:10px 14px 12px 10px;display:grid;grid-template-columns:104px 1fr;gap:2px 12px;align-items:center;z-index:2}
 #talk img{width:104px;height:104px;grid-row:1/4;display:block;align-self:center}#talk h3{font-size:22px;color:#1d62c4;display:flex;justify-content:space-between;align-items:center;gap:8px}#talk.w h3{color:#b0252f}#talk h3 .btn{min-height:34px;padding:1px 9px;box-shadow:none;border-width:2px;font-size:16px}#talk p{margin:0;font-size:19px;line-height:1.3}
 #talkB{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px}#talkB .btn{font-size:19px;padding:7px 18px}#talkB:empty{display:none}.tank{height:22px;border:3px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff;flex:1 1 100%}.tank i{display:block;height:100%;background:var(--yellow);transition:width .35s}
 #clip{position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 60px);top:10px;padding:10px 15px 12px;transform:rotate(-1.5deg)}#clip h3{font-size:22px;margin-bottom:5px}#clip ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:18px;line-height:1.2}#clip li{display:flex;gap:8px;align-items:center}#clip li i{font-style:normal;width:24px;height:24px;border:2.5px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-size:15px;line-height:1;background:#fff;flex:none}#clip li.on{color:#1d62c4}#clip li.on i{background:var(--yellow)}#clip li.ok i{background:#bff0d2}
 .spot{position:absolute;left:0;top:0;width:66px;height:66px;margin:-33px;padding:0;border-radius:50%;border:4px solid var(--ink);background:#fff;font-size:31px;line-height:1;display:grid;place-items:center;cursor:pointer;pointer-events:auto;touch-action:manipulation;z-index:1;will-change:transform}.spot::after{content:'';position:absolute;inset:-13px;border:5px solid var(--yellow);border-radius:50%;animation:ping 1.3s ease-out infinite}.spot.ok{background:#bff0d2;pointer-events:none}.spot.ok::after{display:none}.spot:focus-visible{outline:4px solid var(--blue);outline-offset:3px}@keyframes ping{0%{transform:scale(.75);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.grab{position:absolute;left:0;top:0;padding:0;border:0;background:none;border-radius:50%;cursor:grab;touch-action:none}.grab:active{cursor:grabbing}.grab.on::before{content:'';position:absolute;inset:-4px;border:6px dashed var(--yellow);border-radius:50%;animation:spinr 9s linear infinite;filter:drop-shadow(0 0 2px var(--ink))}@keyframes spinr{to{transform:rotate(1turn)}}
+.grab i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--yellow);border:4px solid var(--ink);display:none;place-items:center;font-size:30px;line-height:1;pointer-events:none;box-shadow:3px 3px 0 var(--ink)}.grab.on i{display:grid;animation:slide 1.25s ease-in-out infinite}@keyframes slide{0%{transform:translate(0,0)}60%,100%{transform:translate(var(--dx,0),var(--dy,0))}}
+.hot{position:absolute;left:0;top:0;padding:0;border-radius:50%;border:5px solid var(--yellow);background:#ffd93d22;cursor:pointer;touch-action:none;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--ink);animation:hot 1.4s ease-in-out infinite;color:var(--ink)}@keyframes hot{50%{box-shadow:0 0 0 3px var(--ink),0 0 0 10px #ffd93daa,inset 0 0 0 3px var(--ink)}}.hot.ok{border-color:#58d68d;background:none;animation:none}.hot.down{background:#ffd93d88}.hot.no{border-color:#c9c4dd;background:#ffffff66;animation:none}.hot:focus-visible{outline:4px solid var(--blue);outline-offset:6px}
+#toy{position:absolute;right:max(10px,env(safe-area-inset-right));top:68px;width:310px;height:230px;border:4px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);pointer-events:none!important}#toyT{position:absolute;left:8px;top:7px;background:#fff;border:2px solid var(--ink);border-radius:9px;padding:0 9px;font:400 17px/1.35 'Bangers';letter-spacing:.4px}#toyT:empty{display:none}
+#toy.big{right:auto;left:50%;top:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100vw - 24px));height:min(56vh,480px);pointer-events:auto!important}#toyF .btn{position:absolute;transform:translate(-50%,-50%);flex-direction:column;gap:0;min-width:96px;min-height:66px;font:400 22px/1 'Bangers';letter-spacing:.5px;padding:7px 10px;background:var(--yellow)}#toyF .btn i{font-style:normal;font-size:30px;line-height:1}#toyF .btn.ok{background:#bff0d2}#toyF .btn.now{outline:4px solid #ff8a3d}
+#play.inside #nums{display:none}#play.up #clip{left:auto;right:max(10px,env(safe-area-inset-right));top:68px}.quizq #talkN{color:#6a3fb5}
 #play.school #coach,#play.school #sunB,#play.school #camB{display:none}#paws,#flyB{display:none}#play.stomp #lever,#play.stomp #camB,#play.stomp #snowB,#play.stomp #tricks,#play.stomp #timeB,#play.stomp #tieB,#play.stomp #wakeB{display:none!important}#play.stomp #flyB{display:block}#play.stomp #paws{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:grid;gap:12px}#paws .btn{width:112px;height:104px;border-radius:24px;font:400 23px/1 "Bangers";letter-spacing:.5px;display:grid;place-content:center;justify-items:center;gap:6px;padding:4px}#paws i{font-style:normal;font-size:42px;line-height:1}#play.tied #map,#play.noStick #stick,#play.noLever #lever,#play.noNums #nums{display:none}
-#play.up #talk{bottom:auto;top:10px;left:max(10px,env(safe-area-inset-left));transform:none;width:min(480px,calc(100vw - 230px));grid-template-columns:78px 1fr}#play.up #talk img{width:78px;height:78px}
+#play.up #talk{bottom:auto;top:10px;left:calc(max(10px,env(safe-area-inset-left)) + 57px);transform:none;width:min(480px,calc(100vw - 280px));grid-template-columns:78px 1fr}#play.up #talk img{width:78px;height:78px}
 .badge{display:block;width:min(290px,76%);margin:0 auto -6px}.sign{display:flex;justify-content:center;gap:26px;align-items:center;font-size:16px}.sign img{width:62px;height:62px;display:block;margin:auto}.sign div{text-align:center;line-height:1.1}
 /* flying */
 #play{position:absolute;inset:0;pointer-events:none}#play>*{pointer-events:auto}#play>#marks,#play>#nums,#play>#toast,#play>#spots{pointer-events:none}
@@ -67,9 +73,12 @@ button,input{font:inherit;color:inherit}
 .sw{display:flex;gap:11px;align-items:center;cursor:pointer;min-height:44px;font-size:18px;line-height:1.2}.sw input{width:26px;height:26px;accent-color:var(--blue);flex:none}.sw small{display:block;color:var(--dim);font-size:15px}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:16.5px}.keys b{background:var(--soft);border:2px solid var(--ink);border-radius:7px;padding:0 8px;text-align:center}
 @media(max-width:760px){#talk{grid-template-columns:70px 1fr}#talk img{width:70px;height:70px}#talk p{font-size:17.5px}#clip{padding:6px 9px;transform:none}#clip h3{display:none}#clip ol{display:flex;gap:5px}#clip li span{display:none}#clip li.on span{display:inline}#play.up #talk{top:66px;left:10px;width:calc(100vw - 20px)}}
-@media(max-width:640px){#clip{left:124px;top:12px}}
-@media(max-height:460px){#talk{grid-template-columns:70px 1fr;padding:6px 12px 8px 8px;width:min(560px,calc(100vw - 24px))}#talk img{width:70px;height:70px}#talk p{font-size:16.5px;line-height:1.22}#talkB{margin-top:4px}#talkB .btn{min-height:40px;font-size:17px;padding:4px 14px}#clip{padding:6px 9px;transform:none}#clip h3{display:none}#clip ol{display:flex;gap:5px}#clip li span{display:none}#clip li.on span{display:inline}.spot{width:56px;height:56px;margin:-28px;font-size:25px}.badge{width:170px}.sign{display:none}#sheet{gap:8px;padding:12px 18px}#play.up #talk{top:8px;width:min(430px,calc(100vw - 220px))}}
-@media(max-width:1000px),(max-height:460px){#play.told #coach{visibility:hidden}}
+@media(max-width:640px){#clip{left:124px;top:12px}#play.up #clip{left:10px;right:auto;top:250px}}
+@media(max-width:480px){#clip{padding:6px 7px}#clip ol{gap:3px;font-size:15.5px}#clip li{gap:4px}#clip li i{width:20px;height:20px;font-size:13px;border-width:2px}}
+@media(max-width:1000px){#toy{width:250px;height:190px}.city.school.cock svg{margin:0 8px}}@media(max-width:760px){#toy{width:calc(100vw - 20px);right:10px;height:150px}#toy.big{height:min(48vh,400px)}}@media(max-height:460px){#toy{width:190px;height:142px;top:64px}#toy.big{height:calc(100vh - 150px);width:min(620px,calc(100vw - 24px))}#toyF .btn{min-height:44px;min-width:78px;font-size:17px;flex-direction:row;gap:5px;padding:3px 8px}#toyF .btn i{font-size:20px}.grab i{width:48px;height:48px;margin:-24px;font-size:23px}}
+@media(max-height:460px){#talk{grid-template-columns:70px 1fr;padding:6px 12px 8px 8px;width:min(560px,calc(100vw - 24px))}#talk img{width:70px;height:70px}#talk p{font-size:16.5px;line-height:1.22}#talkB{margin-top:4px}#talkB .btn{min-height:40px;font-size:17px;padding:4px 14px}#clip{padding:6px 9px;transform:none}#clip h3{display:none}#clip ol{display:flex;gap:5px}#clip li span{display:none}#clip li.on span{display:inline}.spot{width:56px;height:56px;margin:-28px;font-size:25px}.badge{width:170px}.sign{display:none}#sheet{gap:8px;padding:12px 18px}#play.up #talk{top:8px;width:min(430px,calc(100vw - 280px))}}
+@media(max-width:1300px),(max-height:460px){#play.told #coach{visibility:hidden}}
+@media(max-width:640px){#play.inside #base{left:auto;right:12px;transform:none;bottom:max(192px,calc(env(safe-area-inset-bottom) + 186px))}#play.inside #tricks{flex-direction:column}}
 @media(max-width:900px){#fact{top:10px;left:10px;transform:none;width:min(400px,calc(100vw - 200px))}}
 @media(max-width:640px){#map{width:104px;height:104px;top:auto;bottom:206px;right:12px;display:none}#coach{max-width:calc(100vw - 20px);top:66px;right:10px}#coach p{font-size:16.5px}#tbar{right:auto;left:10px}#base{bottom:max(236px,calc(env(safe-area-inset-bottom) + 230px))}#nums b{font-size:17px}#nums div{padding:0 9px}#stick{width:160px;height:160px}#fact{left:10px;width:calc(100vw - 20px);top:66px}#toast{top:34%}#list{grid-template-columns:1fr 1fr}.city{grid-template-columns:34px 1fr;padding:7px 8px}.city i{font-size:26px}.city b{font-size:19px}}
 @media(max-width:640px),(max-height:460px){#paws .btn{width:88px;height:78px;font-size:18px;border-radius:19px}#paws i{font-size:30px}}
@@ -91,6 +100,9 @@ button,input{font:inherit;color:inherit}
 <section id="play" hidden>
  <div id="marks"><div id="arrow" hidden><svg viewBox="-26 -26 52 52"><path d="M0-22 18 8 7 6 7 20-7 20-7 6-18 8Z" fill="#FFD93D" stroke="#130d2b" stroke-width="3.5" stroke-linejoin="round"/></svg></div></div>
  <div id="spots"></div>
+ <button id="gY" class="grab" aria-label="The yoke. Drag it to steer." tabindex="-1" hidden></button><button id="gT" class="grab" aria-label="The throttle. Drag it up for more power." tabindex="-1" hidden></button>
+ <div id="hots"></div>
+ <div id="toy" hidden><span id="toyT"></span><div id="toyF"></div></div>
  <div id="clip" class="card" hidden></div>
  <div id="talk" class="card" hidden><img id="talkF" alt=""><h3><span id="talkN"></span><button class="btn" id="talkR" aria-label="Read it to me">🔈</button></h3><p id="talkT" aria-live="polite"></p><div id="talkB"></div></div>
  <div id="coach" class="card"><div class="r" id="cR"></div><p id="cT" aria-live="polite"></p></div>
@@ -122,14 +134,15 @@ button,input{font:inherit;color:inherit}
 <script src="portland-port.js?v=4ffb5818"></script>
 <script src="portland-shore.js?v=2f7d58c4"></script>
 <script src="sky-sim.js?v=bf6b9d4a"></script>
-<script src="sky-world.js?v=0d0dcb35"></script>
+<script src="sky-world.js?v=7f6f35a4"></script>
+<script src="sky-cockpit.js?v=17d0427b"></script>
 <script src="sky-tours.js?v=e6e8bc61"></script>
 <script src="sky-faces.js?v=23a6ace6"></script>
 <script src="sky-dock.js?v=f1e16948"></script>
 <script src="sky-crumble.js?v=130d8ea5"></script>
-<script src="sky-school.js?v=d2feef32"></script>
+<script src="sky-school.js?v=1424f988"></script>
 <script src="fold.js?v=2c8371b9"></script>
-<script src="sky-game.js?v=e08001b0"></script>
+<script src="sky-game.js?v=bef84ba3"></script>
 <script src="sky-stomp.js?v=ed8df94f"></script>
 </body>
 </html>
