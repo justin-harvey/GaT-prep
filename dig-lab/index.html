@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Dig Lab · Brain Blasters</title>
+<meta name="claude:search" content="A 3D bulldozer and excavator game with dirt you can really dig and push. Pick one of three levels: Free Dig with easy controls, Operator School with step-by-step lessons in the cab, or Real Operator with true two-joystick controls and scored jobs. Comic-book look with bright yellow, red and blue. Also known as a construction simulator, digger game or heavy equipment trainer for kids.">
+<link rel="icon" type="image/webp" href="waffle.webp">
+<script src="../explore/back.js?v=b4daba45"></script>
+<script src="../pictures.js?v=4f4fac77"></script>
+<link rel="stylesheet" href="../orbit-lab/fonts.css?v=837df6b8">
+<style>
+:root{color-scheme:light;--ink:#130d2b;--paper:#fff;--yellow:#FFD93D;--red:#E63946;--blue:#2F80ED;--soft:#eaf5ff;--dim:#4d5478;--ok:#bff0d2;--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--sb:max(14px,env(safe-area-inset-bottom));--st:max(10px,env(safe-area-inset-top))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd3f5;color:var(--ink);font:700 16px/1.4 'Comic Neue','Comic Sans MS',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:none}
+h1,h2,h3{font-family:'Bangers','Impact',sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}p{margin:0}button,input{font:inherit;color:inherit}[hidden]{display:none!important}
+#app{position:fixed;inset:0}#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+.btn{background:#fff;border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:7px 12px;min-height:44px;cursor:pointer;font-weight:700;line-height:1.15;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation;text-decoration:none}
+.btn:active,.btn.down{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}.btn:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.y{background:var(--yellow)}.on{background:var(--ok)}.bad{background:#ffd3d0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="gl" aria-label="3D view of the job site. Drag to look around."></canvas>
+
+<style>
+#home{position:absolute;inset:0;overflow:auto;padding:calc(var(--st) + 6px) var(--sr) 24px var(--sl);touch-action:pan-y;background:linear-gradient(180deg,#0a3f8600 45%,#0a254fb0)}
+#home .in{max-width:900px;min-height:100%;margin:auto;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+#home h1{margin-top:10px;font-size:clamp(58px,11vw,104px);color:var(--yellow);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;filter:drop-shadow(5px 5px 0 var(--ink))}
+#home .sub{color:#fff;font-size:20px;text-shadow:0 0 3px var(--ink),0 0 7px var(--ink);max-width:24em}
+#home .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}#list.jobs{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.lv{flex-direction:column;align-items:flex-start;text-align:left;padding:13px 15px 14px;justify-content:flex-start;gap:4px;font-size:17px}.lv b{font:400 29px/1.05 'Bangers';letter-spacing:.5px}.lv span{line-height:1.3}.lv i{font-style:normal;font-size:15px;color:var(--dim);margin-top:auto}.lv .st{font-size:20px;letter-spacing:2px;color:#c98500}
+.lv svg{width:100%;height:58px;display:block;margin-bottom:3px}
+@media(max-width:700px){#list,#list.jobs{grid-template-columns:1fr;gap:10px}.lv{display:grid;grid-template-columns:84px 1fr;column-gap:13px;padding:9px 13px;min-height:88px}.lv svg{grid-row:1/4;height:66px;align-self:center;margin:0}.lv.job{grid-template-columns:1fr;min-height:0}.lv b{font-size:26px}}
+@media(max-height:480px){#home h1{font-size:50px}#home .sub{font-size:16px}.lv{padding:8px 12px;font-size:15px}.lv svg{height:38px}.lv b{font-size:23px}}
+</style>
+<section id="home" hidden><div class="in"><div><div class="top"><a class="btn back" id="hB" data-explore="science" href="../index.html">← Brain Blasters</a><button class="btn back" id="hU" hidden>← Dig Lab</button><button class="btn" id="hO">⚙️ Settings</button></div><h1 id="hT">DIG LAB</h1><p class="sub" id="hS"></p></div><div id="list"></div></div></section>
+
+<style>
+#play{position:absolute;inset:0;pointer-events:none}#play>*{pointer-events:auto}#hots,#marks,#toast{pointer-events:none!important}
+#tbar{position:absolute;right:var(--sr);top:var(--st);display:flex;gap:7px}#tbar .btn{width:48px;height:48px;padding:0;font-size:21px;box-shadow:2px 2px 0 var(--ink)}
+.stick{position:absolute;bottom:var(--sb);width:164px;height:164px;border-radius:50%;background:#ffffffc4;border:3px solid var(--ink);touch-action:none;cursor:pointer}
+#sL{left:var(--sl)}#sR{right:var(--sr)}
+.stick span{position:absolute;font:400 14px/1 'Bangers';letter-spacing:.4px;text-align:center;pointer-events:none}.stick .u{top:8px;left:0;right:0}.stick .d{bottom:8px;left:0;right:0}.stick .l{left:6px;top:50%;transform:translateY(-50%);width:42px}.stick .r{right:6px;top:50%;transform:translateY(-50%);width:42px}
+.stick i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);pointer-events:none;background:var(--red)}#sR i{background:var(--blue)}
+.stick.hint{animation:hint 1.2s ease-in-out infinite}.stick span.go{color:#fff;background:var(--ink);border-radius:8px;padding:4px 2px;font-size:15px}.stick.off{opacity:.35}
+@keyframes hint{50%{box-shadow:0 0 0 9px #ffd93dcc}}
+.side{position:absolute;bottom:calc(var(--sb) + 176px);display:flex;gap:7px;align-items:flex-end}#aL{left:var(--sl)}#aR{right:var(--sr)}.side .btn{padding:4px 9px;font:400 17px/1.05 'Bangers';letter-spacing:.4px;min-width:46px;touch-action:none}.side .btn.hint{animation:hint 1.2s ease-in-out infinite;background:var(--yellow)}
+#big{position:absolute;right:var(--sr);bottom:var(--sb);display:grid;gap:9px;width:150px}#big .btn{min-height:62px;font:400 24px/1 'Bangers';letter-spacing:.5px;touch-action:none}
+#sw{width:max-content;position:absolute;left:50%;transform:translateX(-50%);bottom:var(--sb);display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 390px)}#sw .btn{padding:4px 10px;font-size:15px;min-height:44px}
+#gauge{position:absolute;left:var(--sl);top:var(--st);padding:7px 12px 8px;min-width:210px;max-width:min(330px,calc(100vw - 250px));display:grid;gap:4px}#gauge h3{font-size:20px}#gauge .bar{height:16px;border:2.5px solid var(--ink);border-radius:8px;overflow:hidden;background:#dfe6f1;display:flex}#gauge .bar i{display:block;height:100%}#gauge small{font-size:14px;line-height:1.25;color:var(--dim)}
+#tip{position:absolute;left:50%;top:calc(var(--st) + 60px);transform:translateX(-50%);padding:7px 15px;font-size:17px;line-height:1.25;width:max-content;max-width:min(460px,calc(100vw - 24px));text-align:center;background:#fff7d6;pointer-events:none!important}
+#toast{position:absolute;left:50%;top:26%;transform:translate(-50%,0) rotate(-2deg);background:var(--yellow);padding:8px 18px;font:400 28px/1.1 'Bangers';letter-spacing:.6px;opacity:0;transition:opacity .25s;text-align:center;width:max-content;max-width:88vw}#toast.on{opacity:1}
+#talk{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--sb);width:min(620px,calc(100vw - 24px));padding:9px 14px 12px 10px;display:grid;grid-template-columns:96px 1fr;gap:2px 12px;align-items:center}
+#talk img{width:96px;height:104px;object-fit:contain;grid-row:1/4}#talk h3{font-size:22px;color:#1d62c4;display:flex;justify-content:space-between;align-items:center;gap:8px}#talk.w h3{color:#b0252f}#talk h3 .btn{min-height:44px;min-width:44px;padding:1px 9px;box-shadow:none;border-width:2px;font-size:16px}#talk p{font-size:19px;line-height:1.3}#talkB{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px}#talkB:empty{display:none}#talkB .btn{font-size:18px;padding:6px 16px}
+#play.cab #talk{bottom:auto;top:var(--st);left:var(--sl);transform:none;width:min(500px,calc(100vw - 250px));grid-template-columns:74px 1fr}#play.cab #talk img{width:74px;height:82px}
+#clip{position:absolute;left:var(--sl);top:var(--st);padding:9px 15px 11px;transform:rotate(-1.5deg)}#clip h3{font-size:22px;margin-bottom:5px}#clip ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:17px;line-height:1.2}#clip li{display:flex;gap:8px;align-items:center}#clip li i{font-style:normal;width:24px;height:24px;border:2.5px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-size:15px;line-height:1;background:#fff;flex:none}#clip li.on{color:#1d62c4}#clip li.on i{background:var(--yellow)}#clip li.ok i{background:var(--ok)}
+.hot{position:absolute;left:0;top:0;width:66px;height:66px;margin:-33px;padding:0;border-radius:50%;border:4px solid var(--ink);background:#fff;font-size:29px;line-height:1;display:grid;place-items:center;cursor:pointer;pointer-events:auto;touch-action:manipulation}.hot::after{content:'';position:absolute;inset:-13px;border:5px solid var(--yellow);border-radius:50%;animation:ping 1.3s ease-out infinite}.hot.ring{background:#ffd93d33;border-color:var(--yellow);box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--ink)}.hot.ok{background:var(--ok);pointer-events:none}.hot.ok::after{display:none}@keyframes ping{0%{transform:scale(.75);opacity:1}100%{transform:scale(1.3);opacity:0}}
+@media(max-width:760px){#talk{grid-template-columns:66px 1fr}#talk img{width:66px;height:76px}#talk p{font-size:17px}#clip{padding:6px 9px;transform:none}#clip h3{display:none}#clip ol{display:flex;gap:4px}#clip li i{width:22px;height:22px;font-size:13px}#clip li span{display:none}}
+@media(max-width:640px){.stick{width:148px;height:148px}.stick i{width:52px;height:52px;margin:-26px}.stick .l{left:3px;width:38px}.stick .r{right:3px;width:38px}.stick span{font-size:13px}.side{bottom:calc(var(--sb) + 160px)}#sw{max-width:calc(100vw - 20px);bottom:calc(var(--sb) + 216px)}#sw .btn{padding:3px 8px;font-size:14px}#play.cab #talk{top:calc(var(--st) + 58px);width:calc(100vw - 24px)}#gauge{top:calc(var(--st) + 56px);max-width:calc(100vw - 24px);min-width:0;width:220px}#tip{top:calc(var(--st) + 146px)}#big{width:136px}#tbar{left:var(--sl);right:auto}#clip{top:calc(var(--st) + 56px)}}
+@media(max-height:480px){.stick{width:140px;height:140px}.stick span{font-size:12.5px}.stick .l{left:3px;width:36px}.stick .r{right:3px;width:36px}.stick i{width:48px;height:48px;margin:-24px}.side{bottom:calc(var(--sb) + 148px)}.side .btn{font-size:15px}#talk p{font-size:16px;line-height:1.22}#talkB .btn{min-height:40px;font-size:16px}#sw{max-width:calc(100vw - 330px)}#sw .btn{min-height:40px;font-size:13.5px;padding:2px 8px}#tip{top:calc(var(--st) + 4px);max-width:34vw;font-size:15px}#gauge{padding:4px 10px;max-width:30vw}#big .btn{min-height:46px;font-size:20px}#clip{padding:6px 9px;transform:none}#clip h3{display:none}#clip ol{display:flex;gap:4px}#clip li span{display:none}#play.cab #talk{width:min(430px,calc(100vw - 280px));grid-template-columns:52px 1fr;padding:5px 10px 7px 7px}#play.cab #talk img{width:52px;height:60px}}
+#play.cab #tip{top:auto;bottom:calc(var(--sb) + 60px)}@media(max-width:640px){#play.cab #tip{bottom:auto;top:228px}}
+/* room for the ← button at the top left (orbit-lab/nav.js) */
+@media(min-width:641px){#gauge,#clip,#play.cab #talk{left:calc(var(--sl) + 58px)}#play.cab #talk{width:min(500px,calc(100vw - 310px))}#gauge{max-width:min(330px,calc(100vw - 310px))}}
+@media(min-width:641px) and (max-height:480px){#play.cab #talk{width:min(430px,calc(100vw - 340px))}#gauge{max-width:28vw}#tip{max-width:30vw}#home h1{font-size:44px;margin-top:4px}}
+</style>
+<section id="play" hidden>
+ <div id="hots"></div>
+ <div id="gauge" class="card" hidden></div><div id="clip" class="card" hidden></div>
+ <div id="tbar"><button class="btn" id="bV" aria-label="Change the camera">🎥</button><button class="btn" id="bG" aria-label="Show or hide the grade colors" hidden>🎨</button><button class="btn" id="bM" aria-label="Switch machine" hidden>🔁</button><button class="btn" id="bP" aria-label="Pause">⏸</button></div>
+ <div id="sL" class="stick" role="group" aria-label="Left joystick"><span class="u"></span><span class="d"></span><span class="l"></span><span class="r"></span><i></i></div>
+ <div id="sR" class="stick" role="group" aria-label="Right joystick"><span class="u"></span><span class="d"></span><span class="l"></span><span class="r"></span><i></i></div>
+ <div id="aL" class="side"></div><div id="aR" class="side"></div><div id="big"></div><div id="sw"></div>
+ <div id="tip" class="card" role="status" hidden></div>
+ <div id="talk" class="card" hidden><img id="talkF" alt=""><h3><span id="talkN"></span><button class="btn" id="talkR" aria-label="Read it to me">🔈</button></h3><p id="talkT" aria-live="polite"></p><div id="talkB"></div></div>
+ <div id="toast" class="card" role="status"></div>
+</section>
+
+<style>
+#modal{position:absolute;inset:0;background:#06204a99;display:grid;place-items:center;padding:14px;overflow:auto;touch-action:pan-y}
+#sheet{width:min(520px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:18px;display:grid;gap:12px;touch-action:pan-y}#sheet h2{font-size:36px}#sheet p{font-size:18px;line-height:1.4}.stars{font-size:50px;line-height:1;letter-spacing:4px;color:#c98500}
+.more{display:flex;gap:8px;flex-wrap:wrap}.more .btn{flex:1 1 auto}.chk{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:17px}.chk .no{color:#a3232d}
+.sw{display:flex;gap:11px;align-items:center;cursor:pointer;min-height:44px;font-size:18px;line-height:1.2}.sw input{width:26px;height:26px;accent-color:var(--blue);flex:none}.sw small{display:block;color:var(--dim);font-size:15px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:16px}.keys b{background:var(--soft);border:2px solid var(--ink);border-radius:7px;padding:0 8px;text-align:center}
+.lic{background:var(--yellow);padding:14px 16px;display:grid;grid-template-columns:86px 1fr;gap:4px 14px;align-items:center}.lic img{width:86px;grid-row:1/4}.lic h3{font-size:29px}.lic small{font-size:16px}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#2b86ee;color:#fff;font-size:20px}#load h1{font-size:60px;color:var(--yellow);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+</style>
+<div id="modal" hidden><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
+<div id="load"><h1>DIG LAB</h1><div id="bar"></div><p id="loadT">Warming up the engines…</p></div>
+</div>
+<script src="../orbit-lab/ready.js?v=f24133e4"></script><script src="../orbit-lab/nav.js?v=04ca54ef"></script>
+<script src="three.min.js?v=9274bbce"></script><script src="sim.js?v=c0accbab"></script><script src="jobs.js?v=d3a33064"></script><script src="world.js?v=f036ee1d"></script><script src="game.js?v=c9a047e4"></script><script src="school.js?v=03de98fb"></script>
+</body>
+</html>

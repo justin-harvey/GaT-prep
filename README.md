@@ -34,6 +34,7 @@ Everything opens from the home screen, or from **Explore** (`explore/index.html`
 | [Science Quest](#science-quest-free-3d-science-game) | A 3D lab escape with 12 second-grade science questions and three lab sizes | Free |
 | [Earth Layers Lab](#earth-layers-lab-free-earth-science-sandbox) | A falling-sand sandbox through the five layers of the Earth, with 10 missions, fossils, minerals and volcanoes | Free |
 | [Orbit Lab](#orbit-lab-free-3d-rocket-lab) | A 3D rocket simulator with 14 missions, including landings on the Moon, Mars and Venus, a gravity assist to Mercury, an orbit around Jupiter and a Grand Tour of the giant planets, plus Free Flight, a tour of all eight planets and a Space Academy | Free |
+| [Dig Lab](#dig-lab-free-bulldozer-and-excavator-game) | Drive a 3D bulldozer and excavator, from easy Free Dig to lessons and real two-joystick controls | Free |
 | [Time Machine](#the-world-time-machine) | Spin the Earth through 200 million years, or watch Portland, Maine grow from long ago to today | Free |
 | [Animal Lab](#animal-lab-and-playing-as-an-animal) | Be 11 real animals: a whale, a fox, a sloth, an elephant and more. All open from the start | Free |
 
@@ -51,6 +52,7 @@ Everything opens from the home screen, or from **Explore** (`explore/index.html`
 
 ## Recent updates
 
+- **Dig Lab.** A free 3D game with a bulldozer, an excavator and dirt he can really push and dig. Free Dig is just for fun, Operator School teaches every lever with Gizmo and Captain Waffle, and Real Operator has the full controls and five scored jobs. It has a big picture on the home screen and cards on the Explore page.
 - **Explore.** One page with a picture card for everything: visit a planet, fly over a city, find a wild animal, or work at the Fish Pier. Each card goes straight there. The home screen has big picture doors, too, and all 11 animals can be played right away.
 - **What's next after a time machine.** When he finishes one side of the harbor, the ending suggests the other. When he finishes both, he earns the Both Sides of the Bay badge, and it suggests the World Time Machine, then the Fish Pier or Portland today. The front page marks the side to try next.
 - **Portland Time Machine: its own front door.** A big button on the home screen opens a page with both sides of the harbor: Portland and South Portland. He can also step into the past from his boat or his plane, any time he's in Portland, and come back to the very same spot.
@@ -686,6 +688,22 @@ A sightseeing seaplane game over the 13 cities of Ocean Lab. Open it from Orbit 
 - **What he learns:** a plane needs speed before it can fly, climbing slows it down and diving speeds it up (there's no speed limit: a dive from the 1,400-foot top of the sky with the lever on FAST reaches about 380 mph), and tipping the wings turns it. The numbers show speed, height and compass heading. **What's simpler:** she can't stall or crash, and the cities are smaller than real life.
 - **Credit:** the way it flies, the ring course, the landing score and the sounds are adapted from [Skyward](https://github.com/arjunemirchandani/skyward-flight-simulator) by Arjune Mirchandani (MIT license, in `orbit-lab/SKYWARD-LICENSE.txt`), slowed down to fit the cities. The cities, the plane and the pictures are our own.
 - Opening `orbit-lab/sky.html?test` runs the checks on a throwaway save. A robot flies every tour twice, and a wild pilot mashes the controls in every city. `sky-sim.js` is the flying, `sky-world.js` the drawing, `sky-tours.js` the rings, sights and facts, `sky-school.js` and `sky-dock.js` Flight School, `sky-crumble.js` the block towers, `sky-stomp.js` the giant, and `sky-game.js` the controls. The city shapes come from `ocean-cities.js`.
+
+## Dig Lab (free bulldozer and excavator game)
+
+Its own page, `dig-lab/index.html`. Three levels of realism:
+
+- **Free Dig:** one stick and big buttons. Buried treasure, box towers, a dump truck to fill, and both machines to switch between. There is also a block building to demolish: five sections, each its own color. Knock out the bottom of a section and it shakes, then comes down floor by floor.
+- **Operator School:** Gizmo does the walk-around check. Captain Waffle teaches the cab one lever at a time, then a first real push or scoop, parking, a quiz and a license.
+- **Real Operator:** two joysticks, a startup checklist and five jobs: level a pad, fill a hole, build a ramp, dig a trench and load a truck. Each is scored on accuracy and safety.
+
+How it works:
+
+- **Controls:** touch, keyboard or a game controller. The excavator uses the ISO pattern, and Settings has SAE. The layouts follow common machines, but the cabs are simplified.
+- **The dirt:** a grid of heights. Moving dirt never makes or loses any. `sim.js` is the physics, `jobs.js` the jobs and their scores, `world.js` the pictures, `game.js` the levels and controls, and `school.js` the lessons.
+- **Links:** `#free=dozer`, `#free=digger`, `#school=dozer`, `#school=digger` and `#job=pad` (or `fill`, `ramp`, `trench`, `load`) open one thing.
+- Licenses and stars are saved in the browser as `bb-dig-lab-v1` and are part of the backup file.
+- It has its own copy of three.js (r128), because the look was tuned on that version.
 
 ## Team Up (two-player co-op)
 

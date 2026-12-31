@@ -4,7 +4,7 @@
 // Two things are secrets on purpose and must not be listed here. BACKLOG.md says which.
 window.THINGS=(()=>{
 'use strict';
-const L='../orbit-lab/',X='?from=explore',orbit=h=>L+'index.html'+X+h,sea=h=>L+'ocean.html'+X+h,sky=h=>L+'sky.html'+X+h,pier=h=>L+'pier.html'+X+h,ages=h=>L+'ages.html'+X+h,home=h=>'../index.html'+X+'#go='+h,
+const L='../orbit-lab/',X='?from=explore',orbit=h=>L+'index.html'+X+h,sea=h=>L+'ocean.html'+X+h,sky=h=>L+'sky.html'+X+h,pier=h=>L+'pier.html'+X+h,ages=h=>L+'ages.html'+X+h,home=h=>'../index.html'+X+'#go='+h,dig=h=>'../dig-lab/index.html'+X+h,
  be=(k,n,s)=>[n,s,L+'icons/'+k+'.webp',L+k+'.html'+X,k],wild=(p,l)=>l.map(([k,n])=>[n,p,'a-'+k,sea('#find='+k),k]);
 return[
 {id:'space',name:'Space',icon:'🚀',c:['#6a4ff0','#1b1140'],door:['Orbit Lab','Build a rocket and fly it anywhere!','l-space',orbit(''),'Build a rocket'],rows:[
@@ -35,6 +35,7 @@ return[
  {t:'Be a scientist',kind:'pier',items:[['The Science Lab','See all six jobs','f-lab',pier('#see=lab')],['Meet the Animals','Twelve sea animals','f-meet',pier('#see=meet'),'meet'],['Who Eats Who?','Build a food chain','f-chain',pier('#see=chain'),'chain'],['Fix the Net','Let the cod swim free','f-net',pier('#see=net'),'net'],['Mystery Fish','Who’s in the trap?','f-mystery',pier('#see=mystery'),'myst'],['Temperature Map','Who likes it cool?','f-map',pier('#see=map'),'map'],['Count the Tank','Make a bar graph','f-count',pier('#see=count'),'count']]},
  {t:'Other ways to get here',items:[['Sail to the Pier','Look for the dock','⛵',sea('#portland')],['Fly to the Pier','Land on the water','🛩️',sky('#portland')],['The Pier Long Ago','Watch it get built','⏳',L+'harbor.html'+X]]}]},
 {id:'science',name:'Science',icon:'🔬',c:['#ff7a59','#7a1f4b'],door:['Earth Layers Lab','Dig for fossils and wake up a volcano!','l-earth','../earth-lab/index.html'+X,'Start digging'],rows:[
+ {t:'Drive big machines',items:[['Dig Lab','Dirt, trucks and treasure','l-dig',dig('')],['Bulldozer School','Earn your license','d-dozer',dig('#school=dozer')],['Excavator School','Earn your license','d-digger',dig('#school=digger')],['Load the Truck','Fill it and honk','d-truck',dig('#job=load')],['Level the Pad','Make bumpy ground flat','d-pad',dig('#job=pad')],['Dig a Trench','Four feet deep!','d-trench',dig('#job=trench')]]},
  {t:'Build and test',items:[['Gear Lab','Gears build a rocket','⚙️',home('gears')],['Circuit Lab','Wires build a robot','⚡',home('circuits')],['Build Lab','Towers and bridges','🏗️',home('builds')]]},
  {t:'Solve and escape',items:[['Science Quest','Get out of a 3D lab','l-science','../science-quest/index.html'+X]]}]},
 {id:'games',name:'Games',icon:'🧩',c:['#ff5fa2','#5b2bb0'],door:['Puzzle Missions','Help Captain Waffle and Gizmo!','🧩',home('map'),'Pick a mission'],rows:[
